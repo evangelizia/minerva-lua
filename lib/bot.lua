@@ -84,38 +84,65 @@ local function join_ready_in()
     return math.max(0, JOIN_COOLDOWN - (engine.now() - last_join))
 end
 
-function bot.move(cell, pad)
+function bot.move(cell, pad, timeout)
     pad = pad or engine.resolvePad(cell) or ""
     if is_host() then
         engine.call("call", "world.moveToCell", { cell, pad })
     else
         engine.send("moveToCell", cell, pad)
     end
-    engine.waitUntil(function() return engine.player.cell == cell end, 5000)
+    local spent = 0
+    timeout = timeout or 5000
+    while engine.player.cell ~= cell do
+        if spent >= timeout then return false end
+        spent = spent + engine.wait(100)
+    end
+    return true
+end
+
+local function join_map(map)
+    local wait = join_ready_in()
+    if wait > 0 then engine.wait(wait) end
+    last_join = engine.now()
+    if is_host() then
+        engine.call("call", "world.gotoTown", { map, "", "" })
+    else
+        engine.send("cmd", "tfer", engine.player.name, map, "", "")
+    end
+    engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
+end
+
+local function resolved_pad(cell, requested)
+    local ok, resolved = pcall(engine.resolvePad, cell, requested)
+    return ok and resolved or nil
 end
 
 function bot.travel(map, cell, pad)
     if not sameMap(engine.player.map, map) then
-        local wait = join_ready_in()
-        if wait > 0 then engine.wait(wait) end
-        last_join = engine.now()
         -- Join the map alone: a cell without its pad drops the avatar at
         -- stage center, which is often clipped. The pad for the cell can only
-        -- resolve once the map's SWF is here, so the walk waits for arrival.
-        if is_host() then
-            engine.call("call", "world.gotoTown", { map, "", "" })
-        else
-            engine.send("cmd", "tfer", engine.player.name, map, "", "")
-        end
-        engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
+        -- resolve once the map's SWF is here.
+        join_map(map)
     end
-    if cell and engine.player.cell ~= cell then
-        engine.waitUntil(function()
-            local ok, resolved = pcall(engine.resolvePad, cell, pad)
-            return ok and resolved ~= nil
-        end, 15000)
-        bot.move(cell, pad)
+    if not cell or engine.player.cell == cell then
+        return
     end
+    engine.waitUntil(function() return resolved_pad(cell, pad) ~= nil end, 15000)
+    pad = pad or resolved_pad(cell)
+    -- Walking is cheap when the cell allows it; locked boss cells only open
+    -- to a transfer, which is also how the join got here.
+    if bot.move(cell, pad, 2000) then
+        return
+    end
+    local wait = join_ready_in()
+    if wait > 0 then engine.wait(wait) end
+    last_join = engine.now()
+    if is_host() then
+        engine.call("call", "world.gotoTown", { map, cell, pad })
+    else
+        engine.send("cmd", "tfer", engine.player.name, map, cell, pad)
+    end
+    engine.waitUntil(function() return engine.player.cell == cell end, 10000)
 end
 
 -- Combat
