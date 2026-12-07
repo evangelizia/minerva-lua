@@ -166,6 +166,158 @@ function bot.travel(map, cell, pad)
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
 end
 
+-- Shops
+
+-- The client locks each command briefly (world.lock): pace requests so the
+-- next one is not silently dropped.
+local SHOP_COOLDOWN = 3000
+local BUY_COOLDOWN = 1000
+local SELL_COOLDOWN = 1000
+local last_shop_open = -SHOP_COOLDOWN
+
+local function same_name(a, b)
+    return a ~= nil and b ~= nil and a:lower() == b:lower()
+end
+
+local function in_locations(map, locations)
+    for _, location in ipairs(locations) do
+        if same_name(location, map) then return true end
+    end
+    return false
+end
+
+local Shop = {}
+Shop.__index = Shop
+
+-- A handle for one shop. The client holds one loaded shop at a time, so
+-- every action re-checks that this is the current one.
+function bot.shop(id, map)
+    return setmetatable({ id = id, map = map }, Shop)
+end
+
+function Shop:info()
+    local shop = engine.shop
+    if shop.id ~= self.id then return nil end
+    return shop
+end
+
+function Shop:locations()
+    local info = self:info()
+    if info and #info.locations > 0 then return info.locations end
+    if self.map then return { self.map } end
+    return nil
+end
+
+-- Loading a shop from a map it does not belong to drops the connection, so
+-- the guard lives here and not in each script.
+function Shop:open()
+    if self:info() then return true end
+    local locations = self:locations()
+    assert(locations, "bot.shop(" .. self.id .. "): pass the map the shop lives in")
+    if not in_locations(engine.player.map, locations) then
+        engine.log("shop " .. self.id .. ": travelling to " .. locations[1])
+        bot.travel(locations[1])
+    end
+    local wait = SHOP_COOLDOWN - (engine.now() - last_shop_open)
+    if wait > 0 then engine.wait(wait) end
+    last_shop_open = engine.now()
+    if is_host() then
+        engine.call("shop", "", { op = "open", id = self.id })
+    else
+        engine.send("loadShop", self.id)
+    end
+    engine.waitUntil(function() return self:info() ~= nil end, 15000)
+    assert(self:info(), "shop " .. self.id .. " did not load")
+    return true
+end
+
+-- Rows can share a name (the same costume on gold and AC); the cheapest wins.
+function Shop:row(name)
+    local info = self:info()
+    local rows = {}
+    for _, row in ipairs(info.items) do
+        if same_name(row.name, name) then rows[#rows + 1] = row end
+    end
+    local best
+    for _, row in ipairs(rows) do
+        if not best or row.cost < best.cost then best = row end
+    end
+    return best, rows
+end
+
+local function missing_turnin(row)
+    local missing = {}
+    local items = engine.inventory.items
+    for _, need in ipairs(row.turnin) do
+        local have = items[need.item_id]
+        local qty = have and have.qty or 0
+        if qty < need.qty then
+            local name = have and have.name or ("item " .. need.item_id)
+            missing[#missing + 1] = (need.qty - qty) .. " x " .. name
+        end
+    end
+    if #missing == 0 then return nil end
+    return "missing " .. table.concat(missing, ", ")
+end
+
+function Shop:buy(name, qty)
+    qty = qty or 1
+    self:open()
+    local info = self:info()
+    local row, rows = self:row(name)
+    if not row then return false, "no item: " .. tostring(name) end
+    if info.merge then
+        local missing = missing_turnin(row)
+        if missing then return false, missing end
+    else
+        local wallet = row.coins and engine.player.coins or engine.player.gold
+        if wallet ~= nil and wallet < row.cost * qty then
+            return false, "insufficient funds"
+        end
+    end
+    if is_host() then
+        engine.call("shop", "", { op = "buy", item = row.shop_item_id, qty = qty })
+    else
+        engine.send("buyItem", row.item_id, self.id, row.shop_item_id, qty)
+    end
+    engine.wait(BUY_COOLDOWN)
+    if #rows > 1 then
+        engine.log("shop " .. self.id .. ": " .. name .. " matched " .. #rows
+            .. " rows, bought " .. row.name .. " (" .. row.item_id .. ")")
+    end
+    return true, row
+end
+
+function Shop:merge(name, qty)
+    return self:buy(name, qty)
+end
+
+-- Selling is an inventory action, not a shop one: no ShopID, no map guard.
+bot.inventory = {}
+
+function bot.inventory.sell(name, qty)
+    qty = qty or 1
+    local item_id, item
+    for id, entry in pairs(engine.inventory.items) do
+        if same_name(entry.name, name) then
+            item_id, item = id, entry
+            break
+        end
+    end
+    if not item then return false, "no item: " .. tostring(name) end
+    if qty > item.qty then qty = item.qty end
+    if is_host() then
+        engine.call("shop", "", { op = "sell", item = item_id, qty = qty })
+    else
+        if not item.char_item_id then
+            return false, "no CharItemID for " .. name
+        end
+        engine.send("sellItem", item_id, qty, item.char_item_id)
+    end
+    engine.wait(SELL_COOLDOWN)
+    return true
+end
+
 -- Combat
 
 bot.combat = {}
