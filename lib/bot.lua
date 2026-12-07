@@ -99,14 +99,21 @@ function bot.travel(map, cell, pad)
         local wait = join_ready_in()
         if wait > 0 then engine.wait(wait) end
         last_join = engine.now()
+        -- Join the map alone: a cell without its pad drops the avatar at
+        -- stage center, which is often clipped. The pad for the cell can only
+        -- resolve once the map's SWF is here, so the walk waits for arrival.
         if is_host() then
-            engine.call("call", "world.gotoTown", { map, cell or "", pad or "" })
+            engine.call("call", "world.gotoTown", { map, "", "" })
         else
-            engine.send("cmd", "tfer", engine.player.name, map, cell or "", pad or "")
+            engine.send("cmd", "tfer", engine.player.name, map, "", "")
         end
         engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
     end
     if cell and engine.player.cell ~= cell then
+        engine.waitUntil(function()
+            local ok, resolved = pcall(engine.resolvePad, cell, pad)
+            return ok and resolved ~= nil
+        end, 15000)
         bot.move(cell, pad)
     end
 end
