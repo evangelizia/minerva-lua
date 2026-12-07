@@ -72,6 +72,8 @@ end
 -- The client locks joins for 3 s (world.lock.tfer); pace ourselves too so a
 -- headless run does not hammer the server.
 local JOIN_COOLDOWN = 3000
+local ENTRY_CELL = "Enter"
+local ENTRY_PAD = "Spawn"
 local last_join = -JOIN_COOLDOWN
 
 local function join_ready_in()
@@ -104,12 +106,15 @@ local function join_map(map)
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
+    -- Enter/Spawn is the client's normal entry; an empty cell joins at the
+    -- server's default and can land centered.
     if is_host() then
-        engine.call("call", "world.gotoTown", { map, "", "" })
+        engine.call("call", "world.gotoTown", { map, ENTRY_CELL, ENTRY_PAD })
     else
-        engine.send("cmd", "tfer", engine.player.name, map, "", "")
+        engine.send("cmd", "tfer", engine.player.name, map, ENTRY_CELL, ENTRY_PAD)
     end
     engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
+    engine.log("travel " .. map .. ": joined, waiting for the room")
 end
 
 -- The map name arrives with moveToArea, before the client has finished
@@ -122,6 +127,7 @@ local function wait_map_entered()
         if spent >= 15000 then return end
         spent = spent + engine.wait(250)
     end
+    engine.log("travel: room entered after " .. spent .. " ms")
 end
 
 local function resolved_pad(cell, requested)
@@ -142,11 +148,13 @@ function bot.travel(map, cell, pad)
     end
     engine.waitUntil(function() return resolved_pad(cell, pad) ~= nil end, 15000)
     pad = pad or resolved_pad(cell)
+    engine.log("travel " .. map .. ": entering " .. cell .. " on pad " .. tostring(pad))
     -- Walking is cheap when the cell allows it; locked boss cells only open
     -- to a transfer, which is also how the join got here.
     if bot.move(cell, pad, 2000) then
         return
     end
+    engine.log("travel " .. map .. ": walk refused, transferring")
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
