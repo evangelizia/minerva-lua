@@ -112,6 +112,18 @@ local function join_map(map)
     engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
 end
 
+-- The map name arrives with moveToArea, before the client has finished
+-- loading the room. A transfer or walk sent meanwhile restarts the load and
+-- keeps the screen black, so host mode waits for the client's own flag.
+local function wait_map_entered()
+    if not is_host() then return end
+    local spent = 0
+    while engine.call("get", "world.mapEntered") ~= true do
+        if spent >= 15000 then return end
+        spent = spent + engine.wait(250)
+    end
+end
+
 local function resolved_pad(cell, requested)
     local ok, resolved = pcall(engine.resolvePad, cell, requested)
     return ok and resolved or nil
@@ -123,6 +135,7 @@ function bot.travel(map, cell, pad)
         -- stage center, which is often clipped. The pad for the cell can only
         -- resolve once the map's SWF is here.
         join_map(map)
+        wait_map_entered()
     end
     if not cell or engine.player.cell == cell then
         return
