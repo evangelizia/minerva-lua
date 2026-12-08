@@ -709,10 +709,15 @@ function bot.combat.register(class, rotation)
     rotations[tostring(class):lower()] = rotation
 end
 
+-- Basic attack, used when the current class has no registered rotation.
+local function basic_rotation()
+    return "aa"
+end
+
 function bot.combat.rotation(class)
     class = class or engine.player.class
-    if not class then return nil end
-    return rotations[class:lower()]
+    local rotation = class and rotations[class:lower()] or nil
+    return rotation or basic_rotation
 end
 
 -- Casting is paused while a reaction resolves; one script runs at a time,
@@ -803,9 +808,11 @@ function bot.combat.fight(target, rotation, opts)
         target, opts = target.target, target
     end
     opts = merge(FIGHT_DEFAULTS, opts)
-    rotation = rotation or bot.combat.rotation()
-    assert(rotation, "no rotation given or registered for this class")
-    rotation = bot.combat.compile(rotation)
+    local spec = rotation or bot.combat.rotation()
+    assert(spec, "no rotation given or registered for this class")
+    local compiled = bot.combat.compile(spec)
+    -- Without an explicit rotation, a class change mid-fight switches it.
+    local dynamic = rotation == nil
     local match = matcher(target)
     local reactions = opts.reactions or {}
     local cursor = #engine.combat.recent()
@@ -838,10 +845,17 @@ function bot.combat.fight(target, rotation, opts)
             end
         end
         cursor = #events
+        if dynamic then
+            local current = bot.combat.rotation()
+            if current ~= spec then
+                spec = current
+                compiled = bot.combat.compile(spec)
+            end
+        end
         if engine.now() < hold_until then
             engine.wait(math.min(hold_until - engine.now(), opts.tick))
         else
-            local ref = rotation()
+            local ref = compiled()
             if ref == nil then
                 engine.wait(opts.tick)
             else
