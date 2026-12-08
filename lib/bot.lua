@@ -666,8 +666,9 @@ Skill.__index = Skill
 
 local function skill_row(ref)
     local want = tostring(ref)
+    local lower = want:lower()
     for _, row in ipairs(engine.skills()) do
-        if tostring(row.id) == want or row.reference == want then
+        if tostring(row.id) == want or row.reference == want or row.name:lower() == lower then
             return row
         end
     end
@@ -741,6 +742,10 @@ local function condition(when)
             if not (player.mp_max and player.mp and player.mp < player.mp_max * value) then
                 return false
             end
+        elseif key == "mp_above" then
+            if not (player.mp_max and player.mp and player.mp >= player.mp_max * value) then
+                return false
+            end
         elseif key == "self_aura" then
             if not player.auras[value] then return false end
         elseif key == "self_aura_missing" then
@@ -756,6 +761,8 @@ local function condition(when)
             end
         elseif key == "skill_ready" then
             if not bot.skill(value):ready() then return false end
+        elseif key == "skill_affordable" then
+            if not bot.skill(value):affordable() then return false end
         else
             error("unknown rotation condition: " .. tostring(key), 3)
         end
@@ -860,18 +867,19 @@ function bot.combat.fight(target, rotation, opts)
                 engine.wait(opts.tick)
             else
                 local skill = ref ~= "aa" and bot.skill(ref) or nil
-                if skill then
-                    assert(skill:info(), "no such skill: " .. tostring(ref))
-                end
+                local row = skill and skill:info()
+                assert(not skill or row, "no such skill: " .. tostring(ref))
+                -- Names and slots resolve to the action ref the client sends.
+                local action = row and row.reference or ref
                 if skill and not skill:ready() then
                     engine.wait(math.min(skill:remaining(), opts.tick))
                 elseif skill and not skill:affordable() then
                     engine.wait(opts.tick)
                 else
-                    bot.combat.cast(ref, "m:" .. monster.id)
+                    bot.combat.cast(action, "m:" .. monster.id)
                     local haste = (engine.player.haste or 0)
                     local gcd = math.max(200, math.floor(opts.gcd * (1 - haste)))
-                    wait_gcd(ref, monster.id, gcd, opts.tick)
+                    wait_gcd(action, monster.id, gcd, opts.tick)
                 end
             end
         end

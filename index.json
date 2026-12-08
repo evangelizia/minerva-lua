@@ -22,5 +22,19 @@
       "test"
     ],
     "sha256": "23568c2f5156703b47d908b21995c48c8ec680884a770b0a585dadc147de6898"
+  },
+  {
+    "path": "skills/classes/archpaladin.lua",
+    "kind": "skills",
+    "name": "ArchPaladin",
+    "desc": "Keeps Commandment stacked, refreshes Righteous Seal, heals when hurt, and spends Sacred Magic: Eden under the seal.",
+    "keywords": [
+      "class",
+      "archpaladin",
+      "paladin",
+      "support",
+      "rotation"
+    ],
+    "sha256": "e68d60116f3bea9915ded9d356469d89b7ff4bc42b5c8491b656d98400840ca0"
   }
 ]
