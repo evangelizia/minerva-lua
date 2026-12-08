@@ -598,7 +598,7 @@ function bot.combat.potion(item)
             id = item
         elseif type(item) == "table" and item.item_id then
             id = item.item_id
-        else
+        elseif type(item) == "string" then
             for candidate, entry in pairs(usable) do
                 if same_name(entry.name, item) then
                     id = candidate
@@ -606,7 +606,7 @@ function bot.combat.potion(item)
                 end
             end
             if not id then
-                for _, candidate in ipairs(engine.inventory.find(tostring(item))) do
+                for _, candidate in ipairs(engine.inventory.find(item)) do
                     if usable[candidate] then
                         id = candidate
                         break
