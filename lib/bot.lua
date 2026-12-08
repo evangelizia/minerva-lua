@@ -318,6 +318,104 @@ function bot.inventory.sell(name, qty)
     return true
 end
 
+-- Drops
+
+-- Filters registered for this run: ids and lower-case names each.
+local drop_filters = {}
+-- item id -> last claim time, so a drop is not re-requested while the
+-- server is still granting the pickup.
+local drop_claims = {}
+local DROP_CLAIM_MS = 3000
+
+local function drop_filter(list)
+    local filter = { ids = {}, names = {} }
+    for _, entry in ipairs(list or {}) do
+        if type(entry) == "number" then
+            filter.ids[entry] = true
+        else
+            filter.names[tostring(entry):lower()] = true
+        end
+    end
+    return filter
+end
+
+local function filter_match(filter, item)
+    return filter.ids[item.item_id] ~= nil
+        or filter.names[(item.name or ""):lower()] ~= nil
+end
+
+local function claim(item)
+    local now = engine.now()
+    local last = drop_claims[item.item_id]
+    if last and now - last < DROP_CLAIM_MS then return false end
+    drop_claims[item.item_id] = now
+    if is_host() then
+        -- The drop clip's own send (DFrame2MC.yClick), so the client keeps
+        -- its floor and bag in sync with the reply.
+        local room = engine.call("get", "world.curRoom")
+        engine.call(
+            "call",
+            "world.rootClass.sfc.sendXtMessage",
+            { "zm", "getDrop", { item.item_id }, "str", room }
+        )
+    else
+        engine.send("getDrop", item.item_id)
+    end
+    return true
+end
+
+local function sweep(want)
+    local claimed = 0
+    for _, item in ipairs(engine.drops()) do
+        if want(item) and claim(item) then claimed = claimed + 1 end
+    end
+    return claimed
+end
+
+local function drop_match(item)
+    for _, filter in ipairs(drop_filters) do
+        if filter_match(filter, item) then return true end
+    end
+    return false
+end
+
+bot.drop = {}
+
+-- Registers items to pick up automatically while the script runs. Entries
+-- are item ids (numbers) or item names (strings).
+function bot.drop.register(list)
+    drop_filters[#drop_filters + 1] = drop_filter(list)
+end
+
+bot.registerDrop = bot.drop.register
+
+-- Forgets every registered filter.
+function bot.drop.clear()
+    drop_filters = {}
+end
+
+-- Claims the listed items now, or everything on the floor when the list is
+-- empty. Returns how many claims were sent.
+function bot.drop.pickup(list)
+    list = list or {}
+    local filter = drop_filter(list)
+    local all = #list == 0
+    return sweep(function(item)
+        return all or filter_match(filter, item)
+    end)
+end
+
+-- Registered drops are serviced on every wait tick, so a bot that is
+-- killing, walking or waiting still picks them up. The filters live in this
+-- Lua state, so they end with the run.
+local raw_wait = engine.wait
+engine.wait = function(ms)
+    if #drop_filters > 0 then
+        sweep(drop_match)
+    end
+    return raw_wait(ms)
+end
+
 -- Combat
 
 bot.combat = {}
