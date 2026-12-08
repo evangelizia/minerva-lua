@@ -100,6 +100,17 @@ local ENTRY_CELL = "Enter"
 local ENTRY_PAD = "Spawn"
 local last_join = -JOIN_COOLDOWN
 
+-- ALWAYS PRIVATE ROOM: joins go to <map>-<5 digits> instead of the public
+-- room. One number per run, so leaving and re-entering a map returns to the
+-- same room.
+local private_room = nil
+
+local function private_area(map)
+    if not (MINERVA and MINERVA.privateRoom) then return map end
+    private_room = private_room or tostring(math.random(10000, 99999))
+    return map .. "-" .. private_room
+end
+
 local function join_ready_in()
     if is_host() then
         local lock = engine.call("get", "world.lock.tfer")
@@ -127,18 +138,25 @@ function bot.move(cell, pad, timeout)
 end
 
 local function join_map(map)
+    local area = private_area(map)
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
+    local before = engine.player.area
     -- Enter/Spawn is the client's normal entry; an empty cell joins at the
     -- server's default and can land centered.
     if is_host() then
-        engine.call("call", "world.gotoTown", { map, ENTRY_CELL, ENTRY_PAD })
+        engine.call("call", "world.gotoTown", { area, ENTRY_CELL, ENTRY_PAD })
     else
-        engine.send("cmd", "tfer", engine.player.name, map, ENTRY_CELL, ENTRY_PAD)
+        engine.send("cmd", "tfer", engine.player.name, area, ENTRY_CELL, ENTRY_PAD)
     end
-    engine.waitUntil(function() return sameMap(engine.player.map, map) end, 20000)
-    engine.log("travel " .. map .. ": joined, waiting for the room")
+    engine.waitUntil(function()
+        -- A private join of the map we are already in keeps the map name;
+        -- wait for the room itself to change.
+        return sameMap(engine.player.map, map)
+            and (area == map or not sameMap(engine.player.area, before))
+    end, 20000)
+    engine.log("travel " .. area .. ": joined, waiting for the room")
 end
 
 -- The map name arrives with moveToArea, before the client has finished
@@ -160,7 +178,9 @@ local function resolved_pad(cell, requested)
 end
 
 function bot.travel(map, cell, pad)
-    if not sameMap(engine.player.map, map) then
+    local area = private_area(map)
+    if not sameMap(engine.player.map, map)
+        or (area ~= map and not sameMap(engine.player.area, area)) then
         -- Join the map alone: a cell without its pad drops the avatar at
         -- stage center, which is often clipped. The pad for the cell can only
         -- resolve once the map's SWF is here.
@@ -183,9 +203,9 @@ function bot.travel(map, cell, pad)
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
     if is_host() then
-        engine.call("call", "world.gotoTown", { map, cell, pad })
+        engine.call("call", "world.gotoTown", { area, cell, pad })
     else
-        engine.send("cmd", "tfer", engine.player.name, map, cell, pad)
+        engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
 end
