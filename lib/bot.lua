@@ -580,6 +580,11 @@ end
 
 bot.attack = bot.combat.attack
 
+-- A blocker fight is capped: one that cannot be won should not hold the
+-- target for the whole boss timeout. The retry backs off instead.
+local BLOCK_FIGHT_TIMEOUT = 15000
+local BLOCK_BACKOFF_MAX = 60000
+
 -- The monster a blocker wants dead, or true for a hold-only predicate.
 local function blocker_target(blocker)
     if type(blocker) ~= "table" then
@@ -599,7 +604,8 @@ local function run_blocker(blocker, hit)
     local resolve = type(blocker) == "table" and blocker.resolve or nil
     if type(hit) == "table" then
         if resolve then return resolve(hit) end
-        return bot.combat.kill(hit, type(blocker) == "table" and blocker.opts or nil)
+        local opts = type(blocker) == "table" and blocker.opts or nil
+        return bot.combat.kill(hit, merge({ timeout = BLOCK_FIGHT_TIMEOUT }, opts))
     end
     if resolve then return resolve() end
 end
@@ -816,6 +822,7 @@ local FIGHT_DEFAULTS = {
     tick = 100,
     gcd = 1500,
     debounce = 500,
+    blocker_backoff = 5000,
 }
 
 -- Waits out the global cooldown. The first gar (target set or cooldown
@@ -856,6 +863,7 @@ function bot.combat.fight(target, rotation, opts)
     local reactions = opts.reactions or {}
     local blockers = opts.blockers or {}
     local blocked_until = {}
+    local blocked_failed = {}
     local cursor = #engine.combat.recent()
     local started = engine.now()
     local seen = false
@@ -893,8 +901,25 @@ function bot.combat.fight(target, rotation, opts)
             if spent >= (blocked_until[index] or 0) then
                 local hit = blocker_target(blocker)
                 if hit then
-                    run_blocker(blocker, hit)
-                    blocked_until[index] = spent + opts.debounce
+                    local result = run_blocker(blocker, hit)
+                    -- Time from after the blocker fight, not before it: the
+                    -- fight may have taken seconds.
+                    local after = engine.now() - started
+                    if result == "timeout" or result == "target_lost" or result == "player_dead" then
+                        local failures = (blocked_failed[index] or 0) + 1
+                        blocked_failed[index] = failures
+                        local delay = math.floor(math.min(
+                            opts.blocker_backoff * 2 ^ (failures - 1),
+                            math.max(opts.blocker_backoff, BLOCK_BACKOFF_MAX)
+                        ))
+                        blocked_until[index] = after + delay
+                        engine.log(
+                            "blocker unresolved (" .. result .. "), target first for " .. delay .. " ms"
+                        )
+                    else
+                        blocked_failed[index] = nil
+                        blocked_until[index] = after + opts.debounce
+                    end
                     blocked = true
                     break
                 end
