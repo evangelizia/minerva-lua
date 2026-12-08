@@ -699,6 +699,19 @@ function bot.combat.rotation(class)
     return rotation or basic_rotation
 end
 
+-- The loader scans the scripts tree for `--- autoload: <class>` headers and
+-- hands the result in as MINERVA.autoload (one file per class). Register each
+-- one now; a broken file logs and does not stop the others.
+for class, path in pairs((MINERVA or {}).autoload or {}) do
+    local ok, module = pcall(require, path)
+    if not ok then
+        engine.log("autoload " .. path .. " failed: " .. tostring(module))
+    else
+        local rotation = type(module) == "table" and module.rotation or module
+        bot.combat.register(class, rotation)
+    end
+end
+
 -- Casting is paused while a reaction resolves; one script runs at a time,
 -- so a single hold is enough.
 local hold_until = 0
