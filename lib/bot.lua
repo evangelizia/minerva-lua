@@ -871,11 +871,20 @@ function bot.combat.fight(target, rotation, opts)
     local started = engine.now()
     local seen = false
     hold_until = 0
+    -- The target may die and respawn before the loop samples it again; the
+    -- respawn counter says the instance fought is gone.
+    local spawns
     while true do
         local monster = find_monster(match)
         if not monster then
             bot.target = nil
             return seen and "killed" or "target_lost"
+        end
+        if spawns == nil then
+            spawns = monster.respawns
+        elseif monster.respawns ~= spawns then
+            bot.target = nil
+            return "killed"
         end
         seen = true
         bot.target = monster
