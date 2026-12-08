@@ -8,6 +8,7 @@
       "escherion",
       "staff"
     ],
+    "autoload": [],
     "sha256": "349e7134ab2e2787f504ad977949d7857f9e32bb64521691eea86ad672167571"
   },
   {
@@ -19,6 +20,7 @@
       "combat",
       "test"
     ],
+    "autoload": [],
     "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
@@ -31,6 +33,9 @@
       "paladin",
       "support",
       "rotation"
+    ],
+    "autoload": [
+      "ArchPaladin"
     ],
     "sha256": "99030c49d4a4ec96ed8426dac3beb00c93d85e6580090e308f30654e18b9b967"
   }
