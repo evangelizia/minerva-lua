@@ -12,24 +12,24 @@
 --   5 Sacred Magic: Eden  nuke that does double damage under Righteous Seal
 --                         and consumes it
 --
--- Aura names are the ones the game shows. If a name ever changes, edit the
--- string here, not the helper.
+-- Pure data: load it with bot.combat.load("skills.archpaladin"), which
+-- registers it for the class. Aura names are the ones the game shows; if a
+-- name ever changes, edit the string here, not the helper.
 
-local rotation = {
-    -- Eden only pays off while the seal is up; it consumes the seal.
-    { skill = "Sacred Magic: Eden", when = { target_aura = "Righteous Seal" } },
-    -- Keep the seal on between Eden casts.
-    { skill = "Righteous Seal", when = { target_aura_missing = "Righteous Seal" } },
-    -- Heal when hurt, but leave mana for the seal.
-    {
-        skill = "Hymn of Light",
-        when = { hp_below = 0.7, mp_above = 0.5, skill_affordable = "Hymn of Light" },
+return {
+    class = "ArchPaladin",
+    rotation = {
+        -- Eden only pays off while the seal is up; it consumes the seal.
+        { skill = "Sacred Magic: Eden", when = { target_aura = "Righteous Seal" } },
+        -- Keep the seal on between Eden casts.
+        { skill = "Righteous Seal", when = { target_aura_missing = "Righteous Seal" } },
+        -- Heal when hurt, but leave mana for the seal.
+        {
+            skill = "Hymn of Light",
+            when = { hp_below = 0.7, mp_above = 0.5, skill_affordable = "Hymn of Light" },
+        },
+        -- Commandment is the filler: it stacks the debuff and the DoT.
+        { skill = "Commandment", when = { skill_affordable = "Commandment" } },
+        { skill = "aa" },
     },
-    -- Commandment is the filler: it stacks the debuff and the DoT.
-    { skill = "Commandment", when = { skill_affordable = "Commandment" } },
-    { skill = "aa" },
 }
-
-bot.combat.register("ArchPaladin", rotation)
-
-return rotation

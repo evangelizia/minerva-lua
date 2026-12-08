@@ -580,13 +580,6 @@ end
 
 bot.attack = bot.combat.attack
 
-local KILL_DEFAULTS = {
-    timeout = 120000,
-    tick = 100,
-    gcd = 1500,
-    debounce = 500,
-}
-
 -- The monster a blocker wants dead, or true for a hold-only predicate.
 local function blocker_target(blocker)
     if type(blocker) ~= "table" then
@@ -611,50 +604,14 @@ local function run_blocker(blocker, hit)
     if resolve then return resolve() end
 end
 
--- Attacks a monster until it is gone. Blockers are checked first each tick:
--- a string or { monster = q, cell = c } kills that monster before the target,
--- { when = fn, resolve = fn } holds or resolves while fn is truthy.
+-- Attacks a monster until it is gone, through the rotation runner:
+-- blockers first each tick, then the class rotation (auto attack when none
+-- is registered). Same options and results as bot.combat.fight.
 function bot.combat.kill(target, opts)
     if type(target) == "table" and target.target ~= nil then
         target, opts = target.target, target
     end
-    opts = merge(KILL_DEFAULTS, opts)
-    local match = matcher(target)
-    local spent = 0
-    local next_attack = 0
-    local blocked_until = {}
-    local seen = false
-    while true do
-        local monster = find_monster(match)
-        if not monster then
-            return seen and "killed" or "target_lost"
-        end
-        seen = true
-        local hp = engine.player.hp
-        if hp ~= nil and hp <= 0 then
-            return "player_dead"
-        end
-        if spent >= opts.timeout then
-            return "timeout"
-        end
-        local blocked = false
-        for index, blocker in ipairs(opts.blockers or {}) do
-            if spent >= (blocked_until[index] or 0) then
-                local hit = blocker_target(blocker)
-                if hit then
-                    run_blocker(blocker, hit)
-                    blocked_until[index] = spent + opts.debounce
-                    blocked = true
-                    break
-                end
-            end
-        end
-        if not blocked and spent >= next_attack then
-            bot.combat.attack(monster)
-            next_attack = spent + opts.gcd
-        end
-        spent = spent + engine.wait(opts.tick)
-    end
+    return bot.combat.fight(target, opts and opts.rotation, opts)
 end
 
 bot.kill = bot.combat.kill
@@ -705,9 +662,24 @@ end
 
 local rotations = {}
 
+local function class_key(class)
+    return tostring(class):lower():gsub("[^%w]", "")
+end
+
 -- Registers a rotation for a class; fight uses it when none is passed.
 function bot.combat.register(class, rotation)
-    rotations[tostring(class):lower()] = rotation
+    rotations[class_key(class)] = rotation
+end
+
+-- Loads a rotation module and registers it under the class it declares:
+-- return { class = "ArchPaladin", rotation = {...} }
+function bot.combat.load(path)
+    local module = require(path)
+    if type(module) == "table" and module.class and module.rotation then
+        bot.combat.register(module.class, module.rotation)
+        return module.rotation
+    end
+    return module
 end
 
 -- Basic attack, used when the current class has no registered rotation.
@@ -715,9 +687,15 @@ local function basic_rotation()
     return "aa"
 end
 
+local warned = {}
+
 function bot.combat.rotation(class)
     class = class or engine.player.class
-    local rotation = class and rotations[class:lower()] or nil
+    local rotation = class and rotations[class_key(class)] or nil
+    if not rotation and class and not warned[class] then
+        warned[class] = true
+        engine.log("no rotation registered for class " .. class .. ", using auto attack")
+    end
     return rotation or basic_rotation
 end
 
@@ -787,6 +765,7 @@ local FIGHT_DEFAULTS = {
     timeout = 120000,
     tick = 100,
     gcd = 1500,
+    debounce = 500,
 }
 
 -- Waits out the global cooldown. The first gar (target set or cooldown
@@ -816,12 +795,17 @@ function bot.combat.fight(target, rotation, opts)
     end
     opts = merge(FIGHT_DEFAULTS, opts)
     local spec = rotation or bot.combat.rotation()
+    if type(spec) == "string" then
+        spec = bot.combat.load(spec)
+    end
     assert(spec, "no rotation given or registered for this class")
     local compiled = bot.combat.compile(spec)
     -- Without an explicit rotation, a class change mid-fight switches it.
     local dynamic = rotation == nil
     local match = matcher(target)
     local reactions = opts.reactions or {}
+    local blockers = opts.blockers or {}
+    local blocked_until = {}
     local cursor = #engine.combat.recent()
     local started = engine.now()
     local seen = false
@@ -838,7 +822,8 @@ function bot.combat.fight(target, rotation, opts)
         if hp ~= nil and hp <= 0 then
             return "player_dead"
         end
-        if engine.now() - started >= opts.timeout then
+        local spent = engine.now() - started
+        if spent >= opts.timeout then
             return "timeout"
         end
         local events = engine.combat.recent()
@@ -852,6 +837,19 @@ function bot.combat.fight(target, rotation, opts)
             end
         end
         cursor = #events
+        -- Blockers outrank the rotation: the target waits while one resolves.
+        local blocked = false
+        for index, blocker in ipairs(blockers) do
+            if spent >= (blocked_until[index] or 0) then
+                local hit = blocker_target(blocker)
+                if hit then
+                    run_blocker(blocker, hit)
+                    blocked_until[index] = spent + opts.debounce
+                    blocked = true
+                    break
+                end
+            end
+        end
         if dynamic then
             local current = bot.combat.rotation()
             if current ~= spec then
@@ -859,7 +857,9 @@ function bot.combat.fight(target, rotation, opts)
                 compiled = bot.combat.compile(spec)
             end
         end
-        if engine.now() < hold_until then
+        if blocked then
+            engine.wait(opts.tick)
+        elseif engine.now() < hold_until then
             engine.wait(math.min(hold_until - engine.now(), opts.tick))
         else
             local ref = compiled()
