@@ -111,10 +111,7 @@ local function private_area(map)
     return map .. "-" .. private_room
 end
 
--- INFINITE RANGE: lifts the host's distance check once at run start.
-if is_host() and MINERVA and MINERVA.infiniteRange then
-    engine.call("range", "", { on = true })
-end
+-- INFINITE RANGE is applied by the app, not by scripts: host only.
 
 local function join_ready_in()
     if is_host() then
