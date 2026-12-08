@@ -823,9 +823,6 @@ local FIGHT_DEFAULTS = {
     gcd = 1500,
     debounce = 500,
     blocker_backoff = 5000,
-    -- How long the target is fought after a blocker attempt before the
-    -- blocker is re-checked; at least one cast and its cooldown.
-    commit = 2000,
 }
 
 -- Waits out the global cooldown. The first gar (target set or cooldown
@@ -867,9 +864,6 @@ function bot.combat.fight(target, rotation, opts)
     local blockers = opts.blockers or {}
     local blocked_until = {}
     local blocked_failed = {}
-    -- The blocker that last ran and the target hp at that moment; while the
-    -- target keeps losing hp, that blocker's next check is pushed back.
-    local commit_index, commit_hp = nil, nil
     local cursor = #engine.combat.recent()
     local started = engine.now()
     local seen = false
@@ -882,13 +876,6 @@ function bot.combat.fight(target, rotation, opts)
         end
         seen = true
         bot.target = monster
-        -- Damage landing on the target extends the commit window: a shielded
-        -- boss stops taking damage, which is when the blocker matters again.
-        if commit_index and commit_hp and monster.hp < commit_hp then
-            commit_hp = monster.hp
-            blocked_until[commit_index] =
-                (engine.now() - started) + math.max(opts.debounce, opts.commit)
-        end
         local hp = engine.player.hp
         if hp ~= nil and hp <= 0 then
             return "player_dead"
@@ -908,8 +895,7 @@ function bot.combat.fight(target, rotation, opts)
             end
         end
         cursor = #events
-        -- Blockers outrank the rotation, but never monopolize it: after a
-        -- blocker runs, the target gets a commit window before the next one.
+        -- Blockers outrank the rotation: the target waits while one resolves.
         local blocked = false
         for index, blocker in ipairs(blockers) do
             if spent >= (blocked_until[index] or 0) then
@@ -931,12 +917,11 @@ function bot.combat.fight(target, rotation, opts)
                             "blocker unresolved (" .. result .. "), target first for " .. delay .. " ms"
                         )
                     else
-                        -- Resolved, or nothing to hit: the target gets a turn.
+                        -- Resolved, or nothing to hit: back to the target,
+                        -- and the blocker is picked up again if it respawns.
                         blocked_failed[index] = nil
-                        blocked_until[index] =
-                            after + math.max(opts.debounce, opts.commit)
+                        blocked_until[index] = after + opts.debounce
                     end
-                    commit_index, commit_hp = index, monster.hp
                     blocked = true
                     break
                 end
