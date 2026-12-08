@@ -805,12 +805,15 @@ local function condition(when)
 end
 
 -- A rotation is a function returning the next skill ref, or a list of
--- { skill = ref, when = {...} } rules tried in order.
+-- { skill = ref, when = {...} } rules tried in order. The returned function
+-- takes an optional set of refs to skip, so a caller can fall through to a
+-- lower rule when the preferred skill cannot be used right now.
 function bot.combat.compile(rotation)
     if type(rotation) ~= "table" then return rotation end
-    return function()
+    return function(skip)
         for _, rule in ipairs(rotation) do
-            if rule.when == nil or condition(rule.when) then
+            if (rule.when == nil or condition(rule.when))
+                and not (skip and skip[rule.skill]) then
                 return rule.skill
             end
         end
@@ -943,16 +946,26 @@ function bot.combat.fight(target, rotation, opts)
             if ref == nil then
                 engine.wait(opts.tick)
             else
+                -- The top rule may name a skill on cooldown or out of mana;
+                -- try the rest of the rotation before waiting on it.
                 local skill = ref ~= "aa" and bot.skill(ref) or nil
                 local row = skill and skill:info()
-                assert(not skill or row, "no such skill: " .. tostring(ref))
-                -- Names and slots resolve to the action ref the client sends.
-                local action = row and row.reference or ref
-                if skill and not skill:ready() then
-                    engine.wait(math.min(skill:remaining(), opts.tick))
-                elseif skill and not skill:affordable() then
+                local skip
+                for _ = 1, 8 do
+                    assert(not skill or row, "no such skill: " .. tostring(ref))
+                    if not skill or (row.ready and skill:affordable()) then break end
+                    skip = skip or {}
+                    skip[ref] = true
+                    ref = compiled(skip)
+                    if ref == nil then break end
+                    skill = ref ~= "aa" and bot.skill(ref) or nil
+                    row = skill and skill:info()
+                end
+                if ref == nil then
                     engine.wait(opts.tick)
                 else
+                    -- Names and slots resolve to the action ref the client sends.
+                    local action = row and row.reference or ref
                     bot.combat.cast(action, "m:" .. monster.id)
                     local haste = (engine.player.haste or 0)
                     local gcd = math.max(200, math.floor(opts.gcd * (1 - haste)))
