@@ -732,6 +732,30 @@ local function condition(when)
             if not (bot.target and bot.target.auras[value]) then return false end
         elseif key == "target_aura_missing" then
             if bot.target and bot.target.auras[value] then return false end
+        elseif key == "self_aura_stacks" then
+            for name, least in pairs(value) do
+                local aura = player.auras[name]
+                if not aura or (aura.stacks or 0) < least then return false end
+            end
+        elseif key == "target_aura_stacks" then
+            for name, least in pairs(value) do
+                local aura = bot.target and bot.target.auras[name]
+                if not aura or (aura.stacks or 0) < least then return false end
+            end
+        elseif key == "self_aura_remaining" then
+            for name, within in pairs(value) do
+                local aura = player.auras[name]
+                if not aura or not aura.end_ms or aura.end_ms - engine.now() > within then
+                    return false
+                end
+            end
+        elseif key == "target_aura_remaining" then
+            for name, within in pairs(value) do
+                local aura = bot.target and bot.target.auras[name]
+                if not aura or not aura.end_ms or aura.end_ms - engine.now() > within then
+                    return false
+                end
+            end
         elseif key == "target_hp_below" then
             if not (bot.target and bot.target.hp_max
                 and bot.target.hp < bot.target.hp_max * value) then
