@@ -295,6 +295,55 @@ end
 -- Selling is an inventory action, not a shop one: no ShopID, no map guard.
 bot.inventory = {}
 
+-- Resolves an id, an item row, or a name (exact first, then substring).
+local function item_id(item)
+    if type(item) == "number" then return item end
+    if type(item) == "table" and item.item_id then return item.item_id end
+    if type(item) ~= "string" then return nil end
+    for id, entry in pairs(engine.inventory.items) do
+        if same_name(entry.name, item) then return id end
+    end
+    return engine.inventory.find(item)[1]
+end
+
+-- The client guards equips by cooldown and by what is already equipped, so
+-- host mode asks it to send; headless injects and the reply updates state.
+function bot.inventory.equip(item)
+    local id = item_id(item)
+    assert(id, "no such item: " .. tostring(item))
+    if is_host() then
+        local ok = engine.call("call", "world.sendEquipItemRequest", { { ItemID = id } })
+        if ok == false then
+            return false, "equip refused (already equipped or cooldown)"
+        end
+    else
+        engine.send("equipItem", id)
+    end
+    return true
+end
+
+-- slot is an equip slot ("Weapon", "co", ...), or an equipped item's name or id.
+function bot.inventory.unequip(slot)
+    local equipped = engine.inventory.equipped
+    local entry = type(slot) == "string" and equipped[slot] or nil
+    if not entry then
+        local id = item_id(slot)
+        for _, row in pairs(equipped) do
+            if row.item_id == id then
+                entry = row
+                break
+            end
+        end
+    end
+    if not entry then return false, "not equipped: " .. tostring(slot) end
+    if is_host() then
+        engine.call("call", "world.sendUnequipItemRequest", { { ItemID = entry.item_id } })
+    else
+        engine.send("unequipItem", entry.item_id)
+    end
+    return true
+end
+
 function bot.inventory.sell(name, qty)
     qty = qty or 1
     local item_id, item
