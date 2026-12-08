@@ -7,6 +7,30 @@ local function is_host()
     return engine.player.mode == "host"
 end
 
+-- Short names for the verbs scripts and helpers use most.
+bot.player = engine.player
+
+function bot.wait(ms)
+    return engine.wait(ms)
+end
+
+function bot.log(...)
+    engine.log(...)
+end
+
+-- The host player's aura by name: { stacks, value, dur_ms, ... }.
+function bot.aura(name)
+    return engine.player.auras[name]
+end
+
+function bot.monsterByName(name)
+    return bot.monster(name)
+end
+
+function bot.moveTo(cell, pad)
+    return bot.move(cell, pad)
+end
+
 -- Quests
 
 function bot.getQuests(ids)
@@ -508,12 +532,18 @@ local function in_cell(monster, cell)
     return monster.cell == cell
 end
 
+-- A monster row's aura by name, like engine.player.auras.
+local function monster_aura(self, name)
+    return self.auras[name]
+end
+
 local function find_monster(match, cell)
     local found
     for id, monster in pairs(engine.monsters()) do
         if monster.hp > 0 and in_cell(monster, cell) and match(id, monster) then
             if not found or id < found.id then
                 monster.id = id
+                monster.aura = monster_aura
                 found = monster
             end
         end
@@ -628,3 +658,208 @@ function bot.combat.kill(target, opts)
 end
 
 bot.kill = bot.combat.kill
+
+-- Skills
+
+local Skill = {}
+Skill.__index = Skill
+
+local function skill_row(ref)
+    local want = tostring(ref)
+    for _, row in ipairs(engine.skills()) do
+        if tostring(row.id) == want or row.reference == want then
+            return row
+        end
+    end
+end
+
+-- A live view of one skill, by slot number or action ref ("a3").
+function bot.skill(ref)
+    return setmetatable({ ref = ref }, Skill)
+end
+
+function Skill:info()
+    return skill_row(self.ref)
+end
+
+-- Cooldown ready, as the client sees it.
+function Skill:ready()
+    local row = self:info()
+    return row ~= nil and row.ready
+end
+
+function Skill:remaining()
+    local row = self:info()
+    return row and row.remaining or 0
+end
+
+-- Enough MP for the skill.
+function Skill:affordable()
+    local row = self:info()
+    if not row or row.mp == 0 then return true end
+    return (engine.player.mp or 0) >= row.mp
+end
+
+-- Rotations
+
+local rotations = {}
+
+-- Registers a rotation for a class; fight uses it when none is passed.
+function bot.combat.register(class, rotation)
+    rotations[tostring(class):lower()] = rotation
+end
+
+function bot.combat.rotation(class)
+    class = class or engine.player.class
+    if not class then return nil end
+    return rotations[class:lower()]
+end
+
+-- Casting is paused while a reaction resolves; one script runs at a time,
+-- so a single hold is enough.
+local hold_until = 0
+
+function bot.combat.hold(ms)
+    hold_until = math.max(hold_until, engine.now() + (ms or 0))
+end
+
+local function condition(when)
+    if type(when) == "function" then return when() end
+    if type(when) ~= "table" then return true end
+    local player = engine.player
+    for key, value in pairs(when) do
+        if key == "hp_below" then
+            if not (player.hp_max and player.hp and player.hp < player.hp_max * value) then
+                return false
+            end
+        elseif key == "mp_below" then
+            if not (player.mp_max and player.mp and player.mp < player.mp_max * value) then
+                return false
+            end
+        elseif key == "self_aura" then
+            if not player.auras[value] then return false end
+        elseif key == "self_aura_missing" then
+            if player.auras[value] then return false end
+        elseif key == "target_aura" then
+            if not (bot.target and bot.target.auras[value]) then return false end
+        elseif key == "target_aura_missing" then
+            if bot.target and bot.target.auras[value] then return false end
+        elseif key == "target_hp_below" then
+            if not (bot.target and bot.target.hp_max
+                and bot.target.hp < bot.target.hp_max * value) then
+                return false
+            end
+        elseif key == "skill_ready" then
+            if not bot.skill(value):ready() then return false end
+        else
+            error("unknown rotation condition: " .. tostring(key), 3)
+        end
+    end
+    return true
+end
+
+-- A rotation is a function returning the next skill ref, or a list of
+-- { skill = ref, when = {...} } rules tried in order.
+function bot.combat.compile(rotation)
+    if type(rotation) ~= "table" then return rotation end
+    return function()
+        for _, rule in ipairs(rotation) do
+            if rule.when == nil or condition(rule.when) then
+                return rule.skill
+            end
+        end
+    end
+end
+
+local FIGHT_DEFAULTS = {
+    timeout = 120000,
+    tick = 100,
+    gcd = 1500,
+}
+
+-- Waits out the global cooldown. The first gar (target set or cooldown
+-- started) confirms the cast, then the rest of the cooldown is filled.
+local function wait_gcd(ref, target_id, gcd, tick)
+    local started = engine.now()
+    local confirm = started + math.min(gcd, 1000)
+    while engine.now() < confirm do
+        if engine.player.target == target_id then break end
+        if ref ~= "aa" then
+            local skill = bot.skill(ref)
+            if skill:info() and skill:remaining() > 0 then break end
+        end
+        engine.wait(tick)
+    end
+    local left = gcd - (engine.now() - started)
+    if left > 0 then engine.wait(left) end
+end
+
+-- Fights a target with a rotation until it is gone. rotation is a function
+-- or a rule table; it defaults to the one registered for the current class.
+-- opts: timeout, tick, gcd, reactions = { { text = "...", action = fn } }.
+-- Returns "killed", "target_lost", "player_dead" or "timeout".
+function bot.combat.fight(target, rotation, opts)
+    if type(target) == "table" and target.target ~= nil then
+        target, opts = target.target, target
+    end
+    opts = merge(FIGHT_DEFAULTS, opts)
+    rotation = rotation or bot.combat.rotation()
+    assert(rotation, "no rotation given or registered for this class")
+    rotation = bot.combat.compile(rotation)
+    local match = matcher(target)
+    local reactions = opts.reactions or {}
+    local cursor = #engine.combat.recent()
+    local started = engine.now()
+    local seen = false
+    hold_until = 0
+    while true do
+        local monster = find_monster(match)
+        if not monster then
+            bot.target = nil
+            return seen and "killed" or "target_lost"
+        end
+        seen = true
+        bot.target = monster
+        local hp = engine.player.hp
+        if hp ~= nil and hp <= 0 then
+            return "player_dead"
+        end
+        if engine.now() - started >= opts.timeout then
+            return "timeout"
+        end
+        local events = engine.combat.recent()
+        for index = cursor + 1, #events do
+            local event = events[index]
+            for _, reaction in ipairs(reactions) do
+                if reaction.text and event.msg
+                    and event.msg:find(reaction.text, 1, true) then
+                    if reaction.action then reaction.action(event) end
+                end
+            end
+        end
+        cursor = #events
+        if engine.now() < hold_until then
+            engine.wait(math.min(hold_until - engine.now(), opts.tick))
+        else
+            local ref = rotation()
+            if ref == nil then
+                engine.wait(opts.tick)
+            else
+                local skill = ref ~= "aa" and bot.skill(ref) or nil
+                if skill then
+                    assert(skill:info(), "no such skill: " .. tostring(ref))
+                end
+                if skill and not skill:ready() then
+                    engine.wait(math.min(skill:remaining(), opts.tick))
+                elseif skill and not skill:affordable() then
+                    engine.wait(opts.tick)
+                else
+                    bot.combat.cast(ref, "m:" .. monster.id)
+                    local haste = (engine.player.haste or 0)
+                    local gcd = math.max(200, math.floor(opts.gcd * (1 - haste)))
+                    wait_gcd(ref, monster.id, gcd, opts.tick)
+                end
+            end
+        end
+    end
+end
