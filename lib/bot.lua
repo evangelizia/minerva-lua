@@ -587,6 +587,41 @@ function bot.combat.cast(ref, target)
     end
 end
 
+-- The potion slot. item is an id, an inventory row, or a name; nil uses
+-- whatever is slotted. Answers "sent", "wait" while the client locks the slot
+-- after slotting, "cooldown", or "empty" when nothing is slotted.
+function bot.combat.potion(item)
+    local id
+    if item ~= nil then
+        local usable = engine.inventory.usable
+        if type(item) == "number" then
+            id = item
+        elseif type(item) == "table" and item.item_id then
+            id = item.item_id
+        else
+            for candidate, entry in pairs(usable) do
+                if same_name(entry.name, item) then
+                    id = candidate
+                    break
+                end
+            end
+            if not id then
+                for _, candidate in ipairs(engine.inventory.find(tostring(item))) do
+                    if usable[candidate] then
+                        id = candidate
+                        break
+                    end
+                end
+            end
+        end
+        assert(id and usable[id], "no usable item: " .. tostring(item))
+    end
+    if is_host() then
+        return engine.call("potion", "", { item = id })
+    end
+    return engine.potion(id)
+end
+
 function bot.combat.attack(monster)
     if type(monster) ~= "table" or not monster.id then
         monster = bot.monster(monster)
