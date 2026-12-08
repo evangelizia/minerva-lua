@@ -34,9 +34,11 @@ def fields(path):
                 break
     keywords = found.get("keywords") or found.get("keyword") or ""
     autoload = found.get("autoload") or ""
+    classes = found.get("class") or found.get("classes") or ""
     return {
         "name": found.get("name") or path.stem.replace("-", " ").replace("_", " "),
         "keywords": [word.strip() for word in keywords.split(",") if word.strip()],
+        "class": [word.strip() for word in classes.split(",") if word.strip()],
         "autoload": [word.strip() for word in autoload.split(",") if word.strip()],
     }
 
@@ -53,6 +55,7 @@ def main():
                     "kind": kind,
                     "name": meta["name"],
                     "keywords": meta["keywords"],
+                    "class": meta["class"],
                     "autoload": meta["autoload"],
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 }

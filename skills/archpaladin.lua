@@ -1,5 +1,6 @@
 --- name: ArchPaladin
 --- keywords: class, archpaladin, paladin, support, rotation
+--- class: ArchPaladin
 --- autoload: ArchPaladin
 
 -- ArchPaladin kit (skill bar 1-5):
