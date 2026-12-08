@@ -3,31 +3,28 @@
     "path": "bots/bosses/escherion.lua",
     "kind": "bots",
     "name": "Escherion",
-    "desc": "Kills Escherion, breaking the Staff of Inversion first.",
     "keywords": [
       "boss",
       "escherion",
       "staff"
     ],
-    "sha256": "b5908adff7986817c4693a0ae246e591671fcefb29a5e090bd6aaaae2b8094fb"
+    "sha256": "349e7134ab2e2787f504ad977949d7857f9e32bb64521691eea86ad672167571"
   },
   {
     "path": "bots/smoke.lua",
     "kind": "bots",
     "name": "Smoke test",
-    "desc": "Prints what the engine sees, then kills one monster in the current cell.",
     "keywords": [
       "smoke",
       "combat",
       "test"
     ],
-    "sha256": "23568c2f5156703b47d908b21995c48c8ec680884a770b0a585dadc147de6898"
+    "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
     "path": "skills/archpaladin.lua",
     "kind": "skills",
     "name": "ArchPaladin",
-    "desc": "Keeps Commandment stacked, refreshes Righteous Seal, heals when hurt, and spends Sacred Magic: Eden under the seal.",
     "keywords": [
       "class",
       "archpaladin",
@@ -35,6 +32,6 @@
       "support",
       "rotation"
     ],
-    "sha256": "7113b2a07c4ee4b091c206354cd752e0f5ebde93a7276cab517fe9a3da4cc579"
+    "sha256": "99030c49d4a4ec96ed8426dac3beb00c93d85e6580090e308f30654e18b9b967"
   }
 ]

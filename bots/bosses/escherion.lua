@@ -1,5 +1,4 @@
 --- name: Escherion
---- desc: Kills Escherion, breaking the Staff of Inversion first.
 --- keywords: boss, escherion, staff
 
 -- Escherion: he is invulnerable while the Staff of Inversion stands, so the

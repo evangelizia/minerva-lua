@@ -1,5 +1,4 @@
 --- name: Smoke test
---- desc: Prints what the engine sees, then kills one monster in the current cell.
 --- keywords: smoke, combat, test
 
 -- Smoke test for the combat slice: run it in the game and read the console.

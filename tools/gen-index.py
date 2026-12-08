@@ -6,7 +6,6 @@ by hand. Keys are case-insensitive, `keyword` is an alias for `keywords`,
 comma-separated keywords are split, and unknown keys are ignored:
 
     --- name: Escherion
-    --- desc: Kills Escherion, breaking the Staff of Inversion first.
     --- keywords: boss, escherion, staff
 
 Run from anywhere: python3 tools/gen-index.py
@@ -36,7 +35,6 @@ def fields(path):
     keywords = found.get("keywords") or found.get("keyword") or ""
     return {
         "name": found.get("name") or path.stem.replace("-", " ").replace("_", " "),
-        "desc": found.get("desc") or found.get("description") or None,
         "keywords": [word.strip() for word in keywords.split(",") if word.strip()],
     }
 
@@ -52,7 +50,6 @@ def main():
                     "path": relative,
                     "kind": kind,
                     "name": meta["name"],
-                    "desc": meta["desc"],
                     "keywords": meta["keywords"],
                     "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 }

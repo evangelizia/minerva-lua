@@ -1,5 +1,4 @@
 --- name: ArchPaladin
---- desc: Keeps Commandment stacked, refreshes Righteous Seal, heals when hurt, and spends Sacred Magic: Eden under the seal.
 --- keywords: class, archpaladin, paladin, support, rotation
 --- autoload: ArchPaladin
 
