@@ -1106,16 +1106,40 @@ function bot.combat.fight(target, rotation, opts)
     end
 end
 
--- Party combat: one cast step against the monster the host is attacking.
--- Follow role only, and only from bot.partyLoop(), so quest and solo scripts
--- keep owning their own fights. The rotation is resolved on every step, so a
--- class that arrives or changes mid-run is picked up without a reload, and the
--- gate is the client's own: an auto action waits on its cooldown, anything else
--- also waits out the global cooldown.
-function bot.partyAttack()
-    if engine.role() ~= "follow" or is_host() then return false end
+-- The monster the party should be fighting. The host's own target comes
+-- first; only when the host is on nothing does a follower defend itself, and
+-- only against a monster the server says is targeting one of our accounts, so
+-- the party never pulls something the host has not engaged. A server target
+-- list holds names or entity ids, so both are matched.
+local function party_target()
     local host = host_row()
     local monster = host and host.online and host.target and bot.monster(host.target) or nil
+    if monster then return monster end
+    local names, ids = {}, {}
+    for _, account in ipairs(engine.party()) do
+        if account.name then names[account.name:lower()] = true end
+        if account.ent_id then ids[account.ent_id] = true end
+    end
+    return find_monster(function(_, row)
+        for _, target in ipairs(row.targets or {}) do
+            if names[tostring(target):lower()] then return true end
+            local id = tonumber(target)
+            if id and ids[id] then return true end
+        end
+        return false
+    end)
+end
+
+-- Party combat: one cast step against the monster the party should be
+-- fighting, the host's target or whatever is attacking us. Follow role only,
+-- and only from bot.partyLoop(), so quest and solo scripts keep owning their
+-- own fights. The rotation is resolved on every step, so a class that arrives
+-- or changes mid-run is picked up without a reload, and the gate is the
+-- client's own: an auto action waits on its cooldown, anything else also waits
+-- out the global cooldown.
+function bot.partyAttack()
+    if engine.role() ~= "follow" or is_host() then return false end
+    local monster = party_target()
     bot.target = monster
     if not monster then return false end
     if engine.now() < hold_until then return false end
