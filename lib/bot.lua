@@ -186,28 +186,23 @@ local function resolved_pad(cell, requested)
     return ok and resolved or nil
 end
 
-function bot.travel(map, cell, pad)
-    local area = private_area(map)
-    if not sameMap(engine.player.map, map)
-        or (area ~= map and not sameMap(engine.player.area, area)) then
-        -- Join the map alone: a cell without its pad drops the avatar at
-        -- stage center, which is often clipped. The pad for the cell can only
-        -- resolve once the map's SWF is here.
-        join_map(map)
-        wait_map_entered()
-    end
+-- Enters a cell of the area we are in, or of one a transfer can reach.
+-- Walking is cheap when the cell allows it; locked boss cells only open to a
+-- transfer, which is also how a join gets there.
+local function enter_cell(area, cell, pad)
     if not cell or engine.player.cell == cell then
         return
     end
-    engine.waitUntil(function() return resolved_pad(cell, pad) ~= nil end, 15000)
-    pad = pad or resolved_pad(cell)
-    engine.log("travel " .. map .. ": entering " .. cell .. " on pad " .. tostring(pad))
-    -- Walking is cheap when the cell allows it; locked boss cells only open
-    -- to a transfer, which is also how the join got here.
+    if not pad then
+        -- The pad for a cell only resolves once the map's SWF is here.
+        engine.waitUntil(function() return resolved_pad(cell, nil) ~= nil end, 15000)
+        pad = resolved_pad(cell)
+    end
+    engine.log("entering " .. cell .. " on pad " .. tostring(pad))
     if bot.move(cell, pad, 2000) then
         return
     end
-    engine.log("travel " .. map .. ": walk refused, transferring")
+    engine.log("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
@@ -217,6 +212,18 @@ function bot.travel(map, cell, pad)
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
+end
+
+function bot.travel(map, cell, pad)
+    local area = private_area(map)
+    if not sameMap(engine.player.map, map)
+        or (area ~= map and not sameMap(engine.player.area, area)) then
+        -- Join the map alone: a cell without its pad drops the avatar at
+        -- stage center, which is often clipped.
+        join_map(map)
+        wait_map_entered()
+    end
+    enter_cell(area, cell, pad)
 end
 
 -- Following the host, steered by the account's live role (`engine.role()`,
@@ -252,6 +259,10 @@ function bot.follow()
     if role ~= "follow" and role ~= "quest" then return false end
     if is_host() then return false end
     if not engine.player.online then return false end
+    -- The server refuses a transfer while the account is dead, so the
+    -- revival in the wait wrapper has to come first.
+    local hp = engine.player.hp
+    if hp ~= nil and hp <= 0 then return false end
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     local need_map = engine.player.area ~= host.area
@@ -579,11 +590,133 @@ end
 -- killing, walking or waiting still picks them up. The filters live in this
 -- Lua state, so they end with the run.
 local raw_wait = engine.wait
+
+-- Respawn
+--
+-- Death is a pause, not an end: the client counts ten seconds down and then
+-- asks the server for resPlayerTimed (World.showResCounter -> resPlayer). A
+-- headless account has no client to do it, so the library sends the same
+-- packet. bot.checkpoint() remembers where you stand and brings you back after
+-- the revival, which covers death in bot.kill, in a travel, or anywhere else.
+-- It stays armed, so a second death returns again; bot.checkpoint(nil) forgets
+-- it.
+bot.respawn = {
+    countdown = 10000, -- the client's own wait before it asks
+    tries = 3,         -- asks before giving up
+    retry = 5000,      -- wait for the revival after each ask
+    settle = 1000,     -- let the client's own move to the spawn point land
+}
+
+local checkpoint
+local reviving = false
+
+local function alive()
+    local hp = engine.player.hp
+    -- Vitals are unknown until the first update; only a reported zero is death.
+    return hp == nil or hp > 0
+end
+
+-- Waits up to ms for the account to come back to life.
+local function wait_alive(ms)
+    local spent = 0
+    while spent < ms do
+        if alive() then return true end
+        spent = spent + raw_wait(250)
+    end
+    return alive()
+end
+
+-- resPlayerTimed names the entity the room knows us by, which is the id the
+-- client's own counter sends.
+local function ask_revive()
+    local me
+    for _, account in ipairs(engine.party()) do
+        if same_name(account.name, engine.player.name) then me = account end
+    end
+    if not me or not me.ent_id or not engine.player.area then
+        engine.log("respawn: no entity id yet")
+        return
+    end
+    local ok, err = pcall(engine.send, "resPlayerTimed", me.ent_id)
+    if not ok then note_send_error("respawn", err) end
+end
+
+local function go_back(place)
+    -- The client moves itself to the spawn point right after the revival
+    -- (resTimed); asking to move before that lands would be undone by it.
+    raw_wait(bot.respawn.settle)
+    if not sameMap(engine.player.area, place.area) then
+        join_area(place.area, place.map or place.area)
+        wait_map_entered()
+    end
+    enter_cell(place.area, place.cell, place.pad)
+    engine.log("respawn: back at " .. tostring(place.map) .. " " .. tostring(place.cell))
+end
+
+-- Remembers where you stand, so a death returns you there. Call it with no
+-- argument to arm it and with nil to forget it.
+function bot.checkpoint(...)
+    if select("#", ...) > 0 then
+        checkpoint = nil
+        return
+    end
+    local player = engine.player
+    if not player.area then
+        engine.log("checkpoint: not in a room yet")
+        return
+    end
+    checkpoint = {
+        map = player.map,
+        area = player.area,
+        cell = player.cell,
+        pad = player.pad,
+    }
+    engine.log("checkpoint: " .. tostring(checkpoint.map) .. " " .. tostring(checkpoint.cell))
+    return checkpoint
+end
+
+-- Waits out a death and comes back, returning to the checkpoint when one is
+-- armed. True means the account is alive; false means the server never
+-- revived it, so nothing else should run. Every wait tick calls it, so any
+-- script gets the revival, and the countdown is spent on raw waits that
+-- cannot re-enter it.
+function bot.revive()
+    if alive() then return true end
+    if reviving or not engine.player.online then return false end
+    reviving = true
+    local ok, err = pcall(function()
+        engine.log("respawn: dead")
+        if is_host() then
+            -- The client asks on its own once its counter runs out.
+            wait_alive(bot.respawn.countdown + bot.respawn.retry)
+        else
+            wait_alive(bot.respawn.countdown)
+            for _ = 1, bot.respawn.tries do
+                if alive() then break end
+                ask_revive()
+                wait_alive(bot.respawn.retry)
+            end
+        end
+        if not alive() then
+            engine.log("respawn: still dead, giving up")
+            return
+        end
+        engine.log("respawn: alive")
+        if checkpoint then go_back(checkpoint) end
+    end)
+    reviving = false
+    if not ok then note_send_error("respawn", err) end
+    return alive()
+end
+
 engine.wait = function(ms)
     if #drop_filters > 0 then
         sweep(drop_match)
     end
-    bot.follow()
+    -- A dead account can neither travel nor fight, so the revival comes first.
+    if bot.revive() then
+        bot.follow()
+    end
     return raw_wait(ms)
 end
 
@@ -1044,7 +1177,12 @@ function bot.combat.fight(target, rotation, opts)
         bot.target = monster
         local hp = engine.player.hp
         if hp ~= nil and hp <= 0 then
-            return "player_dead"
+            -- Death is a pause when a checkpoint is armed: wait out the
+            -- revival, walk back, and keep fighting. Without one, the caller
+            -- decides what "player_dead" means.
+            if not checkpoint or not bot.revive() then
+                return "player_dead"
+            end
         end
         local spent = engine.now() - started
         if spent >= opts.timeout then
