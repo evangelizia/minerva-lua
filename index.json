@@ -26,22 +26,16 @@
     "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
-    "path": "skills/archpaladin.lua",
+    "path": "skills/archpaladin.json",
     "kind": "skills",
     "name": "ArchPaladin",
-    "keywords": [
-      "class",
-      "archpaladin",
-      "paladin",
-      "support",
-      "rotation"
-    ],
+    "keywords": [],
     "class": [
       "ArchPaladin"
     ],
     "autoload": [
       "ArchPaladin"
     ],
-    "sha256": "c87ac5710f3d1105f7b53e4053a29ad4d4b71bb9fdf8981991b6c6d4291b82ab"
+    "sha256": "2aa7c270b55496e67c287881024b756f7f531f4a5679e75104161733f6f0f0ca"
   }
 ]

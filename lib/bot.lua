@@ -812,17 +812,10 @@ for class, path in pairs((MINERVA or {}).autoload or {}) do
     end
 end
 
--- The rotation selected in the UI overrides its class for this run.
-local selected = MINERVA and MINERVA.rotation
-if selected and selected ~= "" then
-    local ok, module = pcall(require, selected)
-    if not ok then
-        engine.log("selected rotation " .. selected .. " failed: " .. tostring(module))
-    elseif type(module) == "table" and module.class and module.rotation then
-        bot.combat.register(module.class, module.rotation)
-    else
-        engine.log("selected rotation " .. selected .. " declares no class")
-    end
+-- JSON rotations arrive validated, as rule tables keyed by class. The loader
+-- refuses a class claimed twice, so no class is in both tables.
+for class, rotation in pairs((MINERVA or {}).rotations or {}) do
+    bot.combat.register(class, rotation)
 end
 
 -- Casting is paused while a reaction resolves; one script runs at a time,

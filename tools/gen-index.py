@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Builds index.json from each script's leading `--- key: value` header.
+"""Builds index.json from each script's leading `--- key: value` header, and
+from each JSON rotation's own fields.
 
-The header is the source of truth; index.json is generated and never edited
-by hand. Keys are case-insensitive, `keyword` is an alias for `keywords`,
-comma-separated keywords are split, and unknown keys are ignored:
+The header is the source of truth for Lua scripts; index.json is generated and
+never edited by hand. Keys are case-insensitive, `keyword` is an alias for
+`keywords`, comma-separated keywords are split, and unknown keys are ignored:
 
     --- name: Escherion
     --- keywords: boss, escherion, staff
+
+A JSON rotation carries `name`, `class` and `autoload` instead of a header.
 
 Run from anywhere: python3 tools/gen-index.py
 """
@@ -19,6 +22,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 KINDS = ("bots", "skills")
 HEADER = re.compile(r"^---\s*([A-Za-z]+)\s*:\s*(.*)$")
+
+
+def stem_name(path):
+    return path.stem.replace("-", " ").replace("_", " ")
 
 
 def fields(path):
@@ -36,19 +43,33 @@ def fields(path):
     autoload = found.get("autoload") or ""
     classes = found.get("class") or found.get("classes") or ""
     return {
-        "name": found.get("name") or path.stem.replace("-", " ").replace("_", " "),
+        "name": found.get("name") or stem_name(path),
         "keywords": [word.strip() for word in keywords.split(",") if word.strip()],
         "class": [word.strip() for word in classes.split(",") if word.strip()],
         "autoload": [word.strip() for word in autoload.split(",") if word.strip()],
     }
 
 
+def rotation_fields(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    classes = data.get("class") or []
+    return {
+        "name": data.get("name") or stem_name(path),
+        "keywords": [],
+        "class": classes,
+        "autoload": classes if data.get("autoload") else [],
+    }
+
+
 def main():
     rows = []
     for kind in KINDS:
-        for path in sorted((ROOT / kind).rglob("*.lua")):
+        paths = sorted(
+            list((ROOT / kind).rglob("*.lua")) + list((ROOT / kind).rglob("*.json"))
+        )
+        for path in paths:
             relative = path.relative_to(ROOT).as_posix()
-            meta = fields(path)
+            meta = rotation_fields(path) if path.suffix == ".json" else fields(path)
             rows.append(
                 {
                     "path": relative,
