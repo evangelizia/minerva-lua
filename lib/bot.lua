@@ -219,12 +219,12 @@ function bot.travel(map, cell, pad)
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
 end
 
--- Following the host (headless roles follow/quest, see MINERVA.role). A
--- follow account mirrors the host's map, cell, and pad; a quest account runs
--- its own script and only follows map changes, so the script keeps owning
--- cells and combat within a map. The check rides every engine.wait tick
--- (see the wait wrapper below), guarded against re-entering from travel's
--- own waits.
+-- Following the host, steered by the account's live role (`engine.role()`,
+-- which can change mid-run). A follow account mirrors the host's map, cell,
+-- and pad; a quest account runs its own script and only follows map changes,
+-- so the script keeps owning cells and combat within a map; a solo account
+-- follows nobody. The check rides every engine.wait tick (see the wait
+-- wrapper below), guarded against re-entering from travel's own waits.
 local following = false
 
 local function host_row()
@@ -234,9 +234,10 @@ local function host_row()
 end
 
 function bot.follow()
-    if following or is_host() then return false end
-    local role = MINERVA and MINERVA.role
+    if following then return false end
+    local role = engine.role()
     if role ~= "follow" and role ~= "quest" then return false end
+    if is_host() then return false end
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     local need_map = engine.player.area ~= host.area
@@ -258,8 +259,9 @@ function bot.follow()
     return ok
 end
 
--- The follow role's script body: stay in step with the host, nothing else.
-function bot.followLoop()
+-- The loop every headless account runs: it reads the role on each tick, so
+-- a mode change takes effect on the next one without reloading anything.
+function bot.partyLoop()
     while true do
         bot.follow()
         engine.wait(250)
@@ -562,9 +564,7 @@ engine.wait = function(ms)
     if #drop_filters > 0 then
         sweep(drop_match)
     end
-    if not is_host() and MINERVA and (MINERVA.role == "follow" or MINERVA.role == "quest") then
-        bot.follow()
-    end
+    bot.follow()
     return raw_wait(ms)
 end
 
