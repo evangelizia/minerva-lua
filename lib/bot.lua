@@ -233,11 +233,25 @@ local function host_row()
     end
 end
 
+-- A send that fails repeats on every tick while the connection is down, so
+-- each distinct message is logged once instead of filling the console. An
+-- error carries a traceback that changes with the call site, so only its first
+-- line is kept.
+local last_send_error
+
+local function note_send_error(what, err)
+    local message = what .. ": " .. tostring(err):match("^[^\n]*")
+    if message == last_send_error then return end
+    last_send_error = message
+    engine.log(message)
+end
+
 function bot.follow()
     if following then return false end
     local role = engine.role()
     if role ~= "follow" and role ~= "quest" then return false end
     if is_host() then return false end
+    if not engine.player.online then return false end
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     local need_map = engine.player.area ~= host.area
@@ -255,7 +269,11 @@ function bot.follow()
         end
     end)
     following = false
-    if not ok then engine.log("follow: " .. tostring(err)) end
+    if ok then
+        last_send_error = nil
+    else
+        note_send_error("follow", err)
+    end
     return ok
 end
 
@@ -620,7 +638,7 @@ end
 local function find_monster(match, cell)
     local found
     for id, monster in pairs(engine.monsters()) do
-        if monster.hp > 0 and in_cell(monster, cell) and match(id, monster) then
+        if monster.alive and in_cell(monster, cell) and match(id, monster) then
             if not found or id < found.id then
                 monster.id = id
                 monster.aura = monster_aura
@@ -1113,8 +1131,12 @@ end
 -- list holds names or entity ids, so both are matched.
 local function party_target()
     local host = host_row()
-    local monster = host and host.online and host.target and bot.monster(host.target) or nil
-    if monster then return monster end
+    -- A MonMapID means nothing outside the host's own room, so mirroring
+    -- waits until we stand in the same area.
+    if host and host.online and host.target and engine.player.area == host.area then
+        local monster = bot.monster(host.target)
+        if monster then return monster end
+    end
     local names, ids = {}, {}
     for _, account in ipairs(engine.party()) do
         if account.name then names[account.name:lower()] = true end
@@ -1136,9 +1158,11 @@ end
 -- own fights. The rotation is resolved on every step, so a class that arrives
 -- or changes mid-run is picked up without a reload, and the gate is the
 -- client's own: an auto action waits on its cooldown, anything else also waits
--- out the global cooldown.
+-- out the global cooldown. A send that fails is reported once and never
+-- unloads the loop, so a dropped connection costs one console line.
 function bot.partyAttack()
     if engine.role() ~= "follow" or is_host() then return false end
+    if not engine.player.online then return false end
     local monster = party_target()
     bot.target = monster
     if not monster then return false end
@@ -1147,7 +1171,12 @@ function bot.partyAttack()
     if hp ~= nil and hp <= 0 then return false end
     local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd, false)
     if ref == nil then return false end
-    bot.combat.cast(row and row.reference or ref, "m:" .. monster.id)
+    local ok, err = pcall(bot.combat.cast, row and row.reference or ref, "m:" .. monster.id)
+    if not ok then
+        note_send_error("party attack", err)
+        return false
+    end
+    last_send_error = nil
     note_cast(row)
     return true
 end
