@@ -143,7 +143,8 @@ function bot.move(cell, pad, timeout)
     return true
 end
 
-local function join_area(area, map)
+local function join_area(area, map, note)
+    note = note or engine.log
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
@@ -161,7 +162,7 @@ local function join_area(area, map)
         return sameMap(engine.player.map, map)
             and (area == map or not sameMap(engine.player.area, before))
     end, 20000)
-    engine.log("travel " .. area .. ": joined, waiting for the room")
+    note("travel " .. area .. ": joined, waiting for the room")
 end
 
 local function join_map(map)
@@ -188,8 +189,11 @@ end
 
 -- Enters a cell of the area we are in, or of one a transfer can reach.
 -- Walking is cheap when the cell allows it; locked boss cells only open to a
--- transfer, which is also how a join gets there.
-local function enter_cell(area, cell, pad)
+-- transfer, which is also how a join gets there. walk_ms is how long to give
+-- the walk before treating the cell as locked, and note replaces the log for
+-- a caller that retries and would otherwise repeat the same lines.
+local function enter_cell(area, cell, pad, walk_ms, note)
+    note = note or engine.log
     if not cell or engine.player.cell == cell then
         return
     end
@@ -198,11 +202,11 @@ local function enter_cell(area, cell, pad)
         engine.waitUntil(function() return resolved_pad(cell, nil) ~= nil end, 15000)
         pad = resolved_pad(cell)
     end
-    engine.log("entering " .. cell .. " on pad " .. tostring(pad))
-    if bot.move(cell, pad, 2000) then
+    note("entering " .. cell .. " on pad " .. tostring(pad))
+    if bot.move(cell, pad, walk_ms or 2000) then
         return
     end
-    engine.log("entering " .. cell .. ": walk refused, transferring")
+    note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
@@ -253,6 +257,18 @@ local function note_send_error(what, err)
     engine.log(message)
 end
 
+-- A follower that cannot reach the host's room or cell retries on every tick,
+-- so its notes are logged once per target instead of repeating the same two
+-- lines into the party logs for as long as it is stuck.
+local follow_target
+local follow_notes = {}
+
+local function follow_note(message)
+    if follow_notes[message] then return end
+    follow_notes[message] = true
+    engine.log(message)
+end
+
 function bot.follow()
     if following then return false end
     local role = engine.role()
@@ -266,17 +282,28 @@ function bot.follow()
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     local need_map = engine.player.area ~= host.area
-    local need_cell = role == "follow" and host.cell ~= nil and engine.player.cell ~= host.cell
+    -- The entry cell is where a join and a revival land, not a place to drag
+    -- the party to: mirroring it would pull every follower out of the fight
+    -- the host is about to walk back to.
+    local arriving = sameMap(host.cell, ENTRY_CELL)
+    local need_cell = role == "follow" and host.cell ~= nil and not arriving
+        and engine.player.cell ~= host.cell
     if not need_map and not need_cell then return false end
+    local target = tostring(host.area) .. " " .. tostring(host.cell)
+    if target ~= follow_target then
+        follow_target = target
+        follow_notes = {}
+    end
     following = true
     local ok, err = pcall(function()
         if need_map then
             -- Join the host's exact instance, private suffix included.
-            join_area(host.area, host.map or host.area)
+            join_area(host.area, host.map or host.area, follow_note)
             wait_map_entered()
         end
-        if role == "follow" and host.cell and engine.player.cell ~= host.cell then
-            bot.move(host.cell, host.pad)
+        if role == "follow" and not arriving then
+            -- A locked cell refuses a walk, so a transfer is the fallback.
+            enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
         end
     end)
     following = false
