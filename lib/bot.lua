@@ -264,7 +264,8 @@ end
 function bot.partyLoop()
     while true do
         bot.follow()
-        engine.wait(250)
+        bot.partyAttack()
+        engine.wait(100)
     end
 end
 
@@ -716,14 +717,18 @@ bot.kill = bot.combat.kill
 local Skill = {}
 Skill.__index = Skill
 
-local function skill_row(ref)
+local function row_of(skills, ref)
     local want = tostring(ref)
     local lower = want:lower()
-    for _, row in ipairs(engine.skills()) do
+    for _, row in ipairs(skills) do
         if tostring(row.id) == want or row.reference == want or row.name:lower() == lower then
             return row
         end
     end
+end
+
+local function skill_row(ref)
+    return row_of(engine.skills(), ref)
 end
 
 -- A live view of one skill, by slot number or action ref ("a3").
@@ -917,6 +922,55 @@ local FIGHT_DEFAULTS = {
     blocker_backoff = 5000,
 }
 
+-- The client's own gate for one action (World.actionTimeCheck): an auto action
+-- waits only on its own cooldown, any other action also waits out the global
+-- cooldown since the last non-auto cast. The global cooldown is flat; haste
+-- shortens each skill's own cooldown, which the engine already applies.
+local last_cast_ms = -math.huge
+local unknown_refs = {}
+
+local function castable(ref, row, gcd)
+    if row then
+        if row.passive or not row.ready then return false end
+        if row.mp and row.mp > 0 and (engine.player.mp or 0) < row.mp then return false end
+        if row.auto then return true end
+    elseif ref ~= "aa" then
+        -- A class that has not reported the action cannot cast it.
+        return false
+    end
+    return engine.now() - last_cast_ms >= gcd
+end
+
+local function note_cast(row)
+    if not (row and row.auto) then last_cast_ms = engine.now() end
+end
+
+-- The first rotation rule that can be cast right now, as the ref to send plus
+-- its skill row (nil for an auto attack the class has not reported). Falls
+-- through rules whose skill is cooling, out of mana, or waiting out the global
+-- cooldown. strict keeps fight's "no such skill" for a ref the class lacks.
+local function next_cast(compiled, gcd, strict)
+    local pick = type(compiled) == "function" and compiled or function() return compiled end
+    local skills = engine.skills()
+    local skip
+    for _ = 1, 8 do
+        local ref = pick(skip)
+        if ref == nil then return nil end
+        local row = row_of(skills, ref)
+        if not row then
+            if strict then
+                assert(ref == "aa", "no such skill: " .. tostring(ref))
+            elseif not unknown_refs[ref] then
+                unknown_refs[ref] = true
+                engine.log("no such skill: " .. tostring(ref))
+            end
+        end
+        if castable(ref, row, gcd) then return ref, row end
+        skip = skip or {}
+        skip[ref] = true
+    end
+end
+
 -- Waits out the global cooldown. The first gar (target set or cooldown
 -- started) confirms the cast, then the rest of the cooldown is filled.
 local function wait_gcd(ref, target_id, gcd, tick)
@@ -1040,36 +1094,43 @@ function bot.combat.fight(target, rotation, opts)
         elseif engine.now() < hold_until then
             engine.wait(math.min(hold_until - engine.now(), opts.tick))
         else
-            local ref = compiled()
+            local ref, row = next_cast(compiled, opts.gcd, true)
             if ref == nil then
                 engine.wait(opts.tick)
             else
-                -- The top rule may name a skill on cooldown or out of mana;
-                -- try the rest of the rotation before waiting on it.
-                local skill = ref ~= "aa" and bot.skill(ref) or nil
-                local row = skill and skill:info()
-                local skip
-                for _ = 1, 8 do
-                    assert(not skill or row, "no such skill: " .. tostring(ref))
-                    if not skill or (row.ready and skill:affordable()) then break end
-                    skip = skip or {}
-                    skip[ref] = true
-                    ref = compiled(skip)
-                    if ref == nil then break end
-                    skill = ref ~= "aa" and bot.skill(ref) or nil
-                    row = skill and skill:info()
-                end
-                if ref == nil then
+                -- Names and slots resolve to the action ref the client sends.
+                local action = row and row.reference or ref
+                bot.combat.cast(action, "m:" .. monster.id)
+                note_cast(row)
+                if row and row.auto then
+                    -- An auto action is not held by the global cooldown.
                     engine.wait(opts.tick)
                 else
-                    -- Names and slots resolve to the action ref the client sends.
-                    local action = row and row.reference or ref
-                    bot.combat.cast(action, "m:" .. monster.id)
-                    local haste = (engine.player.haste or 0)
-                    local gcd = math.max(200, math.floor(opts.gcd * (1 - haste)))
-                    wait_gcd(action, monster.id, gcd, opts.tick)
+                    wait_gcd(action, monster.id, opts.gcd, opts.tick)
                 end
             end
         end
     end
+end
+
+-- Party combat: one cast step against the monster the host is attacking.
+-- Follow role only, and only from bot.partyLoop(), so quest and solo scripts
+-- keep owning their own fights. The rotation is resolved on every step, so a
+-- class that arrives or changes mid-run is picked up without a reload, and the
+-- gate is the client's own: an auto action waits on its cooldown, anything else
+-- also waits out the global cooldown.
+function bot.partyAttack()
+    if engine.role() ~= "follow" or is_host() then return false end
+    local host = host_row()
+    local monster = host and host.online and host.target and bot.monster(host.target) or nil
+    bot.target = monster
+    if not monster then return false end
+    if engine.now() < hold_until then return false end
+    local hp = engine.player.hp
+    if hp ~= nil and hp <= 0 then return false end
+    local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd, false)
+    if ref == nil then return false end
+    bot.combat.cast(row and row.reference or ref, "m:" .. monster.id)
+    note_cast(row)
+    return true
 end
