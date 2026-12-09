@@ -107,7 +107,11 @@ local private_room = nil
 
 local function private_area(map)
     if not (MINERVA and MINERVA.privateRoom) then return map end
-    private_room = private_room or tostring(math.random(10000, 99999))
+    -- One number for the whole party when the engine hands one down, so
+    -- every account joins the same private instance; per-run otherwise.
+    private_room = private_room
+        or (MINERVA.privateRoomNum ~= nil and MINERVA.privateRoomNum ~= "" and MINERVA.privateRoomNum)
+        or tostring(math.random(10000, 99999))
     return map .. "-" .. private_room
 end
 
@@ -139,8 +143,7 @@ function bot.move(cell, pad, timeout)
     return true
 end
 
-local function join_map(map)
-    local area = private_area(map)
+local function join_area(area, map)
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
@@ -159,6 +162,10 @@ local function join_map(map)
             and (area == map or not sameMap(engine.player.area, before))
     end, 20000)
     engine.log("travel " .. area .. ": joined, waiting for the room")
+end
+
+local function join_map(map)
+    join_area(private_area(map), map)
 end
 
 -- The map name arrives with moveToArea, before the client has finished
@@ -210,6 +217,53 @@ function bot.travel(map, cell, pad)
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
+end
+
+-- Following the host (headless roles follow/quest, see MINERVA.role). A
+-- follow account mirrors the host's map, cell, and pad; a quest account runs
+-- its own script and only follows map changes, so the script keeps owning
+-- cells and combat within a map. The check rides every engine.wait tick
+-- (see the wait wrapper below), guarded against re-entering from travel's
+-- own waits.
+local following = false
+
+local function host_row()
+    for _, account in ipairs(engine.party()) do
+        if account.mode == "host" then return account end
+    end
+end
+
+function bot.follow()
+    if following or is_host() then return false end
+    local role = MINERVA and MINERVA.role
+    if role ~= "follow" and role ~= "quest" then return false end
+    local host = host_row()
+    if not host or not host.online or not host.area then return false end
+    local need_map = engine.player.area ~= host.area
+    local need_cell = role == "follow" and host.cell ~= nil and engine.player.cell ~= host.cell
+    if not need_map and not need_cell then return false end
+    following = true
+    local ok, err = pcall(function()
+        if need_map then
+            -- Join the host's exact instance, private suffix included.
+            join_area(host.area, host.map or host.area)
+            wait_map_entered()
+        end
+        if role == "follow" and host.cell and engine.player.cell ~= host.cell then
+            bot.move(host.cell, host.pad)
+        end
+    end)
+    following = false
+    if not ok then engine.log("follow: " .. tostring(err)) end
+    return ok
+end
+
+-- The follow role's script body: stay in step with the host, nothing else.
+function bot.followLoop()
+    while true do
+        bot.follow()
+        engine.wait(250)
+    end
 end
 
 -- Shops
@@ -507,6 +561,9 @@ local raw_wait = engine.wait
 engine.wait = function(ms)
     if #drop_filters > 0 then
         sweep(drop_match)
+    end
+    if not is_host() and MINERVA and (MINERVA.role == "follow" or MINERVA.role == "quest") then
+        bot.follow()
     end
     return raw_wait(ms)
 end
