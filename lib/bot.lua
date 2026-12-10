@@ -18,6 +18,13 @@ function bot.log(...)
     engine.log(...)
 end
 
+-- True while the entry chunk runs; false inside a module `require` evaluates.
+-- Capture it in a local at the top of a dual-mode file: the flag is only
+-- meaningful while the chunk itself is running.
+function bot.isMain()
+    return MINERVA ~= nil and MINERVA.main == true
+end
+
 -- The host player's aura by name: { stacks, value, dur_ms, ... }.
 function bot.aura(name)
     return engine.player.auras[name]

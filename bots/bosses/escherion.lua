@@ -7,10 +7,24 @@
 -- the same mechanics. A death is a pause: the checkpoint brings the account
 -- back to the boss cell and the fight goes on.
 
-bot.combat.rules("Escherion", "rules.escherion")
+local IS_MAIN = bot.isMain()
 
-bot.travel("escherion", "Boss")
-bot.checkpoint()
+local M = {}
 
-engine.waitUntil(function() return bot.monster("Escherion") ~= nil end, 15000)
-print("escherion", bot.kill("Escherion", { timeout = 600000 }))
+local function main()
+    bot.combat.rules("Escherion", "rules.escherion")
+
+    bot.travel("escherion", "Boss")
+    bot.checkpoint()
+
+    engine.waitUntil(function() return bot.monster("Escherion") ~= nil end, 15000)
+    print("escherion", bot.kill("Escherion", { timeout = 600000 }))
+end
+
+M.main = main
+
+if IS_MAIN then
+    main()
+end
+
+return M
