@@ -633,7 +633,7 @@ local raw_wait = engine.wait
 -- packet. bot.checkpoint() remembers where you stand and brings you back after
 -- the revival, which covers death in bot.kill, in a travel, or anywhere else.
 -- It stays armed, so a second death returns again; bot.checkpoint(nil) forgets
--- it.
+-- it, and so does leaving the room it was armed in.
 bot.respawn = {
     countdown = 10000, -- the client's own wait before it asks
     tries = 3,         -- asks before giving up
@@ -643,6 +643,20 @@ bot.respawn = {
 
 local checkpoint
 local reviving = false
+
+-- A checkpoint belongs to the room it was armed in. Once the account stands
+-- somewhere else, a return trip would drag it back to a map it has left, so
+-- the checkpoint goes and a death revives the account where it is. A script
+-- that travels arms it again on arrival. The revival's own walk back is
+-- exempt: it is already under way.
+local function drop_stale_checkpoint()
+    if not checkpoint or reviving then return end
+    local area = engine.player.area
+    if area and not sameMap(area, checkpoint.area) then
+        engine.log("checkpoint: dropped, now in " .. tostring(engine.player.map or area))
+        checkpoint = nil
+    end
+end
 
 local function alive()
     local hp = engine.player.hp
@@ -688,7 +702,8 @@ local function go_back(place)
 end
 
 -- Remembers where you stand, so a death returns you there. Call it with no
--- argument to arm it and with nil to forget it.
+-- argument to arm it and with nil to forget it. It is dropped when the account
+-- leaves that room, so arm it after each travel, not before.
 function bot.checkpoint(...)
     if select("#", ...) > 0 then
         checkpoint = nil
@@ -715,6 +730,7 @@ end
 -- script gets the revival, and the countdown is spent on raw waits that
 -- cannot re-enter it.
 function bot.revive()
+    drop_stale_checkpoint()
     if alive() then return true end
     if reviving or not engine.player.online then return false end
     reviving = true
