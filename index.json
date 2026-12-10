@@ -10,7 +10,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "18a10c49d8765a15cb5d0ce4a1e808143b137e115532f9703fb3fa0360df2608"
+    "sha256": "109de83fe0c7ee4b97c645c8701769c2584dd453b99d684abfb53a52db7a2a35"
   },
   {
     "path": "bots/smoke.lua",
