@@ -18,7 +18,6 @@
 - [ ] Battle Bard
 - [ ] Battle Healer
 - [ ] Battle Warrior
-- [ ] BattleMage
 - [ ] BattleMage of Love
 - [ ] Beast Warrior
 - [ ] BeastMaster
@@ -87,7 +86,6 @@
 - [ ] Dragon Knight
 - [ ] Dragon of Time
 - [ ] Dragon Shinobi
-- [ ] Dragonlord
 - [ ] DragonSoul Shinobi
 - [ ] Drakel Warlord
 - [ ] Drakkar Knight
@@ -102,7 +100,6 @@
 - [ ] Evolved Leprechaun
 - [ ] Evolved Pumpkin Lord
 - [ ] Exalted Harbinger
-- [ ] Exalted Soul Cleaver
 - [ ] FireLord Summoner
 - [ ] Flame Dragon Warrior
 - [ ] Frost SpiritReaver
