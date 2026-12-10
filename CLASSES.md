@@ -82,7 +82,6 @@
 - [ ] Debris Highlord
 - [ ] Defender
 - [ ] Doom Metal Necro
-- [ ] DoomKnight
 - [ ] DoomKnight OverLord
 - [ ] Draco Knight
 - [ ] Dragon Knight
@@ -102,7 +101,6 @@
 - [ ] Evolved Dark Caster
 - [ ] Evolved Leprechaun
 - [ ] Evolved Pumpkin Lord
-- [ ] Evolved Shaman
 - [ ] Exalted Harbinger
 - [ ] Exalted Soul Cleaver
 - [ ] FireLord Summoner
@@ -189,7 +187,6 @@
 - [ ] PvP Test - Bard
 - [ ] PvP Test - Healer
 - [ ] Quantum Chronomancer
-- [ ] Ranger
 - [ ] Renegade
 - [ ] Royal BattleMage
 - [ ] Royal Vampire Lord
