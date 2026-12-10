@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Blaze Binder"],
+  "name": "Blaze Binder",
+  "rules": [
+    {
+      "skill": "Fire in Your Skin",
+      "note": "40% damage taken for 6 seconds, 15% haste for 14, and a heal over time."
+    },
+    {
+      "skill": "Dark Fire",
+      "note": "The 350% nuke, then a burn for 8 seconds."
+    },
+    {
+      "skill": "Choking Shadow Smoke",
+      "note": "A burn for 8 seconds and 30% less hit chance for the targets, with a chance to stun."
+    },
+    {
+      "skill": "Combustion Blaze",
+      "note": "The filler: guaranteed crit and unavoidable on a 4 second cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

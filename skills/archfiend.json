@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ArchFiend"],
+  "name": "ArchFiend",
+  "rules": [
+    {
+      "skill": "Fiend Frenzy",
+      "note": "120% crit damage for the party for 8 seconds, and a heal if Archfiend's Mark is stacked."
+    },
+    {
+      "skill": "Abyssal Contract",
+      "when": { "target_aura_stacks": { "Mark of Death": 6 } },
+      "note": "Spends every Archfiend's Mark for damage, and its debuff grows with each Mark of Death on the target."
+    },
+    {
+      "skill": "Consumed by the Abyss",
+      "note": "25% haste and 25% less dodge on the targets for 6 seconds."
+    },
+    {
+      "skill": "Fiendish Strike",
+      "note": "Builds Archfiend's Mark, 5% crit chance each."
+    },
+    { "skill": "aa" }
+  ]
+}

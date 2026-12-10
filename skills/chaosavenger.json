@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Chaos Avenger"],
+  "name": "Chaos Avenger",
+  "rules": [
+    {
+      "skill": "Chaos Bulwark",
+      "when": { "hp_below": 0.5 },
+      "note": "While hurt, the 60% defense and heal over time take the front."
+    },
+    {
+      "skill": "Fury Unleashed",
+      "when": { "target_aura": "Ravaged" },
+      "note": "The 35 second press pays its 50% damage half only on a Ravaged target, which the greatsword makes by spending a Brand."
+    },
+    {
+      "skill": "Flux",
+      "note": "Always crits, and it drops five of the target's stats by 30% for 20 seconds."
+    },
+    {
+      "skill": "Chaos Siphon",
+      "note": "Drains life and stacks 10% more damage taken on the target."
+    },
+    {
+      "skill": "Chaos Bulwark",
+      "when": { "self_aura_missing": "Chaotic Armor" },
+      "note": "Otherwise only as the armor lapses: 15 seconds of it against a 6 second cooldown, so pressing it early just spends mana."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -26,6 +26,19 @@
     "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
+    "path": "skills/archfiend.json",
+    "kind": "skills",
+    "name": "ArchFiend",
+    "keywords": [],
+    "class": [
+      "ArchFiend"
+    ],
+    "autoload": [
+      "ArchFiend"
+    ],
+    "sha256": "5bb1994e39857fedd3e327f637d2dd66b5521b8dcd775dc3ae435241a38f1a44"
+  },
+  {
     "path": "skills/archpaladin.json",
     "kind": "skills",
     "name": "ArchPaladin",
@@ -37,6 +50,32 @@
       "ArchPaladin"
     ],
     "sha256": "327ad398528b7c52e9b38b84d48e8abf069ff2690f99c27bb0cb69f05516b195"
+  },
+  {
+    "path": "skills/blazebinder.json",
+    "kind": "skills",
+    "name": "Blaze Binder",
+    "keywords": [],
+    "class": [
+      "Blaze Binder"
+    ],
+    "autoload": [
+      "Blaze Binder"
+    ],
+    "sha256": "8065050de0cacd94f1e58fb5f3acf89a0ecb7e6627d81325242ff1180448d1ad"
+  },
+  {
+    "path": "skills/chaosavenger.json",
+    "kind": "skills",
+    "name": "Chaos Avenger",
+    "keywords": [],
+    "class": [
+      "Chaos Avenger"
+    ],
+    "autoload": [
+      "Chaos Avenger"
+    ],
+    "sha256": "894d3bffd0421ef9ac6cebf15bee2043ecb67c8d075b44af00b0e9aad6d0e205"
   },
   {
     "path": "skills/dragonslayer.json",
