@@ -143,6 +143,19 @@
     "sha256": "4be3db04df23af5307d9f2c6548c7252f636b1c9d94dd1ae0eac9aa62149055f"
   },
   {
+    "path": "skills/masterranger.json",
+    "kind": "skills",
+    "name": "Master Ranger",
+    "keywords": [],
+    "class": [
+      "Master Ranger"
+    ],
+    "autoload": [
+      "Master Ranger"
+    ],
+    "sha256": "c8249f5aff43ef8a59036e1b8e2a482c1761fa868b56a235cad674cbd9328e11"
+  },
+  {
     "path": "skills/ninja.json",
     "kind": "skills",
     "name": "Ninja",
@@ -180,6 +193,32 @@
       "Rogue"
     ],
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/stonecrusher.json",
+    "kind": "skills",
+    "name": "StoneCrusher",
+    "keywords": [],
+    "class": [
+      "StoneCrusher"
+    ],
+    "autoload": [
+      "StoneCrusher"
+    ],
+    "sha256": "757b597a38cde8002cbf40a96e8cd468af55cd488ca1d1506dc5b0895490d72c"
+  },
+  {
+    "path": "skills/vampirelord.json",
+    "kind": "skills",
+    "name": "Vampire Lord",
+    "keywords": [],
+    "class": [
+      "Vampire Lord"
+    ],
+    "autoload": [
+      "Vampire Lord"
+    ],
+    "sha256": "d67b5a3966a84a60d836a7c2b9d3749016e8c80366ed322764f20976cea4f05e"
   },
   {
     "path": "skills/voidhighlord.json",

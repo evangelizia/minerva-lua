@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["StoneCrusher"],
+  "name": "StoneCrusher",
+  "rules": [
+    {
+      "skill": "Endless Fissure",
+      "note": "The 300% hit and Aftershock, which grows with every attack for 30 seconds."
+    },
+    {
+      "skill": "Echoing Earth",
+      "note": "Haste and crit chance for the party, and mana back on the cast."
+    },
+    {
+      "skill": "Land's Embrace",
+      "note": "Half the damage taken for the party, with a heal over time."
+    },
+    {
+      "skill": "Stalagmite",
+      "note": "Bruised stacks make the target take 8% more, and Magnitude can stun."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Vampire Lord"],
+  "name": "Vampire Lord",
+  "rules": [
+    {
+      "skill": "Sonar Scream",
+      "when": { "self_aura_missing": "Aspect of The Bat", "target_aura_missing": "Deafened" },
+      "note": "Deafened makes the target take 30% more for 8 seconds; in bat form it becomes a hit buff instead."
+    },
+    {
+      "skill": "Ghoul Gouge",
+      "when": { "self_aura_missing": "Aspect of The Bat" },
+      "note": "Gouged burns for 12 seconds, and bat form cannot apply it."
+    },
+    {
+      "skill": "Devour Blood",
+      "when": { "hp_below": 0.6 },
+      "note": "Heals for half the damage, and Blood Loss halves theirs."
+    },
+    {
+      "skill": "Aspect of The Bat",
+      "when": [
+        { "target_aura": "Deafened" },
+        { "target_aura": "Gouged" },
+        { "self_aura_missing": "Aspect of The Bat" }
+      ],
+      "note": "Once both marks are on: haste and crit chance for 15 seconds, at the cost of 45% damage and 50% more taken."
+    },
+    { "skill": "aa" }
+  ]
+}
