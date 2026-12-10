@@ -3,7 +3,6 @@
   "autoload": true,
   "class": ["ArchPaladin"],
   "name": "ArchPaladin",
-  "notes": "ArchPaladin kit (skill bar 1-5):\n  1 Auto Attack\n  2 Commandment - damage, plus a stacking debuff on the target: -10% dodge/defense and -5% damage/crit/hit per stack (max 6, 10 s)\n  3 Hymn of Light - heal (always crits), +20% END/Defense for 15 s; expensive\n  4 Righteous Seal - -90% outgoing damage on the target for ~7 s\n  5 Sacred Magic: Eden - nuke that does double damage under Righteous Seal and consumes it\nAura names are the ones the game shows; if a name ever changes, edit the string here, not the helper.",
   "rules": [
     {
       "skill": "Sacred Magic: Eden",
