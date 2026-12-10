@@ -33,12 +33,49 @@ end
 
 -- Quests
 
+local TURN_IN_TIMEOUT = 5000
+
 function bot.getQuests(ids)
     engine.send("getQuests", table.unpack(ids or {}))
 end
 
 function bot.getQuests2(ids)
     engine.send("getQuests2", table.unpack(ids or {}))
+end
+
+-- The reward a turn-in picks. A quest with itemsC rewards cannot be turned in
+-- without one: the client refuses, and what it sends is the reward's own
+-- ItemID, not a position. Names resolve against that quest's choices only, so
+-- a name that also exists elsewhere cannot pick something the server refuses.
+local function reward_choice(quest_id, choice)
+    local data = engine.quests()[quest_id]
+    local choices = data and data.reward_items and data.reward_items.itemsC or nil
+    if not choices or #choices == 0 then
+        if choice ~= nil then return nil, "this quest has no reward to choose" end
+        return -1
+    end
+    local names = {}
+    for _, row in ipairs(choices) do names[#names + 1] = row.name end
+    if choice == nil then
+        return nil, "choose a reward: " .. table.concat(names, ", ")
+    end
+    if type(choice) ~= "number" and type(choice) ~= "string" then
+        return nil, "a reward choice is a name or an item id"
+    end
+    if type(choice) == "number" then
+        for _, row in ipairs(choices) do
+            if row.item_id == choice then return choice end
+        end
+        return nil, "not a reward of this quest: " .. tostring(choice)
+    end
+    local wanted = tostring(choice):lower()
+    local hits = {}
+    for _, row in ipairs(choices) do
+        if (row.name or ""):lower() == wanted then hits[#hits + 1] = row.item_id end
+    end
+    if #hits == 1 then return hits[1] end
+    if #hits == 0 then return nil, "no such reward: " .. tostring(choice) end
+    return nil, "more than one reward is named " .. tostring(choice)
 end
 
 function bot.quest(id)
@@ -78,9 +115,25 @@ function bot.quest(id)
         return true
     end
 
-    function q.turnIn()
-        engine.send("tryQuestComplete", id, -1, false, 1, "wvz")
-        engine.waitUntil(function() return q.status() == "completed" end, 5000)
+    -- Turns the quest in. A quest with choosable rewards needs one: pass a
+    -- reward's name or item id from its own choices. Returns false and a
+    -- reason instead of raising, so a refusal does not unload the script.
+    function q.turnIn(choice)
+        local status = q.status()
+        if status == "completed" then return true end
+        if status ~= "accepted" then
+            return false, "quest " .. id .. " is not accepted"
+        end
+        local choice_id, err = reward_choice(id, choice)
+        if not choice_id then return false, err end
+        engine.send("tryQuestComplete", id, choice_id, false, 1, "wvz")
+        local spent = 0
+        while q.status() ~= "completed" do
+            if spent >= TURN_IN_TIMEOUT then
+                return false, "no answer from the server"
+            end
+            spent = spent + engine.wait(100)
+        end
         return true
     end
 
