@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Legion DoomKnight"],
+  "name": "Legion DoomKnight",
+  "rules": [
+    {
+      "skill": "Imminent Doom",
+      "note": "The big strike and a 15 second DoT, and Decay stops the target healing for 10."
+    },
+    {
+      "skill": "Legion Dark Blast",
+      "note": "Large damage, and Torment cuts the target's hit chance and haste."
+    },
+    {
+      "skill": "Soul Siphon",
+      "note": "Damages the soul and heals you for it."
+    },
+    {
+      "skill": "Touch of Doom",
+      "note": "Stacks resistance and damage down on the target and damage up on you, 15 of each."
+    },
+    { "skill": "aa" }
+  ]
+}

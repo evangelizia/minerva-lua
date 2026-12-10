@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ArchMage"],
+  "name": "ArchMage",
+  "rules": [
+    {
+      "skill": "Arcane Sigil",
+      "when": { "self_aura_missing": "Arcane Sigil" },
+      "note": "30% more damage for 30 seconds, but it costs 40% of your current health, so it waits for the buff to lapse."
+    },
+    {
+      "skill": "Immolation",
+      "note": "Hits harder the lower your mana, then leaves a burn."
+    },
+    {
+      "skill": "Glacial Impact",
+      "note": "Cryostasis makes the targets take 30% more magic damage and gives you 15 mana; it goes after Immolation, which thaws it."
+    },
+    {
+      "skill": "Supernova",
+      "note": "Hits harder the lower your health."
+    },
+    { "skill": "aa" }
+  ]
+}

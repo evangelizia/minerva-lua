@@ -39,6 +39,19 @@
     "sha256": "5bb1994e39857fedd3e327f637d2dd66b5521b8dcd775dc3ae435241a38f1a44"
   },
   {
+    "path": "skills/archmage.json",
+    "kind": "skills",
+    "name": "ArchMage",
+    "keywords": [],
+    "class": [
+      "ArchMage"
+    ],
+    "autoload": [
+      "ArchMage"
+    ],
+    "sha256": "5f81f76203054a93f940abde0d32fad462c34fcfda1413db76fd308735e7cb36"
+  },
+  {
     "path": "skills/archpaladin.json",
     "kind": "skills",
     "name": "ArchPaladin",
@@ -182,6 +195,19 @@
     "sha256": "29578c27e7bd483159ec580c4677375a054908030284d104e68b1890dca03613"
   },
   {
+    "path": "skills/legiondoomknight.json",
+    "kind": "skills",
+    "name": "Legion DoomKnight",
+    "keywords": [],
+    "class": [
+      "Legion DoomKnight"
+    ],
+    "autoload": [
+      "Legion DoomKnight"
+    ],
+    "sha256": "3e68fedecf3776aa08cbddecac277bd26b91d1bcfa84ab44ff6f84ed216aa1de"
+  },
+  {
     "path": "skills/legionrevenant.json",
     "kind": "skills",
     "name": "Legion Revenant",
@@ -284,6 +310,19 @@
       "Oracle"
     ],
     "sha256": "3b748f79fcdec484e1b036539c4bb349d39a3171f63f59219d5e4d0d77a90d72"
+  },
+  {
+    "path": "skills/paladin.json",
+    "kind": "skills",
+    "name": "Paladin",
+    "keywords": [],
+    "class": [
+      "Paladin"
+    ],
+    "autoload": [
+      "Paladin"
+    ],
+    "sha256": "60e3e6ec2130c2e72ecdef8bee155db1ed83ed22d1e2775c9cc6a7ffda81e8b0"
   },
   {
     "path": "skills/rogue.json",

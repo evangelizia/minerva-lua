@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Paladin"],
+  "name": "Paladin",
+  "rules": [
+    {
+      "skill": "Abolish",
+      "note": "Stacks up to 55% less damage taken, and it is the filler as well."
+    },
+    {
+      "skill": "Blinding Light",
+      "note": "Halves the enemies' hit chance for 16 seconds."
+    },
+    {
+      "skill": "Exorcise",
+      "note": "Magic damage to three targets, triple against undead."
+    },
+    {
+      "skill": "Healing Word",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals you and two allies, so it waits until someone needs it."
+    },
+    { "skill": "aa" }
+  ]
+}
