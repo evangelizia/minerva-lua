@@ -253,6 +253,37 @@ function bot.quest(id)
     return q
 end
 
+-- Reputation
+
+-- Cumulative rep at which each rank starts, ranks 1 to 10.
+local REP_RANK_REP = { 0, 900, 3600, 10000, 22500, 44100, 78400, 129600, 202500, 302500 }
+
+-- One faction's standing: { rep, rank, remaining }. rep is the server's
+-- cumulative total; rank is 0 when the faction is not in the known list;
+-- remaining is the rep still needed for the next rank (0 at rank 10).
+function bot.faction(name)
+    local factions = engine.inventory.factions
+    local rep = factions[name]
+    if rep == nil then
+        local wanted = tostring(name):lower()
+        for faction_name, value in pairs(factions) do
+            if faction_name:lower() == wanted then rep = value end
+        end
+    end
+    if rep == nil then
+        return { rep = 0, rank = 0, remaining = 0 }
+    end
+    local rank = 1
+    for next_rank, needed in ipairs(REP_RANK_REP) do
+        if rep >= needed then rank = next_rank end
+    end
+    return {
+        rep = rep,
+        rank = rank,
+        remaining = rank < 10 and REP_RANK_REP[rank + 1] - rep or 0,
+    }
+end
+
 -- Movement
 
 local function sameMap(a, b)
