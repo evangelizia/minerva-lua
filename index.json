@@ -104,6 +104,19 @@
     "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
   },
   {
+    "path": "skills/glacialberserker.json",
+    "kind": "skills",
+    "name": "Glacial Berserker",
+    "keywords": [],
+    "class": [
+      "Glacial Berserker"
+    ],
+    "autoload": [
+      "Glacial Berserker"
+    ],
+    "sha256": "74950a90cd01292e2fc9924dda45282e203d16c99ff8c44368d1fc286e1927de"
+  },
+  {
     "path": "skills/healer.json",
     "kind": "skills",
     "name": "Healer",
@@ -195,6 +208,19 @@
     "sha256": "c8249f5aff43ef8a59036e1b8e2a482c1761fa868b56a235cad674cbd9328e11"
   },
   {
+    "path": "skills/necromancer.json",
+    "kind": "skills",
+    "name": "Necromancer",
+    "keywords": [],
+    "class": [
+      "Necromancer"
+    ],
+    "autoload": [
+      "Necromancer"
+    ],
+    "sha256": "112d5785460c73c78cff3351cdf8473dd2bcd41b700102068e6a78ee69f67960"
+  },
+  {
     "path": "skills/ninja.json",
     "kind": "skills",
     "name": "Ninja",
@@ -232,6 +258,19 @@
       "Rogue"
     ],
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/shaman.json",
+    "kind": "skills",
+    "name": "Shaman",
+    "keywords": [],
+    "class": [
+      "Shaman"
+    ],
+    "autoload": [
+      "Shaman"
+    ],
+    "sha256": "7b4e759402def561439c4bee1cec553e8d5e2d49a8a9553e31bd393ed9f20bc0"
   },
   {
     "path": "skills/stonecrusher.json",

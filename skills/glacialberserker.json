@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Glacial Berserker"],
+  "name": "Glacial Berserker",
+  "rules": [
+    {
+      "skill": "Glacial Storm",
+      "note": "50% crit damage for 10 seconds, and the foe's hit chance halved."
+    },
+    {
+      "skill": "Calm Before the Storm",
+      "note": "A heal over time, and it makes a chilled foe take 60% more for 10 seconds."
+    },
+    {
+      "skill": "Shout of the Ancients",
+      "note": "The massive hit, and a chilled foe loses 30% hit chance."
+    },
+    {
+      "skill": "Fists of Frost",
+      "note": "Crit chance stacks, and while cursed by the ancestors it slows the target's haste."
+    },
+    { "skill": "aa" }
+  ]
+}

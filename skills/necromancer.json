@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Necromancer"],
+  "name": "Necromancer",
+  "rules": [
+    {
+      "skill": "Summon Minion",
+      "note": "The minion fights beside you, and a fresh summon frenzy gives 150% damage for 16 seconds at the cost of a DoT on yourself."
+    },
+    {
+      "skill": "Command Undead",
+      "note": "The big hit: your pet strikes with you."
+    },
+    {
+      "skill": "Weaken",
+      "note": "Drains life and cuts the target's damage by 40% for 6 seconds."
+    },
+    {
+      "skill": "Infect",
+      "when": { "mp_below": 0.4 },
+      "note": "Only when mana runs low: it costs health and gives back 20 mana."
+    },
+    { "skill": "aa" }
+  ]
+}
