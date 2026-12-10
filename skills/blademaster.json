@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["BladeMaster"],
+  "name": "BladeMaster",
+  "rules": [
+    {
+      "skill": "Uke Negashi",
+      "when": { "self_aura_missing": "Evasion" },
+      "note": "25% dodge and 15% crit for 25 seconds, and it resets Technique."
+    },
+    {
+      "skill": "Nukiuchi",
+      "note": "The heavy strike: 50% stun, 50% to zero the target's next attack."
+    },
+    {
+      "skill": "Sever",
+      "note": "70% less outgoing damage from the target for 5 seconds, and a chance to cut its resistance."
+    },
+    {
+      "skill": "Bladefury",
+      "note": "Four targets, and each hit can stack crit chance and crit damage."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Assassin"],
+  "name": "Assassin",
+  "rules": [
+    {
+      "skill": "Thin Air",
+      "when": { "self_aura_missing": "Vanish" },
+      "note": "Vanish doubles haste and dodge for 5 seconds and gives the mana back, with Concealed Blade to finish a weak target."
+    },
+    {
+      "skill": "Shadowblade",
+      "when": { "self_aura_remaining": { "Vanish": 2500 } },
+      "note": "Spend Vanish at the end of its 5 seconds: the damage grows the longer it was up."
+    },
+    {
+      "skill": "Smoke Bomb",
+      "when": { "hp_below": 0.5 },
+      "note": "Blinds the target when hurt, much heavier if Vanish is still up."
+    },
+    {
+      "skill": "Shadowblade",
+      "when": { "self_aura_missing": "Vanish" },
+      "note": "Sharpened Edge for 10 seconds when there is no Vanish to spend."
+    },
+    {
+      "skill": "Shuriken",
+      "note": "Rapid Bleed stacks while the mana lasts."
+    },
+    { "skill": "aa" }
+  ]
+}

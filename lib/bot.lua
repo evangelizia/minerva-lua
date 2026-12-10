@@ -1500,6 +1500,10 @@ local function condition(when)
             if not (player.hp_max and player.hp and player.hp < player.hp_max * value) then
                 return false
             end
+        elseif key == "hp_above" then
+            if not (player.hp_max and player.hp and player.hp >= player.hp_max * value) then
+                return false
+            end
         elseif key == "mp_below" then
             if not (player.mp_max and player.mp and player.mp < player.mp_max * value) then
                 return false

@@ -52,6 +52,45 @@
     "sha256": "327ad398528b7c52e9b38b84d48e8abf069ff2690f99c27bb0cb69f05516b195"
   },
   {
+    "path": "skills/assassin.json",
+    "kind": "skills",
+    "name": "Assassin",
+    "keywords": [],
+    "class": [
+      "Assassin"
+    ],
+    "autoload": [
+      "Assassin"
+    ],
+    "sha256": "2e18e6765ad5d7907976b41afc90aa0cf7ef776281679a0c6dbcbe0966b85e7b"
+  },
+  {
+    "path": "skills/berserker.json",
+    "kind": "skills",
+    "name": "Berserker",
+    "keywords": [],
+    "class": [
+      "Berserker"
+    ],
+    "autoload": [
+      "Berserker"
+    ],
+    "sha256": "7297af6b2e32495f20148694af73fc8f41a74b3ad3654bde7d025954a1888627"
+  },
+  {
+    "path": "skills/blademaster.json",
+    "kind": "skills",
+    "name": "BladeMaster",
+    "keywords": [],
+    "class": [
+      "BladeMaster"
+    ],
+    "autoload": [
+      "BladeMaster"
+    ],
+    "sha256": "8cd0b5a878dc88957fe475e61ac0f0c9323d83f927fef9cbb4d4988d777d32f4"
+  },
+  {
     "path": "skills/blazebinder.json",
     "kind": "skills",
     "name": "Blaze Binder",

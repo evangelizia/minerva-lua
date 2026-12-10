@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Berserker"],
+  "name": "Berserker",
+  "rules": [
+    {
+      "skill": "Forgone Conclusion",
+      "when": { "self_aura_stacks": { "Berserk": 10 } },
+      "note": "At ten stacks, calm down: it ends the berserk and heals from the damage dealt."
+    },
+    {
+      "skill": "Blood For Blood",
+      "when": { "hp_below": 0.5 },
+      "note": "Hits harder the lower your health, so it is held for when you are hurt."
+    },
+    {
+      "skill": "Breaker",
+      "note": "Heals you for part of the hit and cuts the target's damage by 33%."
+    },
+    {
+      "skill": "Broadside",
+      "when": { "hp_above": 0.5 },
+      "note": "An unavoidable crit, but it costs 30% of your max HP, so only while healthy."
+    },
+    {
+      "skill": "Forgone Conclusion",
+      "when": { "self_aura_missing": "Berserk", "hp_above": 0.5 },
+      "note": "Go berserk when healthy: Savage Swings then stacks 10% outgoing damage, at 2% max HP per swing."
+    },
+    { "skill": "aa" }
+  ]
+}
