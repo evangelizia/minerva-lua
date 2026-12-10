@@ -20,7 +20,6 @@
 - [ ] Battle Warrior
 - [ ] BattleMage of Love
 - [ ] Beast Warrior
-- [ ] BeastMaster
 - [ ] Beta Berserker
 - [ ] BladeMaster Assassin
 - [ ] Blood Ancient
@@ -62,7 +61,6 @@
 - [ ] ClawSuit
 - [ ] Continuum Chronomancer
 - [ ] Corrupted Chronomancer
-- [ ] Cryomancer
 - [ ] Daimon
 - [ ] Dark BattleMage
 - [ ] Dark Chaos Berserker
@@ -176,7 +174,6 @@
 - [ ] Phantom Chronomancer
 - [ ] Pink Romancer
 - [ ] Pinkomancer
-- [ ] Pirate
 - [ ] Prismatic ClawSuit
 - [ ] ProtoSartorium
 - [ ] Psionic MindBreaker
