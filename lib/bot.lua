@@ -38,6 +38,8 @@ local QUEST_POLL_MS = 50
 -- The client paces these actions itself and warns when they come too quickly.
 local ACCEPT_COOLDOWN = 1000
 local TURN_IN_COOLDOWN = 1250
+-- The client's turn-in stepper stops at this many turn-ins.
+local MAX_TURN_INS = 250
 
 local last_accept = 0
 local last_turn_in = 0
@@ -112,8 +114,9 @@ local function await_reply(q, before, done)
 end
 
 -- What the turn-in still needs, in the client's own terms: every item it
--- consumes must be in the bag with enough quantity, and none may be equipped.
-local function turn_in_problem(id)
+-- consumes must be in the bag with enough quantity for `times` turn-ins, and
+-- none may be equipped.
+local function turn_in_problem(id, times)
     local data = engine.quests()[id]
     if not data or not data.turnin then return nil end
     local items = engine.inventory.items
@@ -124,12 +127,29 @@ local function turn_in_problem(id)
     for _, need in ipairs(data.turnin) do
         local have = items[need.item]
         local name = have and have.name or tostring(need.item)
-        if not have or (have.qty or 0) < need.qty then
-            return "missing " .. name .. ": need " .. need.qty .. ", have " .. (have and have.qty or 0)
+        local want = need.qty * times
+        if not have or (have.qty or 0) < want then
+            return "missing " .. name .. ": need " .. want .. ", have " .. (have and have.qty or 0)
         end
         if equipped[need.item] then
             return name .. " is equipped: unequip it before turning the quest in"
         end
+    end
+    return nil
+end
+
+-- A count above one is the client's turn-in stepper, which it offers only for
+-- a quest that is neither once-only nor daily, weekly or monthly.
+local function turn_in_count_problem(data, times)
+    if times == nil then return nil end
+    if type(times) ~= "number" or times < 1 or times % 1 ~= 0 then
+        return "a turn-in count is a whole number from 1 to " .. MAX_TURN_INS
+    end
+    if times > MAX_TURN_INS then
+        return "the client turns a quest in at most " .. MAX_TURN_INS .. " times"
+    end
+    if times > 1 and (data.once or data.field ~= nil) then
+        return "this quest is turned in one at a time"
     end
     return nil
 end
@@ -150,10 +170,14 @@ function bot.quest(id)
         return q.status() == "accepted"
     end
 
+    -- Unlocked the way the client decides it: a quest with no slot has no gate,
+    -- and a gated one needs its slot to be one short of its value, since a
+    -- chain's first quest carries iValue 1 and has to open at zero.
     function q.isUnlocked()
         local data = q.data()
-        return data ~= nil and data.slot ~= nil
-            and (engine.questSlots()[data.slot] or 0) >= (data.value or 0)
+        if not data then return false end
+        if data.slot == nil then return true end
+        return (engine.questSlots()[data.slot] or 0) >= (data.value or 0) - 1
     end
 
     -- Loads the quest when the account does not have it yet. Returns false and
@@ -190,15 +214,16 @@ function bot.quest(id)
         return await_reply(q, before, q.isAccepted)
     end
 
-    -- Turns the quest in. A quest with choosable rewards needs one: pass a
-    -- reward's name or item id from its own choices. A requirement that is
-    -- short or equipped is refused before anything is sent, and a refusal from
-    -- the server comes back as its own reason. Returns false and a reason
+    -- Turns the quest in, `times` times over (one by default). A quest with
+    -- choosable rewards needs a pick: pass a reward's name or item id from its
+    -- own choices. A requirement that is short or equipped, or a count the
+    -- client would not offer, is refused before anything is sent, and a refusal
+    -- from the server comes back as its own reason. Returns false and a reason
     -- instead of raising, so a failed turn-in does not unload the script.
-    -- Works as `q:turnIn(choice)` and as `q.turnIn(choice)`.
-    function q.turnIn(first, second)
-        local choice = first
-        if first == q then choice = second end
+    -- Works as `q:turnIn(choice, times)` and as `q.turnIn(choice, times)`.
+    function q.turnIn(first, second, third)
+        local choice, times = first, second
+        if first == q then choice, times = second, third end
         local status = q.status()
         if status == "completed" then return true end
         if status ~= "accepted" then
@@ -206,14 +231,15 @@ function bot.quest(id)
         end
         local choice_id, err = reward_choice(id, choice)
         if not choice_id then return false, err end
-        local problem = turn_in_problem(id)
+        local data = q.data()
+        local problem = turn_in_count_problem(data, times) or turn_in_problem(id, times or 1)
         if problem then return false, problem end
         local wait = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
         if wait > 0 then engine.wait(wait) end
         local reply = quest_reply(id)
         local before = reply and reply.seq or 0
         last_turn_in = engine.now()
-        engine.send("tryQuestComplete", id, choice_id, false, 1, "wvz")
+        engine.send("tryQuestComplete", id, choice_id, false, times or 1, "wvz")
         return await_reply(q, before, function() return q.status() == "completed" end)
     end
 
