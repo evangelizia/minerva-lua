@@ -33,7 +33,14 @@ end
 
 -- Quests
 
-local TURN_IN_TIMEOUT = 5000
+local QUEST_TIMEOUT = 5000
+local QUEST_POLL_MS = 50
+-- The client paces these actions itself and warns when they come too quickly.
+local ACCEPT_COOLDOWN = 1000
+local TURN_IN_COOLDOWN = 1250
+
+local last_accept = 0
+local last_turn_in = 0
 
 function bot.getQuests(ids)
     engine.send("getQuests", table.unpack(ids or {}))
@@ -78,6 +85,55 @@ local function reward_choice(quest_id, choice)
     return nil, "more than one reward is named " .. tostring(choice)
 end
 
+-- The server's last answer for a quest: `{ seq, ok, msg }`, or nil when it has
+-- not answered yet. `seq` counts the answers, so a reply read after sending is
+-- a new one when its seq differs from the seq read before.
+local function quest_reply(id)
+    local data = engine.quests()[id]
+    return data and data.reply or nil
+end
+
+-- Waits for the server's answer to an accept or a turn-in, and returns true
+-- once `done` holds, or false and the server's own reason. It never raises, so
+-- a refusal leaves the script running.
+local function await_reply(q, before, done)
+    local spent = 0
+    while true do
+        if done() then return true end
+        local reply = quest_reply(q.id)
+        if reply and reply.seq ~= before then
+            if reply.ok then return true end
+            if reply.msg ~= "" then return false, reply.msg end
+            return false, "the server refused"
+        end
+        if spent >= QUEST_TIMEOUT then return false, "no answer from the server" end
+        spent = spent + engine.wait(QUEST_POLL_MS)
+    end
+end
+
+-- What the turn-in still needs, in the client's own terms: every item it
+-- consumes must be in the bag with enough quantity, and none may be equipped.
+local function turn_in_problem(id)
+    local data = engine.quests()[id]
+    if not data or not data.turnin then return nil end
+    local items = engine.inventory.items
+    local equipped = {}
+    for _, row in pairs(engine.inventory.equipped) do
+        equipped[row.item_id] = true
+    end
+    for _, need in ipairs(data.turnin) do
+        local have = items[need.item]
+        local name = have and have.name or tostring(need.item)
+        if not have or (have.qty or 0) < need.qty then
+            return "missing " .. name .. ": need " .. need.qty .. ", have " .. (have and have.qty or 0)
+        end
+        if equipped[need.item] then
+            return name .. " is equipped: unequip it before turning the quest in"
+        end
+    end
+    return nil
+end
+
 function bot.quest(id)
     local q = { id = id }
 
@@ -100,25 +156,49 @@ function bot.quest(id)
             and (engine.questSlots()[data.slot] or 0) >= (data.value or 0)
     end
 
+    -- Loads the quest when the account does not have it yet. Returns false and
+    -- a reason when the server does not answer.
     function q.ensureKnown()
-        if q.data() then return end
+        if q.data() then return true end
         bot.getQuests({ id })
-        engine.waitUntil(function() return q.data() ~= nil end, 5000)
-    end
-
-    function q.accept()
-        if q.isAccepted() then return true end
-        q.ensureKnown()
-        if not q.isUnlocked() then return false end
-        engine.send("acceptQuest", id)
-        engine.waitUntil(function() return q.isAccepted() end, 5000)
+        local spent = 0
+        while not q.data() do
+            if spent >= QUEST_TIMEOUT then
+                return false, "quest " .. id .. " did not load"
+            end
+            spent = spent + engine.wait(QUEST_POLL_MS)
+        end
         return true
     end
 
+    -- Accepts the quest. A locked quest is refused before anything is sent, and
+    -- a refusal from the server comes back as its own reason. Returns false and
+    -- a reason instead of raising.
+    function q.accept()
+        if q.isAccepted() then return true end
+        local ok, err = q.ensureKnown()
+        if not ok then return false, err end
+        if not q.isUnlocked() then
+            return false, "quest " .. id .. " is not unlocked"
+        end
+        local wait = ACCEPT_COOLDOWN - (engine.now() - last_accept)
+        if wait > 0 then engine.wait(wait) end
+        local reply = quest_reply(id)
+        local before = reply and reply.seq or 0
+        last_accept = engine.now()
+        engine.send("acceptQuest", id)
+        return await_reply(q, before, q.isAccepted)
+    end
+
     -- Turns the quest in. A quest with choosable rewards needs one: pass a
-    -- reward's name or item id from its own choices. Returns false and a
-    -- reason instead of raising, so a refusal does not unload the script.
-    function q.turnIn(choice)
+    -- reward's name or item id from its own choices. A requirement that is
+    -- short or equipped is refused before anything is sent, and a refusal from
+    -- the server comes back as its own reason. Returns false and a reason
+    -- instead of raising, so a failed turn-in does not unload the script.
+    -- Works as `q:turnIn(choice)` and as `q.turnIn(choice)`.
+    function q.turnIn(first, second)
+        local choice = first
+        if first == q then choice = second end
         local status = q.status()
         if status == "completed" then return true end
         if status ~= "accepted" then
@@ -126,15 +206,15 @@ function bot.quest(id)
         end
         local choice_id, err = reward_choice(id, choice)
         if not choice_id then return false, err end
+        local problem = turn_in_problem(id)
+        if problem then return false, problem end
+        local wait = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
+        if wait > 0 then engine.wait(wait) end
+        local reply = quest_reply(id)
+        local before = reply and reply.seq or 0
+        last_turn_in = engine.now()
         engine.send("tryQuestComplete", id, choice_id, false, 1, "wvz")
-        local spent = 0
-        while q.status() ~= "completed" do
-            if spent >= TURN_IN_TIMEOUT then
-                return false, "no answer from the server"
-            end
-            spent = spent + engine.wait(100)
-        end
-        return true
+        return await_reply(q, before, function() return q.status() == "completed" end)
     end
 
     return q
