@@ -570,12 +570,15 @@ function Shop:row(name)
     return best, rows
 end
 
+-- The server consumes a merge's requirements from the bag and then the house,
+-- so both count. The bank does not.
 local function missing_turnin(row)
     local missing = {}
-    local items = engine.inventory.items
+    local items, house = engine.inventory.items, engine.inventory.house
     for _, need in ipairs(row.turnin) do
-        local have = items[need.item_id]
-        local qty = have and have.qty or 0
+        local in_bag, in_house = items[need.item_id], house[need.item_id]
+        local have = in_bag or in_house
+        local qty = (in_bag and in_bag.qty or 0) + (in_house and in_house.qty or 0)
         if qty < need.qty then
             local name = have and have.name or ("item " .. need.item_id)
             missing[#missing + 1] = (need.qty - qty) .. " x " .. name
