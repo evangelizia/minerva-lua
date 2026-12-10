@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["LightCaster"],
+  "name": "LightCaster",
+  "rules": [
+    {
+      "skill": "Burned by Light",
+      "note": "The biggest hit, then 350% more over 10 seconds."
+    },
+    {
+      "skill": "Illuminate",
+      "note": "Heals seven and gives 15% to damage, crit, haste, dodge and resistance for 12 seconds."
+    },
+    {
+      "skill": "Light Blast",
+      "note": "350% that always hits, and Blinded by Light cuts the target's hit chance."
+    },
+    {
+      "skill": "Lingering Light",
+      "note": "In The Spotlight stacks 3% more damage taken, up to 50."
+    },
+    { "skill": "aa" }
+  ]
+}

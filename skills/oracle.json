@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Oracle"],
+  "name": "Oracle",
+  "rules": [
+    {
+      "skill": "Group Divination",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals seven, and twice as much when the enemy is on you."
+    },
+    {
+      "skill": "Foretell",
+      "note": "Shared Link: 50% dodge and 30% crit chance for 10 seconds."
+    },
+    {
+      "skill": "Edited Timeline",
+      "note": "Moderate damage, and either Blocked or Ignored cuts the target's physical or magical damage by 80%."
+    },
+    {
+      "skill": "Foresight",
+      "note": "The next auto attack is a guaranteed crit, with a chance of 30% intellect and crit damage for 15 seconds."
+    },
+    { "skill": "aa" }
+  ]
+}

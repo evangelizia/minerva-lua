@@ -104,6 +104,32 @@
     "sha256": "7c4d83e152cff8eced54e2e434eac33243ec2e35814fa94c4a2c797aae1b7f00"
   },
   {
+    "path": "skills/lightcaster.json",
+    "kind": "skills",
+    "name": "LightCaster",
+    "keywords": [],
+    "class": [
+      "LightCaster"
+    ],
+    "autoload": [
+      "LightCaster"
+    ],
+    "sha256": "da7a594386200d312c37205450e15413b6783f7aab61474033e5c2692e7cbbe1"
+  },
+  {
+    "path": "skills/lightmage.json",
+    "kind": "skills",
+    "name": "LightMage",
+    "keywords": [],
+    "class": [
+      "LightMage"
+    ],
+    "autoload": [
+      "LightMage"
+    ],
+    "sha256": "41f83f75e40543eae6fa6f94d4de653870dcd6f8683e1fd40ec9637366e8ee5c"
+  },
+  {
     "path": "skills/mage.json",
     "kind": "skills",
     "name": "Mage",
@@ -128,6 +154,19 @@
       "Ninja"
     ],
     "sha256": "bd5487cd791be7fc6daac35866b00d16f688c4c55820a6b002fa2fe1a4cdeff4"
+  },
+  {
+    "path": "skills/oracle.json",
+    "kind": "skills",
+    "name": "Oracle",
+    "keywords": [],
+    "class": [
+      "Oracle"
+    ],
+    "autoload": [
+      "Oracle"
+    ],
+    "sha256": "3b748f79fcdec484e1b036539c4bb349d39a3171f63f59219d5e4d0d77a90d72"
   },
   {
     "path": "skills/rogue.json",
