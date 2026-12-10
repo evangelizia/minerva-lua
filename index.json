@@ -130,6 +130,32 @@
     "sha256": "894d3bffd0421ef9ac6cebf15bee2043ecb67c8d075b44af00b0e9aad6d0e205"
   },
   {
+    "path": "skills/chronomancer.json",
+    "kind": "skills",
+    "name": "Chronomancer",
+    "keywords": [],
+    "class": [
+      "Chronomancer"
+    ],
+    "autoload": [
+      "Chronomancer"
+    ],
+    "sha256": "10c5732a99bd4e4afabb09b4f71ad08d6363a6073329082a1ea7852a7843c36c"
+  },
+  {
+    "path": "skills/darkcaster.json",
+    "kind": "skills",
+    "name": "Dark Caster",
+    "keywords": [],
+    "class": [
+      "Dark Caster"
+    ],
+    "autoload": [
+      "Dark Caster"
+    ],
+    "sha256": "8789fb6849b17047cfdd894704a654afdfe94bb418e1b731050770f86ec2c241"
+  },
+  {
     "path": "skills/dragonslayer.json",
     "kind": "skills",
     "name": "Dragonslayer",
@@ -323,6 +349,19 @@
       "Paladin"
     ],
     "sha256": "60e3e6ec2130c2e72ecdef8bee155db1ed83ed22d1e2775c9cc6a7ffda81e8b0"
+  },
+  {
+    "path": "skills/pyromancer.json",
+    "kind": "skills",
+    "name": "Pyromancer",
+    "keywords": [],
+    "class": [
+      "Pyromancer"
+    ],
+    "autoload": [
+      "Pyromancer"
+    ],
+    "sha256": "99415a2e4bbb5560d2c755c16deef91c818c5140bfbb3772aaa004e2b34bf889"
   },
   {
     "path": "skills/rogue.json",

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Chronomancer"],
+  "name": "Chronomancer",
+  "rules": [
+    {
+      "skill": "Rift Inversion",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals more per Temporal Rift stack, and grants Time Warp haste for 16 seconds."
+    },
+    {
+      "skill": "Rift Collapse",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four stacks it consumes Temporal Rift for damage based on the last 10 seconds, with a much higher crit chance."
+    },
+    {
+      "skill": "Riftburn",
+      "when": { "target_aura_missing": "Riftburn" },
+      "note": "A DoT that doubles in strength each tick for 10 seconds, and cuts the target's dodge."
+    },
+    {
+      "skill": "Rift Inversion",
+      "note": "The second cast keeps Time Warp haste up at full health."
+    },
+    {
+      "skill": "Temporal Strike",
+      "note": "The filler: stacks Temporal Rift, to four."
+    },
+    { "skill": "aa" }
+  ]
+}

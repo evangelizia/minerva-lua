@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Pyromancer"],
+  "name": "Pyromancer",
+  "rules": [
+    {
+      "skill": "Burning Ward",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals you and halves incoming damage for 6 seconds while the ward is up."
+    },
+    {
+      "skill": "Flame Orb",
+      "when": { "target_aura": "Scorch" },
+      "note": "With Scorch on the target: double damage, and Incinerate stacks the incoming DoT damage up."
+    },
+    {
+      "skill": "Withering Blast",
+      "when": { "target_aura": "Scorch" },
+      "note": "Consumes Scorch for double damage and Incinerate, plus a burn that cuts outgoing damage."
+    },
+    {
+      "skill": "Sear",
+      "when": { "target_aura_missing": "Scorch" },
+      "note": "Puts Scorch back up for the next spender."
+    },
+    {
+      "skill": "Flame Orb",
+      "note": "The plain heavy hit while Sear is on cooldown."
+    },
+    {
+      "skill": "Withering Blast",
+      "note": "The plain burn while Sear is on cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

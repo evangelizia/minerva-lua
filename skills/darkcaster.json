@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dark Caster"],
+  "name": "Dark Caster",
+  "rules": [
+    {
+      "skill": "Forbidden Rite",
+      "when": { "hp_below": 0.7, "self_aura": "Soul Charge" },
+      "note": "Heals based on Soul Charge stacks and consumes them, so it waits until you are hurt and charged."
+    },
+    {
+      "skill": "Legion Strike",
+      "when": { "self_aura": "Soul Charge" },
+      "note": "Spends Soul Charge on the heavy hit."
+    },
+    {
+      "skill": "Soul Grasp",
+      "note": "Applies Bound Soul and Soul Crush, cutting the target's damage and dodge."
+    },
+    {
+      "skill": "Shadow Bolt",
+      "note": "Applies Branded Soul. With Bound Soul also active, the two convert to Soul Charge."
+    },
+    { "skill": "aa" }
+  ]
+}
