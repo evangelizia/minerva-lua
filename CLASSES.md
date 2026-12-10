@@ -1,0 +1,278 @@
+# Classes
+
+- [ ] Abyssal Angel
+- [ ] Abyssal Angel's Shadow
+- [ ] Acolyte
+- [ ] Alpha DOOMmega
+- [ ] Alpha Omega
+- [ ] Alpha Pirate
+- [ ] Antique Hunter
+- [ ] Arachnomancer
+- [ ] Arcana Invoker
+- [ ] Arcane Dark Caster
+- [ ] ArchFiend
+- [ ] Archivist of Temporis
+- [ ] Archivist of Time
+- [ ] ArchMage
+- [ ] Artifact Hunter
+- [ ] Assassin
+- [ ] Barber
+- [ ] Bard
+- [ ] Battle Bard
+- [ ] Battle Healer
+- [ ] Battle Warrior
+- [ ] BattleMage
+- [ ] BattleMage of Love
+- [ ] Beast Warrior
+- [ ] BeastMaster
+- [ ] Berserker
+- [ ] Beta Berserker
+- [ ] BladeMaster
+- [ ] BladeMaster Assassin
+- [ ] Blaze Binder
+- [ ] Blood Ancient
+- [ ] Blood Sorceress
+- [ ] Blood Titan
+- [ ] Brutal Berserker
+- [ ] CardClasher
+- [ ] CardClasher Ace
+- [ ] Chaos Avenger
+- [ ] Chaos Avenger Member Preview
+- [ ] Chaos Champion Prime
+- [ ] Chaos Shaper
+- [ ] Chaos Slayer Berserker
+- [ ] Chaos Slayer Cleric
+- [ ] Chaos Slayer Mystic
+- [ ] Chaos Slayer Thief
+- [ ] Chrono Assassin
+- [ ] Chrono Chaorruptor
+- [ ] Chrono Commandant
+- [ ] Chrono DataKnight
+- [ ] Chrono DragonKnight
+- [ ] Chrono ShadowHunter
+- [ ] Chrono ShadowSlayer
+- [ ] ChronoCommander
+- [ ] ChronoCorruptor
+- [ ] Chronomancer
+- [ ] Chronomancer Prime
+- [ ] Chunin
+- [ ] Classic Alpha Pirate
+- [ ] Classic Barber
+- [ ] Classic Defender
+- [ ] Classic DoomKnight
+- [ ] Classic Dragonlord
+- [ ] Classic Exalted Soul Cleaver
+- [ ] Classic Guardian
+- [ ] Classic Legion DoomKnight
+- [ ] Classic Ninja
+- [ ] Classic Paladin
+- [ ] Classic Pirate
+- [ ] Classic Soul Cleaver
+- [ ] ClawSuit
+- [ ] Continuum Chronomancer
+- [ ] Corrupted Chronomancer
+- [ ] Cryomancer
+- [ ] Daimon
+- [ ] Dark BattleMage
+- [ ] Dark Caster
+- [ ] Dark Chaos Berserker
+- [ ] Dark Cryomancer
+- [ ] Dark Glaceran Warlord
+- [ ] Dark Harbinger
+- [ ] Dark Legendary Hero
+- [ ] Dark Lord
+- [ ] Dark Master of Moglins
+- [ ] Dark Metal Necro
+- [ ] Dark Ultra OmniNight
+- [ ] Darkblood StormKing
+- [ ] Darkside
+- [ ] DeathKnight
+- [ ] DeathKnight Lord
+- [ ] Debris Highlord
+- [ ] Defender
+- [ ] Doom Metal Necro
+- [ ] DoomKnight
+- [ ] DoomKnight OverLord
+- [ ] Draco Knight
+- [ ] Dragon Knight
+- [ ] Dragon of Time
+- [ ] Dragon Shinobi
+- [ ] Dragonlord
+- [ ] Dragonslayer
+- [ ] Dragonslayer General
+- [ ] DragonSoul Shinobi
+- [ ] Drakel Warlord
+- [ ] Drakkar Knight
+- [ ] Elemental Dracomancer
+- [ ] Empyrean Chronomancer
+- [ ] Enchanted Vampire Lord
+- [ ] Enforcer
+- [ ] Eternal Chronomancer
+- [ ] Eternal Inversionist
+- [ ] Evolved ClawSuit
+- [ ] Evolved Dark Caster
+- [ ] Evolved Leprechaun
+- [ ] Evolved Pumpkin Lord
+- [ ] Evolved Shaman
+- [ ] Exalted Harbinger
+- [ ] Exalted Soul Cleaver
+- [ ] FireLord Summoner
+- [ ] Flame Dragon Warrior
+- [ ] Frost SpiritReaver
+- [ ] Frostblood Titan
+- [ ] Frostval Barbarian
+- [ ] Giftbox
+- [ ] Glaceran Warlord
+- [ ] Glacial Berserker
+- [ ] Glacial Berserker Test
+- [ ] Glacial Warlord
+- [ ] Great Thief
+- [ ] Grim Necromancer
+- [ ] Grunge Rocker
+- [ ] Guardian
+- [ ] Healer
+- [ ] Heavy Metal Necro
+- [ ] Heavy Metal Rockstar
+- [ ] Heroic Naval Commander
+- [ ] HighSeas Commander
+- [ ] Hobo Highlord
+- [ ] Hollowborn No-Class
+- [ ] Hollowborn Vindicator
+- [ ] Hollowborn Vindicator Member Preview
+- [ ] Horc Evader
+- [ ] Immortal Chronomancer
+- [ ] Immortal Dark Caster
+- [ ] Imperial Chunin
+- [ ] Infinite Dark Caster
+- [ ] Infinite Legion Dark Caster
+- [ ] Infinity Hero
+- [ ] Infinity Knight
+- [ ] Infinity Titan
+- [ ] Interstellar Knight
+- [ ] Kathool Adept
+- [ ] King's Echo
+- [ ] KS Alpha Pirate
+- [ ] KS Dragonslayer
+- [ ] Legendary Elemental Warrior
+- [ ] Legendary Hero
+- [ ] Legendary Naval Commander
+- [ ] Legion BladeMaster Assassin
+- [ ] Legion DoomKnight
+- [ ] Legion DoomKnight Tester
+- [ ] Legion Evolved Dark Caster
+- [ ] Legion Paladin
+- [ ] Legion Paladin Member Trial
+- [ ] Legion Revenant
+- [ ] Legion Revenant Member Test
+- [ ] Legion SwordMaster Assassin
+- [ ] Leprechaun
+- [ ] Lich
+- [ ] LightCaster
+- [ ] LightCaster Test
+- [ ] LightMage
+- [ ] Lord Of Order
+- [ ] Love Caster
+- [ ] Lycan
+- [ ] Mage
+- [ ] Martial Artist
+- [ ] Master Martial Artist
+- [ ] Master of Moglins
+- [ ] Master Ranger
+- [ ] MechaJouster
+- [ ] MindBreaker
+- [ ] Mystical Dark Caster
+- [ ] Mythic Elemental Warrior
+- [ ] Naval Commander
+- [ ] Nechronomancer
+- [ ] Necromancer
+- [ ] Necrotic Chronomancer
+- [ ] Neo Metal Necro
+- [ ] Ninja
+- [ ] Ninja Warrior
+- [ ] No Class
+- [ ] Northlands Monk
+- [ ] NOT A MOD
+- [ ] Nu Metal Necro
+- [ ] Obsidian No Class
+- [ ] Obsidian Paladin Chronomancer
+- [ ] Oracle
+- [ ] Overworld Chronomancer
+- [ ] Paladin
+- [ ] Paladin Chronomancer
+- [ ] Paladin Highlord
+- [ ] PaladinSlayer
+- [ ] Phantasm Chronomancer
+- [ ] Phantom Chronomancer
+- [ ] Pink Romancer
+- [ ] Pinkomancer
+- [ ] Pirate
+- [ ] Prismatic ClawSuit
+- [ ] ProtoSartorium
+- [ ] Psionic MindBreaker
+- [ ] Pumpkin Lord
+- [ ] PvP Test - Bard
+- [ ] PvP Test - Healer
+- [ ] Pyromancer
+- [ ] Quantum Chronomancer
+- [ ] Ranger
+- [ ] Renegade
+- [ ] Rogue
+- [ ] Royal BattleMage
+- [ ] Royal Vampire Lord
+- [ ] Rustbucket
+- [ ] Sakura Cryomancer
+- [ ] Savage Glaceran Warlord
+- [ ] Scarlet Sorceress
+- [ ] Scion of Flames
+- [ ] Sentinel
+- [ ] Shadow Dragon Shinobi
+- [ ] Shadow Ripper
+- [ ] Shadow Rocker
+- [ ] ShadowFlame DragonLord
+- [ ] ShadowScythe General
+- [ ] ShadowStalker of Time
+- [ ] ShadowWalker of Time
+- [ ] ShadowWeaver of Time
+- [ ] Shaman
+- [ ] Silver Paladin
+- [ ] Simple Class
+- [ ] SkyCharged Grenadier
+- [ ] SkyGuard Grenadier
+- [ ] Sorcerer
+- [ ] Soul Cleaver
+- [ ] Sovereign of Storms
+- [ ] Star Captain
+- [ ] StarLord
+- [ ] StoneCrusher
+- [ ] SwordMaster
+- [ ] SwordMaster Assassin
+- [ ] The Collector
+- [ ] Thief of Hours
+- [ ] TimeKeeper
+- [ ] TimeKiller
+- [ ] Timeless Chronomancer
+- [ ] Timeless Dark Caster
+- [ ] Troll Spellsmith
+- [ ] Troubador of Love
+- [ ] Ultra Elemental Warrior
+- [ ] Ultra OmniKnight
+- [ ] Umbra
+- [ ] Unchained Rocker
+- [ ] Unchained Rockstar
+- [ ] Undead Goat
+- [ ] Undead Leperchaun
+- [ ] UndeadSlayer
+- [ ] Underworld Chronomancer
+- [ ] Unlucky Leperchaun
+- [ ] Unundead Goat
+- [ ] Vampire
+- [ ] Vampire Lord
+- [ ] Verus DoomKnight
+- [ ] Vindicator Of They
+- [ ] Void Highlord
+- [ ] Void Highlord Tester
+- [ ] Warlord
+- [ ] Warrior
+- [ ] WarriorScythe General
+- [ ] Witch
+- [ ] Yami no Ronin
