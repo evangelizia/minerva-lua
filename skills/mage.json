@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Mage"],
+  "name": "Mage",
+  "rules": [
+    {
+      "skill": "Arcane Shield",
+      "when": { "mp_above": 0.5 },
+      "note": "Costs nothing and takes the damage as mana, so it is only worth it with mana to spend."
+    },
+    {
+      "skill": "Ice Shard",
+      "note": "Frozen Blood first: Fireball consumes it for double damage."
+    },
+    {
+      "skill": "Fireball",
+      "note": "The heavy hit, and it leaves Scorched behind for Explosion to detonate."
+    },
+    {
+      "skill": "Explosion",
+      "note": "The filler: cheap, on a 3 second cooldown, and it detonates Scorched."
+    },
+    { "skill": "aa" }
+  ]
+}

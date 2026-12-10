@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Rogue"],
+  "name": "Rogue",
+  "rules": [
+    {
+      "skill": "Footwork",
+      "note": "Haste and dodge up by 30% for 7 seconds."
+    },
+    {
+      "skill": "Stiletto",
+      "when": { "target_hp_below": 0.4 },
+      "note": "Concealed Blade only pays off below 40% health, and more the closer the target is to death."
+    },
+    {
+      "skill": "Opportunity's Strike",
+      "when": { "target_aura_remaining": { "Viper's Kiss": 1500 } },
+      "note": "Hits harder the closer Viper's Kiss is to expiring, so it waits for the last moment."
+    },
+    {
+      "skill": "Viper's Kiss",
+      "when": { "target_aura_missing": "Viper's Kiss" },
+      "note": "Reapply only once the poison is gone, so Opportunity's Strike gets its full damage."
+    },
+    { "skill": "aa" }
+  ]
+}

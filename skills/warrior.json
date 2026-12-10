@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Warrior"],
+  "name": "Warrior",
+  "rules": [
+    {
+      "skill": "On Guard",
+      "when": { "hp_below": 0.6 },
+      "note": "Guard when hurt: half the damage taken for 5 seconds."
+    },
+    {
+      "skill": "Imbalancing Strike",
+      "note": "The heaviest hit, and it stuns the target for 3 seconds."
+    },
+    {
+      "skill": "On Guard",
+      "when": { "skill_ready": "Prepared Strike" },
+      "note": "Otherwise hold the guard for Prepared Strike, whose crits deal double damage when it is applied under On Guard."
+    },
+    {
+      "skill": "Prepared Strike",
+      "note": "Turns the next two auto attacks into unavoidable critical hits."
+    },
+    {
+      "skill": "Decisive Strike",
+      "note": "The filler: cheap, and Armor Shred keeps the target's resistance down."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -37,5 +37,57 @@
       "ArchPaladin"
     ],
     "sha256": "327ad398528b7c52e9b38b84d48e8abf069ff2690f99c27bb0cb69f05516b195"
+  },
+  {
+    "path": "skills/healer.json",
+    "kind": "skills",
+    "name": "Healer",
+    "keywords": [],
+    "class": [
+      "Healer"
+    ],
+    "autoload": [
+      "Healer"
+    ],
+    "sha256": "3a0e50a71f991c68c443d21e816bcac20aa66d77c46d3467bf5f870a88ab63df"
+  },
+  {
+    "path": "skills/mage.json",
+    "kind": "skills",
+    "name": "Mage",
+    "keywords": [],
+    "class": [
+      "Mage"
+    ],
+    "autoload": [
+      "Mage"
+    ],
+    "sha256": "4be3db04df23af5307d9f2c6548c7252f636b1c9d94dd1ae0eac9aa62149055f"
+  },
+  {
+    "path": "skills/rogue.json",
+    "kind": "skills",
+    "name": "Rogue",
+    "keywords": [],
+    "class": [
+      "Rogue"
+    ],
+    "autoload": [
+      "Rogue"
+    ],
+    "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/warrior.json",
+    "kind": "skills",
+    "name": "Warrior",
+    "keywords": [],
+    "class": [
+      "Warrior"
+    ],
+    "autoload": [
+      "Warrior"
+    ],
+    "sha256": "e148d129dd65464437e5035e986e4e1b8d6c42480ea9cacc030a7b6497364c51"
   }
 ]

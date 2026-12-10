@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Healer"],
+  "name": "Healer",
+  "rules": [
+    {
+      "skill": "Healing Word",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal, with Radiance to keep healing for 16 seconds. Heartbeat hits harder at high health, so heal early."
+    },
+    {
+      "skill": "Energy Flow",
+      "note": "Mana every time the target is hurt for 12 seconds, and Inhibition cuts their damage by 30% for 8 seconds."
+    },
+    {
+      "skill": "Holy",
+      "note": "The heavy hit: 350% damage, more against undead."
+    },
+    {
+      "skill": "Heartbeat",
+      "note": "The filler: 15% of current health on top of its own damage."
+    },
+    { "skill": "aa" }
+  ]
+}

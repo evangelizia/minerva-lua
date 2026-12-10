@@ -130,7 +130,6 @@
 - [ ] Grim Necromancer
 - [ ] Grunge Rocker
 - [ ] Guardian
-- [ ] Healer
 - [ ] Heavy Metal Necro
 - [ ] Heavy Metal Rockstar
 - [ ] Heroic Naval Commander
@@ -173,7 +172,6 @@
 - [ ] Lord Of Order
 - [ ] Love Caster
 - [ ] Lycan
-- [ ] Mage
 - [ ] Martial Artist
 - [ ] Master Martial Artist
 - [ ] Master of Moglins
@@ -216,7 +214,6 @@
 - [ ] Quantum Chronomancer
 - [ ] Ranger
 - [ ] Renegade
-- [ ] Rogue
 - [ ] Royal BattleMage
 - [ ] Royal Vampire Lord
 - [ ] Rustbucket
@@ -272,7 +269,6 @@
 - [ ] Void Highlord
 - [ ] Void Highlord Tester
 - [ ] Warlord
-- [ ] Warrior
 - [ ] WarriorScythe General
 - [ ] Witch
 - [ ] Yami no Ronin
