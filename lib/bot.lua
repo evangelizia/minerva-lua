@@ -1283,10 +1283,11 @@ function Skill:info()
     return skill_row(self.ref)
 end
 
--- Cooldown ready, as the client sees it.
+-- Cooldown ready, as the client sees it. A skill the account has not unlocked
+-- yet never is.
 function Skill:ready()
     local row = self:info()
-    return row ~= nil and row.ready
+    return row ~= nil and row.ready and not row.locked
 end
 
 function Skill:remaining()
@@ -1294,10 +1295,12 @@ function Skill:remaining()
     return row and row.remaining or 0
 end
 
--- Enough MP for the skill.
+-- Enough MP for the skill, and the account has unlocked it.
 function Skill:affordable()
     local row = self:info()
-    if not row or row.mp == 0 then return true end
+    if not row then return true end
+    if row.locked then return false end
+    if row.mp == 0 then return true end
     return (engine.player.mp or 0) >= row.mp
 end
 
@@ -1506,7 +1509,7 @@ local unknown_refs = {}
 
 local function castable(ref, row, gcd)
     if row then
-        if row.passive or not row.ready then return false end
+        if row.passive or row.locked or not row.ready then return false end
         if row.mp and row.mp > 0 and (engine.player.mp or 0) < row.mp then return false end
         if row.auto then return true end
     elseif ref ~= "aa" then
