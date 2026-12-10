@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dragonlord"],
+  "name": "Dragonlord",
+  "rules": [
+    {
+      "skill": "Destiny Defended",
+      "when": { "hp_below": 0.5 },
+      "note": "Heals and restores 45 mana when hurt. It consumes Draconic Rage and blocks gaining it for 5 seconds, so it is not filler."
+    },
+    {
+      "skill": "Draconic Resonation",
+      "when": { "self_aura": "Draconic Rage" },
+      "note": "Turns Draconic Rage into Draconic Wrath, plus 30% haste for 12 seconds."
+    },
+    {
+      "skill": "Legacy Ablaze",
+      "when": { "self_aura_missing": "Draconic Rage" },
+      "note": "Applies Draconic Rage for the next Resonation."
+    },
+    {
+      "skill": "Primal Alignment",
+      "note": "Damage based on missing mana, so it goes after the mana spenders, and it leaves Elemental Dissonance on the targets."
+    },
+    { "skill": "aa" }
+  ]
+}

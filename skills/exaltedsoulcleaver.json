@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Exalted Soul Cleaver"],
+  "name": "Exalted Soul Cleaver",
+  "rules": [
+    {
+      "skill": "Blood Price",
+      "when": { "self_aura_missing": "Blood Price", "hp_above": 0.5 },
+      "note": "Costs 50% of current health for 125% damage dealt, crit chance and haste for 10 seconds, so it waits for health to spare."
+    },
+    {
+      "skill": "Soul Pact",
+      "when": { "self_aura_missing": "Soul Pact", "hp_below": 0.5 },
+      "note": "50% more defense for 30 seconds when hurt, at the cost of halved incoming healing."
+    },
+    {
+      "skill": "Soul Leech",
+      "when": { "hp_below": 0.5 },
+      "note": "The heal, held until hurt so Soul Rend keeps its missing-health scaling."
+    },
+    {
+      "skill": "Soul Rend",
+      "note": "Unavoidable damage based on your missing health, and cuts the target's crit chance by 30%."
+    },
+    { "skill": "aa" }
+  ]
+}

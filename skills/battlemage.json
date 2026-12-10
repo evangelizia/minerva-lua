@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["BattleMage"],
+  "name": "BattleMage",
+  "rules": [
+    {
+      "skill": "Enchanted Blade",
+      "when": { "self_aura_missing": "Enchanted Blade" },
+      "note": "80% outgoing damage and 60 hit chance for 3 seconds, so the spells after it land inside the window."
+    },
+    {
+      "skill": "Arcane Fire",
+      "when": { "target_aura_missing": "Arcane Weakness" },
+      "note": "Free, applies Arcane Weakness, and while the blade is enchanted it also cuts the targets' haste."
+    },
+    {
+      "skill": "Explosive Shield",
+      "when": { "hp_below": 0.7 },
+      "note": "40% less incoming damage and delayed heals, stronger the lower your mana."
+    },
+    {
+      "skill": "Arcane Devastation",
+      "note": "The big hit, stronger the lower your mana."
+    },
+    {
+      "skill": "Arcane Fire",
+      "note": "The free filler while Devastation is on cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

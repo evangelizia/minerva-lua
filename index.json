@@ -78,6 +78,19 @@
     "sha256": "2e18e6765ad5d7907976b41afc90aa0cf7ef776281679a0c6dbcbe0966b85e7b"
   },
   {
+    "path": "skills/battlemage.json",
+    "kind": "skills",
+    "name": "BattleMage",
+    "keywords": [],
+    "class": [
+      "BattleMage"
+    ],
+    "autoload": [
+      "BattleMage"
+    ],
+    "sha256": "59b7d013d019c94916ed6de6d00f9eeeb746fea0175120ac9b7ee616f02c0a82"
+  },
+  {
     "path": "skills/berserker.json",
     "kind": "skills",
     "name": "Berserker",
@@ -169,6 +182,19 @@
     "sha256": "c4488832b4ecde70dfc4530a1381ed090603eca2484097f105eda52ebc7dd261"
   },
   {
+    "path": "skills/dragonlord.json",
+    "kind": "skills",
+    "name": "Dragonlord",
+    "keywords": [],
+    "class": [
+      "Dragonlord"
+    ],
+    "autoload": [
+      "Dragonlord"
+    ],
+    "sha256": "bf2ca8422cb12aa6560b89f089cea17d21753541f2b7cac510fda4d76a6f6e7d"
+  },
+  {
     "path": "skills/dragonslayer.json",
     "kind": "skills",
     "name": "Dragonslayer",
@@ -206,6 +232,19 @@
       "Evolved Shaman"
     ],
     "sha256": "f71a1b32b347888f436a6567e6bd95e93fa39631f6df0f99a7ffd83c92368073"
+  },
+  {
+    "path": "skills/exaltedsoulcleaver.json",
+    "kind": "skills",
+    "name": "Exalted Soul Cleaver",
+    "keywords": [],
+    "class": [
+      "Exalted Soul Cleaver"
+    ],
+    "autoload": [
+      "Exalted Soul Cleaver"
+    ],
+    "sha256": "db68557217931157ebf6997a4948850e99ed18789c6033e9e6c64552d815810b"
   },
   {
     "path": "skills/glacialberserker.json",
