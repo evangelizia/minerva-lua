@@ -12,7 +12,6 @@
 - [ ] Arcane Dark Caster
 - [ ] Archivist of Temporis
 - [ ] Archivist of Time
-- [ ] ArchMage
 - [ ] Artifact Hunter
 - [ ] Barber
 - [ ] Bard
@@ -47,7 +46,6 @@
 - [ ] Chrono ShadowSlayer
 - [ ] ChronoCommander
 - [ ] ChronoCorruptor
-- [ ] Chronomancer
 - [ ] Chronomancer Prime
 - [ ] Chunin
 - [ ] Classic Alpha Pirate
@@ -68,7 +66,6 @@
 - [ ] Cryomancer
 - [ ] Daimon
 - [ ] Dark BattleMage
-- [ ] Dark Caster
 - [ ] Dark Chaos Berserker
 - [ ] Dark Cryomancer
 - [ ] Dark Glaceran Warlord
@@ -146,7 +143,6 @@
 - [ ] Legendary Hero
 - [ ] Legendary Naval Commander
 - [ ] Legion BladeMaster Assassin
-- [ ] Legion DoomKnight
 - [ ] Legion DoomKnight Tester
 - [ ] Legion Evolved Dark Caster
 - [ ] Legion Paladin
@@ -178,7 +174,6 @@
 - [ ] Obsidian No Class
 - [ ] Obsidian Paladin Chronomancer
 - [ ] Overworld Chronomancer
-- [ ] Paladin
 - [ ] Paladin Chronomancer
 - [ ] Paladin Highlord
 - [ ] PaladinSlayer
@@ -193,7 +188,6 @@
 - [ ] Pumpkin Lord
 - [ ] PvP Test - Bard
 - [ ] PvP Test - Healer
-- [ ] Pyromancer
 - [ ] Quantum Chronomancer
 - [ ] Ranger
 - [ ] Renegade
