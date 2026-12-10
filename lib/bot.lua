@@ -692,6 +692,75 @@ function bot.inventory.sell(name, qty)
     return true
 end
 
+-- Bank
+
+-- The client's own gap between bank sends.
+local BANK_COOLDOWN = 150
+
+-- Resolves an id, an item row, or a name against one list: exact first, then
+-- substring. Returns the id and the row.
+local function listed_item(list, item)
+    if type(item) == "number" then return item, list[item] end
+    if type(item) == "table" and item.item_id then return item.item_id, list[item.item_id] end
+    if type(item) ~= "string" then return nil end
+    for id, entry in pairs(list) do
+        if same_name(entry.name, item) then return id, entry end
+    end
+    local needle = item:lower()
+    for id, entry in pairs(list) do
+        if (entry.name or ""):lower():find(needle, 1, true) then return id, entry end
+    end
+    return nil
+end
+
+-- The bank is keyed by ItemID and loads from any area. These send in both
+-- modes: the server enforces what the client's bank window checks, and the
+-- reply is what moves the stack.
+function bot.inventory.bankLoad()
+    engine.send("loadBank", "All")
+    engine.wait(BANK_COOLDOWN)
+    return true
+end
+
+-- The whole stack leaves the bag or the house.
+function bot.inventory.bankDeposit(item)
+    local id, entry = listed_item(engine.inventory.items, item)
+    if not entry then
+        id, entry = listed_item(engine.inventory.house, item)
+    end
+    if not entry then return false, "no such item: " .. tostring(item) end
+    if not entry.char_item_id then return false, "no CharItemID for " .. tostring(item) end
+    engine.send("bankFromInv", id, entry.char_item_id)
+    engine.wait(BANK_COOLDOWN)
+    return true
+end
+
+function bot.inventory.bankWithdraw(item)
+    local id, entry = listed_item(engine.inventory.bank, item)
+    if not entry then return false, "not in the bank: " .. tostring(item) end
+    if not entry.char_item_id then return false, "no CharItemID for " .. tostring(item) end
+    engine.send("bankToInv", id, entry.char_item_id)
+    engine.wait(BANK_COOLDOWN)
+    return true
+end
+
+-- The carried stack and the bank stack trade places.
+function bot.inventory.bankSwap(inv_item, bank_item)
+    local inv_id, inv_entry = listed_item(engine.inventory.items, inv_item)
+    if not inv_entry then
+        inv_id, inv_entry = listed_item(engine.inventory.house, inv_item)
+    end
+    if not inv_entry then return false, "no such item: " .. tostring(inv_item) end
+    local bank_id, bank_entry = listed_item(engine.inventory.bank, bank_item)
+    if not bank_entry then return false, "not in the bank: " .. tostring(bank_item) end
+    if not inv_entry.char_item_id or not bank_entry.char_item_id then
+        return false, "no CharItemID for the swap"
+    end
+    engine.send("bankSwapInv", inv_id, inv_entry.char_item_id, bank_id, bank_entry.char_item_id)
+    engine.wait(BANK_COOLDOWN)
+    return true
+end
+
 -- Drops
 
 -- Filters registered for this run: ids and lower-case names each.
