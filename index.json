@@ -39,6 +39,32 @@
     "sha256": "327ad398528b7c52e9b38b84d48e8abf069ff2690f99c27bb0cb69f05516b195"
   },
   {
+    "path": "skills/dragonslayer.json",
+    "kind": "skills",
+    "name": "Dragonslayer",
+    "keywords": [],
+    "class": [
+      "Dragonslayer"
+    ],
+    "autoload": [
+      "Dragonslayer"
+    ],
+    "sha256": "a9b64eed080c89c156d00765fcbcf2ab1ac72554cf0bd66924bacdf7560b1f37"
+  },
+  {
+    "path": "skills/dragonslayergeneral.json",
+    "kind": "skills",
+    "name": "Dragonslayer General",
+    "keywords": [],
+    "class": [
+      "Dragonslayer General"
+    ],
+    "autoload": [
+      "Dragonslayer General"
+    ],
+    "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
+  },
+  {
     "path": "skills/healer.json",
     "kind": "skills",
     "name": "Healer",
@@ -89,6 +115,19 @@
       "Mage"
     ],
     "sha256": "4be3db04df23af5307d9f2c6548c7252f636b1c9d94dd1ae0eac9aa62149055f"
+  },
+  {
+    "path": "skills/ninja.json",
+    "kind": "skills",
+    "name": "Ninja",
+    "keywords": [],
+    "class": [
+      "Ninja"
+    ],
+    "autoload": [
+      "Ninja"
+    ],
+    "sha256": "bd5487cd791be7fc6daac35866b00d16f688c4c55820a6b002fa2fe1a4cdeff4"
   },
   {
     "path": "skills/rogue.json",

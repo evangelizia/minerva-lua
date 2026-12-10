@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dragonslayer General"],
+  "name": "Dragonslayer General",
+  "rules": [
+    {
+      "skill": "Inspired",
+      "note": "Haste and damage resistance for 15 seconds, doubled against Dragonkin, and it pulls the target's attention for 4."
+    },
+    {
+      "skill": "Piercing Wyvern's Eye",
+      "note": "Keen Eye stacks hit chance, crit chance and crit damage on you; a marked target also loses them."
+    },
+    {
+      "skill": "Dragon's Demise",
+      "note": "The big hit, and it marks a Dragonkin target for the next skill."
+    },
+    {
+      "skill": "Searing Steel",
+      "note": "Charred cuts the target's resistance by 15%; a marked target loses 8% more per stack."
+    },
+    { "skill": "aa" }
+  ]
+}

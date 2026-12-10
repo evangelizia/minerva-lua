@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dragonslayer"],
+  "name": "Dragonslayer",
+  "rules": [
+    {
+      "skill": "Dragon's Bane",
+      "when": { "target_aura_missing": "Dragonbane", "mp_above": 0.5 },
+      "note": "Marks a Dragonkin target with Dragonbane, which the next skill turns into an extra effect; against anything else it is the 120% hit."
+    },
+    {
+      "skill": "Incapacitate",
+      "note": "Stuns a marked target for 3 seconds and cuts its damage; Weakened lasts 15 seconds."
+    },
+    {
+      "skill": "Impale",
+      "note": "A damage over time on the target and a heal over time on you; a marked target takes the stronger wound."
+    },
+    {
+      "skill": "Scorched Steel",
+      "note": "Charred cuts the target's resistance by 15%, and a marked target by 15% more."
+    },
+    { "skill": "aa" }
+  ]
+}
