@@ -5,9 +5,17 @@
   "name": "Void Highlord",
   "rules": [
     {
+      "skill": "Shackle",
+      "when": { "hp_below": 0.35, "self_aura_missing": "Shackled" },
+      "note": "Below a third health the defensive mode takes the slot: half the damage taken, kept up until health recovers."
+    },
+    {
       "skill": "Unshackle",
-      "when": { "self_aura_missing": "Unshackled" },
-      "note": "Half again the outgoing damage for 15 seconds, and the auto attack stacks Soul Breach on the target under it."
+      "when": [
+        { "self_aura_missing": "Unshackled" },
+        { "self_aura_missing": "Shackled" }
+      ],
+      "note": "The offensive mode otherwise: half again the outgoing damage for 15 seconds."
     },
     {
       "skill": "Highlord's Gaze",

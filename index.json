@@ -114,7 +114,7 @@
     "autoload": [
       "Void Highlord"
     ],
-    "sha256": "156f0834b64ed5e507929ef67aa606c61f43b5dff25451d3d0193f0d97cb683a"
+    "sha256": "fe118909f17375962ce0bac94608782e9b445b13230efd4e31048309c5f117fc"
   },
   {
     "path": "skills/warrior.json",

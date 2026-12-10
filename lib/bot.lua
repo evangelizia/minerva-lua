@@ -1486,6 +1486,14 @@ end
 local function condition(when)
     if type(when) == "function" then return when() end
     if type(when) ~= "table" then return true end
+    -- A list of condition objects: every one must hold. It is how a rule
+    -- states two things about the same kind of state, like two auras absent.
+    if when[1] ~= nil then
+        for _, part in ipairs(when) do
+            if not condition(part) then return false end
+        end
+        return true
+    end
     local player = engine.player
     for key, value in pairs(when) do
         if key == "hp_below" then
