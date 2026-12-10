@@ -625,6 +625,192 @@ end
 -- Lua state, so they end with the run.
 local raw_wait = engine.wait
 
+-- Monster drop tables
+--
+-- getMonsterDrops answers per pad, but the table belongs to the monster type,
+-- so one request per MonID covers a whole map. engine.monsterDrops() is keyed
+-- by MonID: a type that is absent was never answered, which is not the same as
+-- a type that drops nothing, and a lookup reports the difference instead of
+-- answering from tables it never fetched.
+
+local DROP_SCAN = { pace = 800, timeout = 5000 }
+
+bot.monsterDrops = {}
+
+-- One pad per monster type, lowest first, so a scan asks once per type.
+local function scan_targets()
+    local pads = {}
+    for pad, row in pairs(engine.pads()) do
+        if row.mon_id then pads[#pads + 1] = { pad = pad, mon_id = row.mon_id } end
+    end
+    table.sort(pads, function(a, b) return a.pad < b.pad end)
+    local seen, targets = {}, {}
+    for _, entry in ipairs(pads) do
+        if not seen[entry.mon_id] then
+            seen[entry.mon_id] = true
+            targets[#targets + 1] = entry
+        end
+    end
+    return targets
+end
+
+-- Asks for every type's table in this room and waits for each answer.
+-- Answers { total, answered, unknown, aborted, complete }: `unknown` lists the
+-- types that never answered, so an incomplete scan is visible rather than
+-- looking like a room where nothing drops.
+function bot.monsterDrops.scan(opts)
+    opts = opts or {}
+    local pace = opts.pace or DROP_SCAN.pace
+    local timeout = opts.timeout or DROP_SCAN.timeout
+    local area = engine.player.area
+    local targets = scan_targets()
+    local result = { total = #targets, answered = 0, unknown = {}, aborted = false }
+    local sent = 0
+    for _, target in ipairs(targets) do
+        if engine.monsterDrops()[target.mon_id] ~= nil then
+            result.answered = result.answered + 1
+        else
+            if sent > 0 then engine.wait(pace) end
+            sent = sent + 1
+            engine.requestMonsterDrops(target.pad)
+            local spent, got = 0, false
+            while spent < timeout do
+                -- The tables are cleared with the room, so a reply for the
+                -- room we just left must not be read as this one's.
+                if engine.player.area ~= area then
+                    result.aborted = true
+                    break
+                end
+                if engine.monsterDrops()[target.mon_id] ~= nil then
+                    got = true
+                    break
+                end
+                spent = spent + engine.wait(100)
+            end
+            if result.aborted then break end
+            if got then
+                result.answered = result.answered + 1
+            else
+                result.unknown[#result.unknown + 1] = target.mon_id
+            end
+        end
+    end
+    result.complete = not result.aborted and #result.unknown == 0
+    return result
+end
+
+local function drop_matches(drop, query)
+    if type(query) == "number" then return drop.item_id == query end
+    return (drop.name or ""):lower() == tostring(query):lower()
+end
+
+-- A gated drop never lands without its quest, so walking to that monster for
+-- it wastes the trip. sReqQuests names the quest ids; questGated names them,
+-- for an item the server sent without ids.
+local function drop_obtainable(drop, quests)
+    if #drop.req_quests > 0 then
+        for _, id in ipairs(drop.req_quests) do
+            local quest = quests[id]
+            if not quest or (quest.status ~= "accepted" and quest.status ~= "completed") then
+                return false
+            end
+        end
+        return true
+    end
+    if #drop.quest_gated > 0 then
+        for _, name in ipairs(drop.quest_gated) do
+            local wanted = name:lower()
+            for _, quest in pairs(quests) do
+                if (quest.name or ""):lower() == wanted
+                    and (quest.status == "accepted" or quest.status == "completed") then
+                    return true
+                end
+            end
+        end
+        return false
+    end
+    return true
+end
+
+local function sorted_keys(map)
+    local keys = {}
+    for key in pairs(map) do keys[#keys + 1] = key end
+    table.sort(keys)
+    return keys
+end
+
+-- Every type in the room has an answered table, so a hit list cannot be
+-- missing a monster that does drop the item.
+local function tables_complete(pads, tables)
+    for _, row in pairs(pads) do
+        if row.mon_id and tables[row.mon_id] == nil then return false end
+    end
+    return true
+end
+
+-- Where an item drops. Answers the best cell and the pads in it that drop the
+-- item, with every other cell ranked behind it: the cell you stand in first,
+-- then the most pads that drop it, then the least to clear. `complete` is
+-- false when some type in the room was never answered, so a caller can tell a
+-- miss from an unfinished scan. Pass { gated = true } to include drops whose
+-- quest the account does not have.
+function bot.monsterDrops.where(item, opts)
+    opts = opts or {}
+    local quests = engine.quests()
+    local tables = engine.monsterDrops()
+    local pads = engine.pads()
+    local here = engine.player.cell
+
+    local types = {}
+    for mon_id, list in pairs(tables) do
+        for _, drop in ipairs(list) do
+            if drop_matches(drop, item) and (opts.gated or drop_obtainable(drop, quests)) then
+                types[mon_id] = true
+                break
+            end
+        end
+    end
+
+    local by_cell, per_cell = {}, {}
+    for pad, row in pairs(pads) do
+        local cell = row.cell or "?"
+        per_cell[cell] = (per_cell[cell] or 0) + 1
+        if types[row.mon_id] then
+            local entry = by_cell[cell]
+            if not entry then
+                entry = { cell = cell, pads = {}, mon_ids = {} }
+                by_cell[cell] = entry
+            end
+            entry.pads[#entry.pads + 1] = pad
+            entry.mon_ids[row.mon_id] = true
+        end
+    end
+
+    local cells = {}
+    for cell, entry in pairs(by_cell) do
+        table.sort(entry.pads)
+        entry.mon_ids = sorted_keys(entry.mon_ids)
+        entry.total = per_cell[cell] or #entry.pads
+        cells[#cells + 1] = entry
+    end
+    table.sort(cells, function(a, b)
+        if (a.cell == here) ~= (b.cell == here) then return a.cell == here end
+        if #a.pads ~= #b.pads then return #a.pads > #b.pads end
+        if a.total ~= b.total then return a.total < b.total end
+        return a.cell < b.cell
+    end)
+
+    local best = cells[1]
+    return {
+        cell = best and best.cell,
+        pads = best and best.pads or {},
+        mon_ids = best and best.mon_ids or {},
+        total = best and best.total or 0,
+        complete = tables_complete(pads, tables),
+        cells = cells,
+    }
+end
+
 -- Respawn
 --
 -- Death is a pause, not an end: the client counts ten seconds down and then
