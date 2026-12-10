@@ -627,25 +627,27 @@ local raw_wait = engine.wait
 
 -- Monster drop tables
 --
--- getMonsterDrops answers per pad, but the table belongs to the monster type,
--- so one request per MonID covers a whole map. engine.monsterDrops() is keyed
--- by MonID: a type that is absent was never answered, which is not the same as
--- a type that drops nothing, and a lookup reports the difference instead of
--- answering from tables it never fetched.
+-- getMonsterDrops answers per monster, and the table belongs to the monster
+-- type, so one request per MonID covers a whole map. engine.monsterDrops() is
+-- keyed by MonID: a type that is absent was never answered, which is not the
+-- same as a type that drops nothing, and a lookup reports the difference
+-- instead of answering from tables it never fetched.
 
 local DROP_SCAN = { pace = 800, timeout = 5000 }
 
 bot.monsterDrops = {}
 
--- One pad per monster type, lowest first, so a scan asks once per type.
+-- One MonMapID per monster type, lowest first, so a scan asks once per type.
 local function scan_targets()
-    local pads = {}
-    for pad, row in pairs(engine.pads()) do
-        if row.mon_id then pads[#pads + 1] = { pad = pad, mon_id = row.mon_id } end
+    local placements = {}
+    for mon_map_id, row in pairs(engine.placements()) do
+        if row.mon_id then
+            placements[#placements + 1] = { mon_map_id = mon_map_id, mon_id = row.mon_id }
+        end
     end
-    table.sort(pads, function(a, b) return a.pad < b.pad end)
+    table.sort(placements, function(a, b) return a.mon_map_id < b.mon_map_id end)
     local seen, targets = {}, {}
-    for _, entry in ipairs(pads) do
+    for _, entry in ipairs(placements) do
         if not seen[entry.mon_id] then
             seen[entry.mon_id] = true
             targets[#targets + 1] = entry
@@ -672,7 +674,7 @@ function bot.monsterDrops.scan(opts)
         else
             if sent > 0 then engine.wait(pace) end
             sent = sent + 1
-            engine.requestMonsterDrops(target.pad)
+            engine.requestMonsterDrops(target.mon_map_id)
             local spent, got = 0, false
             while spent < timeout do
                 -- The tables are cleared with the room, so a reply for the
@@ -741,24 +743,24 @@ end
 
 -- Every type in the room has an answered table, so a hit list cannot be
 -- missing a monster that does drop the item.
-local function tables_complete(pads, tables)
-    for _, row in pairs(pads) do
+local function tables_complete(placements, tables)
+    for _, row in pairs(placements) do
         if row.mon_id and tables[row.mon_id] == nil then return false end
     end
     return true
 end
 
--- Where an item drops. Answers the best cell and the pads in it that drop the
--- item, with every other cell ranked behind it: the cell you stand in first,
--- then the most pads that drop it, then the least to clear. `complete` is
--- false when some type in the room was never answered, so a caller can tell a
--- miss from an unfinished scan. Pass { gated = true } to include drops whose
--- quest the account does not have.
+-- Where an item drops. Answers the best cell and the monsters in it that drop
+-- the item, with every other cell ranked behind it: the cell you stand in
+-- first, then the most monsters that drop it, then the least to clear.
+-- `complete` is false when some type in the room was never answered, so a
+-- caller can tell a miss from an unfinished scan. Pass { gated = true } to
+-- include drops whose quest the account does not have.
 function bot.monsterDrops.where(item, opts)
     opts = opts or {}
     local quests = engine.quests()
     local tables = engine.monsterDrops()
-    local pads = engine.pads()
+    local placements = engine.placements()
     local here = engine.player.cell
 
     local types = {}
@@ -772,41 +774,41 @@ function bot.monsterDrops.where(item, opts)
     end
 
     local by_cell, per_cell = {}, {}
-    for pad, row in pairs(pads) do
+    for mon_map_id, row in pairs(placements) do
         local cell = row.cell or "?"
         per_cell[cell] = (per_cell[cell] or 0) + 1
         if types[row.mon_id] then
             local entry = by_cell[cell]
             if not entry then
-                entry = { cell = cell, pads = {}, mon_ids = {} }
+                entry = { cell = cell, mon_map_ids = {}, mon_ids = {} }
                 by_cell[cell] = entry
             end
-            entry.pads[#entry.pads + 1] = pad
+            entry.mon_map_ids[#entry.mon_map_ids + 1] = mon_map_id
             entry.mon_ids[row.mon_id] = true
         end
     end
 
     local cells = {}
     for cell, entry in pairs(by_cell) do
-        table.sort(entry.pads)
+        table.sort(entry.mon_map_ids)
         entry.mon_ids = sorted_keys(entry.mon_ids)
-        entry.total = per_cell[cell] or #entry.pads
+        entry.in_cell = per_cell[cell] or #entry.mon_map_ids
         cells[#cells + 1] = entry
     end
     table.sort(cells, function(a, b)
         if (a.cell == here) ~= (b.cell == here) then return a.cell == here end
-        if #a.pads ~= #b.pads then return #a.pads > #b.pads end
-        if a.total ~= b.total then return a.total < b.total end
+        if #a.mon_map_ids ~= #b.mon_map_ids then return #a.mon_map_ids > #b.mon_map_ids end
+        if a.in_cell ~= b.in_cell then return a.in_cell < b.in_cell end
         return a.cell < b.cell
     end)
 
     local best = cells[1]
     return {
         cell = best and best.cell,
-        pads = best and best.pads or {},
+        mon_map_ids = best and best.mon_map_ids or {},
         mon_ids = best and best.mon_ids or {},
-        total = best and best.total or 0,
-        complete = tables_complete(pads, tables),
+        in_cell = best and best.in_cell or 0,
+        complete = tables_complete(placements, tables),
         cells = cells,
     }
 end
