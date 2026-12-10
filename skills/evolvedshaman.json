@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Evolved Shaman"],
+  "name": "Evolved Shaman",
+  "rules": [
+    {
+      "skill": "Elemental Grasp",
+      "when": { "target_aura_missing": "Elemental Grasp" },
+      "note": "Lasts 60 seconds, negates the target's evasion and crit chance, and strengthens with every spell cast against it."
+    },
+    {
+      "skill": "Furious Gale",
+      "note": "Casts against Elemental Grasp stack its damage and haste effects up, and Tailwing haste also strengthens Refreshing Rain."
+    },
+    {
+      "skill": "Refreshing Rain",
+      "when": { "hp_below": 0.7 },
+      "note": "A heal over time on you and nearby allies, stronger per Tailwing stack."
+    },
+    {
+      "skill": "Freezing Flame",
+      "note": "The filler: a burn or a 4 second freeze, also stacking Elemental Grasp indefinitely."
+    },
+    { "skill": "aa" }
+  ]
+}

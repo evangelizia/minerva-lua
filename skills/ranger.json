@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Ranger"],
+  "name": "Ranger",
+  "rules": [
+    {
+      "skill": "Scorching Arrow",
+      "when": { "self_aura_stacks": { "Mark": 6 } },
+      "note": "The burn scales with Mark and does not spend it, so it goes in first."
+    },
+    {
+      "skill": "Vampiric Shot",
+      "when": { "self_aura_stacks": { "Mark": 6 } },
+      "note": "The heal over time scales the same way."
+    },
+    {
+      "skill": "Explosive Bolt",
+      "when": { "self_aura_stacks": { "Mark": 6 } },
+      "note": "The spender: damage grows per Mark stack, and then the stacks are gone."
+    },
+    {
+      "skill": "Mark For Death",
+      "note": "Free, every 1.5 seconds, stacking Mark on you and Death Mark on the target."
+    },
+    { "skill": "aa" }
+  ]
+}

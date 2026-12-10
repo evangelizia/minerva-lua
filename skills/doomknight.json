@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["DoomKnight"],
+  "name": "DoomKnight",
+  "rules": [
+    {
+      "skill": "Blood Offering",
+      "when": { "target_aura": "Dark Wound", "hp_above": 0.5 },
+      "note": "With Dark Wound up: 20% haste and crit for 10 seconds, at 20% of max HP. Without it the skill only stuns, so it waits for the wound and for health to spare."
+    },
+    {
+      "skill": "Soul Steal",
+      "note": "Stacks Dark Wound five times and Cracked Soul on the target; at five stacks it heals you for twice the damage dealt."
+    },
+    {
+      "skill": "Void Strike",
+      "note": "The strong hit: extra damage the closer you are to death."
+    },
+    {
+      "skill": "Soul Crush",
+      "note": "Scales with Dark Wound stacks on the target, and applies Feared or Despaired to cut dodge or crit."
+    },
+    { "skill": "aa" }
+  ]
+}

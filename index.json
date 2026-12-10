@@ -156,6 +156,19 @@
     "sha256": "8789fb6849b17047cfdd894704a654afdfe94bb418e1b731050770f86ec2c241"
   },
   {
+    "path": "skills/doomknight.json",
+    "kind": "skills",
+    "name": "DoomKnight",
+    "keywords": [],
+    "class": [
+      "DoomKnight"
+    ],
+    "autoload": [
+      "DoomKnight"
+    ],
+    "sha256": "c4488832b4ecde70dfc4530a1381ed090603eca2484097f105eda52ebc7dd261"
+  },
+  {
     "path": "skills/dragonslayer.json",
     "kind": "skills",
     "name": "Dragonslayer",
@@ -180,6 +193,19 @@
       "Dragonslayer General"
     ],
     "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
+  },
+  {
+    "path": "skills/evolvedshaman.json",
+    "kind": "skills",
+    "name": "Evolved Shaman",
+    "keywords": [],
+    "class": [
+      "Evolved Shaman"
+    ],
+    "autoload": [
+      "Evolved Shaman"
+    ],
+    "sha256": "f71a1b32b347888f436a6567e6bd95e93fa39631f6df0f99a7ffd83c92368073"
   },
   {
     "path": "skills/glacialberserker.json",
@@ -362,6 +388,19 @@
       "Pyromancer"
     ],
     "sha256": "99415a2e4bbb5560d2c755c16deef91c818c5140bfbb3772aaa004e2b34bf889"
+  },
+  {
+    "path": "skills/ranger.json",
+    "kind": "skills",
+    "name": "Ranger",
+    "keywords": [],
+    "class": [
+      "Ranger"
+    ],
+    "autoload": [
+      "Ranger"
+    ],
+    "sha256": "ed1d27f81dcd47a3264187b865a1c84b88329caa16f69e49dc306a4a5743ba4d"
   },
   {
     "path": "skills/rogue.json",
