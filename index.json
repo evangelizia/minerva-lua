@@ -91,6 +91,19 @@
     "sha256": "59b7d013d019c94916ed6de6d00f9eeeb746fea0175120ac9b7ee616f02c0a82"
   },
   {
+    "path": "skills/beastmaster.json",
+    "kind": "skills",
+    "name": "BeastMaster",
+    "keywords": [],
+    "class": [
+      "BeastMaster"
+    ],
+    "autoload": [
+      "BeastMaster"
+    ],
+    "sha256": "8dc5a888ea5505b5a8eebd57f068a379f6db3937b8c0911531dbf6a37b2e716b"
+  },
+  {
     "path": "skills/berserker.json",
     "kind": "skills",
     "name": "Berserker",
@@ -154,6 +167,19 @@
       "Chronomancer"
     ],
     "sha256": "10c5732a99bd4e4afabb09b4f71ad08d6363a6073329082a1ea7852a7843c36c"
+  },
+  {
+    "path": "skills/cryomancer.json",
+    "kind": "skills",
+    "name": "Cryomancer",
+    "keywords": [],
+    "class": [
+      "Cryomancer"
+    ],
+    "autoload": [
+      "Cryomancer"
+    ],
+    "sha256": "a8680b9c4eb61718cc02ea8400cb474a563391a39b1b1c024d40d6a982252391"
   },
   {
     "path": "skills/darkcaster.json",
@@ -414,6 +440,19 @@
       "Paladin"
     ],
     "sha256": "60e3e6ec2130c2e72ecdef8bee155db1ed83ed22d1e2775c9cc6a7ffda81e8b0"
+  },
+  {
+    "path": "skills/pirate.json",
+    "kind": "skills",
+    "name": "Pirate",
+    "keywords": [],
+    "class": [
+      "Pirate"
+    ],
+    "autoload": [
+      "Pirate"
+    ],
+    "sha256": "e09d5f79dea933f099674e9df9704a92018973866dc18761d1674d605fe0b2d5"
   },
   {
     "path": "skills/pyromancer.json",

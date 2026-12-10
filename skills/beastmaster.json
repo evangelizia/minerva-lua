@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["BeastMaster"],
+  "name": "BeastMaster",
+  "rules": [
+    {
+      "skill": "Treat",
+      "note": "The big buff: 20% outgoing damage and the target at 50% dodge down, stronger still as a Follow Up."
+    },
+    {
+      "skill": "Misdirection",
+      "note": "15% less damage resistance on the target for 10 seconds and a chance to stun, both stronger as a Follow Up."
+    },
+    {
+      "skill": "Go for the Eyes",
+      "note": "The filler: a DoT and less hit chance for 6 seconds, stronger as a Follow Up."
+    },
+    {
+      "skill": "Borrowed Wings",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals you, with dodge up while it lasts."
+    },
+    {
+      "skill": "aa",
+      "note": "Signal Arrow: landing it makes the next skill a Follow Up from your companion."
+    }
+  ]
+}

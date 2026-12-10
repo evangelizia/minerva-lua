@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Pirate"],
+  "name": "Pirate",
+  "rules": [
+    {
+      "skill": "Plunder",
+      "note": "Free on cooldown: one of a heal over time, 30% dodge, or 30% crit damage for 8 seconds."
+    },
+    {
+      "skill": "Hand Cannon",
+      "note": "Either a burn or 20% less damage resistance on the target for 8 seconds."
+    },
+    {
+      "skill": "Cannon Fire",
+      "note": "Cuts the target's outgoing damage by 25% for 8 seconds."
+    },
+    {
+      "skill": "Cutlass Combo",
+      "note": "Cheapest filler: stacks crit chance and crit damage, to five."
+    },
+    { "skill": "aa" }
+  ]
+}

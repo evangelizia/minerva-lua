@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Cryomancer"],
+  "name": "Cryomancer",
+  "rules": [
+    {
+      "skill": "Flash Freeze",
+      "when": { "self_aura_missing": "Polar Vortex" },
+      "note": "The massive hit and a 3 second stun, and it opens Polar Vortex for the next skills to consume."
+    },
+    {
+      "skill": "Shatter",
+      "when": [
+        { "target_aura": "Frozen" },
+        { "self_aura": "Polar Vortex" }
+      ],
+      "note": "Double damage into Frozen, and spending Polar Vortex grants Ice Age crit chance."
+    },
+    {
+      "skill": "Frozen Tears",
+      "when": { "hp_below": 0.7, "self_aura": "Polar Vortex" },
+      "note": "When hurt, spend Polar Vortex on Frozen Defense instead: 30% less incoming damage and double healing power."
+    },
+    {
+      "skill": "Freeze",
+      "when": { "target_aura_missing": "Frozen" },
+      "note": "Sets up the Shatter double for 4 seconds."
+    },
+    {
+      "skill": "Shatter",
+      "when": { "self_aura": "Polar Vortex" },
+      "note": "Spend Polar Vortex on Ice Age before it expires, even without the Frozen double."
+    },
+    {
+      "skill": "Frozen Tears",
+      "when": { "hp_below": 0.7 },
+      "note": "The plain heal over time when there is no Vortex to spend."
+    },
+    { "skill": "aa" }
+  ]
+}
