@@ -734,13 +734,6 @@ local function drop_obtainable(drop, quests)
     return true
 end
 
-local function sorted_keys(map)
-    local keys = {}
-    for key in pairs(map) do keys[#keys + 1] = key end
-    table.sort(keys)
-    return keys
-end
-
 -- Every type in the room has an answered table, so a hit list cannot be
 -- missing a monster that does drop the item.
 local function tables_complete(placements, tables)
@@ -752,10 +745,11 @@ end
 
 -- Where an item drops. Answers the best cell and the monsters in it that drop
 -- the item, with every other cell ranked behind it: the cell you stand in
--- first, then the most monsters that drop it, then the least to clear.
--- `complete` is false when some type in the room was never answered, so a
--- caller can tell a miss from an unfinished scan. Pass { gated = true } to
--- include drops whose quest the account does not have.
+-- first, then the most monsters that drop it, then the least to clear. Each
+-- monster is { mon_map_id, mon_id, name }, so bot.kill takes one by name or by
+-- MonMapID. `complete` is false when some type in the room was never answered,
+-- so a caller can tell a miss from an unfinished scan. Pass { gated = true }
+-- to include drops whose quest the account does not have.
 function bot.monsterDrops.where(item, opts)
     opts = opts or {}
     local quests = engine.quests()
@@ -780,24 +774,26 @@ function bot.monsterDrops.where(item, opts)
         if types[row.mon_id] then
             local entry = by_cell[cell]
             if not entry then
-                entry = { cell = cell, mon_map_ids = {}, mon_ids = {} }
+                entry = { cell = cell, monsters = {} }
                 by_cell[cell] = entry
             end
-            entry.mon_map_ids[#entry.mon_map_ids + 1] = mon_map_id
-            entry.mon_ids[row.mon_id] = true
+            entry.monsters[#entry.monsters + 1] = {
+                mon_map_id = mon_map_id,
+                mon_id = row.mon_id,
+                name = row.name,
+            }
         end
     end
 
     local cells = {}
     for cell, entry in pairs(by_cell) do
-        table.sort(entry.mon_map_ids)
-        entry.mon_ids = sorted_keys(entry.mon_ids)
-        entry.in_cell = per_cell[cell] or #entry.mon_map_ids
+        table.sort(entry.monsters, function(a, b) return a.mon_map_id < b.mon_map_id end)
+        entry.in_cell = per_cell[cell] or #entry.monsters
         cells[#cells + 1] = entry
     end
     table.sort(cells, function(a, b)
         if (a.cell == here) ~= (b.cell == here) then return a.cell == here end
-        if #a.mon_map_ids ~= #b.mon_map_ids then return #a.mon_map_ids > #b.mon_map_ids end
+        if #a.monsters ~= #b.monsters then return #a.monsters > #b.monsters end
         if a.in_cell ~= b.in_cell then return a.in_cell < b.in_cell end
         return a.cell < b.cell
     end)
@@ -805,8 +801,7 @@ function bot.monsterDrops.where(item, opts)
     local best = cells[1]
     return {
         cell = best and best.cell,
-        mon_map_ids = best and best.mon_map_ids or {},
-        mon_ids = best and best.mon_ids or {},
+        monsters = best and best.monsters or {},
         in_cell = best and best.in_cell or 0,
         complete = tables_complete(placements, tables),
         cells = cells,
