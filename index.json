@@ -52,6 +52,32 @@
     "sha256": "3a0e50a71f991c68c443d21e816bcac20aa66d77c46d3467bf5f870a88ab63df"
   },
   {
+    "path": "skills/kingsecho.json",
+    "kind": "skills",
+    "name": "King's Echo",
+    "keywords": [],
+    "class": [
+      "King's Echo"
+    ],
+    "autoload": [
+      "King's Echo"
+    ],
+    "sha256": "29578c27e7bd483159ec580c4677375a054908030284d104e68b1890dca03613"
+  },
+  {
+    "path": "skills/legionrevenant.json",
+    "kind": "skills",
+    "name": "Legion Revenant",
+    "keywords": [],
+    "class": [
+      "Legion Revenant"
+    ],
+    "autoload": [
+      "Legion Revenant"
+    ],
+    "sha256": "7c4d83e152cff8eced54e2e434eac33243ec2e35814fa94c4a2c797aae1b7f00"
+  },
+  {
     "path": "skills/mage.json",
     "kind": "skills",
     "name": "Mage",
@@ -76,6 +102,19 @@
       "Rogue"
     ],
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/voidhighlord.json",
+    "kind": "skills",
+    "name": "Void Highlord",
+    "keywords": [],
+    "class": [
+      "Void Highlord"
+    ],
+    "autoload": [
+      "Void Highlord"
+    ],
+    "sha256": "156f0834b64ed5e507929ef67aa606c61f43b5dff25451d3d0193f0d97cb683a"
   },
   {
     "path": "skills/warrior.json",

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Void Highlord"],
+  "name": "Void Highlord",
+  "rules": [
+    {
+      "skill": "Unshackle",
+      "when": { "self_aura_missing": "Unshackled" },
+      "note": "Half again the outgoing damage for 15 seconds, and the auto attack stacks Soul Breach on the target under it."
+    },
+    {
+      "skill": "Highlord's Gaze",
+      "note": "Heals, can stun, and leaves Congealed on the target."
+    },
+    {
+      "skill": "Armageddon",
+      "note": "The nuke, and it carries its own crit damage and damage reduction for 12 seconds."
+    },
+    { "skill": "aa" }
+  ]
+}

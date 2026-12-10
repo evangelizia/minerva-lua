@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["King's Echo"],
+  "name": "King's Echo",
+  "rules": [
+    {
+      "skill": "King's Shield",
+      "when": { "hp_below": 0.5, "self_aura_missing": "Royal Resolve" },
+      "note": "Half the damage taken and a heal over time while hurt. The barrier and Focus only come back after CORVAK!."
+    },
+    {
+      "skill": "CORVAK!",
+      "when": { "self_aura_stacks": { "Residual Energy": 4 } },
+      "note": "Infuses the stacks into Dragon Sword for 20 seconds. Four is what a 16 second cycle reaches; the cap is eight."
+    },
+    {
+      "skill": "CORVAK!",
+      "when": { "mp_below": 0.2 },
+      "note": "Out of mana: Corvak hits hardest on missing mana and refills the bar."
+    },
+    {
+      "skill": "Bolt of Authority",
+      "note": "Each cast adds a Residual Energy stack and spends the mana Corvak pays back."
+    },
+    {
+      "skill": "Liberation Mace",
+      "note": "Free, 250% damage, and it keeps Censure on the target."
+    },
+    { "skill": "aa" }
+  ]
+}

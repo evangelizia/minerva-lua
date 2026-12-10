@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Legion Revenant"],
+  "name": "Legion Revenant",
+  "rules": [
+    {
+      "skill": "Depraved Empowerment",
+      "when": { "self_aura_missing": "Depravity" },
+      "note": "The buff the class runs on: 30% outgoing damage, crit chance and dodge, with haste, crit damage and a shield on top."
+    },
+    {
+      "skill": "Anathema",
+      "note": "The heaviest hit, every 12 seconds."
+    },
+    {
+      "skill": "Wicked Purgatory",
+      "note": "Stacks Seared on the target and Enveloped on you, five of each."
+    },
+    {
+      "skill": "Atramentous Shade",
+      "note": "Always crits, and the darkness keeps damaging for 12 seconds."
+    },
+    { "skill": "aa" }
+  ]
+}
