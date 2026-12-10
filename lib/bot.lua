@@ -238,6 +238,10 @@ end
 -- wrapper below), guarded against re-entering from travel's own waits.
 local following = false
 
+-- Casting and following pause while a reaction resolves; one script runs at a
+-- time, so a single hold is enough.
+local hold_until = 0
+
 local function host_row()
     for _, account in ipairs(engine.party()) do
         if account.mode == "host" then return account end
@@ -279,6 +283,9 @@ function bot.follow()
     -- revival in the wait wrapper has to come first.
     local hp = engine.player.hp
     if hp ~= nil and hp <= 0 then return false end
+    -- A reaction may have moved us on purpose: mirroring the host's cell
+    -- again would undo it.
+    if engine.now() < hold_until then return false end
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     local need_map = engine.player.area ~= host.area
@@ -996,10 +1003,49 @@ for class, rotation in pairs((MINERVA or {}).rotations or {}) do
     bot.combat.register(class, rotation)
 end
 
--- Casting is paused while a reaction resolves; one script runs at a time,
--- so a single hold is enough.
-local hold_until = 0
+-- Combat rules
+--
+-- A rule module answers one monster's mechanics:
+--   return { reactions = { { text = "...", action = fn } }, blockers = { ... } }
+-- bot.combat.rules publishes a module path for a monster in the party's shared
+-- table, so every account's fight against that monster picks the rules up. Each
+-- Lua state requires the module itself on its first engagement, because a
+-- function cannot cross into another state. A module that does not load is
+-- reported once and the fight goes on without it.
+local rule_modules = {}
 
+local function rules_key(monster)
+    local name = type(monster) == "table" and monster.name or monster
+    return "rules:" .. tostring(name):lower()
+end
+
+function bot.combat.rules(monster, path)
+    if path == nil then
+        engine.shared.clear(rules_key(monster))
+        return
+    end
+    assert(type(path) == "string", "combat rules take a module path")
+    engine.shared.set(rules_key(monster), path)
+end
+
+local function combat_rules(monster)
+    local path = monster and monster.name and engine.shared.get(rules_key(monster))
+    if type(path) ~= "string" then return nil end
+    local module = rule_modules[path]
+    if module == nil then
+        local ok, loaded = pcall(require, path)
+        module = ok and loaded or false
+        if type(module) ~= "table" then
+            module = false
+            engine.log("combat rules " .. path .. " failed: " .. tostring(loaded):match("^[^\n]*"))
+        end
+        rule_modules[path] = module
+    end
+    return module or nil
+end
+
+-- Pauses casting and following for ms, so a reaction's move or potion has time
+-- to land.
 function bot.combat.hold(ms)
     hold_until = math.max(hold_until, engine.now() + (ms or 0))
 end
@@ -1159,9 +1205,46 @@ local function wait_gcd(ref, target_id, gcd, tick)
     if left > 0 then engine.wait(left) end
 end
 
+-- The newest combat event this state has answered. Events carry a sequence
+-- number that never repeats, so the cursor survives the capped history
+-- dropping its oldest entries. It starts at whatever the room already held
+-- when the library loaded: a script answers what arrives from here on, not the
+-- room's past.
+local function newest_seq()
+    local newest = engine.combat.recent(1)[1]
+    return newest and newest.seq or -1
+end
+
+local event_cursor = newest_seq()
+
+-- The events that arrived since the last call, oldest first. Each one is handed
+-- out once per account: a fight and the party loop share the cursor.
+local function new_events()
+    local fresh = {}
+    for _, event in ipairs(engine.combat.recent()) do
+        if event.seq > event_cursor then
+            event_cursor = event.seq
+            fresh[#fresh + 1] = event
+        end
+    end
+    return fresh
+end
+
+local function run_reactions(reactions, events)
+    for _, event in ipairs(events) do
+        for _, reaction in ipairs(reactions) do
+            if reaction.text and event.msg and event.msg:find(reaction.text, 1, true) then
+                if reaction.action then reaction.action(event) end
+            end
+        end
+    end
+end
+
 -- Fights a target with a rotation until it is gone. rotation is a function
 -- or a rule table; it defaults to the one registered for the current class.
--- opts: timeout, tick, gcd, reactions = { { text = "...", action = fn } }.
+-- opts: timeout, tick, gcd, reactions = { { text = "...", action = fn } },
+-- blockers = { ... }. Reactions and blockers the caller did not pass come from
+-- the rules registered for the monster.
 -- Returns "killed", "target_lost", "player_dead" or "timeout".
 function bot.combat.fight(target, rotation, opts)
     if type(target) == "table" and target.target ~= nil then
@@ -1177,11 +1260,8 @@ function bot.combat.fight(target, rotation, opts)
     -- Without an explicit rotation, a class change mid-fight switches it.
     local dynamic = rotation == nil
     local match = matcher(target)
-    local reactions = opts.reactions or {}
-    local blockers = opts.blockers or {}
     local blocked_until = {}
     local blocked_failed = {}
-    local cursor = #engine.combat.recent()
     local started = engine.now()
     local seen = false
     hold_until = 0
@@ -1215,17 +1295,13 @@ function bot.combat.fight(target, rotation, opts)
         if spent >= opts.timeout then
             return "timeout"
         end
-        local events = engine.combat.recent()
-        for index = cursor + 1, #events do
-            local event = events[index]
-            for _, reaction in ipairs(reactions) do
-                if reaction.text and event.msg
-                    and event.msg:find(reaction.text, 1, true) then
-                    if reaction.action then reaction.action(event) end
-                end
-            end
-        end
-        cursor = #events
+        -- Rules registered for this monster apply unless the caller brought its
+        -- own; they are read live, so a rule published mid-fight lands on the
+        -- next tick.
+        local rules = combat_rules(monster)
+        local reactions = opts.reactions or (rules and rules.reactions) or {}
+        local blockers = opts.blockers or (rules and rules.blockers) or {}
+        run_reactions(reactions, new_events())
         -- Blockers outrank the rotation: the target waits while one resolves.
         local blocked = false
         for index, blocker in ipairs(blockers) do
@@ -1331,9 +1407,15 @@ function bot.partyAttack()
     local monster = party_target()
     bot.target = monster
     if not monster then return false end
-    if engine.now() < hold_until then return false end
     local hp = engine.player.hp
     if hp ~= nil and hp <= 0 then return false end
+    -- Reactions registered for this monster run here. Blockers do not: a
+    -- follower mirrors the host's target, so it never pulls a monster the host
+    -- has not engaged.
+    local events = new_events()
+    local rules = combat_rules(monster)
+    if rules and rules.reactions then run_reactions(rules.reactions, events) end
+    if engine.now() < hold_until then return false end
     local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd, false)
     if ref == nil then return false end
     local ok, err = pcall(bot.combat.cast, row and row.reference or ref, "m:" .. monster.id)
