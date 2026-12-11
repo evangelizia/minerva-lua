@@ -33,7 +33,7 @@ local function main()
             return false
         end
         local hunted, hunt_err = bot.hunt("Twisted Paw's Head", 1,
-            { monster = "Twisted Paw", map = "safiria", absolute = true })
+            { monster = "Twisted Paw", map = "safiria" })
         if not hunted then
             print("Vampire REP: hunt failed: " .. tostring(hunt_err))
             return false

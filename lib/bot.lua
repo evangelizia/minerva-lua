@@ -1154,8 +1154,9 @@ local function hunt_cells()
     return cells
 end
 
--- Kills monsters until a drop's bag count rises by qty ({ absolute = true }
--- instead reaches qty total). Drop tables only fill for monsters in the
+-- Kills monsters until the bag holds qty of a drop ({ absolute = false }
+-- instead rises by qty from the count at call time). Drop tables only fill
+-- for monsters in the
 -- player's own cell, so the hunt searches cell by cell: scan this cell, ask
 -- monsterDrops.where() among the tables collected so far, and move to the
 -- next unscanned cell when the dropper is not found yet. Drop rate only
@@ -1172,10 +1173,11 @@ function bot.hunt(drop, qty, opts)
     -- and lets the wait sweep claim it as soon as it lands.
     bot.drop.add(drop)
     local timeout = opts.timeout or HUNT_TIMEOUT
-    local target = opts.absolute and qty or hunt_count(drop) + qty
+    local absolute = opts.absolute ~= false
+    local target = absolute and qty or hunt_count(drop) + qty
     local started = engine.now()
     -- Already satisfied: no travel, no scan.
-    if opts.absolute and hunt_count(drop) >= qty then return true end
+    if absolute and hunt_count(drop) >= qty then return true end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
