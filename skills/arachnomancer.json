@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Arachnomancer", "Arachnomancer (AC)", "Arachnomancer (0 AC)"],
+  "name": "Arachnomancer",
+  "rules": [
+    {
+      "skill": "Toxic Adrenaline",
+      "when": { "target_aura_missing": "Cocooned", "hp_above": 0.5 },
+      "note": "Cocooned: target takes 100% more damage for 12 seconds, at the cost of 20% of your max HP. Waits for health to spare, and its cooldown is the real limit."
+    },
+    {
+      "skill": "Leaping Arachnid",
+      "when": { "target_aura_missing": "Panic", "hp_above": 0.3 },
+      "note": "Panic: DoT taken doubled for 12 seconds, at the cost of 10% of your max HP. With Cocooned up, every DoT ticks quadrupled."
+    },
+    {
+      "skill": "Venom Fangs",
+      "note": "The stacker: Venom Fangs DoT stacks on the target, amplified by Panic and Cocooned. Also grants Arachnid Grace dodge."
+    },
+    {
+      "skill": "Slingshot Web",
+      "when": { "target_aura_missing": "Web Miasma" },
+      "note": "Web Miasma: a second DoT that grows as your own health falls, and cuts the target's dodge by 30%."
+    },
+    {
+      "skill": "Venom Fangs",
+      "note": "Fallback stack once the first cast is spent or the aura name differs. The auto attack lifesteals off Venom Fangs targets."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Arcana Invoker"],
+  "name": "Arcana Invoker",
+  "rules": [
+    {
+      "skill": "The Beginning and the End",
+      "when": { "self_aura": "XX - Judgement" },
+      "note": "Judgement awakens The World: damage resistance drops from the Fool's 80% to 40%, but every other skill transforms."
+    },
+    {
+      "skill": "The Beginning and the End",
+      "when": { "self_aura_stacks": { "End of the World": 22 } },
+      "note": "At max End of the World stacks, spend the cycle into this skill's damage and reset toward a fresh Fool."
+    },
+    {
+      "skill": "Arcana Invocation",
+      "when": { "self_aura": "XXI - The World" },
+      "note": "In The World: stacks End of the World and recovers 15 mana per hit, funding Revocation."
+    },
+    {
+      "skill": "Arcana Revocation",
+      "when": { "self_aura": "XXI - The World" },
+      "note": "In The World: every Reversed debuff at half potency plus a stun, for 5 seconds."
+    },
+    {
+      "skill": "One With the Cycle",
+      "when": { "self_aura": "XXI - The World" },
+      "note": "In The World: Erasure, a DoT scaled by End of the World stacks."
+    },
+    {
+      "skill": "The Beginning and the End",
+      "when": { "self_aura_missing": "0 - The Fool" },
+      "note": "Start of the cycle: summon The Fool and its 80% damage resistance. Cast again mid-cycle only resets, so it waits for the Fool to be gone."
+    },
+    {
+      "skill": "Arcana Invocation",
+      "note": "Advance the cycle: each cast summons the next Arcana in set order, stacking buffs while the Fool's resistance drains away."
+    },
+    {
+      "skill": "One With the Cycle",
+      "note": "Sacrifice stacks on the target between Invocations; each stack makes this skill hit 150% harder, to 22."
+    },
+    { "skill": "aa" }
+  ]
+}

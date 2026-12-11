@@ -153,6 +153,36 @@
     "sha256": "464c4869a8a412a694bc17a910fb587af773eaceaf7f29a12c2e35152350492b"
   },
   {
+    "path": "skills/arachnomancer.json",
+    "kind": "skills",
+    "name": "Arachnomancer",
+    "keywords": [],
+    "class": [
+      "Arachnomancer",
+      "Arachnomancer (AC)",
+      "Arachnomancer (0 AC)"
+    ],
+    "autoload": [
+      "Arachnomancer",
+      "Arachnomancer (AC)",
+      "Arachnomancer (0 AC)"
+    ],
+    "sha256": "d556d83a36c39924132745f9caa54b65b40c5beabedf7b84bc67ecd1f9258ef1"
+  },
+  {
+    "path": "skills/arcanainvoker.json",
+    "kind": "skills",
+    "name": "Arcana Invoker",
+    "keywords": [],
+    "class": [
+      "Arcana Invoker"
+    ],
+    "autoload": [
+      "Arcana Invoker"
+    ],
+    "sha256": "ab0adeb09760865fef0cf42ebfaf6c1a9de22fb717e016dff8653720be43f439"
+  },
+  {
     "path": "skills/archfiend.json",
     "kind": "skills",
     "name": "ArchFiend",
@@ -655,6 +685,25 @@
       "LightMage"
     ],
     "sha256": "41f83f75e40543eae6fa6f94d4de653870dcd6f8683e1fd40ec9637366e8ee5c"
+  },
+  {
+    "path": "skills/lordoforder.json",
+    "kind": "skills",
+    "name": "Lord Of Order",
+    "keywords": [],
+    "class": [
+      "Lord Of Order",
+      "Lord Of Order (AC)",
+      "Lord Of Order (0 AC)",
+      "Lord Of Order (Quest)"
+    ],
+    "autoload": [
+      "Lord Of Order",
+      "Lord Of Order (AC)",
+      "Lord Of Order (0 AC)",
+      "Lord Of Order (Quest)"
+    ],
+    "sha256": "d4565f2e8a0fc6b622e39eab84612b2e7c366f2d68aba535fae87ecfd57f1061"
   },
   {
     "path": "skills/lycan.json",

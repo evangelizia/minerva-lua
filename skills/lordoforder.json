@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Lord Of Order", "Lord Of Order (AC)", "Lord Of Order (0 AC)", "Lord Of Order (Quest)"],
+  "name": "Lord Of Order",
+  "rules": [
+    {
+      "skill": "Ordinance",
+      "when": { "hp_below": 0.6 },
+      "note": "The heal, held until hurt: a small party heal that also leaves Resurgence, +30% outgoing damage for 25 seconds."
+    },
+    {
+      "skill": "Axiom",
+      "when": { "self_aura_missing": "Clarity" },
+      "note": "As Clarity lapses: haste, hit chance and critical damage for the party."
+    },
+    {
+      "skill": "Harmony",
+      "when": { "self_aura_missing": "Empowerment" },
+      "note": "As Empowerment lapses: +20% to all stats for the party for 10 seconds."
+    },
+    {
+      "skill": "Blessing of Order",
+      "note": "Stacks Order on the target (less outgoing damage each) on top of its damage. Its Quixotic inversion is a PvP trick Stability blocks after one application."
+    },
+    {
+      "skill": "Ordinance",
+      "note": "Fallback: keep Resurgence up even at full health once the heal is not needed."
+    },
+    { "skill": "aa" }
+  ]
+}

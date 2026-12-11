@@ -3,8 +3,6 @@
 - [ ] Acolyte
 - [ ] Alpha Pirate
 - [ ] Antique Hunter
-- [ ] Arachnomancer
-- [ ] Arcana Invoker
 - [ ] Arcane Dark Caster
 - [ ] Archivist of Temporis
 - [ ] Archivist of Time
@@ -127,7 +125,6 @@
 - [ ] Legion Revenant Member Test
 - [ ] Leprechaun
 - [ ] LightCaster Test
-- [ ] Lord Of Order
 - [ ] Love Caster
 - [ ] Martial Artist
 - [ ] Master Martial Artist
