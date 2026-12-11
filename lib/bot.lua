@@ -1077,6 +1077,109 @@ function bot.monsterDrops.where(item, opts)
     }
 end
 
+-- Hunting
+
+local HUNT_TIMEOUT = 600000
+
+-- Bag count of one drop, by item id or exact name. Temporary quest items are
+-- bag rows too, so one count covers temp and counted drops.
+local function hunt_count(drop)
+    local total = 0
+    local by_id = type(drop) == "number"
+    local wanted = by_id and drop or tostring(drop):lower()
+    for id, item in pairs(engine.inventory.items) do
+        if (by_id and id == wanted)
+            or (not by_id and item.name and item.name:lower() == wanted) then
+            total = total + (item.qty or 0)
+        end
+    end
+    return total
+end
+
+-- Kills monsters until a drop's bag count rises by qty ({ absolute = true }
+-- instead reaches qty total). The monster and cell come from
+-- monsterDrops.where() and are re-read every iteration, so drop rate only
+-- changes the kill count, never the outcome; respawns, cleared cells and a
+-- death's walk back are picked up on the next pass. opts: monster (pin one),
+-- map (join it first), timeout (overall ms). Answers true, or false and a
+-- reason: an incomplete scan, nothing obtainable dropping it here (the quest
+-- may not be accepted), a pinned monster that does not drop it, or a timeout.
+function bot.hunt(drop, qty, opts)
+    opts = opts or {}
+    qty = qty or 1
+    local timeout = opts.timeout or HUNT_TIMEOUT
+    local target = opts.absolute and qty or hunt_count(drop) + qty
+    local started = engine.now()
+    if opts.map and not sameMap(engine.player.map, opts.map) then
+        bot.travel(opts.map)
+    end
+    local scanned_area = nil
+    while true do
+        local have = hunt_count(drop)
+        if have >= target then return true end
+        if engine.now() - started >= timeout then
+            return false, "hunt timed out: " .. tostring(drop)
+                .. " at " .. have .. "/" .. target
+        end
+        local acted = false
+        if engine.player.area ~= scanned_area then
+            local scan = bot.monsterDrops.scan()
+            if scan.complete then
+                scanned_area = engine.player.area
+            elseif scan.aborted then
+                engine.wait(100)
+            else
+                return false, "hunt " .. tostring(drop)
+                    .. ": drop tables incomplete here (" .. #scan.unknown .. " types unanswered)"
+            end
+        end
+        if scanned_area ~= nil then
+            local spot = bot.monsterDrops.where(drop)
+            if not spot.complete then
+                scanned_area = nil
+            elseif spot.cell == nil then
+                return false, "hunt " .. tostring(drop)
+                    .. ": nothing obtainable drops it here (quest accepted?)"
+            else
+                acted = true
+                local map = opts.map or engine.player.map
+                if map and engine.player.cell ~= spot.cell then
+                    bot.travel(map, spot.cell)
+                end
+                local pinned_missing = opts.monster ~= nil
+                local target_name = nil
+                for _, candidate in ipairs(spot.monsters) do
+                    if not opts.monster
+                        or candidate.name:lower() == tostring(opts.monster):lower() then
+                        pinned_missing = false
+                        if bot.monster(candidate.name, spot.cell) then
+                            target_name = candidate.name
+                            break
+                        end
+                    end
+                end
+                if pinned_missing then
+                    return false, "hunt " .. tostring(drop) .. ": "
+                        .. tostring(opts.monster) .. " does not drop it here"
+                elseif target_name == nil then
+                    engine.wait(250)
+                else
+                    local remaining = timeout - (engine.now() - started)
+                    local result = bot.kill(target_name, { timeout = remaining })
+                    bot.drop.pickup({ drop })
+                    local now_have = hunt_count(drop)
+                    if now_have > have then
+                        engine.log("hunt", tostring(drop), now_have .. "/" .. target)
+                    elseif result ~= "killed" then
+                        engine.wait(250)
+                    end
+                end
+            end
+        end
+        if not acted then engine.wait(100) end
+    end
+end
+
 -- Respawn
 --
 -- Death is a pause, not an end: the client counts ten seconds down and then
