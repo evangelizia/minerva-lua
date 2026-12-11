@@ -217,7 +217,13 @@ function bot.quest(id)
         local reply = quest_reply(id)
         local before = reply and reply.seq or 0
         last_accept = engine.now()
-        engine.send("acceptQuest", id)
+        -- The client marks the quest in progress before sending, so host mode
+        -- asks it to send; headless injects and the reply updates state.
+        if is_host() then
+            engine.call("call", "world.acceptQuest", { id })
+        else
+            engine.send("acceptQuest", id)
+        end
         return await_reply(q, before, q.isAccepted)
     end
 
