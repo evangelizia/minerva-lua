@@ -1174,6 +1174,8 @@ function bot.hunt(drop, qty, opts)
     local timeout = opts.timeout or HUNT_TIMEOUT
     local target = opts.absolute and qty or hunt_count(drop) + qty
     local started = engine.now()
+    -- Already satisfied: no travel, no scan.
+    if opts.absolute and hunt_count(drop) >= qty then return true end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
