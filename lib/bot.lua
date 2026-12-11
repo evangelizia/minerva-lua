@@ -1140,6 +1140,22 @@ function bot.hunt(drop, qty, opts)
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
+    -- A pinned monster's cell is known from placements, so start there
+    -- instead of searching cell by cell from wherever the player stands.
+    local map = opts.map or engine.player.map
+    if opts.monster and map then
+        local wanted = tostring(opts.monster):lower()
+        local rows = {}
+        for id, row in pairs(engine.placements()) do
+            if row.cell and row.name and row.name:lower() == wanted then
+                rows[#rows + 1] = { id = id, cell = row.cell }
+            end
+        end
+        table.sort(rows, function(a, b) return a.id < b.id end)
+        if rows[1] and engine.player.cell ~= rows[1].cell then
+            bot.travel(map, rows[1].cell)
+        end
+    end
     local searched_area, searched = nil, {}
     while true do
         local have = hunt_count(drop)
