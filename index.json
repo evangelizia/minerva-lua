@@ -27,6 +27,21 @@
     "sha256": "4d0b5cc7dbc23fca37257d2e6e05aa3e9e409303411cd2ab82fe6e13bfca78f4"
   },
   {
+    "path": "bots/farm/legion-token.lua",
+    "kind": "bots",
+    "name": "Legion Token",
+    "keywords": [
+      "legion",
+      "token",
+      "dage",
+      "undead legion",
+      "paragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3da75935ea8d4061248131e57f7db89650b47548eb39032fe5bd38a1f38b0ce4"
+  },
+  {
     "path": "bots/rep/vampire.lua",
     "kind": "bots",
     "name": "Vampire REP",
