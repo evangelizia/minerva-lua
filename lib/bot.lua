@@ -421,6 +421,18 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
 end
 
+-- Travels to one exact area, room suffix included, whatever the private
+-- room switch says. Grimoire joins name their room per command, so the
+-- interpreter needs the area as written instead of the run's own number.
+function bot.travelExact(area, cell, pad)
+    local map = area:match("^(.-)-%d+$") or area
+    if not sameMap(engine.player.area, area) then
+        join_area(area, map)
+        wait_map_entered()
+    end
+    enter_cell(area, cell, pad)
+end
+
 function bot.travel(map, cell, pad)
     local area = private_area(map)
     if not sameMap(engine.player.map, map)
@@ -632,12 +644,10 @@ local function missing_turnin(row)
     return "missing " .. table.concat(missing, ", ")
 end
 
-function Shop:buy(name, qty)
-    qty = qty or 1
-    self:open()
+-- Buys one resolved shop row. Buy and buyId share this once the row is
+-- picked, so name and id buys send the same packet.
+local function buy_row(self, row, rows, qty)
     local info = self:info()
-    local row, rows = self:row(name)
-    if not row then return false, "no item: " .. tostring(name) end
     if info.merge then
         local missing = missing_turnin(row)
         if missing then return false, missing end
@@ -654,10 +664,32 @@ function Shop:buy(name, qty)
     end
     engine.wait(BUY_COOLDOWN)
     if #rows > 1 then
-        engine.log("shop " .. self.id .. ": " .. name .. " matched " .. #rows
-            .. " rows, bought " .. row.name .. " (" .. row.item_id .. ")")
+        engine.log("shop " .. self.id .. ": bought " .. row.name .. " (" .. row.item_id .. ")"
+            .. " among " .. #rows .. " rows with that name")
     end
     return true, row
+end
+
+function Shop:buy(name, qty)
+    qty = qty or 1
+    self:open()
+    local row, rows = self:row(name)
+    if not row then return false, "no item: " .. tostring(name) end
+    return buy_row(self, row, rows, qty)
+end
+
+-- Buys the shop row with this item id, where names alone would pick the
+-- cheapest row sharing the name.
+function Shop:buyId(item_id, qty)
+    qty = qty or 1
+    self:open()
+    local info = self:info()
+    local row
+    for _, candidate in ipairs(info.items) do
+        if candidate.item_id == item_id then row = candidate break end
+    end
+    if not row then return false, "no shop item: " .. tostring(item_id) end
+    return buy_row(self, row, { row }, qty)
 end
 
 function Shop:merge(name, qty)
