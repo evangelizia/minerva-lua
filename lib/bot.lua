@@ -907,10 +907,13 @@ local DROP_SCAN = { pace = 800, timeout = 5000 }
 bot.monsterDrops = {}
 
 -- One MonMapID per monster type, lowest first, so a scan asks once per type.
-local function scan_targets()
+-- A cell limits the scan to types placed there: the server only fills a
+-- table for monsters in the player's own cell and answers empty for the
+-- rest, so asking room-wide from one cell mostly collects empty replies.
+local function scan_targets(cell)
     local placements = {}
     for mon_map_id, row in pairs(engine.placements()) do
-        if row.mon_id then
+        if row.mon_id and (cell == nil or row.cell == cell) then
             placements[#placements + 1] = { mon_map_id = mon_map_id, mon_id = row.mon_id }
         end
     end
@@ -925,17 +928,21 @@ local function scan_targets()
     return targets
 end
 
--- Asks for every type's table in this room and waits for each answer.
--- Answers { total, answered, unknown, aborted, complete }: `unknown` lists the
+-- Asks for every type's table in one cell and waits for each answer. The
+-- cell defaults to the player's own; { all = true } asks room-wide (types
+-- outside the player's cell answer empty and stay unknown). Answers
+-- { total, answered, unknown, aborted, complete, cell }: `unknown` lists the
 -- types that never answered, so an incomplete scan is visible rather than
 -- looking like a room where nothing drops.
 function bot.monsterDrops.scan(opts)
     opts = opts or {}
     local pace = opts.pace or DROP_SCAN.pace
     local timeout = opts.timeout or DROP_SCAN.timeout
+    local cell = opts.cell or engine.player.cell
+    if opts.all then cell = nil end
     local area = engine.player.area
-    local targets = scan_targets()
-    local result = { total = #targets, answered = 0, unknown = {}, aborted = false }
+    local targets = scan_targets(cell)
+    local result = { total = #targets, answered = 0, unknown = {}, aborted = false, cell = cell }
     local sent = 0
     for _, target in ipairs(targets) do
         if engine.monsterDrops()[target.mon_id] ~= nil then
@@ -1096,14 +1103,34 @@ local function hunt_count(drop)
     return total
 end
 
+-- The room's cells in placement order, for the hunt's cell-by-cell search.
+local function hunt_cells()
+    local rows = {}
+    for id, row in pairs(engine.placements()) do
+        if row.cell then rows[#rows + 1] = { id = id, cell = row.cell } end
+    end
+    table.sort(rows, function(a, b) return a.id < b.id end)
+    local cells, seen = {}, {}
+    for _, row in ipairs(rows) do
+        if not seen[row.cell] then
+            seen[row.cell] = true
+            cells[#cells + 1] = row.cell
+        end
+    end
+    return cells
+end
+
 -- Kills monsters until a drop's bag count rises by qty ({ absolute = true }
--- instead reaches qty total). The monster and cell come from
--- monsterDrops.where() and are re-read every iteration, so drop rate only
+-- instead reaches qty total). Drop tables only fill for monsters in the
+-- player's own cell, so the hunt searches cell by cell: scan this cell, ask
+-- monsterDrops.where() among the tables collected so far, and move to the
+-- next unscanned cell when the dropper is not found yet. Drop rate only
 -- changes the kill count, never the outcome; respawns, cleared cells and a
 -- death's walk back are picked up on the next pass. opts: monster (pin one),
 -- map (join it first), timeout (overall ms). Answers true, or false and a
--- reason: an incomplete scan, nothing obtainable dropping it here (the quest
--- may not be accepted), a pinned monster that does not drop it, or a timeout.
+-- reason: an incomplete scan in a cell, nothing obtainable dropping it
+-- anywhere in the room (the quest may not be accepted), a pinned monster
+-- that does not drop it, or a timeout.
 function bot.hunt(drop, qty, opts)
     opts = opts or {}
     qty = qty or 1
@@ -1113,7 +1140,7 @@ function bot.hunt(drop, qty, opts)
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
-    local scanned_area = nil
+    local searched_area, searched = nil, {}
     while true do
         local have = hunt_count(drop)
         if have >= target then return true end
@@ -1121,47 +1148,56 @@ function bot.hunt(drop, qty, opts)
             return false, "hunt timed out: " .. tostring(drop)
                 .. " at " .. have .. "/" .. target
         end
+        local area = engine.player.area
+        if area ~= searched_area then
+            searched_area = area
+            searched = {}
+        end
         local acted = false
-        if engine.player.area ~= scanned_area then
+        local here = engine.player.cell
+        if here ~= nil and not searched[here] then
             local scan = bot.monsterDrops.scan()
             if scan.complete then
-                scanned_area = engine.player.area
+                searched[here] = true
             elseif scan.aborted then
                 engine.wait(100)
             else
                 return false, "hunt " .. tostring(drop)
-                    .. ": drop tables incomplete here (" .. #scan.unknown .. " types unanswered)"
+                    .. ": drop tables incomplete in cell " .. here
+                    .. " (" .. #scan.unknown .. " types unanswered)"
             end
         end
-        if scanned_area ~= nil then
+        if here ~= nil and not searched[here] then
+            -- The scan aborted on a room change; the next pass rescans.
+        else
             local spot = bot.monsterDrops.where(drop)
-            if not spot.complete then
-                scanned_area = nil
-            elseif spot.cell == nil then
-                return false, "hunt " .. tostring(drop)
-                    .. ": nothing obtainable drops it here (quest accepted?)"
-            else
+            local usable = spot.cell ~= nil
+            if usable and opts.monster then
+                usable = false
+                for _, candidate in ipairs(spot.monsters) do
+                    if candidate.name:lower() == tostring(opts.monster):lower() then
+                        usable = true
+                        break
+                    end
+                end
+            end
+            if usable then
                 acted = true
                 local map = opts.map or engine.player.map
                 if map and engine.player.cell ~= spot.cell then
                     bot.travel(map, spot.cell)
                 end
-                local pinned_missing = opts.monster ~= nil
                 local target_name = nil
                 for _, candidate in ipairs(spot.monsters) do
                     if not opts.monster
                         or candidate.name:lower() == tostring(opts.monster):lower() then
-                        pinned_missing = false
                         if bot.monster(candidate.name, spot.cell) then
                             target_name = candidate.name
                             break
                         end
                     end
                 end
-                if pinned_missing then
-                    return false, "hunt " .. tostring(drop) .. ": "
-                        .. tostring(opts.monster) .. " does not drop it here"
-                elseif target_name == nil then
+                if target_name == nil then
                     engine.wait(250)
                 else
                     local remaining = timeout - (engine.now() - started)
@@ -1174,6 +1210,26 @@ function bot.hunt(drop, qty, opts)
                         engine.wait(250)
                     end
                 end
+            else
+                local next_cell = nil
+                for _, cell in ipairs(hunt_cells()) do
+                    if not searched[cell] then
+                        next_cell = cell
+                        break
+                    end
+                end
+                if next_cell == nil then
+                    if opts.monster then
+                        return false, "hunt " .. tostring(drop) .. ": "
+                            .. tostring(opts.monster) .. " does not drop it in this room"
+                    end
+                    return false, "hunt " .. tostring(drop)
+                        .. ": nothing obtainable drops it anywhere in this room (quest accepted?)"
+                end
+                searched[next_cell] = true
+                acted = true
+                local map = opts.map or engine.player.map
+                if map then bot.travel(map, next_cell) end
             end
         end
         if not acted then engine.wait(100) end

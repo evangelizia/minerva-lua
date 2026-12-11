@@ -13,13 +13,21 @@ print("diag accept", q.accept())
 print("diag status after accept", q.status(), "name", q.data() and q.data().name)
 
 local placements = 0
+local twisted_cell = nil
 for id, row in pairs(engine.placements()) do
     placements = placements + 1
     if row.name and row.name:lower():find("twisted", 1, true) then
         print("diag placement", id, row.mon_id, row.name, row.cell)
+        twisted_cell = row.cell
     end
 end
 print("diag placements", placements)
+
+-- Drop tables only fill for monsters in the player's own cell, so stand in
+-- Twisted Paw's cell before scanning.
+if twisted_cell then
+    bot.travel("safiria", twisted_cell)
+end
 
 local scan = bot.monsterDrops.scan()
 print("diag scan total", scan.total, "answered", scan.answered,
