@@ -943,6 +943,14 @@ function bot.monsterDrops.scan(opts)
     local area = engine.player.area
     local targets = scan_targets(cell)
     local result = { total = #targets, answered = 0, unknown = {}, aborted = false, cell = cell }
+    local unanswered = 0
+    for _, target in ipairs(targets) do
+        if engine.monsterDrops()[target.mon_id] == nil then unanswered = unanswered + 1 end
+    end
+    if unanswered > 0 then
+        engine.log("scan drops: asking server for", unanswered,
+            "type(s) in cell", cell or "(room)")
+    end
     local sent = 0
     for _, target in ipairs(targets) do
         if engine.monsterDrops()[target.mon_id] ~= nil then
@@ -974,6 +982,10 @@ function bot.monsterDrops.scan(opts)
         end
     end
     result.complete = not result.aborted and #result.unknown == 0
+    if sent > 0 then
+        engine.log("scan drops done: answered", result.answered,
+            "unknown", #result.unknown, "aborted", result.aborted)
+    end
     return result
 end
 
@@ -1153,6 +1165,7 @@ function bot.hunt(drop, qty, opts)
         end
         table.sort(rows, function(a, b) return a.id < b.id end)
         if rows[1] and engine.player.cell ~= rows[1].cell then
+            engine.log("hunt", tostring(opts.monster), "in cell", rows[1].cell)
             bot.travel(map, rows[1].cell)
         end
     end
