@@ -9,9 +9,9 @@
 --
 -- The script fights with whatever class you have equipped; Skua's
 -- per-method Farm/Solo class swaps are not ported.
--- Joining the Legion needs quest 792 turned in with 200 Combat Trophy from
--- the Bludrut Brawl PvP farm, which is not ported: hold the trophies first
--- and this script does the rest of the joining for you.
+-- Joining the Legion lives in bots/join-legion.lua (its quest 792 needs
+-- 200 Combat Trophy from Bludrut Brawl held first); this script runs it
+-- whenever a method needs it.
 
 local IS_MAIN = bot.isMain()
 
@@ -19,6 +19,8 @@ local M = {}
 local DEFAULT_QUANT = 40000
 local TOKEN = "Legion Token"
 local bankLoaded = false
+
+local JoinLegion = require("bots.join-legion")
 
 local function lower(text)
     return tostring(text or ""):lower()
@@ -78,17 +80,6 @@ local function owns(item)
 end
 
 -- Quests
-
-local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    if q.status() == "completed" then return true end
-    local data = q.data()
-    if data and data.slot and data.slot >= 0 then
-        return (engine.questSlots()[data.slot] or 0) >= (data.value or 0)
-    end
-    return false
-end
 
 local function acceptQuest(id)
     local ok, err = bot.quest(id).accept()
@@ -234,88 +225,6 @@ local function buyFrom(shopId, map, name)
     return owns(name)
 end
 
--- Joining the Legion (quests 789-793), the way CoreLegion.JoinLegion runs
--- them, minus the Bludrut PvP trophy farm.
-local function joinLegion(opts)
-    if completedBefore(793) then return true end
-    print("Legion Token: not in the Legion yet, joining first")
-
-    if not completedBefore(792) then
-        ensureBank()
-        local trophies = bagQty("Combat Trophy") + bankQty("Combat Trophy")
-        if trophies < 200 then
-            print("Legion Token: quest 792 (Player vs Power) needs 200 Combat Trophy"
-                .. " from the Bludrut Brawl PvP farm; you have " .. trophies
-                .. ". Farm those first, then run this again.")
-            return false
-        end
-    end
-
-    if not buyFrom(215, "underworld", "Undead Warrior") then return false end
-
-    local function step(id, hunts)
-        if completedBefore(id) then return true end
-        if not acceptQuest(id) then return false end
-        for _, req in ipairs(hunts) do
-            if not huntReq(req) then return false end
-        end
-        local ok, err = bot.quest(id).turnIn()
-        if not ok then
-            print("Legion Token: quest " .. id .. " turn-in failed: " .. tostring(err))
-            return false
-        end
-        return true
-    end
-
-    if not step(789, {
-        { item = "Black Knight's Eternal Contract", qty = 1,
-          map = "greenguardwest", monster = "Black Knight" },
-    }) then return false end
-
-    if not step(790, {
-        { item = "Chaos Drow slain", qty = 1, map = "dwarfhold", monster = "Chaos Drow" },
-        { item = "Skeletal Soldier slain", qty = 1,
-          map = "swordhavenundead", monster = "Skeletal Soldier" },
-        { item = "Fishman Soldier slain", qty = 1, map = "pirates", monster = "Fishman Soldier" },
-        { item = "Dwakel Soldier slain", qty = 1,
-          map = "willowcreek", monster = "Dwakel Soldier" },
-    }) then return false end
-
-    if not step(791, {
-        { item = "Ravaged Champion Soul", qty = 80,
-          map = "battleunderb", monster = "Undead Champion" },
-    }) then return false end
-
-    if not completedBefore(792) then
-        if owns("Undead Warrior") then
-            local ok, err = pcall(bot.inventory.equip, "Undead Warrior")
-            if not ok then
-                print("Legion Token: could not equip Undead Warrior: " .. tostring(err))
-            end
-        end
-        if bagQty("Combat Trophy") < 200 then
-            bot.inventory.bankWithdraw("Combat Trophy")
-        end
-        if not acceptQuest(792) then return false end
-        local ok, err = bot.quest(792).turnIn()
-        if not ok then
-            print("Legion Token: quest 792 turn-in failed: " .. tostring(err))
-            return false
-        end
-    end
-
-    if not step(793, {
-        { item = "King's Guard Slain", qty = 25,
-          map = "prison", monster = "King Alteon's Knight" },
-    }) then return false end
-
-    if not buyFrom(216, "underworld", "Undead Champion") then
-        print("Legion Token: Undead Champion not bought; the Dreadrock method needs it")
-    end
-    print("Legion Token: joined the Legion")
-    return true
-end
-
 -- Methods
 
 local function petMethod(label, pet, specs, reqs, drops, joins)
@@ -327,7 +236,7 @@ local function petMethod(label, pet, specs, reqs, drops, joins)
             print("Legion Token (" .. label .. "): skipped, " .. pet .. " not owned")
             return false
         end
-        if joins and not joinLegion(opts) then return false end
+        if joins and not JoinLegion.join() then return false end
         print("Legion Token: " .. label .. " method (" .. pet .. ")")
         if drops then
             for _, drop in ipairs(drops) do bot.drop.add(drop) end
@@ -471,7 +380,7 @@ function M.paragonPet(quant, opts)
         print("Legion Token (Paragon Pet): skipped, Paragon Pet (item 11260) not owned")
         return false
     end
-    if not joinLegion(opts) then return false end
+    if not JoinLegion.join() then return false end
     print("Legion Token: Paragon Pet method")
     local done = farmQuests("Paragon Pet", quant, { 1703 }, {
         { item = "Phoenix Blade", qty = 1, map = "lair", monster = "Red Dragon" },
@@ -522,7 +431,7 @@ function M.infernalBetrayal(quant, opts)
         print("Legion Token (Infernal Betrayal): skipped, Infernal Caladbolg not owned")
         return false
     end
-    if not joinLegion(opts) then return false end
+    if not JoinLegion.join() then return false end
     print("Legion Token: Infernal Legion Betrayal method")
     local specs = { { id = 3722 } }
     if owns("Shogun Paragon Pet") then specs[#specs + 1] = { id = 5755 } end
@@ -559,7 +468,7 @@ function M.firstClassEntertainment(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not joinLegion(opts) then return false end
+    if not JoinLegion.join() then return false end
     print("Legion Token: First Class Entertainment method")
     bot.travelExact("legionarena", "Boss", "Left")
     local function partySize()
@@ -590,7 +499,7 @@ function M.dreadrock(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not joinLegion(opts) then return false end
+    if not JoinLegion.join() then return false end
     print("Legion Token: Dreadrock method")
     buyFrom(216, "underworld", "Undead Champion")
     return farmQuests("Dreadrock", quant, { 4849 }, {
@@ -618,7 +527,7 @@ local function main(quant, opts)
         return true
     end
     print("Legion Token: farming to " .. quant .. " (holding " .. tokens() .. ")")
-    if not joinLegion(opts) then
+    if not JoinLegion.join() then
         print("Legion Token: join the Legion first (see above), then run this again")
         return false
     end

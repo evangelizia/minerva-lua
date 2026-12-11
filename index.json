@@ -39,7 +39,22 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "81bb33b137fd16aeb9ff2111ba2d432076560f802c5feec65e09bb24c0387358"
+    "sha256": "33a45c18f257394de16e5bc7320aec15b8cf4954d19119f92e7cf2d05c5077ed"
+  },
+  {
+    "path": "bots/join-legion.lua",
+    "kind": "bots",
+    "name": "Join Legion",
+    "keywords": [
+      "legion",
+      "join",
+      "dage",
+      "undead warrior",
+      "undead champion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2a370c026d876d763e36112429ea010225dfde9877e6fb9a2cfe04cd7c7e205f"
   },
   {
     "path": "bots/rep/vampire.lua",
