@@ -137,7 +137,6 @@
 - [ ] Legion Revenant Member Test
 - [ ] Legion SwordMaster Assassin
 - [ ] Leprechaun
-- [ ] Lich
 - [ ] LightCaster Test
 - [ ] Lord Of Order
 - [ ] Love Caster
@@ -189,7 +188,6 @@
 - [ ] Shadow Rocker
 - [ ] ShadowFlame DragonLord
 - [ ] ShadowScythe General
-- [ ] ShadowStalker of Time
 - [ ] ShadowWalker of Time
 - [ ] ShadowWeaver of Time
 - [ ] Silver Paladin
@@ -229,4 +227,3 @@
 - [ ] Warlord
 - [ ] WarriorScythe General
 - [ ] Witch
-- [ ] Yami no Ronin
