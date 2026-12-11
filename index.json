@@ -55,6 +55,19 @@
     "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
+    "path": "skills/abyssalangelsshadow.json",
+    "kind": "skills",
+    "name": "Abyssal Angel's Shadow",
+    "keywords": [],
+    "class": [
+      "Abyssal Angel's Shadow"
+    ],
+    "autoload": [
+      "Abyssal Angel's Shadow"
+    ],
+    "sha256": "f05c4f59dd2f011f058a6a116a4e46dccf50b3a8a7ea3b2b1339e0ef9bf7d2f9"
+  },
+  {
     "path": "skills/archfiend.json",
     "kind": "skills",
     "name": "ArchFiend",
@@ -250,6 +263,19 @@
     "sha256": "8789fb6849b17047cfdd894704a654afdfe94bb418e1b731050770f86ec2c241"
   },
   {
+    "path": "skills/deathknight.json",
+    "kind": "skills",
+    "name": "DeathKnight",
+    "keywords": [],
+    "class": [
+      "DeathKnight"
+    ],
+    "autoload": [
+      "DeathKnight"
+    ],
+    "sha256": "fb12f628971b37d9eaf6e5c4cd4ca00a05c6d14d2eecefc8a3ed1ceb1ce6724a"
+  },
+  {
     "path": "skills/doomknight.json",
     "kind": "skills",
     "name": "DoomKnight",
@@ -313,6 +339,19 @@
       "Dragonslayer General"
     ],
     "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
+  },
+  {
+    "path": "skills/evolvedleprechaun.json",
+    "kind": "skills",
+    "name": "Evolved Leprechaun",
+    "keywords": [],
+    "class": [
+      "Evolved Leprechaun"
+    ],
+    "autoload": [
+      "Evolved Leprechaun"
+    ],
+    "sha256": "a712abb995f24cc3059ad597e661b7e02bdd442da1e4e14c8eeb7fe91d3ab923"
   },
   {
     "path": "skills/evolvedshaman.json",

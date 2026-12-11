@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Evolved Leprechaun"],
+  "name": "Evolved Leprechaun",
+  "rules": [
+    {
+      "skill": "Slanaitheoir",
+      "when": { "self_aura_remaining": { "Keen": 2500 } },
+      "note": "Spend the burst as Keen runs out: crit chance, crit damage and doubled luck for 4 seconds over Keen's last moment."
+    },
+    {
+      "skill": "Amharach",
+      "when": { "self_aura_remaining": { "Keen": 2500 } },
+      "note": "Late in Keen, when Amharach hits hardest: the damage grows the longer Keen has been active, and incoming damage drops 40%."
+    },
+    {
+      "skill": "Soilsigh",
+      "when": { "self_aura_missing": "Keen" },
+      "note": "Gain Keen outside its window: 50% more crit damage for 10 seconds. The duration cannot be refreshed, and the strike always crits."
+    },
+    {
+      "skill": "Trodai",
+      "when": { "self_aura_missing": "Stalic" },
+      "note": "As Stalic lapses: 10% crit chance and 20% dodge for 8 seconds."
+    },
+    {
+      "skill": "Amharach",
+      "note": "The filler while Keen is down, with 40% less damage taken after the strike."
+    },
+    { "skill": "aa" }
+  ]
+}

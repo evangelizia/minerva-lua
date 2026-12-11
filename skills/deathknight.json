@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["DeathKnight"],
+  "name": "DeathKnight",
+  "rules": [
+    {
+      "skill": "Death Shroud",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal: a heal over time with half physical damage taken for 12 seconds, and Death's Release hits the target hard after 5 seconds."
+    },
+    {
+      "skill": "Chilling Strike",
+      "note": "Stacks Frozen Core to five, raising all your DoT damage and healing, on top of Death's Chill and no-heal on the target."
+    },
+    {
+      "skill": "Death Shroud",
+      "when": { "self_aura_missing": "Death's Shroud" },
+      "note": "As the shroud lapses: keep the physical damage cut up, and another Death's Release on the target."
+    },
+    {
+      "skill": "FrostFang",
+      "when": { "target_aura_missing": "Frostbite" },
+      "note": "Reapplies Frostbite as it fades: a DoT and 20% less haste."
+    },
+    {
+      "skill": "Death Grip",
+      "when": { "target_aura_missing": "Deathgrip" },
+      "note": "Reapplies Deathgrip as it fades: a DoT, 20% less damage dealt, and a chance to stun."
+    },
+    {
+      "skill": "aa",
+      "note": "Soul Slash: an unavoidable tick that must be reapplied every second to keep dealing damage."
+    }
+  ]
+}
