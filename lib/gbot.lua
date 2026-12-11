@@ -474,9 +474,18 @@ local function cellName(name)
     return name
 end
 
+-- An empty or missing Pad means no pad yet: bot.move and enter_cell
+-- resolve one from the map instead of forcing Spawn, which most cells
+-- do not have.
+local function padArg(step)
+    local pad = value(step.Pad, "")
+    if pad == "" then return nil end
+    return pad
+end
+
 local function travelTo(area, cell, pad)
-    bot.travelExact(area, cellName(cell or ""), pad or "Spawn")
-    lastMap = area:match("^(.-)-%d+$") or area
+    bot.travelExact(area, cellName(cell or ""), pad)
+    lastMap = area:match("^(.-)%-%d+$") or area
 end
 
 -- Shops
@@ -661,7 +670,7 @@ end
 STEPS.CmdBotDelay2 = STEPS.CmdBotDelay
 
 STEPS.CmdJoin = function(step)
-    travelTo(mapBase(value(step.Map, "")), value(step.Cell, "Enter"), value(step.Pad, "Spawn"))
+    travelTo(mapBase(value(step.Map, "")), value(step.Cell, "Enter"), padArg(step))
 end
 STEPS.CmdJoin2 = function(step)
     local map = mapBase(value(step.Map, ""))
@@ -672,11 +681,11 @@ STEPS.CmdJoin2 = function(step)
     elseif room ~= "" then
         area = map .. "-" .. room
     end
-    travelTo(area, value(step.Cell, "Enter"), value(step.Pad, "Spawn"))
+    travelTo(area, value(step.Cell, "Enter"), padArg(step))
 end
 STEPS.CmdMoveToCell = function(step)
     local cell = cellName(value(step.Cell, ""))
-    if cell ~= "" then bot.move(cell, value(step.Pad, "Spawn")) end
+    if cell ~= "" then bot.move(cell, padArg(step)) end
 end
 STEPS.CmdGotoPlayer = function(step, pc)
     local name = value(step.PlayerName, value(step.Player, ""))

@@ -331,7 +331,11 @@ local function join_ready_in()
 end
 
 function bot.move(cell, pad, timeout)
-    pad = pad or engine.resolvePad(cell) or ""
+    if pad == nil then
+        -- No pad yet: resolve one from the map when it has loaded.
+        local ok, resolved = pcall(engine.resolvePad, cell)
+        pad = ok and resolved or ""
+    end
     if is_host() then
         engine.call("call", "world.moveToCell", { cell, pad })
     else
