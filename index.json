@@ -13,6 +13,21 @@
     "sha256": "e3c041c30532a211f7b5d03db86bbdb36a4f82fa9a8830fe2dd30907b4050fa3"
   },
   {
+    "path": "bots/rep/vampire.lua",
+    "kind": "bots",
+    "name": "Vampire REP",
+    "keywords": [
+      "vampire",
+      "rep",
+      "reputation",
+      "safiria",
+      "twisted paw"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "118b43cb7675349bd48e0e4ee87228d5d27ec992242d865c3a1328f189823a5c"
+  },
+  {
     "path": "bots/smoke.lua",
     "kind": "bots",
     "name": "Smoke test",
