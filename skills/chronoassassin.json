@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Chrono Assassin"],
+  "name": "Chrono Assassin",
+  "rules": [
+    {
+      "skill": "Hysteria",
+      "when": { "self_aura": "Reverse Time" },
+      "note": "Spends Reverse Time: the target hits itself for 6 seconds, and Temporal Blades raises your damage by 30%. Without Reverse Time it instead raises the target's damage resistance, so it waits."
+    },
+    {
+      "skill": "Relapse",
+      "note": "The main damage and stacker: Deadlock stacks to Reverse Time, a heal over time, at four."
+    },
+    {
+      "skill": "Convert",
+      "note": "Condense Time stacks crit chance and damage, to five. Spending Reverse Time this way gives Temporal Blades and cuts the target's crit."
+    },
+    {
+      "skill": "Shift",
+      "note": "Push Time stacks dodge and haste, to five. Spending Reverse Time this way gives Temporal Blades and cuts the target's haste and dodge."
+    },
+    {
+      "skill": "aa",
+      "note": "Strike Blades: a fast, weak filler on a 1 second cooldown."
+    }
+  ]
+}

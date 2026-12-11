@@ -185,6 +185,19 @@
     "sha256": "894d3bffd0421ef9ac6cebf15bee2043ecb67c8d075b44af00b0e9aad6d0e205"
   },
   {
+    "path": "skills/chronoassassin.json",
+    "kind": "skills",
+    "name": "Chrono Assassin",
+    "keywords": [],
+    "class": [
+      "Chrono Assassin"
+    ],
+    "autoload": [
+      "Chrono Assassin"
+    ],
+    "sha256": "8666718a687c0c3cb32f33b6ce9166fab29cc4e9c24774c8474193183cbdec6b"
+  },
+  {
     "path": "skills/chronomancer.json",
     "kind": "skills",
     "name": "Chronomancer",
@@ -263,6 +276,19 @@
     "sha256": "bf2ca8422cb12aa6560b89f089cea17d21753541f2b7cac510fda4d76a6f6e7d"
   },
   {
+    "path": "skills/dragonoftime.json",
+    "kind": "skills",
+    "name": "Dragon of Time",
+    "keywords": [],
+    "class": [
+      "Dragon of Time"
+    ],
+    "autoload": [
+      "Dragon of Time"
+    ],
+    "sha256": "9acbef1e6a5fc862f2573a216b945bc4a606dd8c5575c88cc334cb8ca022fce8"
+  },
+  {
     "path": "skills/dragonslayer.json",
     "kind": "skills",
     "name": "Dragonslayer",
@@ -326,6 +352,19 @@
       "Glacial Berserker"
     ],
     "sha256": "74950a90cd01292e2fc9924dda45282e203d16c99ff8c44368d1fc286e1927de"
+  },
+  {
+    "path": "skills/grimnecromancer.json",
+    "kind": "skills",
+    "name": "Grim Necromancer",
+    "keywords": [],
+    "class": [
+      "Grim Necromancer"
+    ],
+    "autoload": [
+      "Grim Necromancer"
+    ],
+    "sha256": "aabc598d6a08be3fb6e4ebd9e20fa393e442bf43f423fc08c04a4075e56636a3"
   },
   {
     "path": "skills/healer.json",

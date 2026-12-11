@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dragon of Time"],
+  "name": "Dragon of Time",
+  "rules": [
+    {
+      "skill": "Dragon's Will",
+      "when": { "hp_below": 0.7, "self_aura": "Convergence" },
+      "note": "Converged: heals half your missing health, plus Coalescence regen and Linearity endurance."
+    },
+    {
+      "skill": "Hero's Heartbeat",
+      "when": { "self_aura": "Convergence" },
+      "note": "Converged: the heavy hit on your current health, and Continuity endurance."
+    },
+    {
+      "skill": "Burning Fates",
+      "when": { "self_aura": "Convergence", "target_aura_missing": "Searing Timeline", "hp_above": 0.5 },
+      "note": "Spends Convergence: Searing Timeline makes the target take 150% more DoT damage for 7 seconds, with Destiny Alight burning underneath. Both convergences burn you per target hit, so it waits for health to spare."
+    },
+    {
+      "skill": "Confluence of Fates",
+      "when": { "self_aura_missing": "Convergence", "hp_above": 0.5 },
+      "note": "Converge again: single-target hits, double magical damage, and cheaper mana for 10 seconds. Costs health per target hit, so it waits for health to spare."
+    },
+    {
+      "skill": "Dragon's Will",
+      "when": { "hp_below": 0.7 },
+      "note": "Outside Convergence the plain heal: half your missing health, and a Discordance stack."
+    },
+    {
+      "skill": "Hero's Heartbeat",
+      "note": "The plain heavy hit on your current health, and a Discordance stack."
+    },
+    {
+      "skill": "Burning Fates",
+      "when": { "target_aura_missing": "Destiny Alight", "hp_above": 0.5 },
+      "note": "Outside Convergence: reapplies the Destiny Alight burn."
+    },
+    {
+      "skill": "aa",
+      "note": "Rend Time: stacks Rend and builds Discordance, which raises all your DoT damage."
+    }
+  ]
+}

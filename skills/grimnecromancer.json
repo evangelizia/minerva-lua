@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Grim Necromancer"],
+  "name": "Grim Necromancer",
+  "rules": [
+    {
+      "skill": "Spoil",
+      "when": { "self_aura": "Grim Fate" },
+      "note": "Consumes Grim Fate for Contagious: 20% more DoT damage, under which your auto attack starts the target Rotting."
+    },
+    {
+      "skill": "Enfeeble",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal: guaranteed hit and crit that leeches life, and cuts the target's damage, dodge and crit by 40%."
+    },
+    {
+      "skill": "Spoil",
+      "when": { "mp_below": 0.3 },
+      "note": "Only when mana runs low: costs health, gives mana back."
+    },
+    {
+      "skill": "Command Death",
+      "note": "The heavy hit, stronger the lower your health is."
+    },
+    {
+      "skill": "Enfeeble",
+      "note": "Keeps the weaken up, and stronger the lower your health is."
+    },
+    {
+      "skill": "aa",
+      "note": "Grim Grasp: under Contagious the target Rots, stacking over 30 seconds."
+    }
+  ]
+}
