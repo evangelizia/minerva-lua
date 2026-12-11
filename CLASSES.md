@@ -61,7 +61,6 @@
 - [ ] ClawSuit
 - [ ] Continuum Chronomancer
 - [ ] Corrupted Chronomancer
-- [ ] Daimon
 - [ ] Dark BattleMage
 - [ ] Dark Chaos Berserker
 - [ ] Dark Cryomancer
@@ -117,7 +116,6 @@
 - [ ] HighSeas Commander
 - [ ] Hobo Highlord
 - [ ] Hollowborn No-Class
-- [ ] Hollowborn Vindicator
 - [ ] Hollowborn Vindicator Member Preview
 - [ ] Horc Evader
 - [ ] Immortal Chronomancer
@@ -138,7 +136,6 @@
 - [ ] Legion BladeMaster Assassin
 - [ ] Legion DoomKnight Tester
 - [ ] Legion Evolved Dark Caster
-- [ ] Legion Paladin
 - [ ] Legion Paladin Member Trial
 - [ ] Legion Revenant Member Test
 - [ ] Legion SwordMaster Assassin
