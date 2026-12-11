@@ -7,9 +7,8 @@
 -- turn in for Legion Tokens -- until the bag holds quant tokens (default
 -- 40000). Every method also works on its own through the module table.
 --
--- Skua equips a Farm or Solo class per method; Minerva has no class slots,
--- so name them in opts ({ farmClass = "...", soloClass = "..." }) or the
--- equipped class stays as it is.
+-- The script fights with whatever class you have equipped; Skua's
+-- per-method Farm/Solo class swaps are not ported.
 -- Joining the Legion needs quest 792 turned in with 200 Combat Trophy from
 -- the Bludrut Brawl PvP farm, which is not ported: hold the trophies first
 -- and this script does the rest of the joining for you.
@@ -76,21 +75,6 @@ local function owns(item)
         if held and lower(held.name) == wanted then return true end
     end
     return false
-end
-
-local function equipClass(kind, opts)
-    local name = opts and opts[kind .. "Class"]
-    if not name then return end
-    if lower(engine.player.class) == lower(name) then return end
-    if not owns(name) then
-        print("Legion Token: " .. kind .. " class not owned: " .. name
-            .. " (keeping the equipped class)")
-        return
-    end
-    local ok, err = pcall(bot.inventory.equip, name)
-    if not ok then
-        print("Legion Token: could not equip " .. name .. ": " .. tostring(err))
-    end
 end
 
 -- Quests
@@ -269,9 +253,8 @@ local function joinLegion(opts)
 
     if not buyFrom(215, "underworld", "Undead Warrior") then return false end
 
-    local function step(id, kind, hunts)
+    local function step(id, hunts)
         if completedBefore(id) then return true end
-        equipClass(kind, opts)
         if not acceptQuest(id) then return false end
         for _, req in ipairs(hunts) do
             if not huntReq(req) then return false end
@@ -284,12 +267,12 @@ local function joinLegion(opts)
         return true
     end
 
-    if not step(789, "solo", {
+    if not step(789, {
         { item = "Black Knight's Eternal Contract", qty = 1,
           map = "greenguardwest", monster = "Black Knight" },
     }) then return false end
 
-    if not step(790, "farm", {
+    if not step(790, {
         { item = "Chaos Drow slain", qty = 1, map = "dwarfhold", monster = "Chaos Drow" },
         { item = "Skeletal Soldier slain", qty = 1,
           map = "swordhavenundead", monster = "Skeletal Soldier" },
@@ -298,13 +281,12 @@ local function joinLegion(opts)
           map = "willowcreek", monster = "Dwakel Soldier" },
     }) then return false end
 
-    if not step(791, "solo", {
+    if not step(791, {
         { item = "Ravaged Champion Soul", qty = 80,
           map = "battleunderb", monster = "Undead Champion" },
     }) then return false end
 
     if not completedBefore(792) then
-        equipClass("solo", opts)
         if owns("Undead Warrior") then
             local ok, err = pcall(bot.inventory.equip, "Undead Warrior")
             if not ok then
@@ -322,7 +304,7 @@ local function joinLegion(opts)
         end
     end
 
-    if not step(793, "farm", {
+    if not step(793, {
         { item = "King's Guard Slain", qty = 25,
           map = "prison", monster = "King Alteon's Knight" },
     }) then return false end
@@ -336,7 +318,7 @@ end
 
 -- Methods
 
-local function petMethod(label, pet, kind, specs, reqs, drops, joins)
+local function petMethod(label, pet, specs, reqs, drops, joins)
     return function(quant, opts)
         quant = quant or DEFAULT_QUANT
         opts = opts or {}
@@ -347,7 +329,6 @@ local function petMethod(label, pet, kind, specs, reqs, drops, joins)
         end
         if joins and not joinLegion(opts) then return false end
         print("Legion Token: " .. label .. " method (" .. pet .. ")")
-        equipClass(kind, opts)
         if drops then
             for _, drop in ipairs(drops) do bot.drop.add(drop) end
         end
@@ -355,7 +336,7 @@ local function petMethod(label, pet, kind, specs, reqs, drops, joins)
     end
 end
 
-M.brightParagon = petMethod("Bright Paragon", "Bright Paragon Pet", "farm",
+M.brightParagon = petMethod("Bright Paragon", "Bright Paragon Pet",
     { 4704, 4703 },
     {
         { item = "Badge of Loyalty", qty = 10, map = "brightfortress" },
@@ -365,7 +346,7 @@ M.brightParagon = petMethod("Bright Paragon", "Bright Paragon Pet", "farm",
     },
     { "Legion Token Pile" }, true)
 
-M.arcaneParagon = petMethod("Arcane Paragon", "Arcane Paragon Pet", "farm",
+M.arcaneParagon = petMethod("Arcane Paragon", "Arcane Paragon Pet",
     { 4896 },
     {
         { item = "Granite Dracolich Soul", qty = 4, map = "dragonheart", monster = "Granite Dracolich" },
@@ -375,7 +356,7 @@ M.arcaneParagon = petMethod("Arcane Paragon", "Arcane Paragon Pet", "farm",
     },
     nil, true)
 
-M.festiveParagon = petMethod("Festive Paragon", "Festive Paragon Dracolich Rider", "farm",
+M.festiveParagon = petMethod("Festive Paragon", "Festive Paragon Dracolich Rider",
     { 3968, 3969 },
     {
         { item = "Frost Heart", qty = 10, map = "frozenruins" },
@@ -385,7 +366,7 @@ M.festiveParagon = petMethod("Festive Paragon", "Festive Paragon Dracolich Rider
     },
     nil, true)
 
-M.mountedParagon = petMethod("Mounted Paragon", "Mounted Paragon Pet", "farm",
+M.mountedParagon = petMethod("Mounted Paragon", "Mounted Paragon Pet",
     { 5604 },
     {
         { item = "Giant Coal Lump", qty = 10, map = "frozentower", monster = "Ice Wolf" },
@@ -393,14 +374,14 @@ M.mountedParagon = petMethod("Mounted Paragon", "Mounted Paragon Pet", "farm",
     },
     nil, true)
 
-M.thanatosParagon = petMethod("Thanatos Paragon", "Thanatos Paragon Pet", "farm",
+M.thanatosParagon = petMethod("Thanatos Paragon", "Thanatos Paragon Pet",
     { 4100 },
     {
         { item = "Elemental Dragon Soul", qty = 20, map = "dragonheart", monster = "Zombie Dragon" },
     },
     nil, true)
 
-M.ascendedParagon = petMethod("Ascended Paragon", "Ascended Paragon Pet", "farm",
+M.ascendedParagon = petMethod("Ascended Paragon", "Ascended Paragon Pet",
     { 2747 },
     {
         { item = "Lord Brentan's Regal Blade", qty = 1, map = "tournament", monster = "Lord Brentan" },
@@ -411,7 +392,7 @@ M.ascendedParagon = petMethod("Ascended Paragon", "Ascended Paragon Pet", "farm"
     },
     nil, true)
 
-M.dreadnaughtParagon = petMethod("Dreadnaught Paragon", "Paragon Dreadnaught Pet", "farm",
+M.dreadnaughtParagon = petMethod("Dreadnaught Paragon", "Paragon Dreadnaught Pet",
     { 5740, 5741 },
     {
         { item = "Stolen Guard", qty = 5, map = "laken", monster = "Augmented Guard" },
@@ -420,7 +401,7 @@ M.dreadnaughtParagon = petMethod("Dreadnaught Paragon", "Paragon Dreadnaught Pet
     },
     { "Circuit Board", "Blueprints" }, false)
 
-M.holidayParagon = petMethod("Holiday Paragon", "Holiday Paragon Pet", "farm",
+M.holidayParagon = petMethod("Holiday Paragon", "Holiday Paragon Pet",
     { 3256 },
     {
         { item = "Spirit of Loyalty", qty = 6, map = "prison", monster = "King Alteon's Knight" },
@@ -429,7 +410,7 @@ M.holidayParagon = petMethod("Holiday Paragon", "Holiday Paragon Pet", "farm",
     },
     nil, true)
 
-M.uw3017 = petMethod("UW3017", "UW3017 Pet", "farm",
+M.uw3017 = petMethod("UW3017", "UW3017 Pet",
     { 5738 },
     {
         { item = "Foreign Weapon", qty = 20, map = "underworld", monster = "Bloodfiend" },
@@ -465,7 +446,6 @@ function M.shogunParagon(quant, opts)
         return false
     end
     print("Legion Token: Spring Cleaning method (pet item " .. found.pet .. ")")
-    equipClass("farm", opts)
     local specs = { { id = found.main } }
     local reqs = {
         { item = "Nothing Heard", qty = 10, map = "fotia" },
@@ -514,7 +494,6 @@ function M.hardcoreParagon(quant, opts)
         return false
     end
     print("Legion Token: Hardcore Paragon method")
-    equipClass("solo", opts)
     local daily = bot.quest(3394)
     daily.ensureKnown()
     if daily.status() ~= "completed" and acceptQuest(3394) then
@@ -545,7 +524,6 @@ function M.infernalBetrayal(quant, opts)
     end
     if not joinLegion(opts) then return false end
     print("Legion Token: Infernal Legion Betrayal method")
-    equipClass("farm", opts)
     local specs = { { id = 3722 } }
     if owns("Shogun Paragon Pet") then specs[#specs + 1] = { id = 5755 } end
     return farmQuests("Infernal Betrayal", quant, specs, {
@@ -583,7 +561,6 @@ function M.firstClassEntertainment(quant, opts)
     if tokens() >= quant then return true end
     if not joinLegion(opts) then return false end
     print("Legion Token: First Class Entertainment method")
-    equipClass("solo", opts)
     bot.travelExact("legionarena", "Boss", "Left")
     local function partySize()
         local count = 1
@@ -616,7 +593,6 @@ function M.dreadrock(quant, opts)
     if not joinLegion(opts) then return false end
     print("Legion Token: Dreadrock method")
     buyFrom(216, "underworld", "Undead Champion")
-    equipClass("farm", opts)
     return farmQuests("Dreadrock", quant, { 4849 }, {
         { item = "Dreadrock Enemy Recruited", qty = 6, map = "dreadrock" },
     })
