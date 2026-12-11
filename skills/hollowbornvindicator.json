@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Hollowborn Vindicator"],
+  "name": "Hollowborn Vindicator",
+  "rules": [
+    {
+      "skill": "Born Anew",
+      "when": { "hp_above": 0.6, "self_aura_missing": "Hollow" },
+      "note": "Costs 50% of max health for Hollow: double outgoing damage, crit and haste for 15 seconds, plus Decay, which doubles Grace Stolen stacking. It waits for health to spare, since the cost is flat."
+    },
+    {
+      "skill": "Focused Grace",
+      "when": { "hp_below": 0.5 },
+      "note": "The emergency heal: consumes Grace Stolen for health by the stack, and Graceful cuts damage taken and removes Decay."
+    },
+    {
+      "skill": "Divine Decree",
+      "when": { "target_aura_stacks": { "Grace Stolen": 10 } },
+      "note": "At ten stacks Divine Decree hits hardest, and outside Decay it also cuts the target's outgoing damage by 60%."
+    },
+    {
+      "skill": "Focused Grace",
+      "when": { "target_aura_stacks": { "Grace Stolen": 10 } },
+      "note": "Spend the cap before the stacks lapse: the heal and Graceful's damage resistance."
+    },
+    {
+      "skill": "Hollow Reckoning",
+      "note": "The stacker and lifesteal: stronger the lower your health, stacks Grace Stolen and cuts the target's damage resistance."
+    },
+    {
+      "skill": "Divine Decree",
+      "note": "Hits on whatever Grace Stolen is stacked, and cuts outgoing damage while you are not Decayed."
+    },
+    {
+      "skill": "aa",
+      "note": "Reformation: cuts the target's crit chance and dodge for 30 seconds."
+    }
+  ]
+}

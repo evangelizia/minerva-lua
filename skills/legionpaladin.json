@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Legion Paladin"],
+  "name": "Legion Paladin",
+  "rules": [
+    {
+      "skill": "Shadowblight",
+      "when": { "self_aura": "Spirits", "target_aura_missing": "Shadowblight" },
+      "note": "With Spirits up: the big hit, and Shadowblight cuts the target's damage and DoT resistance by 30% for 15 seconds."
+    },
+    {
+      "skill": "Soul Converter",
+      "when": { "self_aura_stacks": { "Soul": 10 } },
+      "note": "Turns ten Souls into Spirits: a heal, Spirit Shield damage resistance, and mana back while Spirits last."
+    },
+    {
+      "skill": "Incantation of Sin",
+      "when": { "self_aura": "Spirits" },
+      "note": "With Spirits up: Focus holds the target on you, and Safeguard blunts what comes back."
+    },
+    {
+      "skill": "Blasphemous Battleaxe",
+      "when": { "self_aura": "Spirits" },
+      "note": "With Spirits up: Defiled cuts the target's haste, crit, dodge and damage by 30%."
+    },
+    {
+      "skill": "Soul Converter",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal when hurt, converting whatever Souls are held into Spirits on the way."
+    },
+    {
+      "skill": "Blasphemous Battleaxe",
+      "note": "Scales with Souls held and grants another, and applies Soul Infusion crit."
+    },
+    {
+      "skill": "Incantation of Sin",
+      "note": "Scales with Souls held and grants another."
+    },
+    {
+      "skill": "Shadowblight",
+      "note": "The plain heavy hit: scales with Souls held and grants another."
+    },
+    {
+      "skill": "aa",
+      "note": "Desecration: grants a Soul."
+    }
+  ]
+}

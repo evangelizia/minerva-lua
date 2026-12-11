@@ -211,6 +211,19 @@
     "sha256": "a8680b9c4eb61718cc02ea8400cb474a563391a39b1b1c024d40d6a982252391"
   },
   {
+    "path": "skills/daimon.json",
+    "kind": "skills",
+    "name": "Daimon",
+    "keywords": [],
+    "class": [
+      "Daimon"
+    ],
+    "autoload": [
+      "Daimon"
+    ],
+    "sha256": "e4229fdccef055290df0465bcee9b8c527ee47bd6bca13568efc66371cebb11e"
+  },
+  {
     "path": "skills/darkcaster.json",
     "kind": "skills",
     "name": "Dark Caster",
@@ -328,6 +341,19 @@
     "sha256": "3a0e50a71f991c68c443d21e816bcac20aa66d77c46d3467bf5f870a88ab63df"
   },
   {
+    "path": "skills/hollowbornvindicator.json",
+    "kind": "skills",
+    "name": "Hollowborn Vindicator",
+    "keywords": [],
+    "class": [
+      "Hollowborn Vindicator"
+    ],
+    "autoload": [
+      "Hollowborn Vindicator"
+    ],
+    "sha256": "b21e18531baa8d5e5b2fc77864c7a8738777b619b2eed6de50fecad0ad0182cb"
+  },
+  {
     "path": "skills/kingsecho.json",
     "kind": "skills",
     "name": "King's Echo",
@@ -352,6 +378,19 @@
       "Legion DoomKnight"
     ],
     "sha256": "3e68fedecf3776aa08cbddecac277bd26b91d1bcfa84ab44ff6f84ed216aa1de"
+  },
+  {
+    "path": "skills/legionpaladin.json",
+    "kind": "skills",
+    "name": "Legion Paladin",
+    "keywords": [],
+    "class": [
+      "Legion Paladin"
+    ],
+    "autoload": [
+      "Legion Paladin"
+    ],
+    "sha256": "879314a1bc8569947895106585b7d61d100f444ebb3a867bdff68435cc241de9"
   },
   {
     "path": "skills/legionrevenant.json",

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Daimon"],
+  "name": "Daimon",
+  "rules": [
+    {
+      "skill": "Mass Affect",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal, doubled when cast on an enemy, with one of five random buffs on top."
+    },
+    {
+      "skill": "Mind... BLOWN",
+      "note": "The nuke: heavy damage to three targets, plus haste and crit for yourself."
+    },
+    {
+      "skill": "Shattered Reality",
+      "when": { "target_aura_missing": "Mental Weakness" },
+      "note": "The heavy hit, and Mental Weakness cuts the target's damage by 40%."
+    },
+    {
+      "skill": "BrainWave",
+      "when": [
+        { "target_aura_missing": "Mental Burn" },
+        { "target_aura_missing": "Psychic Burn" }
+      ],
+      "note": "Reapplies a burn only once both are gone: Mental Burn ticks softer for 12 seconds, Psychic Burn harder for 6."
+    },
+    {
+      "skill": "Shattered Reality",
+      "note": "The plain heavy hit while BrainWave waits on the burns."
+    },
+    {
+      "skill": "BrainWave",
+      "note": "The filler damage while the burns tick."
+    },
+    { "skill": "aa" }
+  ]
+}
