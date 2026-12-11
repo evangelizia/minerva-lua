@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Kathool Adept"],
+  "name": "Kathool Adept",
+  "rules": [
+    {
+      "skill": "Frenzied Feast",
+      "when": { "self_aura_stacks": { "Feeding": 5 } },
+      "note": "Spends 5 Feeding stacks: double crit damage and Tentacle Slam damage for 5 seconds, and Nightmare Gaze applies an extra Madness stack. Below 5 stacks the same cast would only halve your crit damage, so it waits."
+    },
+    {
+      "skill": "Call of Kathool!",
+      "when": { "target_aura_stacks": { "Madness": 5 }, "skill_affordable": "Call of Kathool!" },
+      "note": "Unavoidable critical damage whose rider grows with Madness: at 5 stacks resistances drop 25%, at 20 outgoing damage and haste halve, at 50 a DoT plus 100% less hit chance."
+    },
+    {
+      "skill": "Tidal",
+      "when": { "target_aura_missing": "Red Tide" },
+      "note": "Critical wave that applies Red Tide: 10% less damage resistance plus 1% per Madness stack on the target."
+    },
+    {
+      "skill": "Tentacle Slam",
+      "note": "The stack builder: applies Feeding (resistance per stack, Writhe at 5+) every cast."
+    },
+    {
+      "skill": "Tidal",
+      "note": "Fallback wave damage once the first cast is spent or the aura name differs."
+    },
+    {
+      "skill": "aa",
+      "note": "Nightmare Gaze: Madness stacks to 50, cutting crit chance and dodge per stack."
+    }
+  ]
+}

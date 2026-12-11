@@ -100,17 +100,38 @@
     "sha256": "8a7fd2d552104ed5850c47d245d7d6b5d756c2f93c433605eefcbcb346703d05"
   },
   {
+    "path": "skills/abyssalangel.json",
+    "kind": "skills",
+    "name": "Abyssal Angel",
+    "keywords": [],
+    "class": [
+      "Abyssal Angel",
+      "Abyssal Angel (Legend)",
+      "Abyssal Angel (Non-Legend)"
+    ],
+    "autoload": [
+      "Abyssal Angel",
+      "Abyssal Angel (Legend)",
+      "Abyssal Angel (Non-Legend)"
+    ],
+    "sha256": "ea5bb0de024404b136f40aeba497842a8df4e3da3a2dc7f131bb92788c120ec1"
+  },
+  {
     "path": "skills/abyssalangelsshadow.json",
     "kind": "skills",
     "name": "Abyssal Angel's Shadow",
     "keywords": [],
     "class": [
-      "Abyssal Angel's Shadow"
+      "Abyssal Angel's Shadow",
+      "Abyssal Angel's Shadow (AC)",
+      "Abyssal Angel's Shadow (0 AC)"
     ],
     "autoload": [
-      "Abyssal Angel's Shadow"
+      "Abyssal Angel's Shadow",
+      "Abyssal Angel's Shadow (AC)",
+      "Abyssal Angel's Shadow (0 AC)"
     ],
-    "sha256": "f05c4f59dd2f011f058a6a116a4e46dccf50b3a8a7ea3b2b1339e0ef9bf7d2f9"
+    "sha256": "7c8e520ff593449f48cf48aa7f0d15be67ba1c5fa3c2246fad91495a39a4dcf7"
   },
   {
     "path": "skills/alphaomega.json",
@@ -513,6 +534,19 @@
     "sha256": "b21e18531baa8d5e5b2fc77864c7a8738777b619b2eed6de50fecad0ad0182cb"
   },
   {
+    "path": "skills/kathooladept.json",
+    "kind": "skills",
+    "name": "Kathool Adept",
+    "keywords": [],
+    "class": [
+      "Kathool Adept"
+    ],
+    "autoload": [
+      "Kathool Adept"
+    ],
+    "sha256": "29ca27adf01566454d97b547e63e3c382652deeb78f4d86a3966cb30e45829a6"
+  },
+  {
     "path": "skills/kingsecho.json",
     "kind": "skills",
     "name": "King's Echo",
@@ -623,6 +657,23 @@
     "sha256": "41f83f75e40543eae6fa6f94d4de653870dcd6f8683e1fd40ec9637366e8ee5c"
   },
   {
+    "path": "skills/lycan.json",
+    "kind": "skills",
+    "name": "Lycan",
+    "keywords": [],
+    "class": [
+      "Lycan",
+      "Lycan (Class) (AC)",
+      "Lycan (Class) (0 AC)"
+    ],
+    "autoload": [
+      "Lycan",
+      "Lycan (Class) (AC)",
+      "Lycan (Class) (0 AC)"
+    ],
+    "sha256": "a00070bc3d32f8c7157debb790fb692d9869db107af4f63085431b6c496a01d8"
+  },
+  {
     "path": "skills/mage.json",
     "kind": "skills",
     "name": "Mage",
@@ -693,12 +744,14 @@
     "name": "Paladin",
     "keywords": [],
     "class": [
-      "Paladin"
+      "Paladin",
+      "Silver Paladin"
     ],
     "autoload": [
-      "Paladin"
+      "Paladin",
+      "Silver Paladin"
     ],
-    "sha256": "60e3e6ec2130c2e72ecdef8bee155db1ed83ed22d1e2775c9cc6a7ffda81e8b0"
+    "sha256": "24e9bf4c53a7b435b6e7126fc4ad6c23bdb395f7be38b7c55e7c67b02ddaf1b0"
   },
   {
     "path": "skills/pirate.json",

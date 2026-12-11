@@ -1,6 +1,5 @@
 # Classes
 
-- [ ] Abyssal Angel
 - [ ] Acolyte
 - [ ] Alpha Pirate
 - [ ] Antique Hunter
@@ -117,7 +116,6 @@
 - [ ] Infinity Knight
 - [ ] Infinity Titan
 - [ ] Interstellar Knight
-- [ ] Kathool Adept
 - [ ] KS Alpha Pirate
 - [ ] KS Dragonslayer
 - [ ] Legendary Elemental Warrior
@@ -131,7 +129,6 @@
 - [ ] LightCaster Test
 - [ ] Lord Of Order
 - [ ] Love Caster
-- [ ] Lycan
 - [ ] Martial Artist
 - [ ] Master Martial Artist
 - [ ] Master of Moglins
@@ -181,7 +178,6 @@
 - [ ] ShadowScythe General
 - [ ] ShadowWalker of Time
 - [ ] ShadowWeaver of Time
-- [ ] Silver Paladin
 - [ ] Simple Class
 - [ ] SkyCharged Grenadier
 - [ ] SkyGuard Grenadier

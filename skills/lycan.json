@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Lycan", "Lycan (Class) (AC)", "Lycan (Class) (0 AC)"],
+  "name": "Lycan",
+  "rules": [
+    {
+      "skill": "Howl of Terror",
+      "when": { "self_aura_missing": "Keystone Predator" },
+      "note": "The opener: Keystone Predator (15% outgoing damage for 15 seconds) plus a guaranteed 2-6 second stun."
+    },
+    {
+      "skill": "Pouncing Strike",
+      "when": { "self_aura": "Keystone Predator" },
+      "note": "Chained straight after the Howl: 350% damage and Disoriented, with up to 30% more incoming damage taken if the stun landed."
+    },
+    {
+      "skill": "Thrill of Battle",
+      "when": { "self_aura": "Keystone Predator", "self_aura_missing": "Endless Hunt" },
+      "note": "Free while Keystone Predator is up: Endless Hunt adds crit chance, crit damage and dodge for 10 seconds."
+    },
+    {
+      "skill": "Savagery",
+      "note": "Stacks Instinct to five (+5% physical damage each) and a stacking HoT. Never crits, never misses."
+    },
+    {
+      "skill": "Thrill of Battle",
+      "note": "Fallback: free mana and aggro outside the Keystone window."
+    },
+    { "skill": "aa" }
+  ]
+}

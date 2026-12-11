@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Abyssal Angel", "Abyssal Angel (Legend)", "Abyssal Angel (Non-Legend)"],
+  "name": "Abyssal Angel",
+  "rules": [
+    {
+      "skill": "Fallen's Judgement",
+      "when": { "hp_below": 0.5 },
+      "note": "The heal, held until hurt: a potent heal over time, and quadrupled endurance while it ticks."
+    },
+    {
+      "skill": "Crystallis Veil",
+      "when": { "self_aura_missing": "Crystallis Veil" },
+      "note": "As the veil lapses: 25% damage resistance, plus Clean Cut crit chance."
+    },
+    {
+      "skill": "Flight",
+      "when": { "self_aura_missing": "Vantage Point" },
+      "note": "As Vantage Point lapses: hit and dodge up, fire focused on one target with stronger DoTs, and half mana costs."
+    },
+    {
+      "skill": "Aphotic Overdrive",
+      "note": "Strikes up to four targets, siphoning haste: 50% more for you, 20% less for them. While Vantage Point is up it stuns instead."
+    },
+    {
+      "skill": "aa",
+      "note": "Vice Bolt: Sinned Arrow stacks to six on every target hit."
+    }
+  ]
+}

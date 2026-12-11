@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Abyssal Angel's Shadow"],
+  "class": ["Abyssal Angel's Shadow", "Abyssal Angel's Shadow (AC)", "Abyssal Angel's Shadow (0 AC)"],
   "name": "Abyssal Angel's Shadow",
   "rules": [
     {
