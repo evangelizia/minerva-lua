@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ShadowStalker of Time"],
+  "name": "ShadowStalker of Time",
+  "rules": [
+    {
+      "skill": "a2",
+      "when": { "self_aura": "Temporal Eclipse", "self_aura_stacks": { "Chaos Rift": 4 } },
+      "note": "Umbral Stigma: spends all Chaos Rift on a heavy DoT based on the damage dealt in the past 10 seconds."
+    },
+    {
+      "skill": "a1",
+      "when": { "self_aura": "Temporal Eclipse", "hp_below": 0.7 },
+      "note": "Devour: under Temporal Eclipse the strike heals you instead of dotting the target."
+    },
+    {
+      "skill": "a3",
+      "when": { "self_aura": "Temporal Eclipse" },
+      "note": "Shadow Warp: a large DoT under Temporal Eclipse, and 30 mana back after a short delay."
+    },
+    {
+      "skill": "Temporal Eclipse",
+      "when": { "self_aura_missing": "Temporal Eclipse", "self_aura_stacks": { "Chaos Rift": 4 } },
+      "note": "Open Eclipse at four Chaos Rift, for 80% crit and transformed skills for 5 seconds. The auto attack builds the stacks before this is worth pressing."
+    },
+    {
+      "skill": "a2",
+      "when": { "target_aura_missing": "Vendetta" },
+      "note": "Vendetta: marks the target to take 20% more damage from all sources for 10 seconds, which also feeds the next Umbral Stigma."
+    },
+    {
+      "skill": "a3",
+      "when": { "hp_above": 0.7 },
+      "note": "Silhouette: pays life force for 300% dodge and drawing the target's focus. It waits for health to spare."
+    },
+    {
+      "skill": "a1",
+      "note": "Exude: damage to two targets and a light DoT."
+    },
+    {
+      "skill": "Temporal Eclipse",
+      "note": "The plain Eclipse when the Rift stacks will not line up."
+    },
+    {
+      "skill": "aa",
+      "note": "Rift of Shadows: builds Chaos Rift to four, and lowers the target's hit chance per stack."
+    }
+  ]
+}

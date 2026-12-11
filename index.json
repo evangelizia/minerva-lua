@@ -445,6 +445,19 @@
     "sha256": "7c4d83e152cff8eced54e2e434eac33243ec2e35814fa94c4a2c797aae1b7f00"
   },
   {
+    "path": "skills/lich.json",
+    "kind": "skills",
+    "name": "Lich",
+    "keywords": [],
+    "class": [
+      "Lich"
+    ],
+    "autoload": [
+      "Lich"
+    ],
+    "sha256": "41d55fc62c0bfdf5a531b1f5906df17e0bce20e32506e922d0a4b07a89019907"
+  },
+  {
     "path": "skills/lightcaster.json",
     "kind": "skills",
     "name": "LightCaster",
@@ -601,6 +614,19 @@
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
   },
   {
+    "path": "skills/shadowstalkeroftime.json",
+    "kind": "skills",
+    "name": "ShadowStalker of Time",
+    "keywords": [],
+    "class": [
+      "ShadowStalker of Time"
+    ],
+    "autoload": [
+      "ShadowStalker of Time"
+    ],
+    "sha256": "5833ecc3b8d436d8de7c98481d070b539a400dc6ea2b1b3630f86bdf9fd21d71"
+  },
+  {
     "path": "skills/shaman.json",
     "kind": "skills",
     "name": "Shaman",
@@ -664,5 +690,18 @@
       "Warrior"
     ],
     "sha256": "e148d129dd65464437e5035e986e4e1b8d6c42480ea9cacc030a7b6497364c51"
+  },
+  {
+    "path": "skills/yaminoronin.json",
+    "kind": "skills",
+    "name": "Yami no Ronin",
+    "keywords": [],
+    "class": [
+      "Yami no Ronin"
+    ],
+    "autoload": [
+      "Yami no Ronin"
+    ],
+    "sha256": "ac683efc5d42737f50eb46bf1a003b2238ba0a6017d7790f1dbb70f0b294f87a"
   }
 ]

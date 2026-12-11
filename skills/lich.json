@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Lich"],
+  "name": "Lich",
+  "rules": [
+    {
+      "skill": "Army of the Dead",
+      "when": { "self_aura_missing": "Ex Mortis" },
+      "note": "Reopens Ex Mortis: Deathly Frenzy raises outgoing damage by 150% for 10 seconds and empowers your other skills. The minions only appear out of combat; the buff is the point in a fight."
+    },
+    {
+      "skill": "Vital Sacrifice",
+      "when": { "self_aura": "Ex Mortis", "self_aura_missing": "Necrotic Edge", "hp_above": 0.5 },
+      "note": "Under Ex Mortis: Necrotic Edge raises crit by 20% and cuts mana costs by 25%, and the sacrifice restores 20 mana."
+    },
+    {
+      "skill": "Wither",
+      "when": { "self_aura": "Ex Mortis", "self_aura": "Necrotic Edge" },
+      "note": "Empowered: the leech heal, Withered's 40% damage cut, plus Necrotic Curse shredding magic resistance."
+    },
+    {
+      "skill": "Undead Assault",
+      "when": { "self_aura": "Ex Mortis", "self_aura": "Necrotic Edge" },
+      "note": "Empowered under Ex Mortis: double damage alongside your army."
+    },
+    {
+      "skill": "Wither",
+      "when": { "hp_below": 0.6 },
+      "note": "The plain heal: leeches life and keeps Withered's damage cut up."
+    },
+    {
+      "skill": "Undead Assault",
+      "when": { "self_aura": "Ex Mortis" },
+      "note": "Double damage under Ex Mortis while Vital Sacrifice waits on health or cooldown."
+    },
+    {
+      "skill": "Vital Sacrifice",
+      "when": { "mp_below": 0.3, "hp_above": 0.5 },
+      "note": "Only when mana runs low: costs health, gives 20 mana back."
+    },
+    {
+      "skill": "Undead Assault",
+      "note": "The plain hit alongside your army."
+    },
+    {
+      "skill": "Wither",
+      "note": "Keeps Withered on the target outside Ex Mortis."
+    },
+    {
+      "skill": "aa",
+      "note": "Hex: Death Blight stacks on humans over time."
+    }
+  ]
+}

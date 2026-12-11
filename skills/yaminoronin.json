@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Yami no Ronin"],
+  "name": "Yami no Ronin",
+  "rules": [
+    {
+      "skill": "Kettou",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal: strong hit that absorbs life based on damage dealt, and a Flash stack."
+    },
+    {
+      "skill": "Jigen Kogeki",
+      "when": { "target_aura_remaining": { "Yami": 2500 } },
+      "note": "Spends Flash, Revealed, Ichi, Ni and San right before Yami fades, when the unavoidable hit lands hardest."
+    },
+    {
+      "skill": "Yami no Maku",
+      "when": { "target_aura_missing": "Yami" },
+      "note": "Reapplies the growing DoT, and Spinning Dragon nulls the target's next attack."
+    },
+    {
+      "skill": "Tachi",
+      "when": { "self_aura_missing": "San" },
+      "note": "Refreshes Ichi, Ni and San once San's crit damage lapses. The three effects do not refresh while up."
+    },
+    {
+      "skill": "Kettou",
+      "note": "The strong lifesteal hit and Flash stacker."
+    },
+    {
+      "skill": "Tachi",
+      "note": "The three-strike buffs while the gated cast waits."
+    },
+    {
+      "skill": "Yami no Maku",
+      "note": "The growing DoT while Jigen Kogeki waits for Yami to fade."
+    },
+    {
+      "skill": "aa",
+      "note": "Batto: stacks Flash damage and Revealed, which lowers your dodge as they climb."
+    }
+  ]
+}
