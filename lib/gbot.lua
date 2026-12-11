@@ -960,6 +960,8 @@ stmt("CmdGoldLessThan", function(step, pc) return guardStatement((player().gold 
 stmt("CmdLevelIs", function(step, pc) return guardStatement((player().level or 0) == num(step.Value1, 0), pc) end)
 stmt("CmdLevelGreaterThan", function(step, pc) return guardStatement((player().level or 0) > num(step.Value1, 0), pc) end)
 stmt("CmdLevelLessThan", function(step, pc) return guardStatement((player().level or 0) < num(step.Value1, 0), pc) end)
+stmt("CmdIsMember", function(step, pc) return guardStatement(player().upgraded == true, pc) end)
+stmt("CmdIsNotMember", function(step, pc) return guardStatement(player().upgraded ~= true, pc) end)
 stmt("CmdFactionRankGreaterThan", function(step, pc)
     return guardStatement(bot.faction(value(step.Value1, "")).rank > num(step.Value2, 0), pc)
 end)
