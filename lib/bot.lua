@@ -854,6 +854,16 @@ local function claim(item)
     return true
 end
 
+local function reject(item)
+    if is_host() then
+        -- The panel's own decline, so its list and the classic frames forget
+        -- the item the way a click on the decline button does.
+        engine.call("rejectDrop", "", { item = item.item_id })
+    end
+    -- Both modes forget it engine-side, so no later sweep claims it.
+    engine.rejectDrop(item.item_id)
+end
+
 local function sweep(want)
     local claimed = 0
     for _, item in ipairs(engine.drops()) do
@@ -1158,6 +1168,9 @@ end
 function bot.hunt(drop, qty, opts)
     opts = opts or {}
     qty = qty or 1
+    -- Registering the target keeps auto-reject from discarding it mid-hunt,
+    -- and lets the wait sweep claim it as soon as it lands.
+    bot.drop.add(drop)
     local timeout = opts.timeout or HUNT_TIMEOUT
     local target = opts.absolute and qty or hunt_count(drop) + qty
     local started = engine.now()
@@ -1414,6 +1427,11 @@ end
 engine.wait = function(ms)
     if #drop_filters > 0 then
         sweep(drop_match)
+    end
+    if MINERVA ~= nil and MINERVA.autoRejectDrops then
+        for _, item in ipairs(engine.drops()) do
+            if not drop_match(item) then reject(item) end
+        end
     end
     -- A dead account can neither travel nor fight, so the revival comes first.
     if bot.revive() then
