@@ -350,6 +350,42 @@ function bot.move(cell, pad, timeout)
     return true
 end
 
+-- Walks to a point inside the current cell, as opposed to bot.move,
+-- which jumps cell to cell. Host mode asks the client to walk, so its
+-- own pathing round the cell props does the rest; headless sends the
+-- mv packets a walking client sends, in a straight line. Answers true
+-- when the walk lands within a few pixels, false on timeout.
+function bot.walk(x, y, timeout)
+    timeout = timeout or 5000
+    local function arrived()
+        local px, py = engine.player.x, engine.player.y
+        return px ~= nil and py ~= nil and math.abs(px - x) <= 3 and math.abs(py - y) <= 3
+    end
+    if arrived() then return true end
+    if is_host() then
+        engine.call("call", "world.walkToPoint", { x, y })
+    else
+        local startX, startY = engine.player.x, engine.player.y
+        if startX == nil or startY == nil then return false end
+        local dist = math.sqrt((x - startX) ^ 2 + (y - startY) ^ 2)
+        local steps = math.max(1, math.ceil(dist / 24))
+        for i = 1, steps do
+            local f = i / steps
+            engine.send("mv",
+                math.floor(startX + (x - startX) * f + 0.5),
+                math.floor(startY + (y - startY) * f + 0.5), 8)
+            if arrived() then return true end
+            if i < steps then engine.wait(100) end
+        end
+    end
+    local spent = 0
+    while spent < timeout do
+        if arrived() then return true end
+        spent = spent + engine.wait(100)
+    end
+    return arrived()
+end
+
 local function join_area(area, map, note)
     note = note or engine.log
     local wait = join_ready_in()

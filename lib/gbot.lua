@@ -881,7 +881,12 @@ end
 STEPS.CmdToggleProvokeInMap = function() end
 STEPS.CmdBeep = function() end
 STEPS.CmdChange = function() end
-STEPS.CmdWalk = function(step, pc) refusal(step, pc, "no walk-to-point op") end
+STEPS.CmdWalk = function(step)
+    local random = value(step.Type, "") == "Random"
+    local x = random and math.random(150, 700) or num(step.X, 0)
+    local y = random and math.random(320, 450) or num(step.Y, 0)
+    bot.walk(x, y)
+end
 STEPS.CmdFollow = function(step, pc) refusal(step, pc, "no follow-player op") end
 STEPS.CmdClientMessage = function(step, pc) refusal(step, pc, "client-side messages stay refused") end
 STEPS.CmdSetClientLevel = function(step, pc) refusal(step, pc, "client level rewriting is refused") end
