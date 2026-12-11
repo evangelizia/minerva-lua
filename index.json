@@ -27,6 +27,21 @@
     "sha256": "4d0b5cc7dbc23fca37257d2e6e05aa3e9e409303411cd2ab82fe6e13bfca78f4"
   },
   {
+    "path": "bots/farm/combat-trophy.lua",
+    "kind": "bots",
+    "name": "Combat Trophy",
+    "keywords": [
+      "combat trophy",
+      "pvp",
+      "bludrut",
+      "brawl",
+      "trophy"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7135adcbc7d28dcdfd4ec443cb6a36289a0f9e67b4f9099c74a60dcd4e61f3cc"
+  },
+  {
     "path": "bots/farm/legion-token.lua",
     "kind": "bots",
     "name": "Legion Token",
