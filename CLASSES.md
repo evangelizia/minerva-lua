@@ -35,7 +35,6 @@
 - [ ] Chaos Slayer Cleric
 - [ ] Chaos Slayer Mystic
 - [ ] Chaos Slayer Thief
-- [ ] Chrono Assassin
 - [ ] Chrono Chaorruptor
 - [ ] Chrono Commandant
 - [ ] Chrono DataKnight
@@ -81,7 +80,6 @@
 - [ ] DoomKnight OverLord
 - [ ] Draco Knight
 - [ ] Dragon Knight
-- [ ] Dragon of Time
 - [ ] Dragon Shinobi
 - [ ] DragonSoul Shinobi
 - [ ] Drakel Warlord
@@ -107,7 +105,6 @@
 - [ ] Glacial Berserker Test
 - [ ] Glacial Warlord
 - [ ] Great Thief
-- [ ] Grim Necromancer
 - [ ] Grunge Rocker
 - [ ] Guardian
 - [ ] Heavy Metal Necro
