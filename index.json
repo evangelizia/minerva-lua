@@ -113,6 +113,25 @@
     "sha256": "f05c4f59dd2f011f058a6a116a4e46dccf50b3a8a7ea3b2b1339e0ef9bf7d2f9"
   },
   {
+    "path": "skills/alphaomega.json",
+    "kind": "skills",
+    "name": "Alpha Omega",
+    "keywords": [],
+    "class": [
+      "Alpha Omega",
+      "Alpha Omega (Legend)",
+      "Alpha Omega (Non-Legend)",
+      "Alpha DOOMmega"
+    ],
+    "autoload": [
+      "Alpha Omega",
+      "Alpha Omega (Legend)",
+      "Alpha Omega (Non-Legend)",
+      "Alpha DOOMmega"
+    ],
+    "sha256": "464c4869a8a412a694bc17a910fb587af773eaceaf7f29a12c2e35152350492b"
+  },
+  {
     "path": "skills/archfiend.json",
     "kind": "skills",
     "name": "ArchFiend",
@@ -399,6 +418,23 @@
     "sha256": "a712abb995f24cc3059ad597e661b7e02bdd442da1e4e14c8eeb7fe91d3ab923"
   },
   {
+    "path": "skills/evolvedpumpkinlord.json",
+    "kind": "skills",
+    "name": "Evolved Pumpkin Lord",
+    "keywords": [],
+    "class": [
+      "Evolved Pumpkin Lord",
+      "Evolved Pumpkin Lord (Legend)",
+      "Evolved Pumpkin Lord (Non-Legend)"
+    ],
+    "autoload": [
+      "Evolved Pumpkin Lord",
+      "Evolved Pumpkin Lord (Legend)",
+      "Evolved Pumpkin Lord (Non-Legend)"
+    ],
+    "sha256": "085974a9d8d028278ed62abdc8054ea784f0c0838c57b2ecf0364516d30ca217"
+  },
+  {
     "path": "skills/evolvedshaman.json",
     "kind": "skills",
     "name": "Evolved Shaman",
@@ -527,6 +563,25 @@
       "Legion Revenant"
     ],
     "sha256": "7c4d83e152cff8eced54e2e434eac33243ec2e35814fa94c4a2c797aae1b7f00"
+  },
+  {
+    "path": "skills/legionswordmasterassassin.json",
+    "kind": "skills",
+    "name": "Legion SwordMaster Assassin",
+    "keywords": [],
+    "class": [
+      "Legion SwordMaster Assassin",
+      "Legion BladeMaster Assassin",
+      "SwordMaster Assassin",
+      "BladeMaster Assassin"
+    ],
+    "autoload": [
+      "Legion SwordMaster Assassin",
+      "Legion BladeMaster Assassin",
+      "SwordMaster Assassin",
+      "BladeMaster Assassin"
+    ],
+    "sha256": "84a51fa64ec2c8e1b0104e2098c803d0bea12ece05e9d1310cc49eb470b2cd75"
   },
   {
     "path": "skills/lich.json",

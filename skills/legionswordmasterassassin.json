@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Legion SwordMaster Assassin", "Legion BladeMaster Assassin", "SwordMaster Assassin", "BladeMaster Assassin"],
+  "name": "Legion SwordMaster Assassin",
+  "rules": [
+    {
+      "skill": "River of Blood",
+      "when": { "self_aura_missing": "River of Blood" },
+      "note": "The empower: 25% dodge and 30% outgoing and critical damage for 18 seconds, paid for with a self DoT and no healing except lifesteal."
+    },
+    {
+      "skill": "Diminished Steel",
+      "note": "Always crits for 150%, stronger the closer to death you are. While empowered it also applies Spinning Dragon, negating the target's next attack, and ends the empower."
+    },
+    {
+      "skill": "Consuming Blades",
+      "when": { "hp_below": 0.85 },
+      "note": "The heal: restores 15% of max HP per target hit across up to 3 targets. Lifesteal-style healing, so it works during River of Blood."
+    },
+    {
+      "skill": "Dark Mantle",
+      "note": "Wave of darkness across up to 4 targets: damage, a DoT, and 20% lower crit chance for 4 seconds."
+    },
+    {
+      "skill": "Consuming Blades",
+      "note": "Fallback AoE damage once the heal is not needed."
+    },
+    {
+      "skill": "aa",
+      "note": "Nukitsuke: fast blade strike. While Blood Arts is active each auto attack costs 10% of max HP, so it is the last resort under the empower."
+    }
+  ]
+}

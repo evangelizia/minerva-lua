@@ -2,8 +2,6 @@
 
 - [ ] Abyssal Angel
 - [ ] Acolyte
-- [ ] Alpha DOOMmega
-- [ ] Alpha Omega
 - [ ] Alpha Pirate
 - [ ] Antique Hunter
 - [ ] Arachnomancer
@@ -20,7 +18,6 @@
 - [ ] BattleMage of Love
 - [ ] Beast Warrior
 - [ ] Beta Berserker
-- [ ] BladeMaster Assassin
 - [ ] Blood Ancient
 - [ ] Blood Sorceress
 - [ ] Blood Titan
@@ -90,7 +87,6 @@
 - [ ] Eternal Inversionist
 - [ ] Evolved ClawSuit
 - [ ] Evolved Dark Caster
-- [ ] Evolved Pumpkin Lord
 - [ ] Exalted Harbinger
 - [ ] FireLord Summoner
 - [ ] Flame Dragon Warrior
@@ -127,12 +123,10 @@
 - [ ] Legendary Elemental Warrior
 - [ ] Legendary Hero
 - [ ] Legendary Naval Commander
-- [ ] Legion BladeMaster Assassin
 - [ ] Legion DoomKnight Tester
 - [ ] Legion Evolved Dark Caster
 - [ ] Legion Paladin Member Trial
 - [ ] Legion Revenant Member Test
-- [ ] Legion SwordMaster Assassin
 - [ ] Leprechaun
 - [ ] LightCaster Test
 - [ ] Lord Of Order
@@ -197,7 +191,6 @@
 - [ ] Star Captain
 - [ ] StarLord
 - [ ] SwordMaster
-- [ ] SwordMaster Assassin
 - [ ] The Collector
 - [ ] Thief of Hours
 - [ ] TimeKeeper

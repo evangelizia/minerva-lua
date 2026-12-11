@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Alpha Omega", "Alpha Omega (Legend)", "Alpha Omega (Non-Legend)", "Alpha DOOMmega"],
+  "name": "Alpha Omega",
+  "rules": [
+    {
+      "skill": "Field Medic",
+      "when": { "hp_below": 0.6, "skill_affordable": "Field Medic" },
+      "note": "The heal: restores health and leaves a Field Medic HoT that also raises damage and DoT resistance for 10 seconds."
+    },
+    {
+      "skill": "Bunker Buster",
+      "note": "Guaranteed critical true damage every 15 seconds, stronger the lower the target's health. Never miss, never dodge."
+    },
+    {
+      "skill": "Maul",
+      "when": { "mp_above": 0.5, "target_aura_missing": "Decay" },
+      "note": "Stun plus Decay, which negates all non-lifesteal healing. Spent only with mana to spare so Double Strike never starves."
+    },
+    {
+      "skill": "Double Strike",
+      "when": { "skill_affordable": "Double Strike" },
+      "note": "The cheap spam: damage scales with the target's current health and shreds 15% damage resistance for 5 seconds."
+    },
+    { "skill": "aa" }
+  ]
+}
