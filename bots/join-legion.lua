@@ -4,8 +4,9 @@
 -- Joining Dage's Legion: quests 789-793 the way CoreLegion.JoinLegion runs
 -- them, minus the Bludrut Brawl PvP farm. Quest 792 (Player vs Power) needs
 -- 200 Combat Trophy turned in; hold the trophies first and this script does
--- the rest. The Legion Token farm requires this module for its own joining,
--- so the steps live in one place.
+-- the rest, then sells the Undead Warrior back for its ACs. The Legion
+-- Token farm requires this module for its own joining, so the steps live
+-- in one place.
 
 local IS_MAIN = bot.isMain()
 
@@ -180,6 +181,25 @@ local function join()
     if not buyFrom(216, "underworld", "Undead Champion") then
         print("Join Legion: Undead Champion not bought; the Dreadrock token method needs it")
     end
+
+    -- The armor was only bought to get in; sell it back for the ACs.
+    if owns("Undead Warrior") then
+        local items, catalog = engine.inventory.items, engine.inventory.catalog
+        for slot, row in pairs(engine.inventory.equipped or {}) do
+            local held = items[row.item_id] or catalog[row.item_id]
+            if held and lower(held.name) == "undead warrior" then
+                bot.inventory.unequip(slot)
+                break
+            end
+        end
+        local sold, serr = bot.inventory.sell("Undead Warrior", bagQty("Undead Warrior"))
+        if sold then
+            print("Join Legion: sold the Undead Warrior back")
+        else
+            print("Join Legion: selling the Undead Warrior back failed: " .. tostring(serr))
+        end
+    end
+
     print("Join Legion: joined the Legion")
     return true
 end

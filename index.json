@@ -54,7 +54,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2a370c026d876d763e36112429ea010225dfde9877e6fb9a2cfe04cd7c7e205f"
+    "sha256": "86e25d06c5aeaa51aee28083176b6a7f7f2596431152a8a4c497b935f40f9bf1"
   },
   {
     "path": "bots/rep/vampire.lua",
