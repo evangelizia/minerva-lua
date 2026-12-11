@@ -1,7 +1,6 @@
 # Classes
 
 - [ ] Abyssal Angel
-- [ ] Abyssal Angel's Shadow
 - [ ] Acolyte
 - [ ] Alpha DOOMmega
 - [ ] Alpha Omega
@@ -72,7 +71,6 @@
 - [ ] Dark Ultra OmniNight
 - [ ] Darkblood StormKing
 - [ ] Darkside
-- [ ] DeathKnight
 - [ ] DeathKnight Lord
 - [ ] Debris Highlord
 - [ ] Defender
@@ -92,7 +90,6 @@
 - [ ] Eternal Inversionist
 - [ ] Evolved ClawSuit
 - [ ] Evolved Dark Caster
-- [ ] Evolved Leprechaun
 - [ ] Evolved Pumpkin Lord
 - [ ] Exalted Harbinger
 - [ ] FireLord Summoner
