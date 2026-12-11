@@ -877,6 +877,12 @@ function bot.drop.register(list)
     drop_filters[#drop_filters + 1] = drop_filter(list)
 end
 
+-- Adds one item (or a list) to the registered drops, alongside anything
+-- already registered.
+function bot.drop.add(item)
+    bot.drop.register(type(item) == "table" and item or { item })
+end
+
 bot.registerDrop = bot.drop.register
 
 -- Forgets every registered filter.
