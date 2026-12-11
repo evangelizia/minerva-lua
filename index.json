@@ -13,6 +13,20 @@
     "sha256": "e3c041c30532a211f7b5d03db86bbdb36a4f82fa9a8830fe2dd30907b4050fa3"
   },
   {
+    "path": "bots/diag-drops.lua",
+    "kind": "bots",
+    "name": "Diag Drops",
+    "keywords": [
+      "diag",
+      "debug",
+      "monster drops",
+      "vampire"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "20fbc7b02fe22fc9384418797504e0f09519b75613b791c70249713e7116e1fe"
+  },
+  {
     "path": "bots/rep/vampire.lua",
     "kind": "bots",
     "name": "Vampire REP",
