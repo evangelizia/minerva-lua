@@ -470,7 +470,7 @@ function M.firstClassEntertainment(quant, opts)
     if tokens() >= quant then return true end
     if not JoinLegion.join() then return false end
     print("Legion Token: First Class Entertainment method")
-    bot.travelExact("legionarena", "Boss", "Left")
+    bot.travel("legionarena", "Boss", "Left")
     local function partySize()
         local count = 1
         for _ in pairs(engine.players() or {}) do count = count + 1 end
@@ -481,7 +481,10 @@ function M.firstClassEntertainment(quant, opts)
         if opts.waitForParty then
             while partySize() < need do bot.wait(500) end
         else
-            engine.waitUntil(function() return partySize() >= need end, 10000)
+            local waited = 0
+            while partySize() < need and waited < 10000 do
+                waited = waited + bot.wait(500)
+            end
             if partySize() < need then
                 print("Legion Token (First Class Entertainment): only " .. partySize()
                     .. " of " .. need .. " players in legionarena, skipping")
