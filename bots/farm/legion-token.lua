@@ -164,7 +164,7 @@ local function huntReq(req)
         checkpointArea = area
         bot.checkpoint()
     end
-    return ok
+    return ok, err
 end
 
 local function specOf(spec)
@@ -190,14 +190,28 @@ local function farmQuests(label, quant, specs, reqs)
             end
         end
         local before, turned = tokens(), 0
+        local hopeless = false
         for _, req in ipairs(reqs) do
             if tokens() >= quant then break end
-            huntReq(req)
+            local ok, err = huntReq(req)
+            local reason = tostring(err or "")
+            -- A hunt that proves the item drops nowhere obtainable in its
+            -- room will prove the same next pass; only a turn-in already in
+            -- hand is worth finishing the pass for.
+            if not ok and (reason:find("nothing obtainable", 1, true)
+                or reason:find("does not drop it", 1, true)) then
+                hopeless = true
+            end
             for _, spec in ipairs(accepted) do
                 if turnInQuest(spec.id, spec.prefer) then turned = turned + 1 end
             end
         end
         if tokens() >= quant then break end
+        if hopeless and tokens() == before and turned == 0 then
+            print("Legion Token (" .. label .. "): a required item drops nowhere "
+                .. "obtainable in its room, giving up on this method")
+            return false
+        end
         if tokens() == before and turned == 0 then
             stalls = stalls + 1
             if stalls >= 3 then
