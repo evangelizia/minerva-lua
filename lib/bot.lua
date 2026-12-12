@@ -1285,16 +1285,18 @@ end
 
 -- A gated drop never lands without its quest, so walking to that monster for
 -- it wastes the trip. sReqQuests names the quest ids; questGated names them,
--- for an item the server sent without ids.
+-- for an item the server sent without ids. An item shared by several quests
+-- lists all of them and drops for any one of those quests, so the ids are
+-- an any-of too: requiring every one would hide a drop the account can get.
 local function drop_obtainable(drop, quests)
     if #drop.req_quests > 0 then
         for _, id in ipairs(drop.req_quests) do
             local quest = quests[id]
-            if not quest or (quest.status ~= "accepted" and quest.status ~= "completed") then
-                return false
+            if quest and (quest.status == "accepted" or quest.status == "completed") then
+                return true
             end
         end
-        return true
+        return false
     end
     if #drop.quest_gated > 0 then
         for _, name in ipairs(drop.quest_gated) do
