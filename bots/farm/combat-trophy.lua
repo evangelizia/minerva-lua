@@ -66,15 +66,36 @@ local function waitAlive()
     return alive()
 end
 
+-- A transfer registers in the engine as soon as the server moves us, but
+-- the client is still loading the new frame then, and a walk sent into the
+-- loading screen never lands. Wait for the client's own entered flag
+-- before walking again (headless has no bridge and walks by packet; the
+-- guarded call simply returns there).
+local function waitMapEntered()
+    local spent = 0
+    while spent < 10000 do
+        local ok, entered = pcall(engine.call, "get", "world.mapEntered")
+        if not ok or entered == true then return end
+        spent = spent + bot.wait(250)
+    end
+end
+
 -- PvP cells transfer by packet, not by join: walk to the transfer point,
 -- send the mtcid, and retry until the cell actually changes (PvPMove).
 local function pvpMove(mtcid, cell, x, y)
     for _ = 1, 5 do
-        if engine.player.cell == cell then return true end
-        bot.walk(x, y, 2500)
+        if engine.player.cell == cell then
+            waitMapEntered()
+            return true
+        end
+        waitMapEntered()
+        pcall(bot.walk, x, y, 5000)
         engine.send("mtcid", mtcid)
         bot.wait(2500)
-        if engine.player.cell == cell then return true end
+        if engine.player.cell == cell then
+            waitMapEntered()
+            return true
+        end
         bot.wait(1500)
     end
     print("Combat Trophy: could not reach cell " .. cell .. " (in " .. tostring(engine.player.cell) .. ")")
