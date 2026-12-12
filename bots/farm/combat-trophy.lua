@@ -80,22 +80,29 @@ local function waitMapEntered()
     end
 end
 
--- PvP cells transfer by packet, not by join: walk to the transfer point,
--- send the mtcid, and retry until the cell actually changes (PvPMove).
+-- PvP cells transfer by packet, not by join: one raw mv to the transfer
+-- point, settle, then the mtcid, retrying until the cell actually changes
+-- (Skua's PvPMove). The mv goes out as a packet, not as a client walk:
+-- walkToPoint pathfinds around the room's props and stops short of the
+-- door, and the server only accepts the mtcid beside the transfer point.
 local function pvpMove(mtcid, cell, x, y)
-    for _ = 1, 5 do
+    for attempt = 1, 5 do
         if engine.player.cell == cell then
             waitMapEntered()
             return true
         end
         waitMapEntered()
-        pcall(bot.walk, x, y, 5000)
+        engine.send("mv", x, y, 8)
+        bot.wait(2500)
         engine.send("mtcid", mtcid)
         bot.wait(2500)
         if engine.player.cell == cell then
             waitMapEntered()
             return true
         end
+        print("Combat Trophy: mtcid " .. mtcid .. " to " .. cell .. " refused (attempt "
+            .. attempt .. ", at " .. tostring(engine.player.x) .. "," .. tostring(engine.player.y)
+            .. ", target " .. x .. "," .. y .. ", in " .. tostring(engine.player.cell) .. ")")
         bot.wait(1500)
     end
     print("Combat Trophy: could not reach cell " .. cell .. " (in " .. tostring(engine.player.cell) .. ")")
