@@ -80,72 +80,27 @@ local function waitMapEntered()
     end
 end
 
-local function isHost()
-    return engine.player.mode == "host"
-end
-
--- The avatar's client-side position. The engine's own x/y stays at the
--- spawn pad's 0,0 in host mode (the server never echoes our mv back), so
--- arrival at a door can only be judged from the client itself.
-local function localPos()
-    local okX, x = pcall(engine.call, "get", "world.myAvatar.pMC.x")
-    local okY, y = pcall(engine.call, "get", "world.myAvatar.pMC.y")
-    if not okX or not okY then return nil, nil end
-    return x, y
-end
-
--- The manual-play transfer, automated: walk to the door client-side, wait
--- until the avatar is actually there (or wedged), then fire the client's
--- own door trigger. The server accepts the mtcid when its tracked position
--- (fed by the walk's own mv) stands at the transfer point, and answers
--- with the resp that moves the client cell-side.
-local function hostTransfer(mtcid, x, y)
-    local lx, ly = localPos()
-    if lx == nil then return nil, nil, nil end
-    local accepted
-    local ok, result = pcall(engine.call, "call", "world.walkToPoint", { x, y })
-    if ok then accepted = result end
-    local waited, still = 0, 0
-    while waited < 8000 do
-        bot.wait(250)
-        waited = waited + 250
-        local nx, ny = localPos()
-        if nx == nil then break end
-        if math.abs(nx - x) <= 24 and math.abs(ny - y) <= 24 then
-            lx, ly = nx, ny
-            break
-        end
-        if math.abs(nx - lx) < 0.5 and math.abs(ny - ly) < 0.5 then
-            still = still + 250
-            if still >= 1000 then break end
-        else
-            still = 0
-        end
-        lx, ly = nx, ny
-    end
-    pcall(engine.call, "call", "world.moveToCellByIDa", { mtcid })
-    bot.wait(2500)
-    return lx, ly, accepted
-end
-
--- PvP cells transfer by packet, not by join. Host mode uses the manual
--- sequence above; the raw mv + mtcid shot (Skua's PvPMove) is the fallback
--- there and the only path headless. Retries until the cell actually
--- changes.
+-- PvP cells are frames inside the one bludrutbrawl area, reached through
+-- doors. Walking to a door does not work here: the client's pathing wedges
+-- within a few pixels of the spawn pad (observed live: accepted, then
+-- idle at the spawn), and the server refuses the mtcid from there. So the
+-- cell transfer goes through the shared helper instead: moveToCell when
+-- the door linkage allows it, the tfer fallback when the cell is locked.
+-- The raw mv + mtcid shot (Skua's PvPMove) stays as a fallback.
 local function pvpMove(mtcid, cell, x, y)
-    for attempt = 1, 5 do
+    for attempt = 1, 3 do
         if engine.player.cell == cell then
             waitMapEntered()
             return true
         end
         waitMapEntered()
-        local lx, ly, accepted
-        if isHost() then
-            lx, ly, accepted = hostTransfer(mtcid, x, y)
-            if engine.player.cell == cell then
-                waitMapEntered()
-                return true
-            end
+        local area = engine.player.area
+        if area then
+            pcall(bot.travelExact, area, cell)
+        end
+        if engine.player.cell == cell then
+            waitMapEntered()
+            return true
         end
         engine.send("mv", x, y, 8)
         bot.wait(2500)
@@ -156,9 +111,8 @@ local function pvpMove(mtcid, cell, x, y)
             return true
         end
         print("Combat Trophy: mtcid " .. mtcid .. " to " .. cell .. " refused (attempt "
-            .. attempt .. ", local " .. tostring(lx) .. "," .. tostring(ly)
-            .. ", walk " .. tostring(accepted)
-            .. ", target " .. x .. "," .. y .. ", in " .. tostring(engine.player.cell) .. ")")
+            .. attempt .. ", target " .. x .. "," .. y
+            .. ", in " .. tostring(engine.player.cell) .. ")")
         bot.wait(1500)
     end
     print("Combat Trophy: could not reach cell " .. cell .. " (in " .. tostring(engine.player.cell) .. ")")
