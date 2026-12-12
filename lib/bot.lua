@@ -479,6 +479,24 @@ local function resolved_pad(cell, requested)
     return ok and resolved or nil
 end
 
+-- The pad for a cell, waiting for the map's SWF when it is not here yet. A
+-- cell can genuinely have no pad (a cutscene blank), which reads the same as a
+-- map that has not loaded; another cell's pad tells the two apart. Only then
+-- does an empty pad fall through, because a pad that is not a child of the
+-- target frame drops the avatar at stage center. Answers nil when the map
+-- still is not here, so a cell the walk cannot prepare is skipped instead of
+-- ending the script.
+local function cell_pad(cell)
+    local spent = 0
+    while true do
+        local pad = resolved_pad(cell, nil)
+        if pad ~= nil then return pad end
+        if resolved_pad(ENTRY_CELL, nil) ~= nil then return "" end
+        if spent >= 15000 then return nil end
+        spent = spent + engine.wait(250)
+    end
+end
+
 -- Enters a cell of the area we are in, or of one a transfer can reach.
 -- Walking is cheap when the cell allows it; locked boss cells only open to a
 -- transfer, which is also how a join gets there. walk_ms is how long to give
@@ -491,8 +509,11 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     end
     if not pad then
         -- The pad for a cell only resolves once the map's SWF is here.
-        engine.waitUntil(function() return resolved_pad(cell, nil) ~= nil end, 15000)
-        pad = resolved_pad(cell)
+        pad = cell_pad(cell)
+        if pad == nil then
+            note("entering " .. cell .. ": map not loaded, no pad to use")
+            return false
+        end
     end
     note("entering " .. cell .. " on pad " .. tostring(pad))
     if bot.move(cell, pad, walk_ms or 2000) then
