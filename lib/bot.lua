@@ -487,7 +487,7 @@ end
 local function enter_cell(area, cell, pad, walk_ms, note)
     note = note or engine.log
     if not cell or engine.player.cell == cell then
-        return
+        return true
     end
     if not pad then
         -- The pad for a cell only resolves once the map's SWF is here.
@@ -496,7 +496,7 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     end
     note("entering " .. cell .. " on pad " .. tostring(pad))
     if bot.move(cell, pad, walk_ms or 2000) then
-        return
+        return true
     end
     note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
@@ -508,6 +508,7 @@ local function enter_cell(area, cell, pad, walk_ms, note)
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
     engine.waitUntil(function() return engine.player.cell == cell end, 10000)
+    return engine.player.cell == cell
 end
 
 -- Travels to one exact area, room suffix included, whatever the private
@@ -519,7 +520,7 @@ function bot.travelExact(area, cell, pad)
         join_area(area, map)
         wait_map_entered()
     end
-    enter_cell(area, cell, pad)
+    return enter_cell(area, cell, pad)
 end
 
 function bot.travel(map, cell, pad)
@@ -531,7 +532,7 @@ function bot.travel(map, cell, pad)
         join_map(map)
         wait_map_entered()
     end
-    enter_cell(area, cell, pad)
+    return enter_cell(area, cell, pad)
 end
 
 -- Following the host, steered by the account's live role (`engine.role()`,
@@ -1049,6 +1050,66 @@ local DROP_SCAN = { pace = 800, timeout = 5000 }
 
 bot.monsterDrops = {}
 
+-- A table belongs to the monster type and never changes, but the engine's copy
+-- ends with the room. The catalog keeps what the map answered, keyed by map
+-- name, so leaving and coming back does not repeat the whole walk. A private
+-- room keeps its number for the run, so the same room does come back. It is
+-- handed over through the VM's own global because this file is re-run before
+-- every script, and a reload should not forget a map it already asked about.
+local catalog = _G.__minerva_drop_catalog
+if catalog == nil then
+    catalog = {}
+    _G.__minerva_drop_catalog = catalog
+end
+
+local function catalog_room(map)
+    map = map or engine.player.map
+    if not map then return nil end
+    local room = catalog[map]
+    if not room then
+        room = {}
+        catalog[map] = room
+    end
+    return room
+end
+
+-- The live tables with the catalog behind them: what this room answered, and
+-- what the same map answered earlier in the run.
+local function drop_tables()
+    local live = engine.monsterDrops()
+    local room = catalog[engine.player.map]
+    if not room then return live end
+    local merged = {}
+    for mon_id, list in pairs(room) do merged[mon_id] = list end
+    for mon_id, list in pairs(live) do merged[mon_id] = list end
+    return merged
+end
+
+local function remember_drops(mon_id)
+    local list = engine.monsterDrops()[mon_id]
+    if list == nil then return end
+    local room = catalog_room()
+    if room then room[mon_id] = list end
+end
+
+-- The room's cells that hold a monster, in placement order: the cells a scan
+-- has to stand in, and the order a hunt searches them.
+local function monster_cells()
+    local rows = {}
+    for mon_map_id, row in pairs(engine.placements()) do
+        if row.cell then rows[#rows + 1] = { id = mon_map_id, cell = row.cell } end
+    end
+    table.sort(rows, function(a, b) return a.id < b.id end)
+    local cells, seen = {}, {}
+    for _, row in ipairs(rows) do
+        if not seen[row.cell] then
+            seen[row.cell] = true
+            cells[#cells + 1] = row.cell
+        end
+    end
+    return cells
+end
+
 -- One MonMapID per monster type, lowest first, so a scan asks once per type.
 -- A cell limits the scan to types placed there: the server only fills a
 -- table for monsters in the player's own cell and answers empty for the
@@ -1072,23 +1133,26 @@ local function scan_targets(cell)
 end
 
 -- Asks for every type's table in one cell and waits for each answer. The
--- cell defaults to the player's own; { all = true } asks room-wide (types
--- outside the player's cell answer empty and stay unknown). Answers
--- { total, answered, unknown, aborted, complete, cell }: `unknown` lists the
--- types that never answered, so an incomplete scan is visible rather than
--- looking like a room where nothing drops.
-function bot.monsterDrops.scan(opts)
-    opts = opts or {}
+-- server only answers for monsters in the player's own cell, so a cell is the
+-- unit of a scan. Types the catalog already holds are not asked again.
+-- Answers { total, answered, unknown, aborted, complete, cell }: `unknown`
+-- lists the types that never answered, so an incomplete scan is visible rather
+-- than looking like a room where nothing drops.
+local function scan_cell(cell, opts)
     local pace = opts.pace or DROP_SCAN.pace
     local timeout = opts.timeout or DROP_SCAN.timeout
-    local cell = opts.cell or engine.player.cell
-    if opts.all then cell = nil end
     local area = engine.player.area
+    local tables = drop_tables()
     local targets = scan_targets(cell)
     local result = { total = #targets, answered = 0, unknown = {}, aborted = false, cell = cell }
     local unanswered = 0
     for _, target in ipairs(targets) do
-        if engine.monsterDrops()[target.mon_id] == nil then unanswered = unanswered + 1 end
+        if tables[target.mon_id] == nil then
+            unanswered = unanswered + 1
+        else
+            result.answered = result.answered + 1
+            remember_drops(target.mon_id)
+        end
     end
     if unanswered > 0 then
         engine.log("scan drops: asking server for", unanswered,
@@ -1096,9 +1160,7 @@ function bot.monsterDrops.scan(opts)
     end
     local sent = 0
     for _, target in ipairs(targets) do
-        if engine.monsterDrops()[target.mon_id] ~= nil then
-            result.answered = result.answered + 1
-        else
+        if tables[target.mon_id] == nil then
             if sent > 0 then engine.wait(pace) end
             sent = sent + 1
             engine.requestMonsterDrops(target.mon_map_id)
@@ -1119,6 +1181,7 @@ function bot.monsterDrops.scan(opts)
             if result.aborted then break end
             if got then
                 result.answered = result.answered + 1
+                remember_drops(target.mon_id)
             else
                 result.unknown[#result.unknown + 1] = target.mon_id
             end
@@ -1130,6 +1193,68 @@ function bot.monsterDrops.scan(opts)
             "unknown", #result.unknown, "aborted", result.aborted)
     end
     return result
+end
+
+-- A scan of the whole room: every cell that holds a monster needs the player
+-- standing in it, so the walk visits each one, asks its types, and returns to
+-- the cell it started from when asked to. Answers the same summary with
+-- `cells` per cell and `skipped` for cells the walk could not enter.
+local function walk_scan(opts)
+    local start = engine.player.cell
+    local map = engine.player.map
+    local area = engine.player.area
+    local result = {
+        total = 0,
+        answered = 0,
+        unknown = {},
+        skipped = {},
+        aborted = false,
+        cells = {},
+        cell = start,
+    }
+    local function add(cell, one)
+        result.cells[cell or "?"] = one
+        result.total = result.total + one.total
+        result.answered = result.answered + one.answered
+        for _, mon_id in ipairs(one.unknown) do
+            result.unknown[#result.unknown + 1] = mon_id
+        end
+        if one.aborted then result.aborted = true end
+    end
+    add(start, scan_cell(start, opts))
+    for _, cell in ipairs(monster_cells()) do
+        if result.aborted or engine.player.area ~= area then
+            result.aborted = true
+            break
+        end
+        if cell ~= engine.player.cell then
+            local entered = map ~= nil and bot.travel(map, cell) ~= false
+            if entered then
+                add(cell, scan_cell(cell, opts))
+            else
+                result.skipped[#result.skipped + 1] = cell
+            end
+        end
+    end
+    result.complete = not result.aborted and #result.unknown == 0 and #result.skipped == 0
+    if opts.return_to and not result.aborted and engine.player.area == area then
+        local back = type(opts.return_to) == "string" and opts.return_to or start
+        if back and engine.player.cell ~= back and map ~= nil then
+            bot.travel(map, back)
+        end
+    end
+    engine.log("scan drops room: cells", #result.cells, "answered", result.answered,
+        "unknown", #result.unknown, "skipped", #result.skipped)
+    return result
+end
+
+-- One cell by default, the whole room with { walk = true }. { all = true } is
+-- the old name for the room walk: asking room-wide from one cell only ever
+-- collected empty replies, because the server answers per cell.
+function bot.monsterDrops.scan(opts)
+    opts = opts or {}
+    if opts.walk or opts.all then return walk_scan(opts) end
+    return scan_cell(opts.cell or engine.player.cell, opts)
 end
 
 local function drop_matches(drop, query)
@@ -1184,7 +1309,7 @@ end
 function bot.monsterDrops.where(item, opts)
     opts = opts or {}
     local quests = engine.quests()
-    local tables = engine.monsterDrops()
+    local tables = drop_tables()
     local placements = engine.placements()
     local here = engine.player.cell
 
@@ -1258,23 +1383,6 @@ local function hunt_count(drop)
     return total
 end
 
--- The room's cells in placement order, for the hunt's cell-by-cell search.
-local function hunt_cells()
-    local rows = {}
-    for id, row in pairs(engine.placements()) do
-        if row.cell then rows[#rows + 1] = { id = id, cell = row.cell } end
-    end
-    table.sort(rows, function(a, b) return a.id < b.id end)
-    local cells, seen = {}, {}
-    for _, row in ipairs(rows) do
-        if not seen[row.cell] then
-            seen[row.cell] = true
-            cells[#cells + 1] = row.cell
-        end
-    end
-    return cells
-end
-
 -- Kills monsters until the bag holds qty of a drop ({ absolute = false }
 -- instead rises by qty from the count at call time). Drop tables only fill
 -- for monsters in the
@@ -1319,7 +1427,7 @@ function bot.hunt(drop, qty, opts)
             bot.travel(map, rows[1].cell)
         end
     end
-    local searched_area, searched = nil, {}
+    local searched_area, searched, unreachable = nil, {}, {}
     while true do
         local have = hunt_count(drop)
         if have >= target then return true end
@@ -1331,6 +1439,7 @@ function bot.hunt(drop, qty, opts)
         if area ~= searched_area then
             searched_area = area
             searched = {}
+            unreachable = {}
         end
         local acted = false
         local here = engine.player.cell
@@ -1363,36 +1472,42 @@ function bot.hunt(drop, qty, opts)
             if usable then
                 acted = true
                 local map = opts.map or engine.player.map
-                if map and engine.player.cell ~= spot.cell then
-                    bot.travel(map, spot.cell)
-                end
-                local target_name = nil
-                for _, candidate in ipairs(spot.monsters) do
-                    if not opts.monster
-                        or candidate.name:lower() == tostring(opts.monster):lower() then
-                        if bot.monster(candidate.name, spot.cell) then
-                            target_name = candidate.name
-                            break
-                        end
-                    end
-                end
-                if target_name == nil then
+                local stuck = map ~= nil and engine.player.cell ~= spot.cell
+                    and bot.travel(map, spot.cell) == false
+                if stuck then
+                    -- A cell the walk and the transfer both refuse: stop
+                    -- ranking it so the search moves on instead of retrying.
+                    unreachable[spot.cell] = true
                     engine.wait(250)
                 else
-                    local remaining = timeout - (engine.now() - started)
-                    local result = bot.kill(target_name, { timeout = remaining })
-                    bot.drop.pickup({ drop })
-                    local now_have = hunt_count(drop)
-                    if now_have > have then
-                        engine.log("hunt", tostring(drop), now_have .. "/" .. target)
-                    elseif result ~= "killed" then
+                    local target_name = nil
+                    for _, candidate in ipairs(spot.monsters) do
+                        if not opts.monster
+                            or candidate.name:lower() == tostring(opts.monster):lower() then
+                            if bot.monster(candidate.name, spot.cell) then
+                                target_name = candidate.name
+                                break
+                            end
+                        end
+                    end
+                    if target_name == nil then
                         engine.wait(250)
+                    else
+                        local remaining = timeout - (engine.now() - started)
+                        local result = bot.kill(target_name, { timeout = remaining })
+                        bot.drop.pickup({ drop })
+                        local now_have = hunt_count(drop)
+                        if now_have > have then
+                            engine.log("hunt", tostring(drop), now_have .. "/" .. target)
+                        elseif result ~= "killed" then
+                            engine.wait(250)
+                        end
                     end
                 end
             else
                 local next_cell = nil
-                for _, cell in ipairs(hunt_cells()) do
-                    if not searched[cell] then
+                for _, cell in ipairs(monster_cells()) do
+                    if not searched[cell] and not unreachable[cell] then
                         next_cell = cell
                         break
                     end
@@ -1405,10 +1520,14 @@ function bot.hunt(drop, qty, opts)
                     return false, "hunt " .. tostring(drop)
                         .. ": nothing obtainable drops it anywhere in this room (quest accepted?)"
                 end
-                searched[next_cell] = true
+                -- Walking there is what lets the next pass scan it: the cell
+                -- is only marked searched once its scan is done, so a move
+                -- that fails is retried instead of skipped.
                 acted = true
                 local map = opts.map or engine.player.map
-                if map then bot.travel(map, next_cell) end
+                if map == nil or bot.travel(map, next_cell) == false then
+                    unreachable[next_cell] = true
+                end
             end
         end
         if not acted then engine.wait(100) end
