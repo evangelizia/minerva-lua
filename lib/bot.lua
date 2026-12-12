@@ -23,6 +23,26 @@ local function host_call(path, args)
     return false, tostring(value)
 end
 
+-- The cell the account is standing in. The engine reduces it from the wire,
+-- but a host client that the server moved itself (a PvP mtcid) never echoes a
+-- moveToCell back, so the engine's own cell can stay on the old frame. The
+-- client's frame is what the server moved, and it is what the game itself
+-- reports. Cached briefly, since a fight's per-tick lookups would otherwise
+-- each cost a bridge round trip.
+local HOST_CELL_MS = 250
+local host_cell, host_cell_at
+
+function bot.cell()
+    if not is_host() then return engine.player.cell end
+    local now = engine.now()
+    if host_cell_at and now - host_cell_at < HOST_CELL_MS then return host_cell end
+    local ok, frame = pcall(engine.call, "get", "world.strFrame")
+    host_cell_at = now
+    host_cell = (ok and type(frame) == "string" and frame ~= "") and frame
+        or engine.player.cell
+    return host_cell
+end
+
 -- Short names for the verbs scripts and helpers use most.
 bot.player = engine.player
 
@@ -1745,7 +1765,7 @@ end
 -- Cell nil means the player's cell, "*" means anywhere in the room.
 local function in_cell(monster, cell)
     if cell == "*" then return true end
-    cell = cell or engine.player.cell
+    cell = cell or bot.cell()
     if cell == nil or monster.cell == nil then return true end
     return monster.cell == cell
 end

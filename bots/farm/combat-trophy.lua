@@ -84,6 +84,14 @@ local function isHost()
     return engine.player.mode == "host"
 end
 
+-- The cell the avatar is really in. A server-driven PvP transfer (mtcid) moves
+-- the client without the client echoing a moveToCell back, so the engine's own
+-- cell can stay on the frame we left; bot.cell reads the client's frame in
+-- host mode, which is what the game itself reports.
+local function here()
+    return bot.cell() or "?"
+end
+
 -- The avatar's client-side position. The engine's own x/y stays at the
 -- spawn pad's 0,0 in host mode (the server never echoes our mv back), so
 -- arrival at a door can only be judged from the client itself.
@@ -105,7 +113,7 @@ local function hostSteer(x, y, cell)
     if lx == nil then return nil, nil end
     local waited = 0
     while waited < 20000 do
-        if engine.player.cell == cell then break end
+        if here() == cell then break end
         local dx, dy = x - lx, y - ly
         local dist = math.sqrt(dx * dx + dy * dy)
         if dist <= 24 then break end
@@ -135,49 +143,50 @@ end
 -- trigger; the raw mv + mtcid shot (Skua's PvPMove) is the fallback and
 -- the headless path.
 local function pvpMove(mtcid, cell, x, y)
-    for attempt = 1, 3 do
-        if engine.player.cell == cell then
+    for attempt = 1, 8 do
+        if here() == cell then
             waitMapEntered()
             return true
         end
         waitMapEntered()
         local lx, ly
         if isHost() then
+            -- Walk the avatar to the door, then report that point as our
+            -- position: the server checks where it last heard from us, and a
+            -- steer keeps the client-side avatar moving without telling the
+            -- server much (its own PvP send limit drops most of it).
             lx, ly = hostSteer(x, y, cell)
-            if engine.player.cell == cell then
+            if here() == cell then
                 waitMapEntered()
                 return true
             end
-            -- The mtcid goes out through the client itself, as the drop
-            -- claim does: moveToCellByIDa silently refuses when its
-            -- isMoveOK check fails, and the client's own curRoom is the
-            -- room value its movement packets carry.
-            local okRoom, room = pcall(engine.call, "get", "world.curRoom")
-            if okRoom then
-                pcall(engine.call, "call", "world.rootClass.sfc.sendXtMessage",
-                    { "zm", "mtcid", { mtcid }, "str", room })
-            end
+            engine.send("mv", x, y, 8)
             bot.wait(2500)
-            if engine.player.cell == cell then
+            -- moveToCellByIDa is the client's own trigger and uses its own
+            -- curRoom, so the room id and the packet match what it would send.
+            pcall(engine.call, "call", "world.moveToCellByIDa", { mtcid })
+            bot.wait(2500)
+            if here() == cell then
                 waitMapEntered()
                 return true
             end
         end
         engine.send("mv", x, y, 8)
-        bot.wait(4000)
+        bot.wait(2500)
         engine.send("mtcid", mtcid)
         bot.wait(2500)
-        if engine.player.cell == cell then
+        if here() == cell then
             waitMapEntered()
             return true
         end
         print("Combat Trophy: mtcid " .. mtcid .. " to " .. cell .. " refused (attempt "
             .. attempt .. ", local " .. tostring(lx) .. "," .. tostring(ly)
-            .. ", target " .. x .. "," .. y .. ", in " .. tostring(engine.player.cell) .. ")")
+            .. ", target " .. x .. "," .. y .. ", here " .. here()
+            .. ", engine " .. tostring(engine.player.cell) .. ")")
         bot.wait(1500)
     end
-    print("Combat Trophy: could not reach cell " .. cell .. " (in " .. tostring(engine.player.cell) .. ")")
-    return engine.player.cell == cell
+    print("Combat Trophy: could not reach cell " .. cell .. " (in " .. here() .. ")")
+    return here() == cell
 end
 
 local function killMonster(id)
