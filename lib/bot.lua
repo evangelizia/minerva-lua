@@ -7,6 +7,22 @@ local function is_host()
     return engine.player.mode == "host"
 end
 
+-- Host calls raise when the game movie refuses a path or throws inside one, and
+-- an unguarded one ends the whole script on a raw client error. Every caller
+-- here asks for a value or a refusal instead, so a host problem reads as a
+-- `false, reason` like any other refusal.
+local function host_get(path)
+    local ok, value = pcall(engine.call, "get", path)
+    if ok then return value end
+    return nil, tostring(value)
+end
+
+local function host_call(path, args)
+    local ok, value = pcall(engine.call, "call", path, args)
+    if ok then return true, value end
+    return false, tostring(value)
+end
+
 -- Short names for the verbs scripts and helpers use most.
 bot.player = engine.player
 
@@ -50,6 +66,7 @@ local MAX_TURN_INS = 250
 
 local last_accept = 0
 local last_turn_in = 0
+local last_accept_warning
 
 function bot.getQuests(ids)
     engine.send("getQuests", table.unpack(ids or {}))
@@ -100,6 +117,27 @@ end
 local function quest_reply(id)
     local data = engine.quests()[id]
     return data and data.reply or nil
+end
+
+-- Whether the client itself holds the quest, which is not the same as the
+-- engine holding it: the engine reads the wire, and the SWF keeps its own copy.
+local function client_knows_quest(id)
+    return host_get("world.questTree." .. id .. ".QuestID") ~= nil
+end
+
+-- Loads the quest into the client, because a quest the engine knows can still
+-- be missing there (a fresh client, or a reply the engine read first). The
+-- client's own acceptQuest reads `questTree[id]` right after asking the server
+-- for the quest, so it throws (Error #1010) while the quest is absent.
+local function load_client_quest(id)
+    if client_knows_quest(id) then return true end
+    host_call("world.getQuests", { id })
+    local spent = 0
+    while not client_knows_quest(id) do
+        if spent >= QUEST_TIMEOUT then return false end
+        spent = spent + engine.wait(QUEST_POLL_MS)
+    end
+    return true
 end
 
 -- Waits for the server's answer to an accept or a turn-in, and returns true
@@ -220,7 +258,18 @@ function bot.quest(id)
         -- The client marks the quest in progress before sending, so host mode
         -- asks it to send; headless injects and the reply updates state.
         if is_host() then
-            engine.call("call", "world.acceptQuest", { id })
+            load_client_quest(id)
+            local called, why = host_call("world.acceptQuest", { id })
+            if not called then
+                -- The client refused its own action: send the packet anyway so
+                -- the quest is accepted, its tracker catching up on the next
+                -- getQuests. The reason is logged once per distinct message.
+                if why ~= last_accept_warning then
+                    last_accept_warning = why
+                    engine.log("bot: client acceptQuest failed, sent it directly: " .. why)
+                end
+                engine.send("acceptQuest", id)
+            end
         else
             engine.send("acceptQuest", id)
         end
