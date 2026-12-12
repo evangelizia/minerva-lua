@@ -80,13 +80,60 @@ local function waitMapEntered()
     end
 end
 
+local function isHost()
+    return engine.player.mode == "host"
+end
+
+-- The avatar's client-side position. The engine's own x/y stays at the
+-- spawn pad's 0,0 in host mode (the server never echoes our mv back), so
+-- arrival at a door can only be judged from the client itself.
+local function localPos()
+    local okX, x = pcall(engine.call, "get", "world.myAvatar.pMC.x")
+    local okY, y = pcall(engine.call, "get", "world.myAvatar.pMC.y")
+    if not okX or not okY then return nil, nil end
+    return x, y
+end
+
+-- Steer-walk to a point, the way manual mobile play moves: small per-frame
+-- steps that slide around props instead of one long simulated walk (which
+-- wedges within pixels of the spawn pad in Enter0). Direction updates as
+-- the avatar moves; a steerSend ahead of the avatar keeps the server's
+-- tracked position walking beside the client one. Stops on arrival, on
+-- the cell changing under us (a door auto-trigger), or on timeout.
+local function hostSteer(x, y, cell)
+    local lx, ly = localPos()
+    if lx == nil then return nil, nil end
+    local waited = 0
+    while waited < 20000 do
+        if engine.player.cell == cell then break end
+        local dx, dy = x - lx, y - ly
+        local dist = math.sqrt(dx * dx + dy * dy)
+        if dist <= 24 then break end
+        pcall(engine.call, "call", "world.myAvatar.pMC.steer", { dx, dy, 8 })
+        local ahead = math.min(96, dist)
+        pcall(engine.call, "call", "world.steerSend", {
+            math.floor(lx + dx / dist * ahead + 0.5),
+            math.floor(ly + dy / dist * ahead + 0.5),
+        })
+        bot.wait(250)
+        waited = waited + 250
+        local nx, ny = localPos()
+        if nx == nil then break end
+        lx, ly = nx, ny
+    end
+    pcall(engine.call, "call", "world.myAvatar.pMC.steerStop", {})
+    return lx, ly
+end
+
 -- PvP cells are frames inside the one bludrutbrawl area, reached through
--- doors. Walking to a door does not work here: the client's pathing wedges
--- within a few pixels of the spawn pad (observed live: accepted, then
--- idle at the spawn), and the server refuses the mtcid from there. So the
--- cell transfer goes through the shared helper instead: moveToCell when
--- the door linkage allows it, the tfer fallback when the cell is locked.
--- The raw mv + mtcid shot (Skua's PvPMove) stays as a fallback.
+-- doors by a server-verified transfer: the server tracks our position
+-- from the mv packets, accepts the mtcid only beside the transfer point,
+-- and moves us itself. Client-side cell jumps (moveToCell/tfer) only
+-- switch the local screen — the server still has us at spawn, where
+-- attacks on the next cell's monsters are invalid — so they are not used
+-- here. Host mode steers to the door and fires the client's own mtcid
+-- trigger; the raw mv + mtcid shot (Skua's PvPMove) is the fallback and
+-- the headless path.
 local function pvpMove(mtcid, cell, x, y)
     for attempt = 1, 3 do
         if engine.player.cell == cell then
@@ -94,13 +141,19 @@ local function pvpMove(mtcid, cell, x, y)
             return true
         end
         waitMapEntered()
-        local area = engine.player.area
-        if area then
-            pcall(bot.travelExact, area, cell)
-        end
-        if engine.player.cell == cell then
-            waitMapEntered()
-            return true
+        local lx, ly
+        if isHost() then
+            lx, ly = hostSteer(x, y, cell)
+            if engine.player.cell == cell then
+                waitMapEntered()
+                return true
+            end
+            pcall(engine.call, "call", "world.moveToCellByIDa", { mtcid })
+            bot.wait(2500)
+            if engine.player.cell == cell then
+                waitMapEntered()
+                return true
+            end
         end
         engine.send("mv", x, y, 8)
         bot.wait(2500)
@@ -111,8 +164,8 @@ local function pvpMove(mtcid, cell, x, y)
             return true
         end
         print("Combat Trophy: mtcid " .. mtcid .. " to " .. cell .. " refused (attempt "
-            .. attempt .. ", target " .. x .. "," .. y
-            .. ", in " .. tostring(engine.player.cell) .. ")")
+            .. attempt .. ", local " .. tostring(lx) .. "," .. tostring(ly)
+            .. ", target " .. x .. "," .. y .. ", in " .. tostring(engine.player.cell) .. ")")
         bot.wait(1500)
     end
     print("Combat Trophy: could not reach cell " .. cell .. " (in " .. tostring(engine.player.cell) .. ")")
