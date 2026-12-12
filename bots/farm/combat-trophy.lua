@@ -148,7 +148,15 @@ local function pvpMove(mtcid, cell, x, y)
                 waitMapEntered()
                 return true
             end
-            pcall(engine.call, "call", "world.moveToCellByIDa", { mtcid })
+            -- The mtcid goes out through the client itself, as the drop
+            -- claim does: moveToCellByIDa silently refuses when its
+            -- isMoveOK check fails, and the client's own curRoom is the
+            -- room value its movement packets carry.
+            local okRoom, room = pcall(engine.call, "get", "world.curRoom")
+            if okRoom then
+                pcall(engine.call, "call", "world.rootClass.sfc.sendXtMessage",
+                    { "zm", "mtcid", { mtcid }, "str", room })
+            end
             bot.wait(2500)
             if engine.player.cell == cell then
                 waitMapEntered()
@@ -156,7 +164,7 @@ local function pvpMove(mtcid, cell, x, y)
             end
         end
         engine.send("mv", x, y, 8)
-        bot.wait(2500)
+        bot.wait(4000)
         engine.send("mtcid", mtcid)
         bot.wait(2500)
         if engine.player.cell == cell then
