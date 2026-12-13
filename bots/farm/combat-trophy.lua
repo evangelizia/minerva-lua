@@ -3,10 +3,12 @@
 
 -- Combat Trophy farm: a port of CoreFarms.BludrutBrawlBoss from the Skua
 -- scripts (the Farm/CombatTrophy.cs standalone). Each round joins the
--- private room bludrutbrawl-999999, walks the transfer chain to the
--- Captain, kills each crew on the way, and leaves to battleon-999999.
--- Runs until the bag holds quant trophies (default 5000, Skua's default);
--- quest 792 in bots/join-legion.lua only needs 200.
+-- private room bludrutbrawl-999999, walks the transfer chain straight to
+-- Captain1, clears whatever stands there and leaves to battleon-999999.
+-- The intermediate rooms and the healers are skipped: the room is won on
+-- arrival and the trophy comes either way, so killing the crew on the way
+-- only costs time. Runs until the bag holds quant trophies (default 5000,
+-- Skua's default); quest 792 in bots/join-legion.lua only needs 200.
 
 local IS_MAIN = bot.isMain()
 
@@ -189,15 +191,6 @@ local function pvpMove(mtcid, cell, x, y)
     return here() == cell
 end
 
-local function killMonster(id)
-    bot.kill(id, { timeout = 120000 })
-    if not alive() then
-        waitAlive()
-        return false
-    end
-    return true
-end
-
 -- Kill everything alive in the cell, the way PVPKilling does.
 local function pvpKilling()
     for _ = 1, 25 do
@@ -229,12 +222,13 @@ local function equipAmulet()
             return nil
         end
     end
-    print("Combat Trophy: no PvP amulet owned; killing the minions for the extra trophies")
+    print("Combat Trophy: no PvP amulet owned, entering anyway")
     return nil
 end
 
--- One pass through bludrutbrawl. True when the Captain fight finished.
-local function round(before, killAds)
+-- One pass through bludrutbrawl. True when the last room was cleared
+-- and the trophy landed.
+local function round(before)
     bot.travelExact("bludrutbrawl-999999", "Enter0", "Spawn")
     engine.waitUntil(function() return lower(engine.player.map) == "bludrutbrawl" end, 15000)
     if lower(engine.player.map) ~= "bludrutbrawl" then
@@ -244,33 +238,28 @@ local function round(before, killAds)
     local function move(mtcid, cell, xlo, xhi, ylo, yhi)
         return pvpMove(mtcid, cell, math.random(xlo, xhi), math.random(ylo, yhi))
     end
+    -- Straight to the last room: the doors on the way are only frames, and
+    -- nothing in them has to die for the round to count.
     if not move(5, "Morale0C", 784, 862, 254, 274) then return false end
     if not move(4, "Morale0B", 786, 850, 262, 287) then return false end
     if not move(7, "Morale0A", 783, 857, 263, 293) then return false end
     if not move(9, "Crosslower", 777, 857, 254, 290) then return false end
-
-    if killAds then
-        if not move(14, "Crossupper", 399, 545, 255, 256) then return false end
-        if not move(18, "Resource1A", 786, 860, 255, 274) then return false end
-        if not pvpKilling() then return false end
-        if not move(20, "Resource1B", 784, 852, 254, 293) then return false end
-        if not pvpKilling() then return false end
-        if not move(21, "Resource1A", 123, 189, 262, 297) then return false end
-        if not move(19, "Crossupper", 122, 189, 258, 282) then return false end
-        if not move(17, "Crosslower", 439, 536, 467, 470) then return false end
-    end
-
     if not move(15, "Morale1A", 781, 858, 258, 290) then return false end
-    if not killMonster(13) then return false end
     if not move(23, "Morale1B", 782, 850, 259, 276) then return false end
-    if not killMonster(14) then return false end
     if not move(25, "Morale1C", 802, 865, 264, 286) then return false end
-    if not killMonster(15) then return false end
     if not move(28, "Captain1", 430, 537, 254, 255) then return false end
-    if not killMonster(16) then return false end
+
+    -- The round is already won; whatever stands in the room is fought for the
+    -- trophies it drops, captain or not.
+    if not pvpKilling() then return false end
 
     bot.drop.pickup({ ITEM })
-    engine.waitUntil(function() return trophies() > before or not alive() end, 30000)
+    -- A round can end without a trophy (a lost match, a late reward); that is
+    -- a stall the caller counts, not an error that ends the run.
+    local waited = 0
+    while trophies() <= before and alive() and waited < 30000 do
+        waited = waited + bot.wait(500)
+    end
     if not alive() then
         waitAlive()
         return false
@@ -299,17 +288,14 @@ local function main(quant, opts)
         bot.travel("whitemap")
     end
     bot.drop.register({ ITEM, "The Secret 4", "Yoshino's Citrine" })
-    local amulet = equipAmulet()
-    local killAds = opts.killAds
-    if killAds == nil then killAds = amulet == nil end
-    print("Combat Trophy: farming to " .. quant .. " (holding " .. trophies()
-        .. ", killAds " .. tostring(killAds) .. ")")
+    equipAmulet()
+    print("Combat Trophy: farming to " .. quant .. " (holding " .. trophies() .. ")")
 
     local stalls = 0
     while trophies() < quant do
         bot.travelExact("battleon-999999")
         local before = trophies()
-        round(before, killAds)
+        round(before)
         if trophies() > before then
             stalls = 0
         else
