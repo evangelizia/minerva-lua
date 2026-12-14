@@ -72,6 +72,20 @@
     "sha256": "86e25d06c5aeaa51aee28083176b6a7f7f2596431152a8a4c497b935f40f9bf1"
   },
   {
+    "path": "bots/rep/aegis.lua",
+    "kind": "bots",
+    "name": "Aegis REP",
+    "keywords": [
+      "aegis",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2f6dae5c1a282a871605e1dd3f96601b5f0911d791f70ebbaeb29c09f5171b30"
+  },
+  {
     "path": "bots/rep/arcangrove.lua",
     "kind": "bots",
     "name": "Arcangrove REP",
@@ -98,6 +112,35 @@
     "class": [],
     "autoload": [],
     "sha256": "875e48046f5286cad9596a56942b0eedf970c46e64cdce3c42bf1dc21af8e437"
+  },
+  {
+    "path": "bots/rep/beastmaster.lua",
+    "kind": "bots",
+    "name": "BeastMaster REP",
+    "keywords": [
+      "beastmaster",
+      "beast master",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a5bb6d9bf59926653889181242a67808234cdf9b5240a31013ae8258d715cf62"
+  },
+  {
+    "path": "bots/rep/carcossa-court.lua",
+    "kind": "bots",
+    "name": "Carcossa Court REP",
+    "keywords": [
+      "carcossa court",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c2d052c630a82e1ef80580dbe775f906d8841f704b5660cd249377b801a417bb"
   },
   {
     "path": "bots/rep/chaos-militia.lua",
@@ -168,6 +211,20 @@
     "class": [],
     "autoload": [],
     "sha256": "0947d04d960d61721e5626ce24fd7772d2a270bccdc65500aee82c0bc527b1c5"
+  },
+  {
+    "path": "bots/rep/diabolical.lua",
+    "kind": "bots",
+    "name": "Diabolical REP",
+    "keywords": [
+      "diabolical",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "67b8130d1756a11f3ba049cec5af7fe86b7fe5115140572a1db12c6230bbb02b"
   },
   {
     "path": "bots/rep/doomwood.lua",
@@ -283,6 +340,20 @@
     "sha256": "5fe0a39738e162ad8b49f767ad7099d2475dc8b55b08f84febad8e1323808f79"
   },
   {
+    "path": "bots/rep/glacera.lua",
+    "kind": "bots",
+    "name": "Glacera REP",
+    "keywords": [
+      "glacera",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "79e29b7639b29aad5c7f9b9cc722168764a3081a1bc0f37c85a68b11a82e4efd"
+  },
+  {
     "path": "bots/rep/good.lua",
     "kind": "bots",
     "name": "Good REP",
@@ -296,6 +367,20 @@
     "class": [],
     "autoload": [],
     "sha256": "3ce8d49d3e6931fe33cd2652f1b1ea2b723b1d9b40506a2d40fcfad37ccaadfe"
+  },
+  {
+    "path": "bots/rep/hollowborn.lua",
+    "kind": "bots",
+    "name": "Hollowborn REP",
+    "keywords": [
+      "hollowborn",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3e3424ff11adf6f18d2155356310424d276c29bac6f2e01905fd9cb9a59f0141"
   },
   {
     "path": "bots/rep/horc.lua",
@@ -424,6 +509,76 @@
     "sha256": "3611b2b7612fb0c848e48e3393d3ffd949e7d59f8571a1de31d222019212495d"
   },
   {
+    "path": "bots/rep/sandsea.lua",
+    "kind": "bots",
+    "name": "Sandsea REP",
+    "keywords": [
+      "sandsea",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1aa0272726c1f7aa4ab332675ea26acc66ebb3fd3ec188b7261bf1d2c293b26a"
+  },
+  {
+    "path": "bots/rep/skye.lua",
+    "kind": "bots",
+    "name": "Skye REP",
+    "keywords": [
+      "skye",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e712629a23445c0ff2435d7cbeb1dd38529fe5c4d9050a388d4ddaf714ac51d6"
+  },
+  {
+    "path": "bots/rep/somnia.lua",
+    "kind": "bots",
+    "name": "Somnia REP",
+    "keywords": [
+      "somnia",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e63651d33e8c1f45484692c620e086341ec2de8a4cfad35d2c089551970d90c1"
+  },
+  {
+    "path": "bots/rep/swordhaven.lua",
+    "kind": "bots",
+    "name": "Swordhaven REP",
+    "keywords": [
+      "swordhaven",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b5df557259f4045a02a0fc236f6a411b2db8d7d45a0b3bcfd55cebf6dfa11570"
+  },
+  {
+    "path": "bots/rep/thunderforge.lua",
+    "kind": "bots",
+    "name": "ThunderForge REP",
+    "keywords": [
+      "thunderforge",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c5a8ef4bedc5d55c38878db503256e0342e5947301d0e91bedfc6f046401cca0"
+  },
+  {
     "path": "bots/rep/treasure-hunter.lua",
     "kind": "bots",
     "name": "TreasureHunter REP",
@@ -466,6 +621,21 @@
     "class": [],
     "autoload": [],
     "sha256": "a16ff1685ac353ed6a2762d0056befcd570d612c0e1509a63256fc2893c2c4c4"
+  },
+  {
+    "path": "bots/rep/yew-mountains.lua",
+    "kind": "bots",
+    "name": "Yew Mountains REP",
+    "keywords": [
+      "yew mountains",
+      "yewmountains",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0e7b70bec6a832ac23f3a08c5d1bb13980b1246bc4d2c6ed8e5a365cd798e9a8"
   },
   {
     "path": "bots/rep/yokai.lua",

@@ -7,11 +7,12 @@
 --       { id = 795, items = { { "Slain Gorillaphant", 7, "Gorillaphant" } } },
 --   } }
 --
--- An item is { name, qty, monster }; `monster` is optional and pins the
--- dropper. A phase may also carry a single `quest` id plus `items` instead of
--- `quests`. Order the phases by how much they pay: the last one the account
--- can take is the one used, so a higher quest is picked up as soon as it
--- opens. `member = true` marks a phase for upgraded accounts only.
+-- An item is { name, qty, monster, map }; the dropper and the map are
+-- optional, and the map overrides the phase's own for a quest whose items
+-- come from several rooms. A phase may also carry a single `quest` id plus
+-- `items` instead of `quests`. Order the phases by how much they pay: the last
+-- one the account can take is the one used, so a higher quest is picked up as
+-- soon as it opens. `member = true` marks a phase for upgraded accounts only.
 
 local M = {}
 
@@ -64,7 +65,7 @@ local function round(label, phase, faction)
     for _, entry in ipairs(taken) do
         for _, need in ipairs(entry.items) do
             local hunted, hunt_err = bot.hunt(need[1], need[2],
-                { map = phase.map, monster = need[3] })
+                { map = need[4] or phase.map, monster = need[3] })
             if not hunted then return nil, hunt_err end
         end
     end
