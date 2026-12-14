@@ -113,7 +113,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cf1d895af6e68b64f47bf9ade3a05c0689d54896af87cb73aec3c7a1733d5c57"
+    "sha256": "dbcc91f61042aecb04ff4927fcdc3008c3341a58bab9ffe5b5041613c44a8f32"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -681,6 +681,21 @@
     "class": [],
     "autoload": [],
     "sha256": "e63651d33e8c1f45484692c620e086341ec2de8a4cfad35d2c089551970d90c1"
+  },
+  {
+    "path": "bots/rep/spellcrafting.lua",
+    "kind": "bots",
+    "name": "SpellCrafting REP",
+    "keywords": [
+      "spellcrafting",
+      "spell crafting",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "49b09071601e26cdf55f22f33147c1cbecdb8b412d25fde09e3577ceaa4636ff"
   },
   {
     "path": "bots/rep/swordhaven.lua",

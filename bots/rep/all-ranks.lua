@@ -52,6 +52,7 @@ local FARMS = {
     { name = "Sandsea REP", module = "bots.rep.sandsea" },
     { name = "Skye REP", module = "bots.rep.skye" },
     { name = "Somnia REP", module = "bots.rep.somnia" },
+    { name = "SpellCrafting REP", module = "bots.rep.spellcrafting" },
     { name = "Swordhaven REP", module = "bots.rep.swordhaven" },
     { name = "ThunderForge REP", module = "bots.rep.thunderforge" },
     { name = "TreasureHunter REP", module = "bots.rep.treasure-hunter" },

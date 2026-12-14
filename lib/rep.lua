@@ -20,6 +20,11 @@
 --
 --   kill = { target = "Escherion", rules = "rules.escherion", timeout = 600000 }
 --
+-- A crafting quest is paid for with a shop reagent: `buy = { shop, map, item,
+-- qty }`, with `item` a shop row id or a name. `times` turns the quest in that
+-- many times in one round, so a single batch of the reagent is spent before the
+-- next trip to the shop, and the batch stops early when the rank target lands.
+--
 -- `Rep.chain(label, steps)` runs the same steps as one-off quests in order, for
 -- an unlock chain that has to happen before a farm. A phase may also carry a single `quest` id plus `items` instead of
 -- `quests`. Order the phases by how much they pay: the last one the account
@@ -92,11 +97,51 @@ local function collect(phase, entry)
     return true
 end
 
--- One round: accept what the phase can take, collect and hunt what those
+-- Shop items: a crafting quest is paid for with a reagent the room's shop
+-- sells, so the round buys its batch before turning anything in.
+local function buy(entry)
+    local plan = entry.buy
+    if not plan then return true end
+    local called, bought, err = pcall(function()
+        local shop = bot.shop(plan.shop, plan.map)
+        if type(plan.item) == "number" then
+            return shop:buyId(plan.item, plan.qty or 1)
+        end
+        return shop:buy(plan.item, plan.qty or 1)
+    end)
+    if not called then
+        return false, "could not buy " .. tostring(plan.item) .. ": " .. tostring(bought)
+    end
+    if not bought then
+        return false, "could not buy " .. tostring(plan.item) .. ": " .. tostring(err)
+    end
+    return true
+end
+
+-- Turns a quest in up to `times` times in one round, which is how the crafting
+-- quests work: one shop batch feeds many turn-ins. Stops early when the bag no
+-- longer covers a turn-in or the rank target is reached.
+local function turn_in_repeatedly(q, times, stop)
+    local done = 0
+    while done < times do
+        if stop and stop() then break end
+        if not turninReady(q) then break end
+        local ok, err = q.turnIn()
+        if not ok then return done, err end
+        done = done + 1
+        -- Re-accept for the next turn-in only when there is one left and the
+        -- rank target is not met yet; a refusal means this round is over, not
+        -- that the farm broke.
+        if done < times and not (stop and stop()) and not q.accept() then break end
+    end
+    return done
+end
+
+-- One round: accept what the phase can take, collect, buy and hunt what those
 -- quests ask for, and turn in whatever is ready. A quest the account cannot
 -- take yet is left out instead of ending the run. Answers the turn-ins done,
 -- or nil and the first reason when none of the quests could be taken.
-local function round(label, phase, faction)
+local function round(label, phase, faction, target)
     local taken, failed = {}, nil
     for _, entry in ipairs(entries(phase)) do
         local q = bot.quest(entry.id)
@@ -107,6 +152,8 @@ local function round(label, phase, faction)
                 items = entry.items,
                 collect = entry.collect,
                 kill = entry.kill,
+                buy = entry.buy,
+                times = entry.times,
             }
         elseif not failed then
             failed = tostring(err)
@@ -129,10 +176,20 @@ local function round(label, phase, faction)
                 { map = need[4] or phase.map, monster = need[3] })
             if not hunted then return nil, hunt_err end
         end
+        local bought, buy_err = buy(entry)
+        if not bought then return nil, buy_err end
+    end
+    local stop
+    if faction and target then
+        stop = function() return bot.faction(faction).rank >= target end
     end
     local turned = 0
     for _, entry in ipairs(taken) do
-        if turninReady(entry.quest) then
+        if entry.times then
+            local done, turn_err = turn_in_repeatedly(entry.quest, entry.times, stop)
+            if turn_err then return nil, turn_err end
+            turned = turned + done
+        elseif turninReady(entry.quest) then
             local done, turn_err = entry.quest.turnIn()
             if not done then return nil, turn_err end
             turned = turned + 1
@@ -197,7 +254,7 @@ function M.farm(opts)
             return false
         end
         local before = bot.faction(faction).rep
-        local turned, err = round(opts.name, phase, faction)
+        local turned, err = round(opts.name, phase, faction, target)
         if turned == nil then
             -- The quest this phase farms is refused outright: drop it and let
             -- the next phase down try rather than ending the run.
