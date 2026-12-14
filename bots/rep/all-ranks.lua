@@ -15,6 +15,7 @@ local FARMS = {
     { name = "Arcangrove REP", module = "bots.rep.arcangrove" },
     { name = "BaconCat REP", module = "bots.rep.baconcat" },
     { name = "BeastMaster REP", module = "bots.rep.beastmaster" },
+    { name = "Blade of Awe REP", module = "bots.rep.blade-of-awe" },
     { name = "Brightoak REP", module = "bots.rep.brightoak" },
     { name = "Carcossa Court REP", module = "bots.rep.carcossa-court" },
     { name = "Chaos Militia REP", module = "bots.rep.chaos-militia" },

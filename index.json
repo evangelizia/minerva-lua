@@ -57,6 +57,21 @@
     "sha256": "c782e70949c9c4f73183e24bc16ead6792e5bf084c852b75a9d3b2251d96f76f"
   },
   {
+    "path": "bots/items/blade-of-awe.lua",
+    "kind": "bots",
+    "name": "Blade of Awe",
+    "keywords": [
+      "blade of awe",
+      "boa",
+      "awe",
+      "weapon",
+      "item"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b3085c15d56a7180331b9520fed7b29ea990a6f2eb77ad720fc2f9aa4348f537"
+  },
+  {
     "path": "bots/join-legion.lua",
     "kind": "bots",
     "name": "Join Legion",
@@ -98,7 +113,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ed4d3a859b217fd49c5c28d42582d10675c3d4735123a0b539df83bc7a92504c"
+    "sha256": "ada3f8572f25940c2b43259e777aabbd1af36b71f24eaf8e4ea9d897a563d39d"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -142,6 +157,22 @@
     "class": [],
     "autoload": [],
     "sha256": "a5bb6d9bf59926653889181242a67808234cdf9b5240a31013ae8258d715cf62"
+  },
+  {
+    "path": "bots/rep/blade-of-awe.lua",
+    "kind": "bots",
+    "name": "Blade of Awe REP",
+    "keywords": [
+      "blade of awe",
+      "boa",
+      "awe",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "73e3988c5c0a59837da523be6bbc6b7355f27234632b4fa9f66593aa09e25585"
   },
   {
     "path": "bots/rep/brightoak.lua",

@@ -15,7 +15,13 @@
 --
 -- for a quest item the room hands over from a map pickup rather than a
 -- monster: `send` is the map item id, `item` the quest item it grants, `qty`
--- how many. A phase may also carry a single `quest` id plus `items` instead of
+-- how many. A boss a hunt cannot read (invulnerable, or swinging at its own
+-- helpers) is fought by name instead:
+--
+--   kill = { target = "Escherion", rules = "rules.escherion", timeout = 600000 }
+--
+-- `Rep.chain(label, steps)` runs the same steps as one-off quests in order, for
+-- an unlock chain that has to happen before a farm. A phase may also carry a single `quest` id plus `items` instead of
 -- `quests`. Order the phases by how much they pay: the last one the account
 -- can take is the one used, so a higher quest is picked up as soon as it
 -- opens. `member = true` marks a phase for upgraded accounts only.
@@ -96,7 +102,12 @@ local function round(label, phase, faction)
         local q = bot.quest(entry.id)
         local ok, err = q.accept()
         if ok then
-            taken[#taken + 1] = { quest = q, items = entry.items, collect = entry.collect }
+            taken[#taken + 1] = {
+                quest = q,
+                items = entry.items,
+                collect = entry.collect,
+                kill = entry.kill,
+            }
         elseif not failed then
             failed = tostring(err)
         end
@@ -105,6 +116,14 @@ local function round(label, phase, faction)
     for _, entry in ipairs(taken) do
         local collected, collect_err = collect(phase, entry)
         if not collected then return nil, collect_err end
+        -- A boss whose drops a plain hunt cannot get (it may need blockers or
+        -- the account's own attack rules) is fought by name instead.
+        if entry.kill then
+            local boss = entry.kill
+            if boss.rules then bot.combat.rules(boss.target, boss.rules) end
+            bot.travel(phase.map)
+            bot.kill(boss.target, { timeout = boss.timeout or 600000 })
+        end
         for _, need in ipairs(entry.items) do
             local hunted, hunt_err = bot.hunt(need[1], need[2],
                 { map = need[4] or phase.map, monster = need[3] })
@@ -119,10 +138,29 @@ local function round(label, phase, faction)
             turned = turned + 1
         end
     end
-    local standing = bot.faction(faction)
-    print(label .. ": rank " .. standing.rank .. ", rep " .. standing.rep
-        .. ", " .. standing.remaining .. " to next")
+    if faction then
+        local standing = bot.faction(faction)
+        print(label .. ": rank " .. standing.rank .. ", rep " .. standing.rep
+            .. ", " .. standing.remaining .. " to next")
+    end
     return turned
+end
+
+-- Runs one-off quests in order, the way an unlock chain does: accept, gather,
+-- turn in, then the next. A step the server refuses is reported and passed
+-- over, so a chain the account already finished is not a failure. Answers how
+-- many steps turned in.
+function M.chain(label, steps)
+    local done = 0
+    for _, step in ipairs(steps) do
+        local turned, err = round(label, { map = step.map, quests = { step } })
+        if turned == nil then
+            print(label .. ": quest " .. step.id .. " skipped: " .. tostring(err))
+        else
+            done = done + turned
+        end
+    end
+    return done
 end
 
 -- Farms `faction` to `rank` (10 unless given). opts: name (label), faction,
