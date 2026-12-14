@@ -72,21 +72,6 @@
     "sha256": "b3085c15d56a7180331b9520fed7b29ea990a6f2eb77ad720fc2f9aa4348f537"
   },
   {
-    "path": "bots/items/gold-voucher.lua",
-    "kind": "bots",
-    "name": "Gold Voucher",
-    "keywords": [
-      "gold voucher",
-      "voucher",
-      "gold",
-      "alchemy",
-      "dragon runestone"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "d22358b37765c40e5a19f3c685c2ccf458ab30310579d5ab1689355258193027"
-  },
-  {
     "path": "bots/join-legion.lua",
     "kind": "bots",
     "name": "Join Legion",

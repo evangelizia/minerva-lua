@@ -1,21 +1,18 @@
---- name: Gold Voucher
---- keywords: gold voucher, voucher, gold, alchemy, dragon runestone
-
--- Buys Gold Vouchers with the gold the account already holds, the way
--- CoreFarms.Voucher does: join the map one is sold in, load that shop and buy
--- what the balance covers. Skua falls back to a gold farm when the balance is
--- short; there is no gold farm here, so a short balance is reported and
--- nothing is bought.
+-- gold-voucher.lua: buys Gold Vouchers with the gold the account already holds,
+-- the way CoreFarms.Voucher does: join the map one is sold in, load that shop
+-- and buy what the balance covers. Skua falls back to a gold farm when the
+-- balance is short; there is no gold farm here, so a short balance is reported
+-- and nothing is bought.
 --
--- Reusable from another script:
+-- A helper, not a bot: it has no main and no catalog entry, and scripts reach
+-- it with require.
 --
---   local Voucher = require("bots.items.gold-voucher")
---   Voucher.buy("100k", 3)
+--   local Voucher = require("lib.gold-voucher")
+--   Voucher.buy("100k", 3)   -- true, or false and why
+--   Voucher.owned("100k")    -- how many are in the bag and the bank
 --
 -- Sizes are 500k, 200k, 100k, 25k and 7.5k. The 100k one is what Dragon
 -- Runestones are bought with at the Alchemy Academy.
-
-local IS_MAIN = bot.isMain()
 
 local M = {}
 
@@ -29,7 +26,6 @@ local VOUCHERS = {
     ["7.5k"] = { name = "Gold Voucher 7.5k", shop = 2116, map = "alchemyacademy", value = 7500 },
 }
 
-local DEFAULT_SIZE = "100k"
 local CHUNK = 10
 
 local function lower(text)
@@ -83,27 +79,6 @@ function M.buy(size, qty)
         need = need - chunk
     end
     return true
-end
-
-function M.main(size, qty)
-    size = size or DEFAULT_SIZE
-    qty = qty or 1
-    local before = M.owned(size)
-    if before >= qty then
-        print("Gold Voucher: already holding " .. before .. " of " .. tostring(size))
-        return true
-    end
-    local bought, err = M.buy(size, qty)
-    if not bought then
-        print("Gold Voucher: " .. tostring(err))
-        return false
-    end
-    print("Gold Voucher: holding " .. M.owned(size) .. " of " .. tostring(size))
-    return true
-end
-
-if IS_MAIN then
-    M.main()
 end
 
 return M
