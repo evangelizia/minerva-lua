@@ -39,7 +39,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7135adcbc7d28dcdfd4ec443cb6a36289a0f9e67b4f9099c74a60dcd4e61f3cc"
+    "sha256": "d41118834caa4c2a6fa1dc979f6cd9da350d40b61866f4f9a1997346b857a4d0"
   },
   {
     "path": "bots/farm/legion-token.lua",
@@ -54,7 +54,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33a45c18f257394de16e5bc7320aec15b8cf4954d19119f92e7cf2d05c5077ed"
+    "sha256": "c782e70949c9c4f73183e24bc16ead6792e5bf084c852b75a9d3b2251d96f76f"
   },
   {
     "path": "bots/join-legion.lua",
@@ -70,6 +70,50 @@
     "class": [],
     "autoload": [],
     "sha256": "86e25d06c5aeaa51aee28083176b6a7f7f2596431152a8a4c497b935f40f9bf1"
+  },
+  {
+    "path": "bots/rep/chaos.lua",
+    "kind": "bots",
+    "name": "Chaos REP",
+    "keywords": [
+      "chaos",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d3c57e414e0529088781d9aa9bb1e8af6d0013869ec2c6bd73dc2bd72ca43000"
+  },
+  {
+    "path": "bots/rep/evil.lua",
+    "kind": "bots",
+    "name": "Evil REP",
+    "keywords": [
+      "evil",
+      "rep",
+      "reputation",
+      "rank",
+      "alignment"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5fe0a39738e162ad8b49f767ad7099d2475dc8b55b08f84febad8e1323808f79"
+  },
+  {
+    "path": "bots/rep/good.lua",
+    "kind": "bots",
+    "name": "Good REP",
+    "keywords": [
+      "good",
+      "rep",
+      "reputation",
+      "rank",
+      "alignment"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3ce8d49d3e6931fe33cd2652f1b1ea2b723b1d9b40506a2d40fcfad37ccaadfe"
   },
   {
     "path": "bots/rep/vampire.lua",
