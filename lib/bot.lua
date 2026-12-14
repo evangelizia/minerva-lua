@@ -816,12 +816,18 @@ end
 
 -- Buys one resolved shop row. Buy and buyId share this once the row is
 -- picked, so name and id buys send the same packet.
-local function buy_row(self, row, rows, qty)
+local function buy_row(self, row, rows, qty, opts)
+    opts = opts or {}
     local info = self:info()
     if info.merge then
         local missing = missing_turnin(row)
         if missing then return false, missing end
     else
+        -- AdventureCoins are bought with money, so spending them has to be
+        -- asked for rather than falling out of a name match.
+        if row.coins and not opts.coins then
+            return false, "that row costs AdventureCoins: pass { coins = true } to spend them"
+        end
         local wallet = row.coins and engine.player.coins or engine.player.gold
         if wallet ~= nil and wallet < row.cost * qty then
             return false, "insufficient funds"
@@ -840,17 +846,17 @@ local function buy_row(self, row, rows, qty)
     return true, row
 end
 
-function Shop:buy(name, qty)
+function Shop:buy(name, qty, opts)
     qty = qty or 1
     self:open()
     local row, rows = self:row(name)
     if not row then return false, "no item: " .. tostring(name) end
-    return buy_row(self, row, rows, qty)
+    return buy_row(self, row, rows, qty, opts)
 end
 
 -- Buys the shop row with this item id, where names alone would pick the
 -- cheapest row sharing the name.
-function Shop:buyId(item_id, qty)
+function Shop:buyId(item_id, qty, opts)
     qty = qty or 1
     self:open()
     local info = self:info()
@@ -859,7 +865,7 @@ function Shop:buyId(item_id, qty)
         if candidate.item_id == item_id then row = candidate break end
     end
     if not row then return false, "no shop item: " .. tostring(item_id) end
-    return buy_row(self, row, { row }, qty)
+    return buy_row(self, row, { row }, qty, opts)
 end
 
 function Shop:merge(name, qty)
