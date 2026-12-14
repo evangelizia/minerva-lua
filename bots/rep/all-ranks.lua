@@ -12,6 +12,7 @@ local M = {}
 
 local FARMS = {
     { name = "Aegis REP", module = "bots.rep.aegis" },
+    { name = "Alchemy REP", module = "bots.rep.alchemy" },
     { name = "Arcangrove REP", module = "bots.rep.arcangrove" },
     { name = "BaconCat REP", module = "bots.rep.baconcat" },
     { name = "BeastMaster REP", module = "bots.rep.beastmaster" },

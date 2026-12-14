@@ -359,6 +359,45 @@ function bot.faction(name)
     }
 end
 
+-- Packets
+
+-- Extension packets the engine keeps for the commands it does not model, all
+-- of them when `limit` is missing. Each row is { seq, cmd, ok, msg, body }.
+function bot.packets(limit)
+    return engine.packets(limit)
+end
+
+-- The newest packet sequence number seen, so a script can wait for an answer
+-- to something it is about to send.
+function bot.packetSeq()
+    local newest = 0
+    for _, packet in ipairs(engine.packets(0)) do
+        if packet.seq > newest then newest = packet.seq end
+    end
+    return newest
+end
+
+-- Waits for the next packet with this command, newer than `after` (which
+-- defaults to the newest one now). Answers the packet, or nil and a reason.
+-- A timeout of 0 asks once, which is how a loop polls for an error while it
+-- waits for something else.
+function bot.packet(cmd, timeout, after)
+    local wanted = tostring(cmd):lower()
+    local since = after or bot.packetSeq()
+    local spent = 0
+    timeout = timeout or 5000
+    while true do
+        for _, packet in ipairs(engine.packets(0)) do
+            if packet.seq > since and tostring(packet.cmd):lower() == wanted then
+                return packet
+            end
+        end
+        if spent >= timeout then break end
+        spent = spent + engine.wait(100)
+    end
+    return nil, "no " .. tostring(cmd) .. " packet within " .. timeout .. " ms"
+end
+
 -- Movement
 
 local function sameMap(a, b)

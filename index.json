@@ -101,6 +101,21 @@
     "sha256": "2f6dae5c1a282a871605e1dd3f96601b5f0911d791f70ebbaeb29c09f5171b30"
   },
   {
+    "path": "bots/rep/alchemy.lua",
+    "kind": "bots",
+    "name": "Alchemy REP",
+    "keywords": [
+      "alchemy",
+      "rep",
+      "reputation",
+      "rank",
+      "potion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "26c8302efbf4306ed21d7b7a9d81849b9cf7fd40d68c096cc30040c31667c441"
+  },
+  {
     "path": "bots/rep/all-ranks.lua",
     "kind": "bots",
     "name": "All Ranks REP",
@@ -113,7 +128,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6713bc2352e063b91f2180ce192133a00c8c850dd87ff683d204edbc30901f06"
+    "sha256": "145b936cc6c11a16fd00b417cab2994e5a48aa1572ab9ee16fdd5cc8e25f8d28"
   },
   {
     "path": "bots/rep/arcangrove.lua",
