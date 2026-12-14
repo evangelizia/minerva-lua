@@ -86,6 +86,21 @@
     "sha256": "2f6dae5c1a282a871605e1dd3f96601b5f0911d791f70ebbaeb29c09f5171b30"
   },
   {
+    "path": "bots/rep/all-ranks.lua",
+    "kind": "bots",
+    "name": "All Ranks REP",
+    "keywords": [
+      "rep",
+      "reputation",
+      "rank",
+      "all",
+      "ranks"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b8dc3e0543a8dfd7ff79248c4aa7d6bce7c3d1ba8d8a0afba4791d5897edc864"
+  },
+  {
     "path": "bots/rep/arcangrove.lua",
     "kind": "bots",
     "name": "Arcangrove REP",
