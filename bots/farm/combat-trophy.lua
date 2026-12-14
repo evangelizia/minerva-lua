@@ -113,8 +113,8 @@ end
 local function hostSteer(x, y, cell)
     local lx, ly = localPos()
     if lx == nil then return nil, nil end
-    local waited = 0
-    while waited < 20000 do
+    local waited, still = 0, 0
+    while waited < 8000 do
         if here() == cell then break end
         local dx, dy = x - lx, y - ly
         local dist = math.sqrt(dx * dx + dy * dy)
@@ -129,10 +129,34 @@ local function hostSteer(x, y, cell)
         waited = waited + 250
         local nx, ny = localPos()
         if nx == nil then break end
+        -- Standing still against a prop the client will not path around:
+        -- the door shot works from here, so stop steering instead of
+        -- spending the rest of the timeout on the spot.
+        if math.abs(nx - lx) < 2 and math.abs(ny - ly) < 2 then
+            still = still + 250
+            if still >= 1500 then
+                lx, ly = nx, ny
+                break
+            end
+        else
+            still = 0
+        end
         lx, ly = nx, ny
     end
     pcall(engine.call, "call", "world.myAvatar.pMC.steerStop", {})
     return lx, ly
+end
+
+-- Polls the client's cell until it is `cell`, so a transfer the server answers
+-- in 300 ms does not cost the rest of a fixed sleep at the door.
+local function waitCell(cell, timeout)
+    local spent = 0
+    if here() == cell then return true end
+    while spent < timeout do
+        spent = spent + bot.wait(250)
+        if here() == cell then return true end
+    end
+    return here() == cell
 end
 
 -- PvP cells are frames inside the one bludrutbrawl area, reached through
@@ -145,6 +169,11 @@ end
 -- trigger; the raw mv + mtcid shot (Skua's PvPMove) is the fallback and
 -- the headless path.
 local function pvpMove(mtcid, cell, x, y)
+    -- The position statement goes out before the door id, and the server
+    -- reads them in that order on one socket. A first try is answered in a
+    -- few hundred ms; a refused one is worth Skua's own 2.5 s patience before
+    -- blaming the door.
+    local gap = 800
     for attempt = 1, 8 do
         if here() == cell then
             waitMapEntered()
@@ -153,31 +182,28 @@ local function pvpMove(mtcid, cell, x, y)
         waitMapEntered()
         local lx, ly
         if isHost() then
-            -- Walk the avatar to the door, then report that point as our
-            -- position: the server checks where it last heard from us, and a
-            -- steer keeps the client-side avatar moving without telling the
-            -- server much (its own PvP send limit drops most of it).
+            -- Walk the avatar toward the door so the transfer reads right on
+            -- screen, then report that point as our position: the server
+            -- checks where it last heard from us.
             lx, ly = hostSteer(x, y, cell)
-            if here() == cell then
+            if waitCell(cell, 0) then
                 waitMapEntered()
                 return true
             end
             engine.send("mv", x, y, 8)
-            bot.wait(2500)
+            bot.wait(gap)
             -- moveToCellByIDa is the client's own trigger and uses its own
             -- curRoom, so the room id and the packet match what it would send.
             pcall(engine.call, "call", "world.moveToCellByIDa", { mtcid })
-            bot.wait(2500)
-            if here() == cell then
+            if waitCell(cell, 3000) then
                 waitMapEntered()
                 return true
             end
         end
         engine.send("mv", x, y, 8)
-        bot.wait(2500)
+        bot.wait(gap)
         engine.send("mtcid", mtcid)
-        bot.wait(2500)
-        if here() == cell then
+        if waitCell(cell, 3000) then
             waitMapEntered()
             return true
         end
@@ -185,7 +211,8 @@ local function pvpMove(mtcid, cell, x, y)
             .. attempt .. ", local " .. tostring(lx) .. "," .. tostring(ly)
             .. ", target " .. x .. "," .. y .. ", here " .. here()
             .. ", engine " .. tostring(engine.player.cell) .. ")")
-        bot.wait(1500)
+        bot.wait(500)
+        gap = 2500
     end
     print("Combat Trophy: could not reach cell " .. cell .. " (in " .. here() .. ")")
     return here() == cell
