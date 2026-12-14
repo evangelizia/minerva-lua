@@ -9,10 +9,21 @@
 --
 -- An item is { name, qty, monster, map }; the dropper and the map are
 -- optional, and the map overrides the phase's own for a quest whose items
--- come from several rooms. A phase may also carry a single `quest` id plus
--- `items` instead of `quests`. Order the phases by how much they pay: the last
--- one the account can take is the one used, so a higher quest is picked up as
--- soon as it opens. `member = true` marks a phase for upgraded accounts only.
+-- come from several rooms. A quest entry may also carry
+--
+--   collect = { map = "tavern", items = { { send = 56, item = 1592, qty = 7 } } }
+--
+-- for a quest item the room hands over from a map pickup rather than a
+-- monster: `send` is the map item id, `item` the quest item it grants, `qty`
+-- how many. A phase may also carry a single `quest` id plus `items` instead of
+-- `quests`. Order the phases by how much they pay: the last one the account
+-- can take is the one used, so a higher quest is picked up as soon as it
+-- opens. `member = true` marks a phase for upgraded accounts only.
+
+-- A map pickup is answered in about a second; this is the patience for one
+-- item before the room is called broken.
+local COLLECT_TIMEOUT = 20000
+local COLLECT_PACE = 1000
 
 local M = {}
 
@@ -46,23 +57,54 @@ local function turninReady(q)
     return true
 end
 
--- One round: accept what the phase can take, hunt what those quests ask for,
--- and turn in whatever is ready. A quest the account cannot take yet is left
--- out instead of ending the run. Answers the turn-ins done, or nil and the
--- first reason when none of the quests could be taken.
+local function bagQty(item)
+    local row = engine.inventory.items[item]
+    return row and (row.qty or 0) or 0
+end
+
+-- Map items: the server hands the quest item over when the room's own pickup
+-- packet is sent from inside it, so the avatar has to stand there first.
+local function collect(phase, entry)
+    local plan = entry.collect
+    if not plan then return true end
+    local mapname = plan.map or phase.map
+    local arrived, join_err = bot.travel(mapname)
+    if arrived == false then
+        return false, "could not join " .. tostring(mapname) .. ": " .. tostring(join_err)
+    end
+    for _, need in ipairs(plan.items) do
+        local spent = 0
+        while bagQty(need.item) < need.qty do
+            if spent >= COLLECT_TIMEOUT then
+                return false, "map item " .. tostring(need.send) .. " did not arrive in "
+                    .. tostring(mapname)
+            end
+            engine.send("getMapItem", need.send)
+            spent = spent + bot.wait(COLLECT_PACE)
+        end
+    end
+    return true
+end
+
+-- One round: accept what the phase can take, collect and hunt what those
+-- quests ask for, and turn in whatever is ready. A quest the account cannot
+-- take yet is left out instead of ending the run. Answers the turn-ins done,
+-- or nil and the first reason when none of the quests could be taken.
 local function round(label, phase, faction)
     local taken, failed = {}, nil
     for _, entry in ipairs(entries(phase)) do
         local q = bot.quest(entry.id)
         local ok, err = q.accept()
         if ok then
-            taken[#taken + 1] = { quest = q, items = entry.items }
+            taken[#taken + 1] = { quest = q, items = entry.items, collect = entry.collect }
         elseif not failed then
             failed = tostring(err)
         end
     end
     if #taken == 0 then return nil, failed end
     for _, entry in ipairs(taken) do
+        local collected, collect_err = collect(phase, entry)
+        if not collected then return nil, collect_err end
         for _, need in ipairs(entry.items) do
             local hunted, hunt_err = bot.hunt(need[1], need[2],
                 { map = need[4] or phase.map, monster = need[3] })

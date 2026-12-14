@@ -98,7 +98,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b8dc3e0543a8dfd7ff79248c4aa7d6bce7c3d1ba8d8a0afba4791d5897edc864"
+    "sha256": "ed4d3a859b217fd49c5c28d42582d10675c3d4735123a0b539df83bc7a92504c"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -142,6 +142,20 @@
     "class": [],
     "autoload": [],
     "sha256": "a5bb6d9bf59926653889181242a67808234cdf9b5240a31013ae8258d715cf62"
+  },
+  {
+    "path": "bots/rep/brightoak.lua",
+    "kind": "bots",
+    "name": "Brightoak REP",
+    "keywords": [
+      "brightoak",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "911dbdfbd21feea702a2c629df246963e75fb04c0618a9e18b18f7d0e1fbb7e7"
   },
   {
     "path": "bots/rep/carcossa-court.lua",
@@ -309,7 +323,36 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e8bbe6b8dfa96aa0c0178cffb69d6ce02de24980ca719d2fbcfb703aa155e4c8"
+    "sha256": "08a38c645cfb524e8ba9b741691b64e5af56561443643d0a2e736cb2648116e7"
+  },
+  {
+    "path": "bots/rep/elemental-master.lua",
+    "kind": "bots",
+    "name": "Elemental Master REP",
+    "keywords": [
+      "elemental master",
+      "elemental master rep",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "dff70a6fba6bf146e4981882efba3beb4f8277fa3ed82589f528ca1db653f19b"
+  },
+  {
+    "path": "bots/rep/embersea.lua",
+    "kind": "bots",
+    "name": "Embersea REP",
+    "keywords": [
+      "embersea",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "80862f33e9e7a9a60b3b3e901c3aa1a3bddf3467761484a15d00b8e1d81d4ee2"
   },
   {
     "path": "bots/rep/eternal.lua",
@@ -452,6 +495,20 @@
     "class": [],
     "autoload": [],
     "sha256": "72d6090dfef38cb3717bc1d3a992f74016b924acbd45a8c24a7c6a1e14de28e7"
+  },
+  {
+    "path": "bots/rep/mysterious-dungeon.lua",
+    "kind": "bots",
+    "name": "Mysterious Dungeon REP",
+    "keywords": [
+      "mysterious dungeon",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "489a8cdde4a7e3e11f7422b26e0f7f7450d22ada4cb7849865e70415e80402f9"
   },
   {
     "path": "bots/rep/mythsong.lua",
