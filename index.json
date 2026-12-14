@@ -72,6 +72,48 @@
     "sha256": "86e25d06c5aeaa51aee28083176b6a7f7f2596431152a8a4c497b935f40f9bf1"
   },
   {
+    "path": "bots/rep/arcangrove.lua",
+    "kind": "bots",
+    "name": "Arcangrove REP",
+    "keywords": [
+      "arcangrove",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bff96a8fc999600f9e103a7df86e5ac161396b2fa5e67966a36a9e9041221fcf"
+  },
+  {
+    "path": "bots/rep/baconcat.lua",
+    "kind": "bots",
+    "name": "BaconCat REP",
+    "keywords": [
+      "baconcat",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "875e48046f5286cad9596a56942b0eedf970c46e64cdce3c42bf1dc21af8e437"
+  },
+  {
+    "path": "bots/rep/chaos-militia.lua",
+    "kind": "bots",
+    "name": "Chaos Militia REP",
+    "keywords": [
+      "chaos militia",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "646cc16c180843f99f54cdd2009af605bee7ce35f39af5d88165c71d9ec1475a"
+  },
+  {
     "path": "bots/rep/chaos.lua",
     "kind": "bots",
     "name": "Chaos REP",
@@ -84,6 +126,146 @@
     "class": [],
     "autoload": [],
     "sha256": "d3c57e414e0529088781d9aa9bb1e8af6d0013869ec2c6bd73dc2bd72ca43000"
+  },
+  {
+    "path": "bots/rep/chronospan.lua",
+    "kind": "bots",
+    "name": "ChronoSpan REP",
+    "keywords": [
+      "chronospan",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "50cf4d97b9845c02a2052f2d82f07750af40c2822049755da3fa75b6ffd89e81"
+  },
+  {
+    "path": "bots/rep/craggle-rock.lua",
+    "kind": "bots",
+    "name": "CraggleRock REP",
+    "keywords": [
+      "cragglerock",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ba83f4b2294239b0aa36ab0a44257199a1f2d01adba1ea231f82eba8f5f4b430"
+  },
+  {
+    "path": "bots/rep/death-pit-arena.lua",
+    "kind": "bots",
+    "name": "Death Pit Arena REP",
+    "keywords": [
+      "death pit arena",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0947d04d960d61721e5626ce24fd7772d2a270bccdc65500aee82c0bc527b1c5"
+  },
+  {
+    "path": "bots/rep/doomwood.lua",
+    "kind": "bots",
+    "name": "DoomWood REP",
+    "keywords": [
+      "doomwood",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5255cb277a269ee2d5b67ad866f9ccc5065fbd301619b90753fc0615a1ec14a3"
+  },
+  {
+    "path": "bots/rep/dreadfire.lua",
+    "kind": "bots",
+    "name": "Dreadfire REP",
+    "keywords": [
+      "dreadfire",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fa6c618b959f3b4b91562e5efb7388154087a889b53ffe9b4f48188526871b66"
+  },
+  {
+    "path": "bots/rep/dreadrock.lua",
+    "kind": "bots",
+    "name": "Dreadrock REP",
+    "keywords": [
+      "dreadrock",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6342fee609a645da4ff1f770917af05ed5c7c72fa485fc8f3f1a4277d73d40b5"
+  },
+  {
+    "path": "bots/rep/druid-grove.lua",
+    "kind": "bots",
+    "name": "Druid Grove REP",
+    "keywords": [
+      "druid grove",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "483e3f2d675d601a21ccd488452d1ad716c716a00ae8b0977cf4b90193145ad5"
+  },
+  {
+    "path": "bots/rep/dwarfhold.lua",
+    "kind": "bots",
+    "name": "Dwarfhold REP",
+    "keywords": [
+      "dwarfhold",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e8bbe6b8dfa96aa0c0178cffb69d6ce02de24980ca719d2fbcfb703aa155e4c8"
+  },
+  {
+    "path": "bots/rep/eternal.lua",
+    "kind": "bots",
+    "name": "Eternal REP",
+    "keywords": [
+      "eternal",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "11bfafa50e155f5a69eb88dffd23b591bf5c1a179ae5c290eccecc17ca3c9bfc"
+  },
+  {
+    "path": "bots/rep/etherstorm.lua",
+    "kind": "bots",
+    "name": "Etherstorm REP",
+    "keywords": [
+      "etherstorm",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ac0e7863d23401ae9aaa7e4839240d0ca4f5e93a3f93bbdef9bd91c8a69b4389"
   },
   {
     "path": "bots/rep/evil.lua",
@@ -116,6 +298,161 @@
     "sha256": "3ce8d49d3e6931fe33cd2652f1b1ea2b723b1d9b40506a2d40fcfad37ccaadfe"
   },
   {
+    "path": "bots/rep/horc.lua",
+    "kind": "bots",
+    "name": "Horc REP",
+    "keywords": [
+      "horc",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f9884440a0d2fa0e46a2d27c99f4174cfef9542409c987129cbb4e5e5b0b80f6"
+  },
+  {
+    "path": "bots/rep/infernal-army.lua",
+    "kind": "bots",
+    "name": "Infernal Army REP",
+    "keywords": [
+      "infernal army",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5a4c21c0f83b58dab2a9d7189004c58a48a01f422d8eecff50bf48f6712360f2"
+  },
+  {
+    "path": "bots/rep/lycan.lua",
+    "kind": "bots",
+    "name": "Lycan REP",
+    "keywords": [
+      "lycan",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1df4c5d8763137e4a17281cd59a57958cae5a9933332891ac794818a1af07dd1"
+  },
+  {
+    "path": "bots/rep/monster-hunter.lua",
+    "kind": "bots",
+    "name": "Monster Hunter REP",
+    "keywords": [
+      "monster hunter",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "72d6090dfef38cb3717bc1d3a992f74016b924acbd45a8c24a7c6a1e14de28e7"
+  },
+  {
+    "path": "bots/rep/mythsong.lua",
+    "kind": "bots",
+    "name": "Mythsong REP",
+    "keywords": [
+      "mythsong",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "355b293e846604e0bef6f754b7ac7cf8cecf6757e3aef81389ef359ce8dea05c"
+  },
+  {
+    "path": "bots/rep/necro-crypt.lua",
+    "kind": "bots",
+    "name": "Necro Crypt REP",
+    "keywords": [
+      "necro crypt",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c58456d7152668591a5993970cb7cc14c248977e3879774079512c0daa33ebd9"
+  },
+  {
+    "path": "bots/rep/northpointe.lua",
+    "kind": "bots",
+    "name": "Northpointe REP",
+    "keywords": [
+      "northpointe",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bb5705c76bf7facc99ae18fe28e78d1eea08b8bebb85f927dc9d50b94df19aa9"
+  },
+  {
+    "path": "bots/rep/pet-tamer.lua",
+    "kind": "bots",
+    "name": "Pet Tamer REP",
+    "keywords": [
+      "pet tamer",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4a30ad37f781b23ca7defc18d13bee31d036a8feab3595510b59bbb4ff9caa58"
+  },
+  {
+    "path": "bots/rep/ravenloss.lua",
+    "kind": "bots",
+    "name": "Ravenloss REP",
+    "keywords": [
+      "ravenloss",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3611b2b7612fb0c848e48e3393d3ffd949e7d59f8571a1de31d222019212495d"
+  },
+  {
+    "path": "bots/rep/treasure-hunter.lua",
+    "kind": "bots",
+    "name": "TreasureHunter REP",
+    "keywords": [
+      "treasurehunter",
+      "treasure hunter",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "067a6e92ca0290c232f861a07d121e26271daaad84883679fba83b0f18cf8ff1"
+  },
+  {
+    "path": "bots/rep/troll.lua",
+    "kind": "bots",
+    "name": "Troll REP",
+    "keywords": [
+      "troll",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "07e395efb8eabcd623456641a8b25c568218fe65794a21a75ae8ae9d5ae1b35a"
+  },
+  {
     "path": "bots/rep/vampire.lua",
     "kind": "bots",
     "name": "Vampire REP",
@@ -129,6 +466,20 @@
     "class": [],
     "autoload": [],
     "sha256": "a16ff1685ac353ed6a2762d0056befcd570d612c0e1509a63256fc2893c2c4c4"
+  },
+  {
+    "path": "bots/rep/yokai.lua",
+    "kind": "bots",
+    "name": "Yokai REP",
+    "keywords": [
+      "yokai",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
     "path": "bots/smoke.lua",
