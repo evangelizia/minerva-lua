@@ -534,14 +534,27 @@ local function frameText(raw)
     return text
 end
 
+-- Authors leave the packet slot as a placeholder - "INSERT PACKET OF
+-- EQUIPPING YOUR SET HERE" - for the reader to fill in. That is an unfinished
+-- step, not a refused one, so it is named and skipped: killing the run there
+-- would stop a bot over a line meant to be edited.
+local function unfinishedPacket(step, pc, frame)
+    local text = frame:match("^[^\n]*") or ""
+    engine.log("gbot step " .. pc .. " " .. typeOf(step) .. ": skipped, not a %xt%zm% frame: " .. text)
+end
+
 local function packetStep(step, pc, delay, garDelay)
     if step.Client == true then refusal(step, pc, "client-side frames stay refused") end
     local frame = frameText(value(step.Packet, ""))
-    if frame == "" then refusal(step, pc, "the step carries no usable frame") end
+    if frame == "" then
+        unfinishedPacket(step, pc, "(empty)")
+        return
+    end
     local parts = {}
     for part in frame:gmatch("[^%%]*") do parts[#parts + 1] = part end
     if parts[2] ~= "xt" or parts[3] ~= "zm" then
-        refusal(step, pc, "only %xt%zm% frames are posted")
+        unfinishedPacket(step, pc, frame)
+        return
     end
     local verb = parts[4] or ""
     local args = {}
