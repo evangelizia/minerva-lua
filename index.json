@@ -113,7 +113,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ada3f8572f25940c2b43259e777aabbd1af36b71f24eaf8e4ea9d897a563d39d"
+    "sha256": "cf1d895af6e68b64f47bf9ade3a05c0689d54896af87cb73aec3c7a1733d5c57"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -173,6 +173,21 @@
     "class": [],
     "autoload": [],
     "sha256": "73e3988c5c0a59837da523be6bbc6b7355f27234632b4fa9f66593aa09e25585"
+  },
+  {
+    "path": "bots/rep/brethwren.lua",
+    "kind": "bots",
+    "name": "Brethwren REP",
+    "keywords": [
+      "brethwren",
+      "birds with harms",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f8d1aa17de5e1e20e36f2ec297977f30cc6c6092b9d3db9b049675549a10b39a"
   },
   {
     "path": "bots/rep/brightoak.lua",
@@ -498,6 +513,20 @@
     "class": [],
     "autoload": [],
     "sha256": "5a4c21c0f83b58dab2a9d7189004c58a48a01f422d8eecff50bf48f6712360f2"
+  },
+  {
+    "path": "bots/rep/loremaster.lua",
+    "kind": "bots",
+    "name": "Loremaster REP",
+    "keywords": [
+      "loremaster",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7203984735e1681ceee3b494683bb900db77e730c4e615de95854a5827322d66"
   },
   {
     "path": "bots/rep/lycan.lua",
