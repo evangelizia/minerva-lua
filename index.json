@@ -113,7 +113,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "dbcc91f61042aecb04ff4927fcdc3008c3341a58bab9ffe5b5041613c44a8f32"
+    "sha256": "6713bc2352e063b91f2180ce192133a00c8c850dd87ff683d204edbc30901f06"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -157,6 +157,21 @@
     "class": [],
     "autoload": [],
     "sha256": "a5bb6d9bf59926653889181242a67808234cdf9b5240a31013ae8258d715cf62"
+  },
+  {
+    "path": "bots/rep/blacksmithing.lua",
+    "kind": "bots",
+    "name": "Blacksmithing REP",
+    "keywords": [
+      "blacksmithing",
+      "blacksmith",
+      "rep",
+      "reputation",
+      "rank"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6af1217c25a8d0e47a64a12de1190ece17b31267f0e606a56d2cbf148f54be43"
   },
   {
     "path": "bots/rep/blade-of-awe.lua",
