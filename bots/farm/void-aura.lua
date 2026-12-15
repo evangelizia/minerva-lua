@@ -12,6 +12,10 @@
 -- The script fights with whatever class is equipped. Every method is exported
 -- on the module table, so other scripts can require this file and call one
 -- without running main.
+--
+-- Retrieve Void Auras tops each essence up to the quest's requirement of 20
+-- and turns in as soon as the set is complete. Essence already above 20 is
+-- left alone and the surplus covers later turn-ins.
 
 local IS_MAIN = bot.isMain()
 
@@ -20,8 +24,7 @@ local DEFAULT_QUANT = 7500
 local VOID_AURA = "Void Aura"
 local DOOM_KNIGHT_ARMOR = 14474
 local EVIL_RANK = 10
-local MAX_ESSENCES = 100
-local MIN_ESSENCES = 20
+local ESSENCE_QTY = 20
 
 local Evil = require("bots.rep.evil")
 
@@ -141,7 +144,7 @@ local function hunt(label, item, qty, req)
     return ok
 end
 
-local function farmQuest(label, questId, quant, harvest, opts)
+local function farmQuest(label, questId, quant, harvest)
     local q = bot.quest(questId)
     local known, why = q.ensureKnown()
     if not known then
@@ -219,7 +222,6 @@ local RETRIEVE = {
 
 function M.commanding(quant, opts)
     quant = quant or DEFAULT_QUANT
-    opts = opts or {}
     if auras() >= quant then return true end
     if not armorInBag() then
         print("Void Aura (Commanding Shadow Essences): skipped, "
@@ -235,12 +237,11 @@ function M.commanding(quant, opts)
             end
         end
         return true
-    end, opts)
+    end)
 end
 
 function M.gathering(quant, opts)
     quant = quant or DEFAULT_QUANT
-    opts = opts or {}
     if auras() >= quant then return true end
     if not engine.player.upgraded then
         print("Void Aura (Gathering Unstable Essences): skipped, members only")
@@ -263,18 +264,16 @@ function M.gathering(quant, opts)
             end
         end
         return true
-    end, opts)
+    end)
 end
 
 function M.retrieve(quant, opts)
     quant = quant or DEFAULT_QUANT
-    opts = opts or {}
     if auras() >= quant then return true end
     if not evilRanked() then
         print("Void Aura (Retrieve Void Auras): Evil reputation did not reach rank " .. EVIL_RANK)
         return false
     end
-    local essenceQuant = opts.maxStack == false and MIN_ESSENCES or MAX_ESSENCES
     print("Void Aura: Retrieve Void Auras method (quest 4432)")
     bot.drop.add(VOID_AURA)
     local drops = {}
@@ -283,12 +282,12 @@ function M.retrieve(quant, opts)
     if not owns("Necromancer") then bot.drop.add("Creature Shard") end
     return farmQuest("Retrieve Void Auras", 4432, quant, function()
         for _, req in ipairs(RETRIEVE) do
-            if not hunt("Retrieve Void Auras", req.item, essenceQuant, req) then
+            if not hunt("Retrieve Void Auras", req.item, ESSENCE_QTY, req) then
                 return false, "could not hunt " .. req.item
             end
         end
         return true
-    end, opts)
+    end)
 end
 
 function M.farm(quant, opts)
