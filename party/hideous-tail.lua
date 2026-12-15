@@ -7,6 +7,7 @@ local QUEST = 4
 local ITEM = "Hideous Zard Tail"
 local QTY = 5
 local MONSTER = "Zardman Grunt"
+local registered = false
 
 local function bag_count()
     local count = 0
@@ -26,6 +27,10 @@ local function step()
     if not q.isAccepted() then
         local ok, reason = q.accept()
         if not ok then error("quest " .. QUEST .. " accept failed: " .. tostring(reason)) end
+    end
+    if not registered then
+        bot.drop.add(ITEM)
+        registered = true
     end
     if bag_count() >= QTY then
         local ok, reason = q.turnIn()
