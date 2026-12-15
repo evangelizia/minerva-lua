@@ -832,6 +832,20 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/test/vigil.lua",
+    "kind": "bots",
+    "name": "Vigil Party Test",
+    "keywords": [
+      "test",
+      "party",
+      "vigil",
+      "phase"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "10ec5a60f3a3108282394839ee5bd3cd04d01f1ae6f5c7faea9cee1a9ad19af5"
+  },
+  {
     "path": "skills/abyssalangel.json",
     "kind": "skills",
     "name": "Abyssal Angel",
