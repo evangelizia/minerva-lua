@@ -748,6 +748,10 @@ local function party_key(id, member)
     return "party:phase:" .. tostring(id) .. ":" .. tostring(member):lower()
 end
 
+local function party_progress_key(id, member)
+    return party_key(id, member) .. ":progress"
+end
+
 local function phase_error_line(error)
     return tostring(error):match("^[^\n]*") or tostring(error)
 end
@@ -804,6 +808,13 @@ local function party_result(id, member, status, error)
     return true
 end
 
+local function party_progress(id, member, value)
+    if type(value) ~= "string" and type(value) ~= "number" then return end
+    local current = engine.shared.get(PARTY_PHASE)
+    if type(current) ~= "table" or current.id ~= id then return end
+    engine.shared.set(party_progress_key(id, member), tostring(value))
+end
+
 local function party_clear(spec)
     local current = engine.shared.get(PARTY_PHASE)
     if type(current) == "table" and current.id == spec.id then
@@ -811,7 +822,18 @@ local function party_clear(spec)
     end
     for _, member in ipairs(spec.members) do
         engine.shared.clear(party_key(spec.id, member))
+        engine.shared.clear(party_progress_key(spec.id, member))
     end
+end
+
+local function party_context(spec, member)
+    return {
+        phase = spec.name,
+        id = spec.id,
+        args = spec.args,
+        account = member,
+        report = function(value) party_progress(spec.id, member, value) end,
+    }
 end
 
 -- The party members a phase includes by default: the host and every online
@@ -893,7 +915,7 @@ function bot.party.tick()
         party_preparing = false
         return
     end
-    local ctx = { phase = spec.name, id = spec.id, args = spec.args, account = me }
+    local ctx = party_context(spec, me)
     local status, step_error = party_step_result(step, ctx)
     local current = engine.shared.get(PARTY_PHASE)
     if type(current) ~= "table" or current.id ~= spec.id then
@@ -970,9 +992,10 @@ function bot.party.prepare(name, module_path, opts)
         engine.log("party phase " .. name .. ": " .. reason)
         return false, reason
     end
-    local ctx = { phase = name, id = spec.id, args = opts.args, account = host_name }
+    local ctx = party_context(spec, host_name)
     local host_status
     local last_pending
+    local last_progress = {}
     while true do
         if not host_status then
             local status, step_error = party_step_result(step, ctx)
@@ -990,7 +1013,8 @@ function bot.party.prepare(name, module_path, opts)
             assembled = false
         end
         for _, member in ipairs(members) do
-            local row = rows[tostring(member):lower()]
+            local key = tostring(member):lower()
+            local row = rows[key]
             if not row then return fail(tostring(member) .. " left the party") end
             if row.status == "offline" then return fail(tostring(member) .. " went offline") end
             if work and host_now
@@ -1003,6 +1027,11 @@ function bot.party.prepare(name, module_path, opts)
             end
             if type(result) ~= "table" or (result.status ~= "ready" and result.status ~= "done") then
                 pending[#pending + 1] = tostring(member)
+            end
+            local progress = engine.shared.get(party_progress_key(spec.id, member))
+            if type(progress) == "string" and progress ~= last_progress[key] then
+                last_progress[key] = progress
+                engine.log("party phase " .. name .. ": " .. tostring(member) .. ": " .. progress)
             end
         end
         local pending_names = table.concat(pending, ", ")

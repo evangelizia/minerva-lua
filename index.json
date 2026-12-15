@@ -832,6 +832,21 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/test/quest-two-items.lua",
+    "kind": "bots",
+    "name": "Quest Party Test (Two Items)",
+    "keywords": [
+      "test",
+      "party",
+      "quest",
+      "phase",
+      "willow creek"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e5e147f1dbbb7576b8242125b0a45c59c4b17837cf2b7a604820378f7994243e"
+  },
+  {
     "path": "bots/test/quest.lua",
     "kind": "bots",
     "name": "Quest Party Test",
@@ -844,7 +859,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e00c0bb2a5c98ecd721b84d25779a3d2d11f2c2d734260f86727e90dda3031da"
+    "sha256": "627d500d6946b93d98155377b8942b0c58d16da1b335b55ae36ee13ce4259111"
   },
   {
     "path": "bots/test/vigil.lua",

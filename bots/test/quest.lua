@@ -10,6 +10,16 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 
+local PHASE = {
+    quest = 4,
+    map = "forest",
+    cell = "Forest3",
+    pad = "Left",
+    objectives = {
+        { monster = "Zardman Grunt", item_id = 32, item = "Hideous Zard Tail", qty = 5 },
+    },
+}
+
 function M.main()
     local members = bot.party.members()
     print("Quest test: " .. #members .. " required: " .. table.concat(members, ", "))
@@ -17,9 +27,9 @@ function M.main()
         print("Quest test: no online follow or quest members to wait for")
         return false
     end
-    local module = require("party.hideous-tail")
-    bot.travel(module.map, module.cell, module.pad)
-    local ok, err = bot.party.prepare("Hideous Tail", "party.hideous-tail", {
+    bot.travel(PHASE.map, PHASE.cell, PHASE.pad)
+    local ok, err = bot.party.prepare("Hideous Tail", "party.quest", {
+        args = PHASE,
         timeout = 180000,
     })
     if not ok then
