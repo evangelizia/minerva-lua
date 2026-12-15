@@ -832,6 +832,21 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/test/quest.lua",
+    "kind": "bots",
+    "name": "Quest Party Test",
+    "keywords": [
+      "test",
+      "party",
+      "quest",
+      "phase",
+      "hideous tail"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e00c0bb2a5c98ecd721b84d25779a3d2d11f2c2d734260f86727e90dda3031da"
+  },
+  {
     "path": "bots/test/vigil.lua",
     "kind": "bots",
     "name": "Vigil Party Test",

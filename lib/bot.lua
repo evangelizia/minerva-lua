@@ -628,6 +628,10 @@ local following = false
 -- shops must hold following until its step reports ready.
 local party_preparing = false
 
+-- True while this account is part of a phase that has shared work for the
+-- host. Quest-role members may help with party attacks only in this state.
+local party_help_phase = false
+
 -- Casting and following pause while a reaction resolves; one script runs at a
 -- time, so a single hold is enough.
 local hold_until = 0
@@ -718,10 +722,8 @@ end
 function bot.partyLoop()
     while true do
         bot.party.tick()
-        if not party_preparing then
-            bot.follow()
-            bot.partyAttack()
-        end
+        if not party_preparing then bot.follow() end
+        bot.partyAttack()
         engine.wait(100)
     end
 end
@@ -768,12 +770,20 @@ local function party_member_problem(members)
     end
 end
 
-local function party_step(path)
+local function party_module(path)
     local ok, module = pcall(require, path)
-    if not ok then return nil, phase_error_line(module) end
-    if type(module) == "function" then return module end
-    if type(module) == "table" and type(module.step) == "function" then return module.step end
-    return nil, "module " .. path .. " has no step function"
+    if not ok then return nil, nil, phase_error_line(module) end
+    if type(module) == "function" then return module, nil end
+    if type(module) == "table" then
+        if type(module.step) ~= "function" then
+            return nil, nil, "module " .. path .. " has no step function"
+        end
+        if module.work ~= nil and type(module.work) ~= "function" then
+            return nil, nil, "module " .. path .. " work is not a function"
+        end
+        return module.step, module.work
+    end
+    return nil, nil, "module " .. path .. " has no step function"
 end
 
 local function party_step_result(step, ctx)
@@ -818,20 +828,35 @@ function bot.party.members()
     return members
 end
 
+-- Joins the host's exact area and cell. A phase with shared work assembles
+-- every required member there before the host starts fighting, including
+-- quest-role members that normally keep their own cell.
+local function party_assemble()
+    local host = host_row()
+    if not host or not host.online or not host.area then return false end
+    if engine.player.area ~= host.area then
+        join_area(host.area, host.map or host.area, follow_note)
+        wait_map_entered()
+        if engine.player.area ~= host.area then return false end
+    end
+    if host.cell and engine.player.cell ~= host.cell then
+        enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
+    end
+    return engine.player.area == host.area
+        and (host.cell == nil or engine.player.cell == host.cell)
+end
+
 -- Runs this account's local step for the active phase, if it is required.
 -- Only bot.partyLoop calls this; the host runs its own step inside prepare.
 function bot.party.tick()
     local spec = engine.shared.get(PARTY_PHASE)
     if type(spec) ~= "table" or type(spec.id) ~= "string" then
-        party_phase_id, party_phase_reported, party_preparing = nil, false, false
+        party_phase_id, party_phase_reported, party_preparing, party_help_phase =
+            nil, false, false, false
         return
     end
     if party_phase_id ~= spec.id then
         party_phase_id, party_phase_reported = spec.id, false
-    end
-    if party_phase_reported then
-        party_preparing = false
-        return
     end
     local me = engine.player.name
     local required = false
@@ -843,13 +868,26 @@ function bot.party.tick()
             end
         end
     end
+    party_help_phase = required and spec.help == true
     if not required then
         party_preparing = false
         return
     end
     party_preparing = true
+    if party_help_phase and engine.player.online then
+        party_assemble()
+        local current = engine.shared.get(PARTY_PHASE)
+        if type(current) ~= "table" or current.id ~= spec.id then
+            party_preparing = false
+            return
+        end
+    end
+    if party_phase_reported then
+        party_preparing = false
+        return
+    end
     if not engine.player.online then return end
-    local step, load_error = party_step(spec.module)
+    local step, _, load_error = party_module(spec.module)
     if not step then
         if party_result(spec.id, me, "error", load_error) then party_phase_reported = true end
         party_preparing = false
@@ -904,7 +942,7 @@ function bot.party.prepare(name, module_path, opts)
         engine.log("party phase " .. name .. ": " .. problem)
         return false, problem
     end
-    local step, load_error = party_step(module_path)
+    local step, work, load_error = party_module(module_path)
     if not step then
         local reason = "host: " .. tostring(load_error)
         engine.log("party phase " .. name .. ": " .. reason)
@@ -918,6 +956,7 @@ function bot.party.prepare(name, module_path, opts)
         module = module_path,
         members = members,
         args = opts.args,
+        help = work ~= nil,
     }
     local wrote, write_error = pcall(engine.shared.set, PARTY_PHASE, spec)
     if not wrote then
@@ -932,23 +971,31 @@ function bot.party.prepare(name, module_path, opts)
         return false, reason
     end
     local ctx = { phase = name, id = spec.id, args = opts.args, account = host_name }
+    local host_status
     while true do
-        local status, step_error = party_step_result(step, ctx)
-        if step_error then return fail("host: " .. tostring(step_error)) end
-        if status then
-            engine.shared.set(party_key(spec.id, host_name), { status = status })
-            break
+        if not host_status then
+            local status, step_error = party_step_result(step, ctx)
+            if step_error then return fail("host: " .. tostring(step_error)) end
+            if status then
+                engine.shared.set(party_key(spec.id, host_name), { status = status })
+                host_status = status
+            end
         end
-        if engine.now() >= deadline then return fail("host: timeout") end
-        engine.wait(PARTY_POLL_MS)
-    end
-    while true do
         local rows = party_rows()
         local pending = {}
+        local assembled = true
+        local host_now = rows[host_name:lower()]
+        if work and (not host_now or not host_now.area or not host_now.cell) then
+            assembled = false
+        end
         for _, member in ipairs(members) do
             local row = rows[tostring(member):lower()]
             if not row then return fail(tostring(member) .. " left the party") end
             if row.status == "offline" then return fail(tostring(member) .. " went offline") end
+            if work and host_now
+                and (row.area ~= host_now.area or row.cell ~= host_now.cell) then
+                assembled = false
+            end
             local result = engine.shared.get(party_key(spec.id, member))
             if type(result) == "table" and result.status == "error" then
                 return fail(tostring(member) .. ": " .. tostring(result.error or "failed"))
@@ -962,7 +1009,12 @@ function bot.party.prepare(name, module_path, opts)
             return true
         end
         if engine.now() >= deadline then
+            if not host_status then return fail("host: timeout") end
             return fail("timeout waiting for " .. table.concat(pending, ", "))
+        end
+        if work and assembled then
+            local ok, err = pcall(work, ctx)
+            if not ok then return fail("host objective: " .. phase_error_line(err)) end
         end
         engine.wait(PARTY_POLL_MS)
     end
@@ -2686,7 +2738,12 @@ end
 -- out the global cooldown. A send that fails is reported once and never
 -- unloads the loop, so a dropped connection costs one console line.
 function bot.partyAttack()
-    if engine.role() ~= "follow" or is_host() then return false end
+    if is_host() then return false end
+    local role = engine.role()
+    if role ~= "follow" and not (role == "quest" and party_help_phase) then
+        return false
+    end
+    if party_preparing and not party_help_phase then return false end
     if not engine.player.online then return false end
     local monster = party_target()
     bot.target = monster
