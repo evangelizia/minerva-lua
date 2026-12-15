@@ -972,6 +972,7 @@ function bot.party.prepare(name, module_path, opts)
     end
     local ctx = { phase = name, id = spec.id, args = opts.args, account = host_name }
     local host_status
+    local last_pending
     while true do
         if not host_status then
             local status, step_error = party_step_result(step, ctx)
@@ -1002,6 +1003,13 @@ function bot.party.prepare(name, module_path, opts)
             end
             if type(result) ~= "table" or (result.status ~= "ready" and result.status ~= "done") then
                 pending[#pending + 1] = tostring(member)
+            end
+        end
+        local pending_names = table.concat(pending, ", ")
+        if pending_names ~= last_pending then
+            last_pending = pending_names
+            if pending_names ~= "" then
+                engine.log("party phase " .. name .. ": waiting for " .. pending_names)
             end
         end
         if #pending == 0 then
