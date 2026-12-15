@@ -441,6 +441,19 @@ local function firstMonsterInCell()
     return best
 end
 
+local function cellMonsterCount(visible)
+    local cell = player().cell
+    local total = 0
+    for _, monster in pairs(engine.monsters()) do
+        if monster.alive and (monster.cell == nil or monster.cell == cell) then
+            if not visible or monster.state == nil or monster.state ~= 0 then
+                total = total + 1
+            end
+        end
+    end
+    return total
+end
+
 local function pressSkill(step, compareBoth)
     if not skillAllowed(step, compareBoth) then return end
     local row = skillRow(value(step.Index, ""), step.Skill)
@@ -618,6 +631,153 @@ local function logLine(step)
     if text ~= "" then engine.log(text:sub(1, 200)) end
 end
 
+local function splitComma(raw)
+    local text = tostring(raw or "")
+    local out = {}
+    local start = 1
+    while true do
+        local comma = text:find(",", start, true)
+        if comma == nil then
+            out[#out + 1] = text:sub(start)
+            return out
+        end
+        out[#out + 1] = text:sub(start, comma - 1)
+        start = comma + 1
+    end
+end
+
+local function trimText(text)
+    text = tostring(text or "")
+    text = text:gsub("^%s+", "")
+    text = text:gsub("%s+$", "")
+    return text
+end
+
+local function shortHuntOf(step)
+    local hunt = {
+        names = {},
+        counts = {},
+        temp = step.ItemType == 1 or step.ItemType == "TempItems",
+        quest = num(step.QuestId, 0),
+    }
+    if hunt.quest <= 0 then
+        local raw = splitComma(value(step.Quantity, ""))
+        local at = 0
+        for _, entry in ipairs(splitComma(value(step.ItemName, ""))) do
+            local name = trimText(entry)
+            at = at + 1
+            if name ~= "" then
+                if #hunt.names >= 24 then break end
+                hunt.names[#hunt.names + 1] = name
+                hunt.counts[#hunt.counts + 1] = math.max(1, num(raw[at] or "1", 1))
+            end
+        end
+    end
+    return hunt
+end
+
+local function shortHuntDone(hunt)
+    if #hunt.names == 0 then
+        return hunt.quest > 0 and turninReady(bot.quest(hunt.quest))
+    end
+    for index, name in ipairs(hunt.names) do
+        local held = hunt.temp and tempQty(name) or bagQty(name)
+        if held < hunt.counts[index] then return false end
+    end
+    return true
+end
+
+local function shortHuntHere(monster)
+    if monster == "*" then return cellMonsterCount(true) > 0 end
+    local cell = player().cell
+    local wanted = lower(monster)
+    for _, row in pairs(engine.monsters()) do
+        if row.alive and row.cell == cell and lower(row.name) == wanted then
+            return true
+        end
+    end
+    return false
+end
+
+local function shortHunt(step, pc)
+    local hunt = shortHuntOf(step)
+    if #hunt.names == 0 and hunt.quest <= 0 then
+        refusal(step, pc, "short hunt names no item and no quest")
+    end
+    if shortHuntDone(hunt) then return end
+
+    local cells = {}
+    for _, entry in ipairs(splitComma(value(step.Cell, ""))) do
+        local cell = cellName(trimText(entry))
+        if cell ~= "" then
+            local seen = false
+            for _, existing in ipairs(cells) do
+                if existing == cell then seen = true break end
+            end
+            if not seen then cells[#cells + 1] = cell end
+        end
+    end
+    if #cells == 0 then refusal(step, pc, "short hunt needs a cell") end
+
+    local pads = {}
+    for _, entry in ipairs(splitComma(value(step.Pad, ""))) do
+        pads[#pads + 1] = trimText(entry)
+    end
+    local function padAt(index)
+        local pad = pads[index]
+        if pad ~= nil and pad ~= "" then return pad end
+        pad = pads[1]
+        if pad ~= nil and pad ~= "" then return pad end
+        return "Spawn"
+    end
+
+    local monster = trimText(value(step.Monster, "*"))
+    if monster == "" then monster = "*" end
+    local delay = math.max(0, num(step.DelayAfterKill, 50))
+    local map = mapBase(value(step.Map, ""))
+
+    if step.BlankFirst == true then leaveCombat() end
+    if map ~= "" then travelTo(map, cells[1], padAt(1)) end
+    if hunt.quest > 0 then
+        local quest = bot.quest(hunt.quest)
+        if quest.status() ~= "accepted" then acceptQuest(hunt.quest) end
+    end
+
+    local at = 1
+    while not shortHuntDone(hunt) do
+        if lower(player().cell) ~= lower(cells[at]) then
+            bot.move(cells[at], padAt(at))
+        end
+        local here = shortHuntHere(monster)
+        local tries = 0
+        while not here and tries < 15 do
+            pause(50)
+            tries = tries + 1
+            here = shortHuntHere(monster)
+        end
+        if here then
+            local target = monster
+            if monster == "*" then
+                target = function(_, row)
+                    return row.state == nil or row.state ~= 0
+                end
+            end
+            local result = bot.combat.kill(target, { timeout = 120000 })
+            if result == "player_dead" then
+                engine.log("gbot short hunt " .. monster .. ": player died")
+                return
+            end
+            dropsAfter()
+            if not hunt.temp and #hunt.names > 0 then
+                bot.drop.pickup(hunt.names)
+            end
+            pause(delay)
+        end
+        at = at + 1
+        if at > #cells then at = 1 end
+    end
+end
+
 -- The step tables. A handler returns the next cursor, "stop", or nothing
 -- to advance by one. Statements return pc+1 to pass and pc+2 to skip.
 local STEPS = {}
@@ -751,6 +911,9 @@ STEPS.CmdKillFor = function(step)
         end
         if result == "target_lost" then pause(500) end
     end
+end
+STEPS.CmdShortHunt = function(step, pc)
+    shortHunt(step, pc)
 end
 STEPS.CmdSkillSet = function() end
 STEPS.CmdCancelTarget = function(step, pc) refusal(step, pc, "target control is not a script read") end
@@ -899,6 +1062,9 @@ STEPS.CmdWalk = function(step)
     local x = random and math.random(150, 700) or num(step.X, 0)
     local y = random and math.random(320, 450) or num(step.Y, 0)
     bot.walk(x, y)
+end
+STEPS.CmdYulgar = function()
+    travelTo("yulgar", "Enter", "Spawn")
 end
 STEPS.CmdFollow = function(step, pc) refusal(step, pc, "no follow-player op") end
 STEPS.CmdClientMessage = function(step, pc) refusal(step, pc, "client-side messages stay refused") end
@@ -1068,22 +1234,16 @@ stmt("CmdMonsterHealthLessThan", function(step, pc)
     local target = engine.monsters()[player().target]
     return guardStatement(target ~= nil and (target.hp or 0) < num(step.Value1, 0), pc)
 end)
-local function cellMonsterCount(visible)
-    local cell = player().cell
-    local total = 0
-    for _, monster in pairs(engine.monsters()) do
-        if monster.alive and (monster.cell == nil or monster.cell == cell) then
-            if not visible or monster.state == nil or monster.state ~= 0 then
-                total = total + 1
-            end
-        end
-    end
-    return total
-end
 stmt("CmdAvailableMonstersGreaterThan", function(step, pc)
     return guardStatement(cellMonsterCount(false) > num(step.Value1, 0), pc)
 end)
 stmt("CmdAvailableMonstersLessThan", function(step, pc)
+    return guardStatement(cellMonsterCount(false) < num(step.Value1, 0), pc)
+end)
+stmt("CmdMonstersGreaterThan", function(step, pc)
+    return guardStatement(cellMonsterCount(false) > num(step.Value1, 0), pc)
+end)
+stmt("CmdMonstersLessThan", function(step, pc)
     return guardStatement(cellMonsterCount(false) < num(step.Value1, 0), pc)
 end)
 stmt("CmdVisibleMonstersGreaterThan", function(step, pc)
