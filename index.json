@@ -57,6 +57,23 @@
     "sha256": "c782e70949c9c4f73183e24bc16ead6792e5bf084c852b75a9d3b2251d96f76f"
   },
   {
+    "path": "bots/farm/void-aura.lua",
+    "kind": "bots",
+    "name": "Smart Void Auras",
+    "keywords": [
+      "void aura",
+      "void",
+      "aura",
+      "nsod",
+      "smart",
+      "farm",
+      "essences"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6fd706cf759179f17e67871c78a8a60e254f7471e4c067ebcacd851368c695bf"
+  },
+  {
     "path": "bots/items/blade-of-awe.lua",
     "kind": "bots",
     "name": "Blade of Awe",
