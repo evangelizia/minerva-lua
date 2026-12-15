@@ -623,6 +623,11 @@ end
 -- wrapper below), guarded against re-entering from travel's own waits.
 local following = false
 
+-- Set while this account has local work for the active party phase. The wait
+-- wrapper calls bot.follow on every tick, so a phase module that travels or
+-- shops must hold following until its step reports ready.
+local party_preparing = false
+
 -- Casting and following pause while a reaction resolves; one script runs at a
 -- time, so a single hold is enough.
 local hold_until = 0
@@ -660,6 +665,7 @@ end
 
 function bot.follow()
     if following then return false end
+    if party_preparing then return false end
     local role = engine.role()
     if role ~= "follow" and role ~= "quest" then return false end
     if is_host() then return false end
@@ -711,9 +717,254 @@ end
 -- a mode change takes effect on the next one without reloading anything.
 function bot.partyLoop()
     while true do
-        bot.follow()
-        bot.partyAttack()
+        bot.party.tick()
+        if not party_preparing then
+            bot.follow()
+            bot.partyAttack()
+        end
         engine.wait(100)
+    end
+end
+
+-- Party phases
+--
+-- A host script starts one phase in engine.shared. Every required account's
+-- VM requires the module path and runs its step(ctx) from bot.partyLoop()
+-- until it reports ready or done. Functions cannot cross Lua VMs, so the path
+-- is shared and each account does the work against its own inventory and
+-- quests. The host waits for every required member, then clears the phase.
+bot.party = {}
+
+local PARTY_PHASE = "party:phase"
+local PARTY_TIMEOUT = 30000
+local PARTY_POLL_MS = 50
+local party_attempt = _G.__minerva_party_attempt or 0
+local party_phase_id
+local party_phase_reported = false
+
+local function party_key(id, member)
+    return "party:phase:" .. tostring(id) .. ":" .. tostring(member):lower()
+end
+
+local function phase_error_line(error)
+    return tostring(error):match("^[^\n]*") or tostring(error)
+end
+
+local function party_rows()
+    local rows = {}
+    for _, row in ipairs(engine.party()) do
+        if row.name then rows[row.name:lower()] = row end
+    end
+    return rows
+end
+
+local function party_member_problem(members)
+    local rows = party_rows()
+    for _, member in ipairs(members) do
+        local name = tostring(member)
+        local row = rows[name:lower()]
+        if not row then return name .. " is not in the party" end
+        if row.status == "offline" then return name .. " is offline" end
+    end
+end
+
+local function party_step(path)
+    local ok, module = pcall(require, path)
+    if not ok then return nil, phase_error_line(module) end
+    if type(module) == "function" then return module end
+    if type(module) == "table" and type(module.step) == "function" then return module.step end
+    return nil, "module " .. path .. " has no step function"
+end
+
+local function party_step_result(step, ctx)
+    local ok, result = pcall(step, ctx)
+    if not ok then return nil, phase_error_line(result) end
+    if result == true or result == "ready" then return "ready" end
+    if result == "done" then return "done" end
+    if result == nil or result == false or result == "working" then return nil end
+    return nil, "step returned " .. type(result) .. ", expected ready, done, working, or nil"
+end
+
+local function party_result(id, member, status, error)
+    local current = engine.shared.get(PARTY_PHASE)
+    if type(current) ~= "table" or current.id ~= id then return false end
+    local result = { status = status }
+    if error then result.error = error end
+    engine.shared.set(party_key(id, member), result)
+    return true
+end
+
+local function party_clear(spec)
+    local current = engine.shared.get(PARTY_PHASE)
+    if type(current) == "table" and current.id == spec.id then
+        engine.shared.clear(PARTY_PHASE)
+    end
+    for _, member in ipairs(spec.members) do
+        engine.shared.clear(party_key(spec.id, member))
+    end
+end
+
+-- The party members a phase includes by default: the host and every online
+-- follow or quest account. Solo accounts stay independent.
+function bot.party.members()
+    local members = {}
+    for _, account in ipairs(engine.party()) do
+        local role = account.role
+        if account.name and (account.mode == "host"
+            or (account.online and (role == "follow" or role == "quest"))) then
+            members[#members + 1] = account.name
+        end
+    end
+    return members
+end
+
+-- Runs this account's local step for the active phase, if it is required.
+-- Only bot.partyLoop calls this; the host runs its own step inside prepare.
+function bot.party.tick()
+    local spec = engine.shared.get(PARTY_PHASE)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then
+        party_phase_id, party_phase_reported, party_preparing = nil, false, false
+        return
+    end
+    if party_phase_id ~= spec.id then
+        party_phase_id, party_phase_reported = spec.id, false
+    end
+    if party_phase_reported then
+        party_preparing = false
+        return
+    end
+    local me = engine.player.name
+    local required = false
+    if me and type(spec.members) == "table" then
+        for _, member in ipairs(spec.members) do
+            if type(member) == "string" and member:lower() == me:lower() then
+                required = true
+                break
+            end
+        end
+    end
+    if not required then
+        party_preparing = false
+        return
+    end
+    party_preparing = true
+    if not engine.player.online then return end
+    local step, load_error = party_step(spec.module)
+    if not step then
+        if party_result(spec.id, me, "error", load_error) then party_phase_reported = true end
+        party_preparing = false
+        return
+    end
+    local ctx = { phase = spec.name, id = spec.id, args = spec.args, account = me }
+    local status, step_error = party_step_result(step, ctx)
+    local current = engine.shared.get(PARTY_PHASE)
+    if type(current) ~= "table" or current.id ~= spec.id then
+        party_preparing = false
+        return
+    end
+    if not engine.player.online then return end
+    if step_error then
+        if party_result(spec.id, me, "error", step_error) then party_phase_reported = true end
+        party_preparing = false
+        return
+    end
+    if status then
+        if party_result(spec.id, me, status) then party_phase_reported = true end
+        party_preparing = false
+    end
+end
+
+-- Host entry point. Runs this account's local step, then waits until every
+-- required member reports ready or done. Returns true, or false and a reason;
+-- the phase and its result keys are cleared either way.
+function bot.party.prepare(name, module_path, opts)
+    assert(type(name) == "string" and name ~= "", "party phase needs a name")
+    assert(type(module_path) == "string" and module_path ~= "", "party phase needs a module path")
+    opts = opts or {}
+    local timeout = opts.timeout or PARTY_TIMEOUT
+    assert(type(timeout) == "number" and timeout >= 0, "party phase timeout is milliseconds")
+    local host_name = engine.player.name
+    assert(type(host_name) == "string" and host_name ~= "", "party phase needs the host account")
+    local requested = opts.members
+    if requested == nil then requested = bot.party.members() end
+    assert(type(requested) == "table", "party phase members are a list of account names")
+    local members, seen = {}, {}
+    local function add_member(member)
+        assert(type(member) == "string" and member ~= "", "party phase members are account names")
+        local key = member:lower()
+        if seen[key] then return end
+        seen[key] = true
+        members[#members + 1] = member
+    end
+    for _, member in ipairs(requested) do add_member(member) end
+    add_member(host_name)
+
+    local problem = party_member_problem(members)
+    if problem then
+        engine.log("party phase " .. name .. ": " .. problem)
+        return false, problem
+    end
+    local step, load_error = party_step(module_path)
+    if not step then
+        local reason = "host: " .. tostring(load_error)
+        engine.log("party phase " .. name .. ": " .. reason)
+        return false, reason
+    end
+    party_attempt = party_attempt + 1
+    _G.__minerva_party_attempt = party_attempt
+    local spec = {
+        id = tostring(engine.now()) .. "-" .. tostring(party_attempt),
+        name = name,
+        module = module_path,
+        members = members,
+        args = opts.args,
+    }
+    local wrote, write_error = pcall(engine.shared.set, PARTY_PHASE, spec)
+    if not wrote then
+        local reason = "host: " .. phase_error_line(write_error)
+        engine.log("party phase " .. name .. ": " .. reason)
+        return false, reason
+    end
+    local deadline = engine.now() + timeout
+    local function fail(reason)
+        party_clear(spec)
+        engine.log("party phase " .. name .. ": " .. reason)
+        return false, reason
+    end
+    local ctx = { phase = name, id = spec.id, args = opts.args, account = host_name }
+    while true do
+        local status, step_error = party_step_result(step, ctx)
+        if step_error then return fail("host: " .. tostring(step_error)) end
+        if status then
+            engine.shared.set(party_key(spec.id, host_name), { status = status })
+            break
+        end
+        if engine.now() >= deadline then return fail("host: timeout") end
+        engine.wait(PARTY_POLL_MS)
+    end
+    while true do
+        local rows = party_rows()
+        local pending = {}
+        for _, member in ipairs(members) do
+            local row = rows[tostring(member):lower()]
+            if not row then return fail(tostring(member) .. " left the party") end
+            if row.status == "offline" then return fail(tostring(member) .. " went offline") end
+            local result = engine.shared.get(party_key(spec.id, member))
+            if type(result) == "table" and result.status == "error" then
+                return fail(tostring(member) .. ": " .. tostring(result.error or "failed"))
+            end
+            if type(result) ~= "table" or (result.status ~= "ready" and result.status ~= "done") then
+                pending[#pending + 1] = tostring(member)
+            end
+        end
+        if #pending == 0 then
+            party_clear(spec)
+            return true
+        end
+        if engine.now() >= deadline then
+            return fail("timeout waiting for " .. table.concat(pending, ", "))
+        end
+        engine.wait(PARTY_POLL_MS)
     end
 end
 
