@@ -1017,6 +1017,26 @@
     "sha256": "267d87f1193b270aa4736ed5a02351e9c6f48923995a0c3761543efd4061e4d1"
   },
   {
+    "path": "bots/story/legion/seven-circles-war.lua",
+    "kind": "bots",
+    "name": "Seven Circles War",
+    "keywords": [
+      "story",
+      "legion",
+      "seven circles",
+      "seven circles war",
+      "sevencircles",
+      "sevencircleswar",
+      "dage",
+      "wrath",
+      "violence",
+      "treachery"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "867eeabe4986c8c08a927b8839e8584ef7baf0d9cbdc07a43dfd055ab5368b95"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
