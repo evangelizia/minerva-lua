@@ -56,7 +56,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c2f34b37e0022a276ffb0bd3c4944b489f8cb70438beb5fef6850293653e1ff7"
+    "sha256": "c877fe28d33dd87b7d6504c54cb877be87515342d043576649d8af007355f34a"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-2.lua",
@@ -72,7 +72,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33b17cee46be5ff981a8f6000538b617b0b833519e85cca68134630636049504"
+    "sha256": "f35614b1612378f5cef94a6008d554988f6facf8aa7522aa76bade1a838fb357"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-3.lua",
@@ -88,7 +88,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3ad7d12f2c96cea7a84fb72cea6c7877c91a29542ff188e396d1f13ec4b97ec1"
+    "sha256": "5c528d2531cb0fa3107c3915638a6b4bd0dac93a3071c92e1844a997cbe85d53"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -105,7 +105,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c5d72c7fbd5841add108fe5c677ea95f20bf685163b0fa3cdb4efd0364023a57"
+    "sha256": "24131a632c91c6b59b90e01418f96d0c26685750de75928e73d813a769d586f8"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -120,7 +120,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d41118834caa4c2a6fa1dc979f6cd9da350d40b61866f4f9a1997346b857a4d0"
+    "sha256": "885563ba35accf5224580f16f33f5f95da7cb831ee04810bd62c8dfcb84fb421"
   },
   {
     "path": "bots/farm/legion-token.lua",
@@ -135,7 +135,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8d18b5c0fda721aecd5bacd0870cec7a1e6d5500527b9dc29c786768814353cb"
+    "sha256": "5abd3b7a731aeae33d490e3df38930bc418a2ea5f01ecd330d0150eda0f01751"
   },
   {
     "path": "bots/farm/void-aura.lua",
@@ -152,7 +152,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3700f74462c0848bfd268572effe8e7f343da2e8c34ab5e46e580d952455ae85"
+    "sha256": "967e8a949e13eb749ed9d80132b668f095d73dc9ec87141e1f5490036fa22652"
   },
   {
     "path": "bots/items/blade-of-awe.lua",
@@ -167,7 +167,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b3085c15d56a7180331b9520fed7b29ea990a6f2eb77ad720fc2f9aa4348f537"
+    "sha256": "2319286538b6806b091b72e76c0160aa3b58c6908e5c34e1ca068600a1957b11"
   },
   {
     "path": "bots/join-legion.lua",
@@ -182,7 +182,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "233c3b787efc93506d4b3de12e8b0ea3c473aba41b45c5f9cf04b0164a062638"
+    "sha256": "e0d323b54ecbe37a732a90f672603e3fd3b13f2454161b3e8e251328923c0553"
   },
   {
     "path": "bots/rep/aegis.lua",
@@ -211,7 +211,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "26c8302efbf4306ed21d7b7a9d81849b9cf7fd40d68c096cc30040c31667c441"
+    "sha256": "cbfb67bf0861e7f8c13628fdd044b4d9fe92ef330bad9dfd8f06615b7b1e0c80"
   },
   {
     "path": "bots/rep/all-ranks.lua",
@@ -939,7 +939,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "45eb091aeeb17dbd975e58f504949625761797a21389899e5ecc6c286d4a33b0"
+    "sha256": "6330c98c37576f80d3f6561bd7a11958219caaac3ae55751ad76637131771a33"
   },
   {
     "path": "bots/story/chaos-lords/02-vath.lua",
@@ -954,7 +954,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ca9726fe8aa9579ea245a12abc422ac176d84ecf34c3c3a4781d35d3d8c78c79"
+    "sha256": "39bc786a19f3c6d93ff9a19c92ebc2b5ed80626f785a9ab53107be60d3f3c4db"
   },
   {
     "path": "bots/story/chaos-lords/03-kitsune.lua",
@@ -969,7 +969,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e6354f1b9c4ca8a4075defdd131d7dc1de792574e901ead4ee48e6710c6910bb"
+    "sha256": "aba54533195cdf064a41505d091b4278f4e490025ac0354230c0c8b42a5ee31b"
   },
   {
     "path": "bots/story/chaos-lords/04-wolfwing.lua",
@@ -984,7 +984,22 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "eca26ba50443a3ffdd47ac4f5a2074e589e8ad61e81dcf89e68b88c211549c5d"
+    "sha256": "fbb9d83be7eaaa7360e0f9d1caf45cf7b860e01883862a4af16087616b9a25b3"
+  },
+  {
+    "path": "bots/story/chaos-lords/05-kimberly.lua",
+    "kind": "bots",
+    "name": "Kimberly",
+    "keywords": [
+      "story",
+      "chaos",
+      "kimberly",
+      "mythsong",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fb438d7e4fdb8e9de683cdf040e7bc4fb907ca3607078b1141dd97731099e553"
   },
   {
     "path": "bots/story/legion/seraphic-war.lua",
@@ -999,7 +1014,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "55d7614691b9e56431b95b71a6d01ad578ff7411db816f44771b3a385f2a824c"
+    "sha256": "267d87f1193b270aa4736ed5a02351e9c6f48923995a0c3761543efd4061e4d1"
   },
   {
     "path": "bots/test/quest-two-items.lua",
