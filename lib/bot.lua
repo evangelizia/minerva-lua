@@ -2330,17 +2330,18 @@ end
 -- next unscanned cell when the dropper is not found yet. Drop rate only
 -- changes the kill count, never the outcome; respawns, cleared cells and a
 -- death's walk back are picked up on the next pass. opts: monster (pin one),
--- map (join it first), timeout (overall ms). Answers true, or false and a
--- reason: an incomplete scan in a cell, nothing obtainable dropping it
--- anywhere in the room (the quest may not be accepted), a pinned monster
--- that does not drop it, or a timeout.
+-- map (join it first), timeout (overall ms, false for none). Answers true, or
+-- false and a reason: an incomplete scan in a cell, nothing obtainable
+-- dropping it anywhere in the room (the quest may not be accepted), a pinned
+-- monster that does not drop it, or a timeout.
 function bot.hunt(drop, qty, opts)
     opts = opts or {}
     qty = qty or 1
     -- Registering the target keeps auto-reject from discarding it mid-hunt,
     -- and lets the wait sweep claim it as soon as it lands.
     bot.drop.add(drop)
-    local timeout = opts.timeout or HUNT_TIMEOUT
+    local timeout = opts.timeout
+    if timeout == nil then timeout = HUNT_TIMEOUT end
     local absolute = opts.absolute ~= false
     local target = absolute and qty or hunt_count(drop) + qty
     local started = engine.now()
@@ -2370,7 +2371,7 @@ function bot.hunt(drop, qty, opts)
     while true do
         local have = hunt_count(drop)
         if have >= target and party_quest_hunt_done(drop) then return true end
-        if engine.now() - started >= timeout then
+        if timeout and engine.now() - started >= timeout then
             return false, "hunt timed out: " .. tostring(drop)
                 .. " at " .. have .. "/" .. target
         end
@@ -2432,7 +2433,7 @@ function bot.hunt(drop, qty, opts)
                     if target_name == nil then
                         engine.wait(250)
                     else
-                        local remaining = timeout - (engine.now() - started)
+                        local remaining = timeout and (timeout - (engine.now() - started)) or nil
                         local result = bot.kill(target_name, { timeout = remaining })
                         bot.drop.pickup({ drop })
                         local now_have = hunt_count(drop)

@@ -54,7 +54,8 @@ end
 
 local function huntItems(map, items)
     for _, need in ipairs(items) do
-        local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
+        local ok, err = bot.hunt(need.item, need.qty,
+            { map = map, monster = need.monster, timeout = false })
         if not ok then
             print("Seraphic War: hunt " .. tostring(need.item) .. " failed: " .. tostring(err))
             return false

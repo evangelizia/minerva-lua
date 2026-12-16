@@ -56,7 +56,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "02387ab28fc5d77d7a6f5a2036677f8fdd68cfb6ae354a8420e3b3000da75afe"
+    "sha256": "c2f34b37e0022a276ffb0bd3c4944b489f8cb70438beb5fef6850293653e1ff7"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-2.lua",
@@ -72,7 +72,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e1f9a3cccffcee83ec7e5d5a5748bbf960dd4f37f9cc62a8ead6f0df25303385"
+    "sha256": "33b17cee46be5ff981a8f6000538b617b0b833519e85cca68134630636049504"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-3.lua",
@@ -88,7 +88,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4534f3c5591860254dd6e6b95e10764d9728f7992ab7db354318459a7f706bb1"
+    "sha256": "3ad7d12f2c96cea7a84fb72cea6c7877c91a29542ff188e396d1f13ec4b97ec1"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -135,7 +135,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c782e70949c9c4f73183e24bc16ead6792e5bf084c852b75a9d3b2251d96f76f"
+    "sha256": "8d18b5c0fda721aecd5bacd0870cec7a1e6d5500527b9dc29c786768814353cb"
   },
   {
     "path": "bots/farm/void-aura.lua",
@@ -182,7 +182,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "be927b386c0a8ccf251c965c917bf67d8722a9521d58a9cf2172007558440d28"
+    "sha256": "233c3b787efc93506d4b3de12e8b0ea3c473aba41b45c5f9cf04b0164a062638"
   },
   {
     "path": "bots/rep/aegis.lua",
@@ -969,7 +969,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "54a3fb7b579d82fa608c26fa2e8bc8985193b62b77565ac5b285b2c5f3b261b3"
+    "sha256": "55d7614691b9e56431b95b71a6d01ad578ff7411db816f44771b3a385f2a824c"
   },
   {
     "path": "bots/test/quest-two-items.lua",

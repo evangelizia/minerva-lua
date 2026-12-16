@@ -82,7 +82,7 @@ local checkpointArea
 
 local function huntReq(req)
     local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = req.timeout })
+        { map = req.map, monster = req.monster, timeout = req.timeout or false })
     if not ok then
         print("Join Legion: hunt " .. tostring(req.item) .. " failed: " .. tostring(err))
     end

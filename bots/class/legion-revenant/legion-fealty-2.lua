@@ -149,7 +149,8 @@ local function hunt(req)
         checkpointArea = area
         bot.checkpoint()
     end
-    local ok, err = bot.hunt(req.item, req.qty, { map = req.map, monster = req.monster })
+    local ok, err = bot.hunt(req.item, req.qty,
+        { map = req.map, monster = req.monster, timeout = false })
     if not ok then
         print("Legion Fealty 2: hunt " .. req.item .. " failed: " .. tostring(err))
     end
