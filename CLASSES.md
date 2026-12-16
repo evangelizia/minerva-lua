@@ -4,8 +4,6 @@
 - [ ] Alpha Pirate
 - [ ] Antique Hunter
 - [ ] Arcane Dark Caster
-- [ ] Archivist of Temporis
-- [ ] Archivist of Time
 - [ ] Artifact Hunter
 - [ ] Barber
 - [ ] Bard
@@ -56,7 +54,6 @@
 - [ ] Dark BattleMage
 - [ ] Dark Chaos Berserker
 - [ ] Dark Cryomancer
-- [ ] Dark Glaceran Warlord
 - [ ] Dark Harbinger
 - [ ] Dark Legendary Hero
 - [ ] Dark Lord
@@ -91,9 +88,7 @@
 - [ ] Frostblood Titan
 - [ ] Frostval Barbarian
 - [ ] Giftbox
-- [ ] Glaceran Warlord
 - [ ] Glacial Berserker Test
-- [ ] Glacial Warlord
 - [ ] Great Thief
 - [ ] Grunge Rocker
 - [ ] Guardian
@@ -164,8 +159,6 @@
 - [ ] Royal Vampire Lord
 - [ ] Rustbucket
 - [ ] Sakura Cryomancer
-- [ ] Savage Glaceran Warlord
-- [ ] Scarlet Sorceress
 - [ ] Scion of Flames
 - [ ] Sentinel
 - [ ] Shadow Dragon Shinobi

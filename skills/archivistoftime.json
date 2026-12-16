@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Archivist of Time", "Archivist of Temporis"],
+  "name": "Archivist of Time",
+  "rules": [
+    {
+      "skill": "aa",
+      "when": { "self_aura_missing": "Lore Inscribed" },
+      "note": "Lorebook of Beginnings inscribes Lore before any Index can be invoked."
+    },
+    {
+      "skill": "aa",
+      "when": { "mp_below": 0.5 },
+      "note": "Lorebook of Beginnings restores 100 mana, so it refills before the 40 mana Index casts stall."
+    },
+    {
+      "skill": "Rewrite Time",
+      "when": [
+        { "self_aura": "Superpower" },
+        { "self_aura": "Fortification" },
+        { "target_aura": "Splotched" }
+      ],
+      "note": "Once the main buffs are running, recast the spent spells and refresh every active Index buff for the party."
+    },
+    {
+      "skill": "The Third Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura": "The Third Index" },
+        { "self_aura_missing": "Rewind" },
+        { "hp_below": 0.7 }
+      ],
+      "note": "From The Third Index, cast it again to apply Rewind, the heal over time."
+    },
+    {
+      "skill": "The Second Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura": "The Second Index" },
+        { "self_aura_missing": "Vehemency" }
+      ],
+      "note": "From The Second Index, cast it again for Vehemency's 40% damage for 12 seconds."
+    },
+    {
+      "skill": "The Second Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura": "The First Index" }
+      ],
+      "note": "The First Index active: this applies Splotched, the DoT that scales with the target's current health, and moves to The Second Index."
+    },
+    {
+      "skill": "The Third Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura": "The Second Index" }
+      ],
+      "note": "The Second Index active: this applies Superpower, the stat buff, and moves to The Third Index."
+    },
+    {
+      "skill": "The First Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura": "The Third Index" }
+      ],
+      "note": "The Third Index active: this applies Fortification, the endurance and mana cost buff, and moves to The First Index."
+    },
+    {
+      "skill": "The First Index",
+      "when": [
+        { "self_aura": "Lore Inscribed" },
+        { "self_aura_missing": "The First Index" },
+        { "self_aura_missing": "The Second Index" },
+        { "self_aura_missing": "The Third Index" }
+      ],
+      "note": "No Index is active yet, so open the cycle on The First Index."
+    },
+    {
+      "skill": "aa",
+      "note": "Lorebook of Beginnings restores 100 mana and grows with every Page Turned stack."
+    }
+  ]
+}

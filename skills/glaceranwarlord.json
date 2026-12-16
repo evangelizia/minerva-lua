@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Glaceran Warlord", "Dark Glaceran Warlord", "Glacial Warlord", "Savage Glaceran Warlord"],
+  "name": "Glaceran Warlord",
+  "rules": [
+    {
+      "skill": "Frozen Heart",
+      "when": [
+        { "self_aura": "Frozen Heart" },
+        { "hp_below": 0.5 }
+      ],
+      "note": "While hurt, toggle Frozen Heart off: its crit mode halves damage resistance, and off mode keeps the tanky 50% from Heavy Armor Master."
+    },
+    {
+      "skill": "Warcry",
+      "when": { "hp_below": 0.6 },
+      "note": "The heal, with Warlord's Rally for the party or Warcry's heal over time and crit damage while Frozen Heart is on."
+    },
+    {
+      "skill": "Frozen Heart",
+      "when": [
+        { "self_aura_missing": "Frozen Heart" },
+        { "hp_above": 0.6 },
+        { "target_aura": "Cryopathy" }
+      ],
+      "note": "After Powerful Blow has applied Cryopathy, toggle Frozen Heart on while healthy so every skill crits and Powerful Blow starts stacking Skull Crusher."
+    },
+    {
+      "skill": "Warcry",
+      "note": "Keep Warcry on cooldown: Warlord's Rally or Warcry's crit damage and heal over time last longer than its 14 second cooldown."
+    },
+    {
+      "skill": "Glacier Crush",
+      "note": "Off mode leaves Bone Chill, -30% haste and damage; on mode gives Frozen Ferocity, +20% hit chance and +10% haste."
+    },
+    {
+      "skill": "Bitter Cold",
+      "note": "The stun, plus Frigid off mode or Cold Wave on mode for the crit and dodge debuffs."
+    },
+    {
+      "skill": "aa",
+      "note": "Powerful Blow: applies Cryopathy while Frozen Heart is off, and Skull Crusher stacks while it is on."
+    }
+  ]
+}

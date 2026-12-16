@@ -101,7 +101,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "153a40aa0209e9232e05cabf8e589757474b6030b784de01fa52680123a1139d"
+    "sha256": "be927b386c0a8ccf251c965c917bf67d8722a9521d58a9cf2172007558440d28"
   },
   {
     "path": "bots/rep/aegis.lua",
@@ -858,7 +858,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "160aa1bbcfaaa063c850e46c4e6420daf0bcf4a8e30a392c637e2b553445c37f"
+    "sha256": "ca9726fe8aa9579ea245a12abc422ac176d84ecf34c3c3a4781d35d3d8c78c79"
   },
   {
     "path": "bots/test/quest-two-items.lua",
@@ -999,6 +999,21 @@
       "ArchFiend"
     ],
     "sha256": "5bb1994e39857fedd3e327f637d2dd66b5521b8dcd775dc3ae435241a38f1a44"
+  },
+  {
+    "path": "skills/archivistoftime.json",
+    "kind": "skills",
+    "name": "Archivist of Time",
+    "keywords": [],
+    "class": [
+      "Archivist of Time",
+      "Archivist of Temporis"
+    ],
+    "autoload": [
+      "Archivist of Time",
+      "Archivist of Temporis"
+    ],
+    "sha256": "efda59f8269aead04ff942646e8452e7ef187e06e84d31a14d1d22d2311a876c"
   },
   {
     "path": "skills/archmage.json",
@@ -1315,6 +1330,25 @@
       "Exalted Soul Cleaver"
     ],
     "sha256": "db68557217931157ebf6997a4948850e99ed18789c6033e9e6c64552d815810b"
+  },
+  {
+    "path": "skills/glaceranwarlord.json",
+    "kind": "skills",
+    "name": "Glaceran Warlord",
+    "keywords": [],
+    "class": [
+      "Glaceran Warlord",
+      "Dark Glaceran Warlord",
+      "Glacial Warlord",
+      "Savage Glaceran Warlord"
+    ],
+    "autoload": [
+      "Glaceran Warlord",
+      "Dark Glaceran Warlord",
+      "Glacial Warlord",
+      "Savage Glaceran Warlord"
+    ],
+    "sha256": "9004280e3d21471e53a515c67524a194336b8959348fec318399cde3c6b74f5d"
   },
   {
     "path": "skills/glacialberserker.json",
@@ -1658,6 +1692,23 @@
       "Rogue"
     ],
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/scarletsorceress.json",
+    "kind": "skills",
+    "name": "Scarlet Sorceress",
+    "keywords": [],
+    "class": [
+      "Scarlet Sorceress",
+      "Scarlet Sorceress (AC)",
+      "Scarlet Sorceress (0 AC)"
+    ],
+    "autoload": [
+      "Scarlet Sorceress",
+      "Scarlet Sorceress (AC)",
+      "Scarlet Sorceress (0 AC)"
+    ],
+    "sha256": "05b5b4e8008956d02f9aecc3dd2b96dc874f77e445578046db22006b1e57cde3"
   },
   {
     "path": "skills/shadowstalkeroftime.json",

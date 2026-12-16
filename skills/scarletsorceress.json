@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Scarlet Sorceress", "Scarlet Sorceress (AC)", "Scarlet Sorceress (0 AC)"],
+  "name": "Scarlet Sorceress",
+  "rules": [
+    {
+      "skill": "Crimson Ritual",
+      "when": { "hp_above": 0.65 },
+      "note": "Builds and keeps Vermilion, Arcane and Mirroring Pact at five stacks; each cast costs 10% max health, so it waits while healthy."
+    },
+    {
+      "skill": "Sanguine Pulse",
+      "when": { "hp_above": 0.75, "target_aura_missing": "Decay" },
+      "note": "The free AoE that applies Decay and cannot heal; its 10% max health per target cost waits for full health and the pacts to pay it back."
+    },
+    {
+      "skill": "Malevolence",
+      "when": { "hp_below": 0.6 },
+      "note": "When hurt, the heal and mirrored spell go ahead of the upkeep."
+    },
+    {
+      "skill": "Mirroring Arcane",
+      "note": "The main spell: your haste up and the target's haste down, with a 40% stun chance."
+    },
+    {
+      "skill": "Malevolence",
+      "note": "The heavy spell on cooldown while healthy, healing first before its delayed hit mirrors back."
+    },
+    {
+      "skill": "Sanguine Pulse",
+      "when": [{ "mp_below": 0.25 }, { "hp_above": 0.6 }],
+      "note": "Free filler when the mana is dry, as long as the blood cost is safe."
+    },
+    {
+      "skill": "aa",
+      "note": "Blood Lust heals on every strike, more the lower the health."
+    }
+  ]
+}
