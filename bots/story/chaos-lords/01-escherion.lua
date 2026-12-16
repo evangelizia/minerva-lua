@@ -8,87 +8,28 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
+local Shared = require("lib.shared")
 
-local COLLECT_TIMEOUT = 30000
-local COLLECT_PACE = 1000
-local REWARD_TIMEOUT = 20000
-local REWARD_POLL = 250
 local BOSS_TIMEOUT = 600000
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function bagQty(item)
-    if type(item) == "number" then
-        local row = engine.inventory.items[item]
-        return row and (row.qty or 0) or 0
-    end
-    local wanted = lower(item)
-    local total = 0
-    for _, row in pairs(engine.inventory.items or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
 
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
-
-local function waitFor(item, qty, timeout)
-    local spent = 0
-    local limit = timeout or REWARD_TIMEOUT
-    while bagQty(item) < qty do
-        if spent >= limit then return false end
-        spent = spent + bot.wait(REWARD_POLL)
-    end
-    return true
-end
-
-local function joinMap(map)
-    bot.travel(map)
-    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
-        error("Escherion: could not join " .. map, 0)
-    end
+    return bot.quest(id).isCompleted()
 end
 
 local function accept(id)
-    local q = bot.quest(id)
-    local ok, err = q.accept()
-    if not ok then
-        local data = q.data()
-        if data and data.once and lower(err):find("one time quest only", 1, true) then
-            return nil
-        end
+    local q, err = Shared.acceptQuest(id, { skip_once = true })
+    if not q and err then
         error("Escherion: quest " .. id .. " did not accept: " .. tostring(err), 0)
     end
     return q
 end
 
-local function waitRewards(q)
-    local data = q.data()
-    local rewards = data and data.reward_items and data.reward_items.itemsS
-    for _, reward in ipairs(rewards or {}) do
-        local id = reward.item_id
-        if id and id > 0 and not reward.coins and not waitFor(id, reward.qty or 1) then
-            error("Escherion: quest " .. q.id .. " reward "
-                .. tostring(reward.name or id) .. " did not arrive", 0)
-        end
-    end
-end
-
 local function turnIn(q, wait_rewards)
-    local ok, err = q.turnIn()
+    local ok, err = Shared.turnIn(q, { wait_rewards = wait_rewards })
     if not ok then
         error("Escherion: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
     end
-    if wait_rewards ~= false then waitRewards(q) end
 end
 
 local function killQuest(id, map, items)
@@ -109,22 +50,9 @@ local function mapQuest(id, map, items)
     if completedBefore(id) then return end
     local q = accept(id)
     if not q then return end
-    joinMap(map)
-    local spent = 0
-    while true do
-        local missing = false
-        for _, need in ipairs(items) do
-            if bagQty(need.item) < need.qty then
-                missing = true
-                if spent >= COLLECT_TIMEOUT then
-                    error("Escherion: quest " .. id .. " map item " .. need.send
-                        .. " did not arrive", 0)
-                end
-                engine.send("getMapItem", need.send)
-                spent = spent + bot.wait(COLLECT_PACE)
-            end
-        end
-        if not missing then break end
+    local collected, err = Shared.collectMapItems(map, items)
+    if not collected then
+        error("Escherion: quest " .. id .. " " .. tostring(err), 0)
     end
     turnIn(q)
 end
@@ -143,7 +71,7 @@ local function defeatEscherion()
     bot.checkpoint()
     bot.drop.add("Defeated Escherion")
     local started = engine.now()
-    while bagQty("Defeated Escherion") < 1 do
+    while bot.inventory.count("Defeated Escherion") < 1 do
         local remaining = BOSS_TIMEOUT - (engine.now() - started)
         if remaining <= 0 then
             error("Escherion: Defeated Escherion did not arrive", 0)
@@ -154,7 +82,7 @@ local function defeatEscherion()
             error("Escherion: Escherion fight ended: " .. tostring(result), 0)
         end
         bot.drop.pickup({ "Defeated Escherion" })
-        waitFor("Defeated Escherion", 1, 5000)
+        Shared.waitFor("Defeated Escherion", 1, { timeout = 5000 })
     end
     turnIn(q)
 end

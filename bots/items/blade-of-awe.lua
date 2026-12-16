@@ -16,17 +16,8 @@ local SHOP = 631
 local SHOP_MAP = "museum"
 local REP_RANK = 6
 
-local function owns(item_id)
-    if engine.inventory.items[item_id] then return true end
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        if row.item_id == item_id then return true end
-    end
-    bot.inventory.bankLoad()
-    return engine.inventory.bank[item_id] ~= nil
-end
-
 function M.main()
-    if owns(BLADE) then
+    if bot.inventory.owns(BLADE) then
         print("Blade of Awe: already owned")
         return true
     end

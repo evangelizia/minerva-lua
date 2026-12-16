@@ -1,0 +1,280 @@
+local M = {}
+
+local REWARD_TIMEOUT = 20000
+local COLLECT_TIMEOUT = 30000
+local COLLECT_PACE = 1000
+local HUNT_TIMEOUT = 600000
+
+local function name_key(text)
+    local collapsed = tostring(text or ""):gsub("%s+", " ")
+    return collapsed:match("^%s*(.-)%s*$"):lower()
+end
+
+function M.waitFor(item, qty, opts)
+    opts = opts or {}
+    local timeout = opts.timeout or REWARD_TIMEOUT
+    local poll = opts.poll or 250
+    local spent = 0
+    while bot.inventory.count(item) < (qty or 1) do
+        if spent >= timeout then return false end
+        spent = spent + bot.wait(poll)
+    end
+    return true
+end
+
+function M.registerRewards(q)
+    local data = q.data()
+    local rewards = data and data.reward_items and data.reward_items.itemsS
+    for _, reward in ipairs(rewards or {}) do
+        if not reward.coins then
+            if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
+            if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
+        end
+    end
+end
+
+function M.waitRewards(q, opts)
+    local data = q.data()
+    local rewards = data and data.reward_items and data.reward_items.itemsS
+    for _, reward in ipairs(rewards or {}) do
+        local id = reward.item_id
+        if id and id > 0 and not reward.coins
+            and not M.waitFor(id, reward.qty or 1, opts) then
+            return false, "quest " .. tostring(q.id) .. " reward "
+                .. tostring(reward.name or id) .. " did not arrive"
+        end
+    end
+    return true
+end
+
+function M.acceptQuest(id, opts)
+    opts = opts or {}
+    local q = bot.quest(id)
+    local accepted, err = q.accept()
+    if accepted then return q end
+    local data = q.data()
+    if opts.skip_once and data and data.once
+        and tostring(err):lower():find("one time quest only", 1, true) then
+        return nil
+    end
+    return nil, err
+end
+
+function M.turnIn(q, opts)
+    opts = opts or {}
+    if opts.register_rewards then M.registerRewards(q) end
+    local ok, err = q.turnIn(opts.choice, opts.times)
+    if not ok then return false, err end
+    if opts.wait_rewards ~= false then
+        local waited, waitErr = M.waitRewards(q, opts)
+        if not waited then return false, waitErr end
+    end
+    return true
+end
+
+function M.collectMapItems(map, items, opts)
+    opts = opts or {}
+    local timeout = opts.timeout or COLLECT_TIMEOUT
+    local pace = opts.pace or COLLECT_PACE
+    local arrived, joinErr = bot.travel(map)
+    if arrived == false then
+        return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
+    end
+    if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
+        return false, "could not join " .. tostring(map)
+    end
+    local spent = 0
+    while true do
+        local missing = false
+        for _, need in ipairs(items) do
+            if bot.inventory.count(need.item) < need.qty then
+                missing = true
+                if spent >= timeout then
+                    return false, "map item " .. tostring(need.send) .. " ("
+                        .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
+                end
+                engine.send("getMapItem", need.send)
+                spent = spent + bot.wait(pace)
+            end
+        end
+        if not missing then return true end
+    end
+end
+
+function M.huntInCell(map, cell, pad, monster, item, qty, opts)
+    opts = opts or {}
+    qty = qty or 1
+    if bot.inventory.count(item) >= qty then return true end
+    local arrived = bot.travel(map, cell, pad)
+    if arrived == false then
+        return false, "could not join " .. tostring(map)
+    end
+    if engine.player.map == nil or name_key(engine.player.map) ~= name_key(map) then
+        return false, "could not join " .. tostring(map)
+    end
+    local here = bot.cell()
+    if here and name_key(here) ~= name_key(cell) then
+        return false, "could not reach " .. tostring(cell)
+    end
+    bot.checkpoint()
+    bot.drop.add(item)
+    local query
+    if type(monster) == "number" then
+        local id = monster
+        query = function(found) return found == id end
+    elseif monster then
+        local wanted = name_key(monster)
+        query = function(_, row)
+            return row and row.name and name_key(row.name) == wanted
+        end
+    else
+        query = function() return true end
+    end
+    local timeout = opts.timeout
+    if timeout == nil then timeout = HUNT_TIMEOUT end
+    local started = engine.now()
+    while bot.inventory.count(item) < qty do
+        local remaining
+        if timeout then
+            remaining = timeout - (engine.now() - started)
+            if remaining <= 0 then
+                bot.checkpoint(nil)
+                return false, "hunt timed out: " .. tostring(item)
+            end
+        end
+        if bot.monster(query) then
+            local result = bot.kill(query, { timeout = remaining })
+            bot.drop.pickup({ item })
+            if result ~= "killed" then bot.wait(250) end
+        else
+            bot.wait(250)
+        end
+    end
+    bot.checkpoint(nil)
+    return true
+end
+
+function M.monsterCell(monster)
+    local wanted = name_key(monster)
+    local rows = {}
+    for id, row in pairs(engine.placements()) do
+        if row.cell and row.name and name_key(row.name) == wanted then
+            rows[#rows + 1] = { id = id, cell = row.cell }
+        end
+    end
+    table.sort(rows, function(a, b) return a.id < b.id end)
+    return rows[1] and rows[1].cell
+end
+
+function M.huntMonster(map, monster, item, qty, opts)
+    local arrived = bot.travel(map)
+    if arrived == false then
+        return false, "could not join " .. tostring(map)
+    end
+    local cell = M.monsterCell(monster)
+    if not cell then
+        return false, "no placement for " .. tostring(monster)
+    end
+    return M.huntInCell(map, cell, nil, monster, item, qty, opts)
+end
+
+function M.huntItem(map, need, opts)
+    opts = opts or {}
+    if need.cell then
+        return M.huntInCell(map, need.cell, need.pad or "Left", need.monster,
+            need.item, need.qty, opts)
+    end
+    if opts.hunt_first then
+        local ok, err = bot.hunt(need.item, need.qty,
+            { map = map, monster = need.monster })
+        if ok then return true end
+        if not need.monster then return false, err end
+        local killed, killErr = M.huntMonster(map, need.monster, need.item,
+            need.qty, opts)
+        if killed then return true end
+        return false, killErr or err
+    end
+    if not need.monster then
+        return false, "no monster for " .. tostring(need.item)
+    end
+    return M.huntMonster(map, need.monster, need.item, need.qty, opts)
+end
+
+local checkpointArea
+
+function M.huntWithCheckpoint(req, opts)
+    opts = opts or {}
+    if req.cell or req.pad then
+        local arrived = bot.travel(req.map, req.cell, req.pad)
+        if arrived == false then
+            return false, "could not enter " .. tostring(req.map)
+                .. (req.cell and (" " .. tostring(req.cell)) or "")
+        end
+    end
+    local function checkpoint()
+        local area = engine.player.area
+        if area and area ~= checkpointArea then
+            checkpointArea = area
+            bot.checkpoint()
+        end
+    end
+    if req.cell or req.pad then checkpoint() end
+    local timeout = opts.timeout
+    if timeout == nil then timeout = req.timeout end
+    local ok, err = bot.hunt(req.item, req.qty, {
+        map = req.map,
+        monster = req.monster,
+        timeout = timeout,
+    })
+    if not (req.cell or req.pad) then checkpoint() end
+    return ok, err
+end
+
+function M.withdrawBank(item, opts)
+    opts = opts or {}
+    bot.inventory.ensureBank()
+    local stored = bot.inventory.count(item, "bank")
+    if stored == 0 then return 0 end
+    local ok, err = bot.inventory.bankWithdraw(item)
+    if not ok then return 0, err end
+    local timeout = opts.timeout or 5000
+    local poll = opts.poll or 250
+    local spent = 0
+    while bot.inventory.count(item, "bank") > 0 and spent < timeout do
+        spent = spent + bot.wait(poll)
+    end
+    if bot.inventory.count(item, "bank") > 0 then
+        return 0, "bank withdrawal of " .. tostring(item) .. " did not finish"
+    end
+    return stored
+end
+
+function M.ensureBag(item, qty, opts)
+    qty = qty or 1
+    if bot.inventory.count(item) >= qty then return true end
+    local moved, err = M.withdrawBank(item, opts)
+    if err then return false, err end
+    local have = bot.inventory.count(item)
+    if have >= qty then return true end
+    return false, "only " .. have .. "/" .. qty .. " " .. tostring(item)
+        .. " in the bag after withdrawing " .. tostring(moved)
+end
+
+function M.buyIfMissing(shopId, map, item, opts)
+    opts = opts or {}
+    if bot.inventory.owns(item) then return true end
+    local ok, err = bot.shop(shopId, map):buy(item, opts.qty or 1)
+    if not ok then return false, err end
+    local timeout = opts.timeout or 5000
+    local poll = opts.poll or 250
+    local spent = 0
+    while not bot.inventory.owns(item) and spent < timeout do
+        spent = spent + bot.wait(poll)
+    end
+    if not bot.inventory.owns(item) then
+        return false, tostring(item) .. " did not arrive after buying it"
+    end
+    return true
+end
+
+return M

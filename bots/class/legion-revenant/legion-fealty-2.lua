@@ -14,10 +14,10 @@ local DEFAULT_QUANT = 6
 local QUEST = 6898
 local WREATH = "Conquest Wreath"
 local UNLOCK_QUEST = 4614
-local bankLoaded = false
 
 local JoinLegion = require("bots.join-legion")
 local Fealty1 = require("bots.class.legion-revenant.legion-fealty-1")
+local Shared = require("lib.shared")
 
 local MATERIALS = {
     { item = "Ancient Cohort Conquered", qty = 400, map = "mummies", cell = "Enter",
@@ -42,47 +42,16 @@ local MATERIALS = {
         pad = "Right" },
 }
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
-
 local function wreaths()
-    return bagQty(WREATH)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
+    return bot.inventory.count(WREATH)
 end
 
 local function withdrawWreaths()
-    ensureBank()
-    local stored = bankQty(WREATH)
+    bot.inventory.ensureBank()
+    local stored = bot.inventory.count(WREATH, "bank")
     if stored > 0 then
         print("Legion Fealty 2: withdrawing " .. stored .. " from the bank")
-        bot.inventory.bankWithdraw(WREATH)
-        local spent = 0
-        while bankQty(WREATH) > 0 and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
+        Shared.withdrawBank(WREATH)
     end
 end
 
@@ -112,11 +81,7 @@ local function updateUnlock()
 end
 
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
+    return bot.quest(id).isCompleted()
 end
 
 local function prepare()
@@ -136,21 +101,8 @@ local function prepare()
     return true
 end
 
-local checkpointArea
-
 local function hunt(req)
-    local arrived = bot.travel(req.map, req.cell, req.pad)
-    if arrived == false then
-        print("Legion Fealty 2: could not enter " .. req.map .. " " .. req.cell)
-        return false
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
-    end
-    local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = false })
+    local ok, err = Shared.huntWithCheckpoint(req, { timeout = false })
     if not ok then
         print("Legion Fealty 2: hunt " .. req.item .. " failed: " .. tostring(err))
     end
@@ -158,14 +110,8 @@ local function hunt(req)
 end
 
 local function runQuestOnce()
-    local q = bot.quest(QUEST)
-    local known, why = q.ensureKnown()
-    if not known then
-        print("Legion Fealty 2: quest " .. QUEST .. " did not load: " .. tostring(why))
-        return false
-    end
-    local accepted, acceptErr = q.accept()
-    if not accepted then
+    local q, acceptErr = Shared.acceptQuest(QUEST)
+    if not q then
         print("Legion Fealty 2: quest " .. QUEST .. " did not accept: " .. tostring(acceptErr))
         return false
     end
@@ -184,11 +130,7 @@ end
 local function turnInWreath()
     local ran, before = runQuestOnce()
     if not ran then return false end
-    local spent = 0
-    while wreaths() <= before and spent < 5000 do
-        spent = spent + bot.wait(250)
-    end
-    if wreaths() <= before then
+    if not Shared.waitFor(WREATH, before + 1, { timeout = 5000 }) then
         print("Legion Fealty 2: Conquest Wreath did not arrive after the turn-in")
         return false
     end

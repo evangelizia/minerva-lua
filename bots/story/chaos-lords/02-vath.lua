@@ -8,28 +8,7 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
-
-local COLLECT_TIMEOUT = 30000
-local COLLECT_PACE = 1000
-local REWARD_TIMEOUT = 20000
-local REWARD_POLL = 250
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function bagQty(item)
-    if type(item) == "number" then
-        local row = engine.inventory.items[item]
-        return row and (row.qty or 0) or 0
-    end
-    local wanted = lower(item)
-    local total = 0
-    for _, row in pairs(engine.inventory.items or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
+local Shared = require("lib.shared")
 
 local function questData(id)
     local q = bot.quest(id)
@@ -39,61 +18,22 @@ end
 
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
-
-local function waitFor(item, qty, timeout)
-    local spent = 0
-    local limit = timeout or REWARD_TIMEOUT
-    while bagQty(item) < qty do
-        if spent >= limit then return false end
-        spent = spent + bot.wait(REWARD_POLL)
-    end
-    return true
-end
-
-local function joinMap(map)
-    bot.travel(map)
-    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
-        error("Vath: could not join " .. map, 0)
-    end
+    return bot.quest(id).isCompleted()
 end
 
 local function accept(id)
-    local q = bot.quest(id)
-    local ok, err = q.accept()
-    if not ok then
-        local data = q.data()
-        if data and data.once and lower(err):find("one time quest only", 1, true) then
-            return nil
-        end
+    local q, err = Shared.acceptQuest(id, { skip_once = true })
+    if not q and err then
         error("Vath: quest " .. id .. " did not accept: " .. tostring(err), 0)
     end
     return q
 end
 
-local function waitRewards(q)
-    local data = q.data()
-    local rewards = data and data.reward_items and data.reward_items.itemsS
-    for _, reward in ipairs(rewards or {}) do
-        local id = reward.item_id
-        if id and id > 0 and not reward.coins and not waitFor(id, reward.qty or 1) then
-            error("Vath: quest " .. q.id .. " reward "
-                .. tostring(reward.name or id) .. " did not arrive", 0)
-        end
-    end
-end
-
 local function turnIn(q, wait_rewards)
-    local ok, err = q.turnIn()
+    local ok, err = Shared.turnIn(q, { wait_rewards = wait_rewards })
     if not ok then
         error("Vath: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
     end
-    if wait_rewards ~= false then waitRewards(q) end
 end
 
 local function hunt(id, map, items)
@@ -119,14 +59,10 @@ local function mapQuest(id, map, send, item, qty)
     if completedBefore(id) then return end
     local q = accept(id)
     if not q then return end
-    joinMap(map)
-    local spent = 0
-    while bagQty(item) < qty do
-        if spent >= COLLECT_TIMEOUT then
-            error("Vath: quest " .. id .. " map item " .. send .. " did not arrive", 0)
-        end
-        engine.send("getMapItem", send)
-        spent = spent + bot.wait(COLLECT_PACE)
+    local collected, err = Shared.collectMapItems(map,
+        { { send = send, item = item, qty = qty } })
+    if not collected then
+        error("Vath: quest " .. id .. " " .. tostring(err), 0)
     end
     turnIn(q)
 end
@@ -140,12 +76,12 @@ end
 -- Follow your Nose! gives the gold for Give Snowbeard His Gold.
 local function followYourNose()
     if completedBefore(323) then return end
-    if bagQty("Snowbeard's Gold") < 1 then
+    if bot.inventory.count("Snowbeard's Gold") < 1 then
         killQuest(327, "pines", {
             { monster = "Pine Troll", item = "Pine Air Freshener", qty = 1 },
         }, true)
     end
-    if not waitFor("Snowbeard's Gold", 1) then
+    if not Shared.waitFor("Snowbeard's Gold", 1) then
         error("Vath: Snowbeard's Gold did not arrive", 0)
     end
     chainQuest(323, true)
@@ -155,7 +91,7 @@ end
 local function upperCityKey()
     if completedBefore(343) then return end
     local tries = 0
-    while bagQty("Upper City Key") < 1 do
+    while bot.inventory.count("Upper City Key") < 1 do
         tries = tries + 1
         if tries > 5 then
             error("Vath: Upper City Key did not arrive", 0)
@@ -164,7 +100,7 @@ local function upperCityKey()
             { monster = "Albino Bat", item = "Block of Talc", qty = 1 },
         })
         turnIn(q, false)
-        waitFor("Upper City Key", 1, 5000)
+        Shared.waitFor("Upper City Key", 1, { timeout = 5000 })
     end
     chainQuest(343, true)
 end
@@ -186,7 +122,7 @@ local function likeButter()
         if spent >= 3000 then break end
         spent = spent + bot.wait(100)
     end
-    if bagQty("Thermite") < 1 then
+    if bot.inventory.count("Thermite") < 1 then
         local q = hunt(353, "dwarfprison", {
             { monster = "Balboa", item = "Balboa Core", qty = 4 },
             { monster = "Albino Bat", item = "Rusted Claw", qty = 3 },
@@ -194,7 +130,7 @@ local function likeButter()
         })
         turnIn(q)
     end
-    if not waitFor("Thermite", 1) then
+    if not Shared.waitFor("Thermite", 1) then
         error("Vath: Thermite did not arrive", 0)
     end
     if not bot.travel("dwarfprison", "Enter", "Right") then
@@ -207,7 +143,7 @@ end
 -- Big Bada-Boom needs the Tee-En-Tee from Explosives 101.
 local function bigBadaBoom()
     if completedBefore(357) then return end
-    if bagQty("Tee-En-Tee") < 1 then
+    if bot.inventory.count("Tee-En-Tee") < 1 then
         local q = hunt(356, "dwarfprison", {
             { monster = "Albino Bat", item = "Nitrate Elements", qty = 3 },
             { monster = "Chaos Drow", item = "Drow Shoelaces", qty = 3 },
@@ -215,10 +151,14 @@ local function bigBadaBoom()
         })
         turnIn(q)
     end
-    if not waitFor("Tee-En-Tee", 1) then
+    if not Shared.waitFor("Tee-En-Tee", 1) then
         error("Vath: Tee-En-Tee did not arrive", 0)
     end
-    joinMap("dwarfprison")
+    bot.travel("dwarfprison")
+    if not engine.player.map
+        or tostring(engine.player.map):lower() ~= "dwarfprison" then
+        error("Vath: could not join dwarfprison", 0)
+    end
     chainQuest(357, true)
 end
 

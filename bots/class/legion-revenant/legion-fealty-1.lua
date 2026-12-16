@@ -15,10 +15,10 @@ local QUEST = 6897
 local SPELLSCROLL = "Revenant's Spellscroll"
 local EVIL_RANK = 10
 local DOOMWOOD_QUEST = 2060
-local bankLoaded = false
 
 local JoinLegion = require("bots.join-legion")
 local Evil = require("bots.rep.evil")
+local Shared = require("lib.shared")
 
 local MATERIALS = {
     { item = "Aeacus Empowered", qty = 50, map = "judgement", cell = "r10a",
@@ -30,47 +30,16 @@ local MATERIALS = {
         pad = "Down" },
 }
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
-
 local function spellscrolls()
-    return bagQty(SPELLSCROLL)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
+    return bot.inventory.count(SPELLSCROLL)
 end
 
 local function withdrawSpellscrolls()
-    ensureBank()
-    local stored = bankQty(SPELLSCROLL)
+    bot.inventory.ensureBank()
+    local stored = bot.inventory.count(SPELLSCROLL, "bank")
     if stored > 0 then
         print("Legion Fealty 1: withdrawing " .. stored .. " from the bank")
-        bot.inventory.bankWithdraw(SPELLSCROLL)
-        local spent = 0
-        while bankQty(SPELLSCROLL) > 0 and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
+        Shared.withdrawBank(SPELLSCROLL)
     end
 end
 
@@ -107,12 +76,7 @@ local function updateDoomwood()
 end
 
 local function completedBefore(id)
-    local q = bot.quest(id)
-    local known = q.ensureKnown()
-    if not known then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
+    return bot.quest(id).isCompleted()
 end
 
 local function prepare()
@@ -130,21 +94,8 @@ local function prepare()
     return true
 end
 
-local checkpointArea
-
 local function hunt(req)
-    local arrived = bot.travel(req.map, req.cell, req.pad)
-    if arrived == false then
-        print("Legion Fealty 1: could not enter " .. req.map .. " " .. req.cell)
-        return false
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
-    end
-    local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = false })
+    local ok, err = Shared.huntWithCheckpoint(req, { timeout = false })
     if not ok then
         print("Legion Fealty 1: hunt " .. req.item .. " failed: " .. tostring(err))
     end
@@ -152,14 +103,8 @@ local function hunt(req)
 end
 
 local function runQuestOnce()
-    local q = bot.quest(QUEST)
-    local known, why = q.ensureKnown()
-    if not known then
-        print("Legion Fealty 1: quest " .. QUEST .. " did not load: " .. tostring(why))
-        return false
-    end
-    local accepted, acceptErr = q.accept()
-    if not accepted then
+    local q, acceptErr = Shared.acceptQuest(QUEST)
+    if not q then
         print("Legion Fealty 1: quest " .. QUEST .. " did not accept: " .. tostring(acceptErr))
         return false
     end
@@ -178,11 +123,7 @@ end
 local function turnInSpellscroll()
     local ran, before = runQuestOnce()
     if not ran then return false end
-    local spent = 0
-    while spellscrolls() <= before and spent < 5000 do
-        spent = spent + bot.wait(250)
-    end
-    if spellscrolls() <= before then
+    if not Shared.waitFor(SPELLSCROLL, before + 1, { timeout = 5000 }) then
         print("Legion Fealty 1: Revenant's Spellscroll did not arrive after the turn-in")
         return false
     end

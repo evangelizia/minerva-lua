@@ -28,10 +28,6 @@ local aggroAt = 0
 local delayMs = 0
 local stepCount = 0
 
-local function isHost()
-    return engine.player.mode == "host"
-end
-
 local function pause(ms)
     if ms and ms > 0 then engine.wait(ms) end
 end
@@ -106,24 +102,10 @@ local function lower(text)
     return tostring(text or ""):lower()
 end
 
--- Inventory quantities, by exact name. Temp rows live in the bag with
--- temp=true; the house and the bank are their own lists.
-local function qtyIn(list, name, tempOnly)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if type(row) == "table" and lower(row.name) == wanted
-            and (not tempOnly or row.temp) then
-            total = total + (row.qty or 1)
-        end
-    end
-    return total
-end
-
-local function bagQty(name) return qtyIn(engine.inventory.items, name, false) end
-local function tempQty(name) return qtyIn(engine.inventory.items, name, true) end
-local function houseQty(name) return qtyIn(engine.inventory.house, name, false) end
-local function bankQty(name) return qtyIn(engine.inventory.bank, name, false) end
+local function bagQty(name) return bot.inventory.count(name) end
+local function tempQty(name) return bot.inventory.count(name, { temp = true }) end
+local function houseQty(name) return bot.inventory.count(name, "house") end
+local function bankQty(name) return bot.inventory.count(name, "bank") end
 
 local function holds(qty, raw)
     local need = 1
@@ -133,13 +115,7 @@ local function holds(qty, raw)
 end
 
 local function isEquipped(name)
-    local wanted = lower(name)
-    local items, catalog = engine.inventory.items, engine.inventory.catalog
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        local held = items[row.item_id] or catalog[row.item_id]
-        if held and lower(held.name) == wanted then return true end
-    end
-    return false
+    return bot.inventory.count(name, "equipped") > 0
 end
 
 local function maxStack(name)
@@ -166,7 +142,7 @@ end
 
 local function restNow(full)
     if policy and policy.exitCombatBeforeRest then leaveCombat() end
-    if isHost() then
+    if bot.isHost() then
         engine.call("call", "world.rest", {})
     else
         engine.send("restRequest", "")
@@ -180,7 +156,7 @@ local function restNow(full)
             return
         end
         pause(500)
-        if isHost() then
+        if bot.isHost() then
             engine.call("call", "world.rest", {})
         else
             engine.send("restRequest", "")
@@ -243,7 +219,7 @@ end
 
 local function unbankItems()
     if not policy then return end
-    bot.inventory.bankLoad()
+    bot.inventory.ensureBank()
     for index, name in ipairs(policy.items) do
         if index > 24 then break end
         if bagQty(name) == 0 and bankQty(name) > 0 then
@@ -282,23 +258,14 @@ local function questIdOf(step)
     return num(quest, 0)
 end
 
-local function equippedIds()
-    local held = {}
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        held[row.item_id] = true
-    end
-    return held
-end
-
 local function turninShortfall(q)
     local data = q.data()
     if not data or not data.turnin then return "" end
-    local equipped = equippedIds()
     local parts = {}
     for _, need in ipairs(data.turnin) do
         local have = engine.inventory.items[need.item]
         local qty = have and have.qty or 0
-        if qty < need.qty or equipped[need.item] then
+        if qty < need.qty or bot.inventory.count(need.item, "equipped") > 0 then
             local name = have and have.name or tostring(need.item)
             parts[#parts + 1] = name .. " " .. qty .. "/" .. need.qty
         end
@@ -307,9 +274,7 @@ local function turninShortfall(q)
 end
 
 local function turninReady(q)
-    local data = q.data()
-    if not data or data.status ~= "accepted" then return false end
-    return turninShortfall(q) == ""
+    return q.isReady()
 end
 
 local function acceptQuest(id)
@@ -1509,7 +1474,7 @@ local function provokeCheck()
     local now = engine.now()
     if now - aggroAt < 1500 then return end
     aggroAt = now
-    if isHost() then pcall(engine.call, "call", "world.aggroAllMon", {}) end
+    if bot.isHost() then pcall(engine.call, "call", "world.aggroAllMon", {}) end
 end
 
 local function runBot(doc, steps)

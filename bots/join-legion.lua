@@ -11,98 +11,35 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
-local bankLoaded = false
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
-end
-
--- Owned the way Skua's CheckInventory reads it: bag, bank, or equipped.
-local function owns(item)
-    ensureBank()
-    local items, bank = engine.inventory.items, engine.inventory.bank
-    local wanted = lower(item)
-    for _, row in pairs(items) do
-        if lower(row.name) == wanted then return true end
-    end
-    for _, row in pairs(bank) do
-        if lower(row.name) == wanted then return true end
-    end
-    local catalog = engine.inventory.catalog
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        local held = items[row.item_id] or catalog[row.item_id]
-        if held and lower(held.name) == wanted then return true end
-    end
-    return false
-end
+local Shared = require("lib.shared")
 
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    if q.status() == "completed" then return true end
-    local data = q.data()
-    if data and data.slot and data.slot >= 0 then
-        return bot.questValue(data.slot) >= (data.value or 0)
-    end
-    return false
+    return bot.quest(id).isCompleted()
 end
 
 local function acceptQuest(id)
-    local ok, err = bot.quest(id).accept()
-    if not ok then
+    local q, err = Shared.acceptQuest(id)
+    if not q then
         print("Join Legion: quest " .. id .. " did not accept: " .. tostring(err))
     end
-    return ok
+    return q ~= nil
 end
 
-local checkpointArea
-
 local function huntReq(req)
-    local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = req.timeout or false })
+    local ok, err = Shared.huntWithCheckpoint(req, { timeout = false })
     if not ok then
         print("Join Legion: hunt " .. tostring(req.item) .. " failed: " .. tostring(err))
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
     end
     return ok
 end
 
 local function buyFrom(shopId, map, name)
-    if owns(name) then return true end
-    local ok, err = bot.shop(shopId, map):buy(name)
+    local ok, err = Shared.buyIfMissing(shopId, map, name)
     if not ok then
         print("Join Legion: could not buy " .. name .. ": " .. tostring(err))
         return false
     end
-    engine.waitUntil(function() return owns(name) end, 5000)
-    return owns(name)
+    return true
 end
 
 local function join()
@@ -110,8 +47,9 @@ local function join()
     print("Join Legion: not in the Legion yet, joining")
 
     if not completedBefore(792) then
-        ensureBank()
-        local trophies = bagQty("Combat Trophy") + bankQty("Combat Trophy")
+        bot.inventory.ensureBank()
+        local trophies = bot.inventory.count("Combat Trophy")
+            + bot.inventory.count("Combat Trophy", "bank")
         if trophies < 200 then
             print("Join Legion: quest 792 (Player vs Power) needs 200 Combat Trophy"
                 .. " from the Bludrut Brawl PvP farm; you have " .. trophies
@@ -156,14 +94,14 @@ local function join()
     }) then return false end
 
     if not completedBefore(792) then
-        if owns("Undead Warrior") then
+        if bot.inventory.owns("Undead Warrior") then
             local ok, err = pcall(bot.inventory.equip, "Undead Warrior")
             if not ok then
                 print("Join Legion: could not equip Undead Warrior: " .. tostring(err))
             end
         end
-        if bagQty("Combat Trophy") < 200 then
-            bot.inventory.bankWithdraw("Combat Trophy")
+        if bot.inventory.count("Combat Trophy") < 200 then
+            Shared.withdrawBank("Combat Trophy")
         end
         if not acceptQuest(792) then return false end
         local ok, err = bot.quest(792).turnIn()
@@ -183,11 +121,11 @@ local function join()
     end
 
     -- The armor was only bought to get in; sell it back for the ACs.
-    if owns("Undead Warrior") then
+    if bot.inventory.owns("Undead Warrior") then
         local items, catalog = engine.inventory.items, engine.inventory.catalog
         for slot, row in pairs(engine.inventory.equipped or {}) do
             local held = items[row.item_id] or catalog[row.item_id]
-            if held and lower(held.name) == "undead warrior" then
+            if held and tostring(held.name):lower() == "undead warrior" then
                 bot.inventory.unequip(slot)
                 break
             end
@@ -196,7 +134,8 @@ local function join()
         if not opened then
             print("Join Legion: could not open the Undead Champion shop to sell: " .. tostring(oerr))
         end
-        local sold, serr = bot.inventory.sell("Undead Warrior", bagQty("Undead Warrior"))
+        local sold, serr = bot.inventory.sell("Undead Warrior",
+            bot.inventory.count("Undead Warrior"))
         if sold then
             print("Join Legion: sold the Undead Warrior back")
         else

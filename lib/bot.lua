@@ -74,6 +74,11 @@ function bot.moveTo(cell, pad)
     return bot.move(cell, pad)
 end
 
+-- True on the host account, the one with the game client.
+function bot.isHost()
+    return is_host()
+end
+
 -- Quests
 
 local QUEST_TIMEOUT = 5000
@@ -294,6 +299,18 @@ function bot.quest(id)
         return true
     end
 
+    -- Done once the server marks it completed, or once its chain slot has
+    -- reached the quest's own value. Loads the quest first, so an unknown
+    -- quest reads as not completed.
+    function q.isCompleted()
+        local known = q.ensureKnown()
+        if not known then return false end
+        if q.status() == "completed" then return true end
+        local data = q.data()
+        if not data or not data.slot or data.slot < 0 then return false end
+        return bot.questValue(data.slot) >= (data.value or 0)
+    end
+
     -- Accepts the quest. A locked quest is refused before anything is sent, and
     -- a refusal from the server comes back as its own reason. Returns false and
     -- a reason instead of raising.
@@ -366,6 +383,80 @@ function bot.quest(id)
         local ok, reason = await_reply(q, before, function() return q.status() == "completed" end)
         if auto_session then party_quest_turn_in_done(auto_session, ok) end
         return ok, reason
+    end
+
+    -- The client would accept a turn-in right now: the quest is accepted and
+    -- its turn-in items are in the bag, unequipped. `times` also checks the
+    -- client's turn-in count rule.
+    function q.isReady(times)
+        if q.status() ~= "accepted" then return false end
+        local data = q.data()
+        if not data then return false end
+        if turn_in_count_problem(data, times) then return false end
+        return turn_in_problem(id, times or 1) == nil
+    end
+
+    -- What a turn-in still lacks, or nil when the items are ready.
+    function q.turnInProblem(times)
+        return turn_in_problem(id, times or 1)
+    end
+
+    -- How many turn-ins the bag currently supports, capped by the client's
+    -- stepper and the quest's once-only rules.
+    function q.maxTurnIns()
+        if q.status() ~= "accepted" then return 0 end
+        local data = q.data()
+        if not data or not data.turnin or #data.turnin == 0 then return 0 end
+        local equipped = {}
+        for _, row in pairs(engine.inventory.equipped or {}) do
+            equipped[row.item_id] = true
+        end
+        local times
+        for _, need in ipairs(data.turnin) do
+            local row = engine.inventory.items[need.item]
+            local sets = 0
+            if row and not equipped[need.item] and (need.qty or 0) > 0 then
+                sets = math.floor((row.qty or 0) / need.qty)
+            end
+            if not times or sets < times then times = sets end
+        end
+        times = times or 0
+        if data.once or data.field ~= nil then times = math.min(times, 1) end
+        return math.min(times, MAX_TURN_INS)
+    end
+
+    -- The reward a turn-in picks, by its item id. With no preference the first
+    -- choice wins; a preference matching a guaranteed reward still picks a
+    -- choice when the quest has choices. Returns nil and a reason when a
+    -- preference matches neither.
+    function q.rewardChoice(prefer)
+        local data = q.data()
+        local rewards = data and data.reward_items or {}
+        local choices = rewards.itemsC or {}
+        local function match(rows)
+            for _, row in ipairs(rows) do
+                if row.item_id == prefer
+                    or (row.name and prefer ~= nil
+                        and row.name:lower() == tostring(prefer):lower()) then
+                    return row
+                end
+            end
+        end
+        if prefer ~= nil then
+            local hit = match(choices)
+            if hit then return hit.item_id end
+            if match(rewards.itemsS or {}) then
+                if #choices > 0 then return choices[1].item_id end
+                return nil
+            end
+            if #choices > 0 then
+                return nil, tostring(prefer) .. " is not a reward choice of quest "
+                    .. tostring(id)
+            end
+            return nil
+        end
+        if #choices > 0 then return choices[1].item_id end
+        return nil
     end
 
     return q
@@ -1873,6 +1964,7 @@ end
 
 -- The client's own gap between bank sends.
 local BANK_COOLDOWN = 150
+local bank_loaded = false
 
 -- Resolves an id, an item row, or a name against one list: exact first, then
 -- substring. Returns the id and the row.
@@ -1894,6 +1986,7 @@ end
 -- modes: the server enforces what the client's bank window checks, and the
 -- reply is what moves the stack.
 function bot.inventory.bankLoad()
+    bank_loaded = true
     engine.send("loadBank", "All")
     engine.wait(BANK_COOLDOWN)
     return true
@@ -1936,6 +2029,99 @@ function bot.inventory.bankSwap(inv_item, bank_item)
     engine.send("bankSwapInv", inv_id, inv_entry.char_item_id, bank_id, bank_entry.char_item_id)
     engine.wait(BANK_COOLDOWN)
     return true
+end
+
+local function name_key(text)
+    local collapsed = tostring(text or ""):gsub("%s+", " ")
+    return collapsed:match("^%s*(.-)%s*$"):lower()
+end
+
+local function item_criteria(item)
+    if type(item) == "number" then
+        return true, item
+    elseif type(item) == "table" then
+        if type(item.item_id) == "number" then return true, item.item_id end
+        if type(item.name) == "string" then
+            local wanted = name_key(item.name)
+            if wanted ~= "" then return false, wanted end
+        end
+    elseif type(item) == "string" then
+        local wanted = name_key(item)
+        if wanted ~= "" then return false, wanted end
+    end
+    return nil
+end
+
+-- Bag count by default; "bank", "house", and "equipped" select the other
+-- lists. An item id or an exact case-insensitive name both resolve. opts.temp
+-- limits a bag count to temporary quest rows.
+function bot.inventory.count(item, opts)
+    local scope, temp_only = "bag", false
+    if type(opts) == "string" then
+        scope = opts
+    elseif type(opts) == "table" then
+        scope = opts.scope or "bag"
+        temp_only = opts.temp == true
+    end
+    if scope == "temp" then
+        scope, temp_only = "bag", true
+    end
+    local by_id, wanted = item_criteria(item)
+    if by_id == nil then return 0 end
+    if scope == "equipped" then
+        local total = 0
+        local items, catalog = engine.inventory.items or {}, engine.inventory.catalog or {}
+        for _, row in pairs(engine.inventory.equipped or {}) do
+            if type(row) == "table" then
+                if by_id then
+                    if row.item_id == wanted then total = total + 1 end
+                else
+                    local held = items[row.item_id] or catalog[row.item_id]
+                    local name = held and held.name or row.name
+                    if name and name_key(name) == wanted then total = total + 1 end
+                end
+            end
+        end
+        return total
+    end
+    local list
+    if scope == "bag" then
+        list = engine.inventory.items
+    elseif scope == "bank" then
+        list = engine.inventory.bank
+    elseif scope == "house" then
+        list = engine.inventory.house
+    else
+        return 0
+    end
+    local total = 0
+    for id, row in pairs(list or {}) do
+        if type(row) == "table" and (not temp_only or row.temp) then
+            local matched
+            if by_id then
+                matched = id == wanted or row.item_id == wanted
+            else
+                matched = row.name ~= nil and name_key(row.name) == wanted
+            end
+            if matched then total = total + (row.qty or 0) end
+        end
+    end
+    return total
+end
+
+-- The bank is loaded at most once per script VM.
+function bot.inventory.ensureBank()
+    if bank_loaded then return true end
+    return bot.inventory.bankLoad()
+end
+
+-- Carried, stored, housed, or equipped all count as owned.
+function bot.inventory.owns(item)
+    bot.inventory.ensureBank()
+    return bot.inventory.count(item) > 0
+        or bot.inventory.count(item, "bank") > 0
+        or bot.inventory.count(item, "house") > 0
+        or bot.inventory.count(item, "equipped") > 0
 end
 
 -- Drops
@@ -2386,16 +2572,7 @@ local HUNT_TIMEOUT = 600000
 -- Bag count of one drop, by item id or exact name. Temporary quest items are
 -- bag rows too, so one count covers temp and counted drops.
 local function hunt_count(drop)
-    local total = 0
-    local by_id = type(drop) == "number"
-    local wanted = by_id and drop or tostring(drop):lower()
-    for id, item in pairs(engine.inventory.items) do
-        if (by_id and id == wanted)
-            or (not by_id and item.name and item.name:lower() == wanted) then
-            total = total + (item.qty or 0)
-        end
-    end
-    return total
+    return bot.inventory.count(drop)
 end
 
 -- Kills monsters until the bag holds qty of a drop ({ absolute = false }

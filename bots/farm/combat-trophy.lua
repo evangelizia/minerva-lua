@@ -15,7 +15,8 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local DEFAULT_QUANT = 5000
 local ITEM = "Combat Trophy"
-local bankLoaded = false
+
+local Shared = require("lib.shared")
 
 local AMULETS = {
     "Mithril PvP Amulet +15000",
@@ -23,35 +24,8 @@ local AMULETS = {
     "Platinum PvP Amulet +5000",
 }
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
-
 local function trophies()
-    return bagQty(ITEM)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
+    return bot.inventory.count(ITEM)
 end
 
 local function alive()
@@ -80,10 +54,6 @@ local function waitMapEntered()
         if not ok or entered == true then return end
         spent = spent + bot.wait(250)
     end
-end
-
-local function isHost()
-    return engine.player.mode == "host"
 end
 
 -- The cell the avatar is really in. A server-driven PvP transfer (mtcid) moves
@@ -181,7 +151,7 @@ local function pvpMove(mtcid, cell, x, y)
         end
         waitMapEntered()
         local lx, ly
-        if isHost() then
+        if bot.isHost() then
             -- Walk the avatar toward the door so the transfer reads right on
             -- screen, then report that point as our position: the server
             -- checks where it last heard from us.
@@ -233,12 +203,12 @@ local function pvpKilling()
 end
 
 local function equipAmulet()
-    ensureBank()
+    bot.inventory.ensureBank()
     for _, amulet in ipairs(AMULETS) do
-        if bagQty(amulet) > 0 or bankQty(amulet) > 0 then
-            if bagQty(amulet) == 0 then
-                bot.inventory.bankWithdraw(amulet)
-                engine.waitUntil(function() return bagQty(amulet) > 0 end, 5000)
+        if bot.inventory.count(amulet) > 0
+            or bot.inventory.count(amulet, "bank") > 0 then
+            if bot.inventory.count(amulet) == 0 then
+                Shared.withdrawBank(amulet)
             end
             local ok, err = pcall(bot.inventory.equip, amulet)
             if ok then
@@ -257,8 +227,10 @@ end
 -- and the trophy landed.
 local function round(before)
     bot.travelExact("bludrutbrawl-999999", "Enter0", "Spawn")
-    engine.waitUntil(function() return lower(engine.player.map) == "bludrutbrawl" end, 15000)
-    if lower(engine.player.map) ~= "bludrutbrawl" then
+    engine.waitUntil(function()
+        return tostring(engine.player.map or ""):lower() == "bludrutbrawl"
+    end, 15000)
+    if tostring(engine.player.map or ""):lower() ~= "bludrutbrawl" then
         print("Combat Trophy: bludrutbrawl did not load")
         return false
     end
@@ -301,17 +273,17 @@ local function main(quant, opts)
         print("Combat Trophy: already holding " .. trophies() .. " (target " .. quant .. ")")
         return true
     end
-    ensureBank()
-    if bankQty(ITEM) > 0 then
-        print("Combat Trophy: withdrawing " .. bankQty(ITEM) .. " from the bank")
-        bot.inventory.bankWithdraw(ITEM)
-        engine.waitUntil(function() return bankQty(ITEM) == 0 end, 5000)
+    bot.inventory.ensureBank()
+    if bot.inventory.count(ITEM, "bank") > 0 then
+        print("Combat Trophy: withdrawing " .. bot.inventory.count(ITEM, "bank")
+            .. " from the bank")
+        Shared.withdrawBank(ITEM)
     end
     if trophies() >= quant then
         print("Combat Trophy: already holding " .. trophies() .. " (target " .. quant .. ")")
         return true
     end
-    if lower(engine.player.map) == "bludrutbrawl" then
+    if tostring(engine.player.map or ""):lower() == "bludrutbrawl" then
         bot.travel("whitemap")
     end
     bot.drop.register({ ITEM, "The Secret 4", "Yoshino's Citrine" })
@@ -336,7 +308,7 @@ local function main(quant, opts)
     end
 
     for _, side in ipairs({ "Yoshino's Citrine", "The Secret 4" }) do
-        if bagQty(side) > 0 then bot.inventory.bankDeposit(side) end
+        if bot.inventory.count(side) > 0 then bot.inventory.bankDeposit(side) end
     end
     local done = trophies() >= quant
     print("Combat Trophy: " .. trophies() .. "/" .. quant .. (done and " reached" or " not reached"))

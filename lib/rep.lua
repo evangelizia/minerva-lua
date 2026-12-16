@@ -37,6 +37,7 @@ local COLLECT_TIMEOUT = 20000
 local COLLECT_PACE = 1000
 
 local M = {}
+local Shared = require("lib.shared")
 
 local function entries(phase)
     if phase.quests then return phase.quests end
@@ -50,59 +51,14 @@ local function unlocked(id)
     return q.isUnlocked()
 end
 
--- Every requirement in the bag and none of it equipped, so a turn-in the
--- client would refuse is not offered.
-local function turninReady(q)
-    local data = q.data()
-    if not data or not data.turnin then return false end
-    local equipped = {}
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        equipped[row.item_id] = true
-    end
-    for _, need in ipairs(data.turnin) do
-        local have = engine.inventory.items[need.item]
-        if not have or (have.qty or 0) < need.qty or equipped[need.item] then
-            return false
-        end
-    end
-    return true
-end
-
-local function bagQty(item)
-    local row = engine.inventory.items[item]
-    return row and (row.qty or 0) or 0
-end
-
--- A rank turn-in does not care which reward it picks, so a quest with reward
--- choices takes the first one, by the item id the client sends.
-local function rewardChoice(q)
-    local data = q.data()
-    local choices = data and data.reward_items and data.reward_items.itemsC
-    return choices and choices[1] and choices[1].item_id or nil
-end
-
 -- Map items: the server hands the quest item over when the room's own pickup
 -- packet is sent from inside it, so the avatar has to stand there first.
 local function collect(phase, entry)
     local plan = entry.collect
     if not plan then return true end
     local mapname = plan.map or phase.map
-    local arrived, join_err = bot.travel(mapname)
-    if arrived == false then
-        return false, "could not join " .. tostring(mapname) .. ": " .. tostring(join_err)
-    end
-    for _, need in ipairs(plan.items) do
-        local spent = 0
-        while bagQty(need.item) < need.qty do
-            if spent >= COLLECT_TIMEOUT then
-                return false, "map item " .. tostring(need.send) .. " did not arrive in "
-                    .. tostring(mapname)
-            end
-            engine.send("getMapItem", need.send)
-            spent = spent + bot.wait(COLLECT_PACE)
-        end
-    end
-    return true
+    return Shared.collectMapItems(mapname, plan.items,
+        { timeout = COLLECT_TIMEOUT, pace = COLLECT_PACE })
 end
 
 -- Shop items: a crafting quest is paid for with a reagent the room's shop
@@ -131,10 +87,10 @@ end
 -- longer covers a turn-in or the rank target is reached.
 local function turn_in_repeatedly(q, times, stop)
     local done = 0
-    local choice = rewardChoice(q)
+    local choice = q.rewardChoice()
     while done < times do
         if stop and stop() then break end
-        if not turninReady(q) then break end
+        if not q.isReady() then break end
         local ok, err = q.turnIn(choice)
         if not ok then return done, err end
         done = done + 1
@@ -198,8 +154,8 @@ local function round(label, phase, faction, target)
             local done, turn_err = turn_in_repeatedly(entry.quest, entry.times, stop)
             if turn_err then return nil, turn_err end
             turned = turned + done
-        elseif turninReady(entry.quest) then
-            local done, turn_err = entry.quest.turnIn(rewardChoice(entry.quest))
+        elseif entry.quest.isReady() then
+            local done, turn_err = entry.quest.turnIn(entry.quest.rewardChoice())
             if not done then return nil, turn_err end
             turned = turned + 1
         end

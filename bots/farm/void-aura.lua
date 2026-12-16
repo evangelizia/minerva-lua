@@ -27,81 +27,23 @@ local EVIL_RANK = 10
 local ESSENCE_QTY = 20
 
 local Evil = require("bots.rep.evil")
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
+local Shared = require("lib.shared")
 
 local function auras()
-    return bagQty(VOID_AURA)
-end
-
-local bankLoaded = false
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
-end
-
--- Owned the way Skua's CheckInventory reads it: bag, bank, or equipped.
-local function owns(item)
-    ensureBank()
-    local items, bank = engine.inventory.items, engine.inventory.bank
-    if type(item) == "number" then
-        if items[item] or bank[item] then return true end
-        for _, row in pairs(engine.inventory.equipped or {}) do
-            if row.item_id == item then return true end
-        end
-        return false
-    end
-    local wanted = lower(item)
-    for _, row in pairs(items) do
-        if lower(row.name) == wanted then return true end
-    end
-    for _, row in pairs(bank) do
-        if lower(row.name) == wanted then return true end
-    end
-    local catalog = engine.inventory.catalog
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        local held = items[row.item_id] or catalog[row.item_id]
-        if held and lower(held.name) == wanted then return true end
-    end
-    return false
+    return bot.inventory.count(VOID_AURA)
 end
 
 -- The Commanding Shadow Essences quest wants the armor in the bag, so pull it
 -- out of the bank when it is stored there.
 local function armorInBag()
-    ensureBank()
-    if engine.inventory.items[DOOM_KNIGHT_ARMOR] then return true end
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        if row.item_id == DOOM_KNIGHT_ARMOR then return true end
+    bot.inventory.ensureBank()
+    if bot.inventory.count(DOOM_KNIGHT_ARMOR) > 0
+        or bot.inventory.count(DOOM_KNIGHT_ARMOR, "equipped") > 0 then
+        return true
     end
-    if not engine.inventory.bank[DOOM_KNIGHT_ARMOR] then return false end
-    bot.inventory.bankWithdraw(DOOM_KNIGHT_ARMOR)
-    local spent = 0
-    while not engine.inventory.items[DOOM_KNIGHT_ARMOR] and spent < 5000 do
-        spent = spent + bot.wait(250)
-    end
-    return engine.inventory.items[DOOM_KNIGHT_ARMOR] ~= nil
+    if bot.inventory.count(DOOM_KNIGHT_ARMOR, "bank") == 0 then return false end
+    Shared.withdrawBank(DOOM_KNIGHT_ARMOR)
+    return bot.inventory.count(DOOM_KNIGHT_ARMOR) > 0
 end
 
 local function evilRanked()
@@ -110,36 +52,16 @@ local function evilRanked()
     return bot.faction("Evil").rank >= EVIL_RANK
 end
 
--- How many turn-ins the bag covers right now.
-local function maxTurnIns(q)
-    local data = q.data()
-    if not data or not data.turnin then return 0 end
-    local times
-    for _, need in ipairs(data.turnin) do
-        local row = engine.inventory.items[need.item]
-        local sets = row and math.floor((row.qty or 0) / need.qty) or 0
-        if not times or sets < times then times = sets end
-    end
-    times = times or 0
-    if data.once or data.field ~= nil then times = math.min(times, 1) end
-    return times
-end
-
-local checkpointArea
-
 local function hunt(label, item, qty, req)
-    local ok, err = bot.hunt(item, qty, {
+    local ok, err = Shared.huntWithCheckpoint({
+        item = item,
+        qty = qty,
         map = req.map,
         monster = req.monster,
         timeout = req.timeout,
     })
     if not ok then
         print("Void Aura (" .. label .. "): hunt " .. tostring(item) .. " failed: " .. tostring(err))
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
     end
     return ok
 end
@@ -164,7 +86,7 @@ local function farmQuest(label, questId, quant, harvest)
             print("Void Aura (" .. label .. "): " .. tostring(harvestErr))
             return false
         end
-        local times = maxTurnIns(q)
+        local times = q.maxTurnIns()
         if times < 1 then
             print("Void Aura (" .. label .. "): quest " .. questId .. " is not ready to turn in")
             return false
@@ -176,11 +98,7 @@ local function farmQuest(label, questId, quant, harvest)
                 .. tostring(turnErr))
             return false
         end
-        local spent = 0
-        while auras() <= before and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
-        if auras() <= before then
+        if not Shared.waitFor(VOID_AURA, before + 1, { timeout = 5000 }) then
             stalls = stalls + 1
             if stalls >= 3 then
                 print("Void Aura (" .. label .. "): no progress at " .. auras() .. "/" .. quant
@@ -279,7 +197,7 @@ function M.retrieve(quant, opts)
     local drops = {}
     for _, req in ipairs(RETRIEVE) do drops[#drops + 1] = req.item end
     bot.drop.add(drops)
-    if not owns("Necromancer") then bot.drop.add("Creature Shard") end
+    if not bot.inventory.owns("Necromancer") then bot.drop.add("Creature Shard") end
     return farmQuest("Retrieve Void Auras", 4432, quant, function()
         for _, req in ipairs(RETRIEVE) do
             if not hunt("Retrieve Void Auras", req.item, ESSENCE_QTY, req) then
@@ -297,22 +215,18 @@ function M.farm(quant, opts)
         print("Void Aura: already holding " .. auras() .. " (target " .. quant .. ")")
         return true
     end
-    ensureBank()
-    local stored = bankQty(VOID_AURA)
+    bot.inventory.ensureBank()
+    local stored = bot.inventory.count(VOID_AURA, "bank")
     if stored > 0 then
         print("Void Aura: withdrawing " .. stored .. " from the bank")
-        bot.inventory.bankWithdraw(VOID_AURA)
-        local spent = 0
-        while bankQty(VOID_AURA) > 0 and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
+        Shared.withdrawBank(VOID_AURA)
     end
     if auras() >= quant then
         print("Void Aura: already holding " .. auras() .. " (target " .. quant .. ")")
         return true
     end
     print("Void Aura: farming to " .. quant .. " (holding " .. auras() .. ")")
-    if owns(DOOM_KNIGHT_ARMOR) then
+    if bot.inventory.owns(DOOM_KNIGHT_ARMOR) then
         M.commanding(quant, opts)
     elseif engine.player.upgraded then
         M.gathering(quant, opts)

@@ -25,33 +25,8 @@ local Fealty1 = require("bots.class.legion-revenant.legion-fealty-1")
 local Fealty2 = require("bots.class.legion-revenant.legion-fealty-2")
 local Fealty3 = require("bots.class.legion-revenant.legion-fealty-3")
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function owns(name)
-    local wanted = lower(name)
-    for _, list in ipairs({ engine.inventory.items or {},
-        engine.inventory.house or {} }) do
-        for _, row in pairs(list) do
-            if lower(row.name) == wanted then return true end
-        end
-    end
-    local items = engine.inventory.items or {}
-    local catalog = engine.inventory.catalog or {}
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        local held = items[row.item_id] or catalog[row.item_id]
-        if held and lower(held.name) == wanted then return true end
-    end
-    return false
-end
-
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
+    return bot.quest(id).isCompleted()
 end
 
 local function farmMaterials()
@@ -104,11 +79,11 @@ end
 
 local function waitForClass()
     local spent = 0
-    while not owns(CLASS) and spent < 20000 do
+    while not bot.inventory.owns(CLASS) and spent < 20000 do
         bot.drop.pickup({ CLASS, ARMOR, CROWN })
         spent = spent + bot.wait(250)
     end
-    if not owns(CLASS) then
+    if not bot.inventory.owns(CLASS) then
         print("Legion Fealty 4: " .. CLASS .. " did not arrive after the turn-in")
         return false
     end

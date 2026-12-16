@@ -28,24 +28,13 @@ local VOUCHERS = {
 
 local CHUNK = 10
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
 -- How many of that voucher the account already carries, in the bag and the
 -- bank, so a second run does not buy past the target.
 function M.owned(size)
     local voucher = VOUCHERS[tostring(size)]
     if not voucher then return 0 end
-    local wanted = lower(voucher.name)
-    local total = 0
-    for _, row in pairs(engine.inventory.items) do
-        if lower(row.name) == wanted then total = total + (row.qty or 0) end
-    end
-    for _, row in pairs(engine.inventory.bank or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 0) end
-    end
-    return total
+    return bot.inventory.count(voucher.name)
+        + bot.inventory.count(voucher.name, "bank")
 end
 
 -- Buys up to `qty` of one size. Answers true when the account holds that many

@@ -18,124 +18,29 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local DEFAULT_QUANT = 40000
 local TOKEN = "Legion Token"
-local bankLoaded = false
 
 local JoinLegion = require("bots.join-legion")
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
+local Shared = require("lib.shared")
 
 local function tokens()
-    return bagQty(TOKEN)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
-end
-
--- Owned the way Skua's CheckInventory reads it: bag, bank, or equipped.
-local function owns(item)
-    ensureBank()
-    local items, bank = engine.inventory.items, engine.inventory.bank
-    if type(item) == "number" then
-        if items[item] or bank[item] then return true end
-        for _, row in pairs(engine.inventory.equipped or {}) do
-            if row.item_id == item then return true end
-        end
-        return false
-    end
-    local wanted = lower(item)
-    for _, row in pairs(items) do
-        if lower(row.name) == wanted then return true end
-    end
-    for _, row in pairs(bank) do
-        if lower(row.name) == wanted then return true end
-    end
-    local catalog = engine.inventory.catalog
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        local held = items[row.item_id] or catalog[row.item_id]
-        if held and lower(held.name) == wanted then return true end
-    end
-    return false
+    return bot.inventory.count(TOKEN)
 end
 
 -- Quests
 
 local function acceptQuest(id)
-    local ok, err = bot.quest(id).accept()
-    if not ok then
+    local q, err = Shared.acceptQuest(id)
+    if not q then
         print("Legion Token: quest " .. id .. " did not accept: " .. tostring(err))
     end
-    return ok
-end
-
-local function turninReady(q)
-    local data = q.data()
-    if not data or not data.turnin then return false end
-    local equipped = {}
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        equipped[row.item_id] = true
-    end
-    for _, need in ipairs(data.turnin) do
-        local have = engine.inventory.items[need.item]
-        if not have or (have.qty or 0) < need.qty or equipped[need.item] then
-            return false
-        end
-    end
-    return true
-end
-
--- The reward a turn-in picks. `prefer` names the choice to take when the
--- quest offers one; a guaranteed (itemsS) prefer still needs some choice
--- picked when itemsC exists.
-local function rewardPick(q, prefer)
-    local data = q.data()
-    local rewards = data and data.reward_items or {}
-    local choices = rewards.itemsC or {}
-    if prefer then
-        for _, row in ipairs(choices) do
-            if lower(row.name) == lower(prefer) then return row.name end
-        end
-        for _, row in ipairs(rewards.itemsS or {}) do
-            if lower(row.name) == lower(prefer) then
-                if #choices > 0 then return choices[1].name end
-                return nil
-            end
-        end
-        if #choices > 0 then
-            return nil, prefer .. " is not a reward choice of quest " .. q.id
-        end
-        return nil
-    end
-    if #choices > 0 then return choices[1].name end
-    return nil
+    return q ~= nil
 end
 
 -- Turns one ready quest in and re-accepts it for the next round.
 local function turnInQuest(id, prefer)
     local q = bot.quest(id)
-    if q.status() ~= "accepted" or not turninReady(q) then return false end
-    local choice, err = rewardPick(q, prefer)
+    if not q.isReady() then return false end
+    local choice, err = q.rewardChoice(prefer)
     if err then
         print("Legion Token: " .. err)
         return false
@@ -151,18 +56,10 @@ end
 
 -- Hunting
 
-local checkpointArea
-
 local function huntReq(req)
-    local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = req.timeout or false })
+    local ok, err = Shared.huntWithCheckpoint(req, { timeout = false })
     if not ok then
         print("Legion Token: hunt " .. tostring(req.item) .. " failed: " .. tostring(err))
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
     end
     return ok, err
 end
@@ -229,14 +126,12 @@ local function farmQuests(label, quant, specs, reqs)
 end
 
 local function buyFrom(shopId, map, name)
-    if owns(name) then return true end
-    local ok, err = bot.shop(shopId, map):buy(name)
+    local ok, err = Shared.buyIfMissing(shopId, map, name)
     if not ok then
         print("Legion Token: could not buy " .. name .. ": " .. tostring(err))
         return false
     end
-    engine.waitUntil(function() return owns(name) end, 5000)
-    return owns(name)
+    return true
 end
 
 -- Methods
@@ -246,7 +141,7 @@ local function petMethod(label, pet, specs, reqs, drops, joins)
         quant = quant or DEFAULT_QUANT
         opts = opts or {}
         if tokens() >= quant then return true end
-        if not owns(pet) then
+        if not bot.inventory.owns(pet) then
             print("Legion Token (" .. label .. "): skipped, " .. pet .. " not owned")
             return false
         end
@@ -362,7 +257,7 @@ function M.shogunParagon(quant, opts)
     if tokens() >= quant then return true end
     local found
     for _, row in ipairs(SHOGUN_PETS) do
-        if owns(row.pet) then found = row break end
+        if bot.inventory.owns(row.pet) then found = row break end
     end
     if not found then
         print("Legion Token (Spring Cleaning): skipped, no listed paragon pet owned")
@@ -390,7 +285,7 @@ function M.paragonPet(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not owns(11260) then
+    if not bot.inventory.owns(11260) then
         print("Legion Token (Paragon Pet): skipped, Paragon Pet (item 11260) not owned")
         return false
     end
@@ -412,7 +307,7 @@ function M.hardcoreParagon(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not owns("Hardcore Paragon Pet") then
+    if not bot.inventory.owns("Hardcore Paragon Pet") then
         print("Legion Token (Hardcore Paragon): skipped, Hardcore Paragon Pet not owned")
         return false
     end
@@ -441,14 +336,14 @@ function M.infernalBetrayal(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not owns("Infernal Caladbolg") then
+    if not bot.inventory.owns("Infernal Caladbolg") then
         print("Legion Token (Infernal Betrayal): skipped, Infernal Caladbolg not owned")
         return false
     end
     if not JoinLegion.join() then return false end
     print("Legion Token: Infernal Legion Betrayal method")
     local specs = { { id = 3722 } }
-    if owns("Shogun Paragon Pet") then specs[#specs + 1] = { id = 5755 } end
+    if bot.inventory.owns("Shogun Paragon Pet") then specs[#specs + 1] = { id = 5755 } end
     return farmQuests("Infernal Betrayal", quant, specs, {
         { item = "Betrayer Extinguished", qty = 5, map = "fotia", monster = "Fotia Elemental" },
         { item = "Fiend Felled", qty = 2, map = "evilwardage", monster = "Dreadfiend of Nulgath" },
@@ -460,7 +355,7 @@ function M.legionCastle(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
-    if not owns("Legion Castle") then
+    if not bot.inventory.owns("Legion Castle") then
         print("Legion Token (Legion Castle): skipped, Legion Castle not owned")
         return false
     end
@@ -533,11 +428,11 @@ local function main(quant, opts)
         print("Legion Token: already holding " .. tokens() .. " (target " .. quant .. ")")
         return true
     end
-    ensureBank()
-    if bankQty(TOKEN) > 0 then
-        print("Legion Token: withdrawing " .. bankQty(TOKEN) .. " Legion Token from the bank")
-        bot.inventory.bankWithdraw(TOKEN)
-        engine.waitUntil(function() return bankQty(TOKEN) == 0 end, 5000)
+    bot.inventory.ensureBank()
+    if bot.inventory.count(TOKEN, "bank") > 0 then
+        print("Legion Token: withdrawing " .. bot.inventory.count(TOKEN, "bank")
+            .. " Legion Token from the bank")
+        Shared.withdrawBank(TOKEN)
     end
     if tokens() >= quant then
         print("Legion Token: already holding " .. tokens() .. " (target " .. quant .. ")")

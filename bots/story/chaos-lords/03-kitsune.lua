@@ -10,191 +10,27 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
+local Shared = require("lib.shared")
 
-local COLLECT_TIMEOUT = 30000
-local COLLECT_PACE = 1000
-local REWARD_TIMEOUT = 20000
-local REWARD_POLL = 250
-local HUNT_TIMEOUT = 600000
 local BOSS_TIMEOUT = 600000
-
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function bagQty(item)
-    if type(item) == "number" then
-        local row = engine.inventory.items[item]
-        return row and (row.qty or 0) or 0
-    end
-    local wanted = lower(item)
-    local total = 0
-    for _, row in pairs(engine.inventory.items or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
 
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
-
-local function waitFor(item, qty, timeout)
-    local spent = 0
-    local limit = timeout or REWARD_TIMEOUT
-    while bagQty(item) < qty do
-        if spent >= limit then return false end
-        spent = spent + bot.wait(REWARD_POLL)
-    end
-    return true
-end
-
-local function joinMap(map)
-    bot.travel(map)
-    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
-        error("Kitsune: could not join " .. map, 0)
-    end
+    return bot.quest(id).isCompleted()
 end
 
 local function accept(id)
-    local q = bot.quest(id)
-    local ok, err = q.accept()
-    if not ok then
-        local data = q.data()
-        if data and data.once and lower(err):find("one time quest only", 1, true) then
-            return nil
-        end
+    local q, err = Shared.acceptQuest(id, { skip_once = true })
+    if not q and err then
         error("Kitsune: quest " .. id .. " did not accept: " .. tostring(err), 0)
     end
     return q
 end
 
-local function waitRewards(q)
-    local data = q.data()
-    local rewards = data and data.reward_items and data.reward_items.itemsS
-    for _, reward in ipairs(rewards or {}) do
-        local id = reward.item_id
-        if id and id > 0 and not reward.coins and not waitFor(id, reward.qty or 1) then
-            error("Kitsune: quest " .. q.id .. " reward "
-                .. tostring(reward.name or id) .. " did not arrive", 0)
-        end
-    end
-end
-
 local function turnIn(q, wait_rewards)
-    local ok, err = q.turnIn()
+    local ok, err = Shared.turnIn(q, { wait_rewards = wait_rewards })
     if not ok then
         error("Kitsune: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
-    end
-    if wait_rewards ~= false then waitRewards(q) end
-end
-
--- Kills in one named cell, staying there; no monster means anything alive in
--- the cell. An armed checkpoint lets the wait tick revive and walk back.
-local function huntInCell(map, cell, pad, monster, item, qty)
-    if bagQty(item) >= qty then return true end
-    bot.travel(map, cell, pad)
-    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
-        return false, "could not join " .. map
-    end
-    local here = bot.cell()
-    if here and lower(here) ~= lower(cell) then
-        return false, "could not reach " .. cell
-    end
-    bot.checkpoint()
-    bot.drop.add(item)
-    local query
-    if type(monster) == "number" then
-        local id = monster
-        query = function(found) return found == id end
-    elseif monster then
-        local wanted = lower(monster)
-        query = function(_, row) return lower(row.name) == wanted end
-    else
-        query = function() return true end
-    end
-    local started = engine.now()
-    while bagQty(item) < qty do
-        local remaining = HUNT_TIMEOUT - (engine.now() - started)
-        if remaining <= 0 then
-            bot.checkpoint(nil)
-            return false, "hunt timed out: " .. tostring(item)
-        end
-        if bot.monster(query) then
-            local result = bot.kill(query, { timeout = remaining })
-            bot.drop.pickup({ item })
-            if result ~= "killed" then bot.wait(250) end
-        else
-            bot.wait(250)
-        end
-    end
-    bot.checkpoint(nil)
-    return true
-end
-
-local function monsterCell(monster)
-    local wanted = lower(monster)
-    local rows = {}
-    for id, row in pairs(engine.placements()) do
-        if row.cell and row.name and lower(row.name) == wanted then
-            rows[#rows + 1] = { id = id, cell = row.cell }
-        end
-    end
-    table.sort(rows, function(a, b) return a.id < b.id end)
-    return rows[1] and rows[1].cell
-end
-
--- Quest-objective temp items can be granted on a kill without appearing in
--- the monster's drop table, so bot.hunt cannot see them. Kill the placed
--- monster directly and watch the bag instead.
-local function huntMonster(map, monster, item, qty)
-    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
-        joinMap(map)
-    end
-    local cell = monsterCell(monster)
-    if not cell then
-        return false, "no placement for " .. tostring(monster)
-    end
-    return huntInCell(map, cell, nil, monster, item, qty)
-end
-
-local function huntItem(map, need)
-    if need.cell then
-        return huntInCell(map, need.cell, need.pad or "Left", need.monster, need.item, need.qty)
-    end
-    local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
-    if ok then return true end
-    if need.monster then
-        engine.log("Kitsune: hunting " .. need.monster .. " without its drop table")
-        local killed, kill_err = huntMonster(map, need.monster, need.item, need.qty)
-        if killed then return true end
-        return false, kill_err or err
-    end
-    return false, err
-end
-
-local function collectMapItems(id, map, items)
-    joinMap(map)
-    local spent = 0
-    while true do
-        local missing = false
-        for _, need in ipairs(items) do
-            if bagQty(need.item) < need.qty then
-                missing = true
-                if spent >= COLLECT_TIMEOUT then
-                    error("Kitsune: quest " .. id .. " map item " .. need.send
-                        .. " did not arrive", 0)
-                end
-                engine.send("getMapItem", need.send)
-                spent = spent + bot.wait(COLLECT_PACE)
-            end
-        end
-        if not missing then break end
     end
 end
 
@@ -204,9 +40,12 @@ local function completeQuest(id, map, steps)
     if not q then return end
     for _, step in ipairs(steps) do
         if step.collect then
-            collectMapItems(id, map, step.collect)
+            local collected, err = Shared.collectMapItems(map, step.collect)
+            if not collected then
+                error("Kitsune: quest " .. id .. " " .. tostring(err), 0)
+            end
         elseif step.kill then
-            local ok, err = huntItem(map, step.kill)
+            local ok, err = Shared.huntItem(map, step.kill, { hunt_first = true })
             if not ok then
                 error("Kitsune: quest " .. id .. " hunt "
                     .. tostring(step.kill.item) .. " failed: " .. tostring(err), 0)
@@ -239,7 +78,7 @@ local function defeatKitsune()
     bot.checkpoint()
     bot.drop.add("Defeated Kitsune")
     local started = engine.now()
-    while bagQty("Defeated Kitsune") < 1 do
+    while bot.inventory.count("Defeated Kitsune") < 1 do
         local remaining = BOSS_TIMEOUT - (engine.now() - started)
         if remaining <= 0 then
             bot.checkpoint(nil)
@@ -252,7 +91,7 @@ local function defeatKitsune()
             error("Kitsune: Kitsune fight ended: " .. tostring(result), 0)
         end
         bot.drop.pickup({ "Defeated Kitsune" })
-        waitFor("Defeated Kitsune", 1, 5000)
+        Shared.waitFor("Defeated Kitsune", 1, { timeout = 5000 })
     end
     bot.checkpoint(nil)
     turnIn(q)

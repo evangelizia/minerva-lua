@@ -32,11 +32,6 @@ local RUNE_FEHU = 3
 local RUNE_GEBO = 4
 local TRAIT_HEALER = 5
 
-local function bagQty(item)
-    local row = engine.inventory.items[item]
-    return row and (row.qty or 0) or 0
-end
-
 local function runeFor(rank)
     if rank < 5 then return RUNE_JERA end
     if rank < 8 then return RUNE_FEHU end
@@ -46,7 +41,7 @@ end
 local function restock()
     local shop = bot.shop(SHOP, SHOP_MAP)
     for _, item in ipairs({ DRAGON_SCALE, ICE_VAPOR }) do
-        if bagQty(item) < BATCH then
+        if bot.inventory.count(item) < BATCH then
             local ok, err = shop:buyId(item, BATCH)
             if not ok then
                 return false, "could not buy reagent " .. item .. ": " .. tostring(err)
@@ -87,7 +82,7 @@ function M.main(rank)
         print("Alchemy REP: already rank " .. standing.rank)
         return true
     end
-    if bagQty(RUNESTONE) < 1 then
+    if bot.inventory.count(RUNESTONE) < 1 then
         print("Alchemy REP: no Dragon Runestone (" .. RUNESTONE .. ") in the bag. Skua buys"
             .. " them with Gold Voucher 100k at the Alchemy Academy; get some first")
         return false
@@ -100,7 +95,7 @@ function M.main(rank)
             print("Alchemy REP: " .. stock_err)
             return false
         end
-        if bagQty(RUNESTONE) < 1 then
+        if bot.inventory.count(RUNESTONE) < 1 then
             print("Alchemy REP: out of Dragon Runestones, stopping")
             return false
         end

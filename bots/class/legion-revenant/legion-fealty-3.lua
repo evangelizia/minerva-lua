@@ -20,12 +20,12 @@ local ROUND4 = "Legion Round 4 Medal"
 local EMBLEM = "Emblem of Dage"
 local DIAMOND = "Diamond Token of Dage"
 local DARK = "Dark Token"
-local bankLoaded = false
 
 local JoinLegion = require("bots.join-legion")
 local Fealty2 = require("bots.class.legion-revenant.legion-fealty-2")
 local SeraphicWar = require("bots.story.legion.seraphic-war")
 local LegionToken = require("bots.farm.legion-token")
+local Shared = require("lib.shared")
 
 local MEDALS = {
     "Legion Round 1 Medal",
@@ -83,111 +83,33 @@ local DARK_QUESTS = {
     { id = 6251, item = "Seraphic Commanders Slain", qty = 6 },
 }
 
-local function lower(text)
-    return tostring(text or ""):lower()
-end
-
-local function qtyIn(list, name)
-    local wanted = lower(name)
-    local total = 0
-    for _, row in pairs(list or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
-    end
-    return total
-end
-
-local function bagQty(name)
-    return qtyIn(engine.inventory.items, name)
-end
-
 local function crowns()
-    return bagQty(CROWN)
-end
-
-local function ensureBank()
-    if bankLoaded then return end
-    bankLoaded = true
-    bot.inventory.bankLoad()
-end
-
-local function bankQty(name)
-    return qtyIn(engine.inventory.bank, name)
-end
-
-local function ensureQty(name, qty)
-    if bagQty(name) >= qty then return true end
-    ensureBank()
-    if bankQty(name) > 0 then
-        print("Legion Fealty 3: withdrawing " .. name .. " from the bank")
-        bot.inventory.bankWithdraw(name)
-        local spent = 0
-        while bankQty(name) > 0 and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
-    end
-    return bagQty(name) >= qty
+    return bot.inventory.count(CROWN)
 end
 
 local function withdrawCrowns()
-    ensureBank()
-    local stored = bankQty(CROWN)
+    bot.inventory.ensureBank()
+    local stored = bot.inventory.count(CROWN, "bank")
     if stored > 0 then
         print("Legion Fealty 3: withdrawing " .. stored .. " from the bank")
-        bot.inventory.bankWithdraw(CROWN)
-        local spent = 0
-        while bankQty(CROWN) > 0 and spent < 5000 do
-            spent = spent + bot.wait(250)
-        end
+        Shared.withdrawBank(CROWN)
     end
 end
 
 local function completedBefore(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return false end
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return false end
-    return bot.questValue(data.slot) >= (data.value or 0)
+    return bot.quest(id).isCompleted()
 end
 
 local function acceptQuest(id)
-    local q = bot.quest(id)
-    local known, why = q.ensureKnown()
-    if not known then
-        print("Legion Fealty 3: quest " .. id .. " did not load: " .. tostring(why))
-        return nil
-    end
-    local accepted, err = q.accept()
-    if not accepted then
+    local q, err = Shared.acceptQuest(id)
+    if not q then
         print("Legion Fealty 3: quest " .. id .. " did not accept: " .. tostring(err))
-        return nil
     end
     return q
 end
 
-local function waitIncrease(name, before)
-    local spent = 0
-    while bagQty(name) <= before and spent < 5000 do
-        spent = spent + bot.wait(250)
-    end
-    return bagQty(name) > before
-end
-
-local checkpointArea
-
 local function huntReq(req)
-    local arrived = bot.travel(req.map, req.cell, req.pad)
-    if arrived == false then
-        print("Legion Fealty 3: could not enter " .. req.map
-            .. (req.cell and (" " .. req.cell) or ""))
-        return false
-    end
-    local area = engine.player.area
-    if area and area ~= checkpointArea then
-        checkpointArea = area
-        bot.checkpoint()
-    end
-    local ok, err = bot.hunt(req.item, req.qty,
-        { map = req.map, monster = req.monster, timeout = false })
+    local ok, err = Shared.huntWithCheckpoint(req, { timeout = false })
     if not ok then
         print("Legion Fealty 3: hunt " .. tostring(req.item) .. " failed: " .. tostring(err))
     end
@@ -227,17 +149,13 @@ local function prepare()
 end
 
 local function ensureCowl()
-    if ensureQty(COWL, 1) then return true end
+    if Shared.ensureBag(COWL, 1) then return true end
     local ok, err = bot.shop(216, "underworld"):buy(COWL)
     if not ok then
         print("Legion Fealty 3: could not buy " .. COWL .. ": " .. tostring(err))
         return false
     end
-    local spent = 0
-    while bagQty(COWL) < 1 and spent < 5000 do
-        spent = spent + bot.wait(250)
-    end
-    if bagQty(COWL) < 1 then
+    if not Shared.waitFor(COWL, 1, { timeout = 5000 }) then
         print("Legion Fealty 3: " .. COWL .. " did not arrive after buying it")
         return false
     end
@@ -245,28 +163,28 @@ local function ensureCowl()
 end
 
 local function dageFavor(quant)
-    if ensureQty("Dage's Favor", quant) then return true end
+    if Shared.ensureBag("Dage's Favor", quant) then return true end
     bot.drop.add({ "Dage's Approval", "Dage's Favor" })
     return huntReq({ item = "Dage's Favor", qty = quant, map = "underworld",
         cell = "r16", pad = "Left" })
 end
 
 local function legionRound4Medal()
-    if ensureQty(ROUND4, 1) then return true end
+    if Shared.ensureBag(ROUND4, 1) then return true end
     print("Legion Fealty 3: acquiring the Legion Round 4 Medal")
     bot.drop.add(MEDALS)
     local owned = 0
     for i = #MEDALS - 1, 1, -1 do
-        if ensureQty(MEDALS[i], 1) then
+        if Shared.ensureBag(MEDALS[i], 1) then
             owned = i
             break
         end
     end
     for i = owned + 1, #MEDALS do
         local step = MEDAL_QUESTS[i]
-        local before = bagQty(MEDALS[i])
+        local before = bot.inventory.count(MEDALS[i])
         if not runHuntQuest(step.id, step.hunts) then return false end
-        if not waitIncrease(MEDALS[i], before) then
+        if not Shared.waitFor(MEDALS[i], before + 1, { timeout = 5000 }) then
             print("Legion Fealty 3: " .. MEDALS[i] .. " did not arrive after the turn-in")
             return false
         end
@@ -276,14 +194,14 @@ local function legionRound4Medal()
 end
 
 local function emblemOfDage(quant)
-    if ensureQty(EMBLEM, quant) then return true end
-    if not ensureQty(ROUND4, 1) and not legionRound4Medal() then return false end
+    if Shared.ensureBag(EMBLEM, quant) then return true end
+    if not Shared.ensureBag(ROUND4, 1) and not legionRound4Medal() then return false end
     bot.drop.add({ "Legion Seal", "Gem of Mastery", EMBLEM })
     print("Legion Fealty 3: farming Emblem of Dage to " .. quant)
-    while bagQty(EMBLEM) < quant do
-        local before = bagQty(EMBLEM)
+    while bot.inventory.count(EMBLEM) < quant do
+        local before = bot.inventory.count(EMBLEM)
         if not runHuntQuest(4742, EMBLEM_HUNTS) then return false end
-        if not waitIncrease(EMBLEM, before) then
+        if not Shared.waitFor(EMBLEM, before + 1, { timeout = 5000 }) then
             print("Legion Fealty 3: Emblem of Dage did not arrive after the turn-in")
             return false
         end
@@ -292,18 +210,18 @@ local function emblemOfDage(quant)
 end
 
 local function diamondTokenOfDage(quant)
-    if ensureQty(DIAMOND, quant) then return true end
-    if not ensureQty(ROUND4, 1) and not legionRound4Medal() then return false end
-    if bagQty("Legion Token") < 50 and not LegionToken.main(50) then
+    if Shared.ensureBag(DIAMOND, quant) then return true end
+    if not Shared.ensureBag(ROUND4, 1) and not legionRound4Medal() then return false end
+    if bot.inventory.count("Legion Token") < 50 and not LegionToken.main(50) then
         print("Legion Fealty 3: Legion Token farm did not reach 50 for quest 4743")
         return false
     end
     bot.drop.add({ DIAMOND, "Legion Token" })
     print("Legion Fealty 3: farming Diamond Token of Dage to " .. quant)
-    while bagQty(DIAMOND) < quant do
-        local before = bagQty(DIAMOND)
+    while bot.inventory.count(DIAMOND) < quant do
+        local before = bot.inventory.count(DIAMOND)
         if not runHuntQuest(4743, DIAMOND_HUNTS) then return false end
-        if not waitIncrease(DIAMOND, before) then
+        if not Shared.waitFor(DIAMOND, before + 1, { timeout = 5000 }) then
             print("Legion Fealty 3: Diamond Token of Dage did not arrive after the turn-in")
             return false
         end
@@ -312,17 +230,17 @@ local function diamondTokenOfDage(quant)
 end
 
 local function darkToken(quant)
-    if ensureQty(DARK, quant) then return true end
+    if Shared.ensureBag(DARK, quant) then return true end
     bot.drop.add({ DARK, "Seraphic Medals", "Mega Seraphic Medals",
         "Seraphic Commanders Slain" })
     for _, entry in ipairs(DARK_QUESTS) do
         if not acceptQuest(entry.id) then return false end
     end
     print("Legion Fealty 3: farming Dark Token to " .. quant)
-    while bagQty(DARK) < quant do
-        local before = bagQty(DARK)
+    while bot.inventory.count(DARK) < quant do
+        local before = bot.inventory.count(DARK)
         for _, entry in ipairs(DARK_QUESTS) do
-            if bagQty(DARK) >= quant then break end
+            if bot.inventory.count(DARK) >= quant then break end
             local q = acceptQuest(entry.id)
             if not q then return false end
             if not huntReq({ item = entry.item, qty = entry.qty, map = "seraphicwardage",
@@ -339,11 +257,11 @@ local function darkToken(quant)
                 if not acceptQuest(entry.id) then return false end
             end
         end
-        if not waitIncrease(DARK, before) then
+        if not Shared.waitFor(DARK, before + 1, { timeout = 5000 }) then
             print("Legion Fealty 3: Dark Token did not arrive after the turn-ins")
             return false
         end
-        print("Legion Fealty 3: Dark Token " .. bagQty(DARK) .. "/" .. quant)
+        print("Legion Fealty 3: Dark Token " .. bot.inventory.count(DARK) .. "/" .. quant)
     end
     return true
 end
@@ -372,7 +290,7 @@ end
 local function turnInCrown()
     local ran, before = runQuestOnce()
     if not ran then return false end
-    if not waitIncrease(CROWN, before) then
+    if not Shared.waitFor(CROWN, before + 1, { timeout = 5000 }) then
         print("Legion Fealty 3: Exalted Crown did not arrive after the turn-in")
         return false
     end
