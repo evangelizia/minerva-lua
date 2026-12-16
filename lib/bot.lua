@@ -980,6 +980,7 @@ local follower = {
     repath = 32,
     retry_ms = 500,
     tick_ms = 100,
+    settle_ms = 500,
     index = 1,
     next_at = 0,
     retry_at = 0,
@@ -1043,6 +1044,7 @@ function follower.step(host)
     local step = follower.path[follower.index]
     follower.index = follower.index + 1
     engine.send("mv", step.x, step.y, walking.speed())
+    follower.step_at = now
     follower.next_at = now + follower.tick_ms
     return true
 end
@@ -1091,6 +1093,8 @@ function bot.follow()
     local arriving = sameMap(host.cell, ENTRY_CELL)
     local need_cell = role == "follow" and host.cell ~= nil and not arriving
         and engine.player.cell ~= host.cell
+    local was_walking = follower.path ~= nil
+        or (follower.step_at ~= nil and engine.now() - follower.step_at <= follower.settle_ms)
     if role ~= "follow" or arriving or need_map or need_cell then
         follower.clear()
     end
@@ -1102,6 +1106,15 @@ function bot.follow()
         end
         following = true
         local ok, err = pcall(function()
+            if was_walking then
+                -- Stop at the current position so the walk's updates settle
+                -- before the cell change.
+                local player = engine.player
+                if player.x ~= nil and player.y ~= nil then
+                    engine.send("mv", player.x, player.y, walking.speed())
+                end
+                engine.wait(follower.settle_ms)
+            end
             if need_map then
                 -- Join the host's exact instance, private suffix included.
                 join_area(host.area, host.map or host.area, follow_note)
