@@ -56,7 +56,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c877fe28d33dd87b7d6504c54cb877be87515342d043576649d8af007355f34a"
+    "sha256": "8e6c3c64a03fb3386c046bf24f1ce1a1e9586f90b35f9b13f1a09ddb2dd020a9"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-2.lua",
@@ -72,7 +72,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f35614b1612378f5cef94a6008d554988f6facf8aa7522aa76bade1a838fb357"
+    "sha256": "ff8c4bbeb48e02121de0bf8ca240738aff150098cfa47bb94d962043cae23850"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-3.lua",
@@ -135,7 +135,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5abd3b7a731aeae33d490e3df38930bc418a2ea5f01ecd330d0150eda0f01751"
+    "sha256": "0331007a301fa00d13223ebd2611e0e9711e2858400f253a3badcc238bedd549"
   },
   {
     "path": "bots/farm/lichwar.lua",
@@ -160,7 +160,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "404877f9b6a9637dfac3a3a999fa692e1a843800e069b8b9807b0dbb04f5cafa"
+    "sha256": "ff1c805958b1226d456b16db1bb7f0c2651f177d3013981341b75a35e26ad471"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",
@@ -184,7 +184,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2cbb22d81cbe10794bb18ae22d5531abc53b7a8577a279e554929e255e8566f1"
+    "sha256": "ea8622efa47f3ff39917c59535771efa61112a0c21141a8c8d4fe713b6776cd9"
   },
   {
     "path": "bots/farm/void-aura.lua",
@@ -988,7 +988,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6330c98c37576f80d3f6561bd7a11958219caaac3ae55751ad76637131771a33"
+    "sha256": "508ab845df9a2ff7ba3071435ce520a225b0d60717b268c5c1bb128f6b41c389"
   },
   {
     "path": "bots/story/chaos-lords/02-vath.lua",
@@ -1003,7 +1003,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "39bc786a19f3c6d93ff9a19c92ebc2b5ed80626f785a9ab53107be60d3f3c4db"
+    "sha256": "9e9fcdf735717a0bfe6d6adcb01dbe3a29d81c9f128b0b090452ee9287248e22"
   },
   {
     "path": "bots/story/chaos-lords/03-kitsune.lua",
@@ -1018,7 +1018,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "aba54533195cdf064a41505d091b4278f4e490025ac0354230c0c8b42a5ee31b"
+    "sha256": "1795cc5f079545532a8bf747d48967682c9f39f4a7728387d6e8be0ff94d2a07"
   },
   {
     "path": "bots/story/chaos-lords/04-wolfwing.lua",
@@ -1033,7 +1033,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fbb9d83be7eaaa7360e0f9d1caf45cf7b860e01883862a4af16087616b9a25b3"
+    "sha256": "ec70cb7a364478be36258d43429349eb06d2a98087526d49f9b5789549a2cb16"
   },
   {
     "path": "bots/story/chaos-lords/05-kimberly.lua",
@@ -1048,7 +1048,22 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fb438d7e4fdb8e9de683cdf040e7bc4fb907ca3607078b1141dd97731099e553"
+    "sha256": "33403753e36cfe25d553521356d004552d0727cedd55b2b5a432eba1dddbf9f5"
+  },
+  {
+    "path": "bots/story/chaos-lords/06-ledgermayne.lua",
+    "kind": "bots",
+    "name": "Ledgermayne",
+    "keywords": [
+      "story",
+      "chaos",
+      "ledgermayne",
+      "arcangrove",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "41a59c5f1862f936207113bb04adc8a110dc15b1854aa4912d77740778445038"
   },
   {
     "path": "bots/story/j6-saga.lua",
@@ -1066,7 +1081,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8fb3bc391d6f0acdcaec54ba45f6f180e2c5b9a1c5920fd1a396d57a6f3e078f"
+    "sha256": "4f1e030479b1fea0b01a04076401b6f5021c40b3d03959296ad95a576fda60cd"
   },
   {
     "path": "bots/story/legion/seraphic-war.lua",
@@ -1101,7 +1116,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "650212ae5f16242e866a69f53c73f6615ee8457f3fc13340d40ede28b786ade3"
+    "sha256": "b8c1af697d549325dcc2736224c04a891138a9440efa3b56ff80896c8cf60be3"
   },
   {
     "path": "bots/test/quest-two-items.lua",
