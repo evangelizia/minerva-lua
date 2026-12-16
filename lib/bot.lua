@@ -452,6 +452,7 @@ end
 local JOIN_COOLDOWN = 3000
 local ENTRY_CELL = "Enter"
 local ENTRY_PAD = "Spawn"
+local BLANK_CELL = "Blank"
 local last_join = -JOIN_COOLDOWN
 
 -- ALWAYS PRIVATE ROOM: joins go to <map>-<5 digits> instead of the public
@@ -502,6 +503,44 @@ function bot.move(cell, pad, timeout)
     return true
 end
 
+-- The server blocks a transfer while a monster is targeting this account.
+-- Moving to the map's Blank cell drops the fight without changing maps.
+local function monster_targets_us()
+    local player = engine.player
+    local name = player.name and tostring(player.name):lower()
+    local ent_id
+    for _, account in ipairs(engine.party()) do
+        if account.mode == player.mode and account.name == player.name then
+            ent_id = account.ent_id
+            break
+        end
+    end
+    if not name and not ent_id then return false end
+    for _, monster in pairs(engine.monsters()) do
+        if monster.alive then
+            for _, target in ipairs(monster.targets or {}) do
+                if name and tostring(target):lower() == name then return true end
+                if ent_id and tonumber(target) == ent_id then return true end
+            end
+        end
+    end
+    return false
+end
+
+local function leave_combat_before_travel()
+    if not monster_targets_us() then return end
+    local on_blank = sameMap(bot.cell(), BLANK_CELL)
+    if not on_blank then
+        local ok, moved = pcall(bot.move, BLANK_CELL, ENTRY_PAD, 1500)
+        if not ok or not moved then return end
+        engine.log("travel: moved to Blank to leave combat")
+    end
+    local spent = 0
+    while monster_targets_us() and spent < 1000 do
+        spent = spent + engine.wait(50)
+    end
+end
+
 -- Walks to a point inside the current cell, as opposed to bot.move,
 -- which jumps cell to cell. Host mode asks the client to walk, so its
 -- own pathing round the cell props does the rest; headless sends the
@@ -540,6 +579,7 @@ end
 
 local function join_area(area, map, note)
     note = note or engine.log
+    leave_combat_before_travel()
     local wait = join_ready_in()
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
