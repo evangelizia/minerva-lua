@@ -1,5 +1,20 @@
 [
   {
+    "path": "bots/basic/kill-all.lua",
+    "kind": "bots",
+    "name": "Kill All",
+    "keywords": [
+      "basic",
+      "kill",
+      "monsters",
+      "cell",
+      "farm"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5c88ba95bd8c0f7bb089180ee8ab2485d6f3995b1cc5bab99b0364f56be46d20"
+  },
+  {
     "path": "bots/bosses/escherion.lua",
     "kind": "bots",
     "name": "Escherion",
