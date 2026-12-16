@@ -22,20 +22,47 @@ local QUEST_STEPS = {
     { id = 168, item = "Dragonslayer Marshal Medal", qty = 1, monster = "Red Dragon" },
 }
 
+local function chainCompleted(q)
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
+    return bot.questValue(data.slot) >= (data.value or 0)
+end
+
+local function completeStep(step)
+    local q = bot.quest(step.id)
+    local known, why = q.ensureKnown()
+    if not known then
+        return false, "quest " .. step.id .. " did not load: " .. tostring(why)
+    end
+    if chainCompleted(q) then
+        print("Dragonslayer: quest " .. step.id .. " is already completed")
+        return true
+    end
+    local ok, err = Shared.completeQuest(step.id, MAP, {
+        { item = step.item, qty = step.qty, monster = step.monster },
+    }, { wait_chain = true })
+    if not ok then return false, err end
+    if not chainCompleted(q) then
+        if not q.waitChain() then
+            return false, "quest " .. step.id .. " did not advance its chain slot"
+        end
+    end
+    return true
+end
+
 local function unlockClass()
     for _, step in ipairs(QUEST_STEPS) do
-        local ok, err = Shared.completeQuest(step.id, MAP, {
-            { item = step.item, qty = step.qty, monster = step.monster },
-        }, { wait_chain = true })
+        local ok, err = completeStep(step)
         if not ok then
             print("Dragonslayer: quest " .. step.id .. " failed: " .. tostring(err))
             return false
         end
     end
-    if not bot.quest(168).isCompleted() then
+    if not chainCompleted(bot.quest(168)) then
         print("Dragonslayer: Dragonslayer Marshal did not complete")
         return false
     end
+    print("Dragonslayer: prerequisites complete, buying the class")
     local called, bought, err = pcall(function()
         return bot.shop(SHOP, MAP):buy(CLASS)
     end)
