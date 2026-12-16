@@ -109,7 +109,10 @@ local function huntInCell(map, cell, pad, monster, item, qty)
     bot.checkpoint()
     bot.drop.add(item)
     local query
-    if monster then
+    if type(monster) == "number" then
+        local id = monster
+        query = function(found) return found == id end
+    elseif monster then
         local wanted = lower(monster)
         query = function(_, row) return lower(row.name) == wanted end
     else
@@ -305,16 +308,18 @@ local function run()
     mapQuest(469, "junkyard", {
         { send = 91, item = "Tsukumo-Gami Tribute", qty = 1 },
     })
+    -- The Wild item names are the quest items; the junkyard spirits share one
+    -- monster type, so Skua targets their placements by MonMapID.
     killQuest(470, "junkyard", {
-        { monster = "Wild Kara-Kasa", item = "Wild Kara-Kasa", qty = 5,
+        { monster = 1, item = "Wild Kara-Kasa", qty = 5,
             cell = "Enter", pad = "Left" },
-        { monster = "Wild Bura-Bura", item = "Wild Bura-Bura", qty = 4,
+        { monster = 4, item = "Wild Bura-Bura", qty = 4,
             cell = "r2", pad = "Left" },
-        { monster = "Wild Biwa-Bokuboku", item = "Wild Biwa-Bokuboku", qty = 3,
+        { monster = 3, item = "Wild Biwa-Bokuboku", qty = 3,
             cell = "r2", pad = "Left" },
-        { monster = "Wild Koto-Furunushi", item = "Wild Koto-Furunushi", qty = 2,
+        { monster = 6, item = "Wild Koto-Furunushi", qty = 2,
             cell = "r3", pad = "Left" },
-        { monster = "Wild Bakezouri", item = "Wild Bakezouri", qty = 1,
+        { monster = 2, item = "Wild Bakezouri", qty = 1,
             cell = "Enter", pad = "Left" },
     })
     killQuest(471, "junkyard", {
