@@ -42,6 +42,23 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/legion-revenant/legion-fealty-1.lua",
+    "kind": "bots",
+    "name": "Legion Fealty 1",
+    "keywords": [
+      "legion",
+      "revenant",
+      "fealty",
+      "spellscroll",
+      "class",
+      "evil",
+      "lr"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7421c8fc0934d5226336662dbecf2ac2c00325ad36e8b84f9880e2e84836aa80"
+  },
+  {
     "path": "bots/farm/combat-trophy.lua",
     "kind": "bots",
     "name": "Combat Trophy",
