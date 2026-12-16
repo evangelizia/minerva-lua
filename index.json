@@ -101,7 +101,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "86e25d06c5aeaa51aee28083176b6a7f7f2596431152a8a4c497b935f40f9bf1"
+    "sha256": "153a40aa0209e9232e05cabf8e589757474b6030b784de01fa52680123a1139d"
   },
   {
     "path": "bots/rep/aegis.lua",
@@ -346,7 +346,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "67b8130d1756a11f3ba049cec5af7fe86b7fe5115140572a1db12c6230bbb02b"
+    "sha256": "227d1053e9286e54ff805b8cc9c1761ef798937ecf857c36ec6628d0afa8cfe3"
   },
   {
     "path": "bots/rep/doomwood.lua",
@@ -844,6 +844,21 @@
     "class": [],
     "autoload": [],
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
+  },
+  {
+    "path": "bots/story/chaos-lords/02-vath.lua",
+    "kind": "bots",
+    "name": "Vath",
+    "keywords": [
+      "story",
+      "chaos",
+      "vath",
+      "dwarfhold",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "160aa1bbcfaaa063c850e46c4e6420daf0bcf4a8e30a392c637e2b553445c37f"
   },
   {
     "path": "bots/test/quest-two-items.lua",
