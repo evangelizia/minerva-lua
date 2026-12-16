@@ -441,6 +441,15 @@ local function firstMonsterInCell()
     return best
 end
 
+local function monsterQuery(monster)
+    if monster == "*" then
+        return function(_, row)
+            return row.state == nil or row.state ~= 0
+        end
+    end
+    return monster
+end
+
 local function cellMonsterCount(visible)
     local cell = player().cell
     local total = 0
@@ -756,13 +765,7 @@ local function shortHunt(step, pc)
             here = shortHuntHere(monster)
         end
         if here then
-            local target = monster
-            if monster == "*" then
-                target = function(_, row)
-                    return row.state == nil or row.state ~= 0
-                end
-            end
-            local result = bot.combat.kill(target, { timeout = 120000 })
+            local result = bot.combat.kill(monsterQuery(monster), { timeout = 120000 })
             if result == "player_dead" then
                 engine.log("gbot short hunt " .. monster .. ": player died")
                 return
@@ -889,7 +892,7 @@ STEPS.CmdAttack = function(step)
 end
 STEPS.CmdKill = function(step)
     local monster = value(step.Monster, "*")
-    local result = bot.combat.kill(monster, { timeout = 120000 })
+    local result = bot.combat.kill(monsterQuery(monster), { timeout = 120000 })
     if result == "player_dead" then
         engine.log("gbot kill " .. monster .. ": player died")
     end
@@ -903,7 +906,7 @@ STEPS.CmdKillFor = function(step)
     for _ = 1, 100 do
         local held = temp and tempQty(item) or bagQty(item)
         if held >= need then break end
-        local result = bot.combat.kill(monster, { timeout = 120000 })
+        local result = bot.combat.kill(monsterQuery(monster), { timeout = 120000 })
         dropsAfter()
         if result == "player_dead" then
             engine.log("gbot kill " .. monster .. ": player died")
