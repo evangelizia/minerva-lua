@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Barber"],
+  "name": "Barber",
+  "rules": [
+    {
+      "skill": "Good looks",
+      "note": "Cheap party buff on a 5 second cooldown: 10% haste and crit chance stacking to five."
+    },
+    {
+      "skill": "Barbicide Spillage",
+      "note": "Blinded and Sticky first, then Slowed while both are still up. The effects last 10 seconds and do not refresh, so keep it on cooldown."
+    },
+    {
+      "skill": "Snip Snip",
+      "note": "The main damage: two separate bleeds that stack to four."
+    },
+    {
+      "skill": "Always Open!",
+      "when": { "mp_above": 0.5 },
+      "note": "The 40 mana crit nuke, used only when there is spare mana after the cheaper skills."
+    },
+    { "skill": "aa" }
+  ]
+}

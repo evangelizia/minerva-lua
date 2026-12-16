@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Pirate"],
+  "class": ["Pirate", "Alpha Pirate"],
   "name": "Pirate",
   "rules": [
     {

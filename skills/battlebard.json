@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Battle Bard"],
+  "name": "Battle Bard",
+  "rules": [
+    {
+      "skill": "O'Carolan's Reel",
+      "when": { "self_aura_missing": "Healing Reel" },
+      "note": "The heal over time and 30% mana cost reduction; it goes first so the cheaper casts pay for it."
+    },
+    {
+      "skill": "Bodhran",
+      "when": { "self_aura_missing": "Drums of War" },
+      "note": "The group damage, haste, and crit buff, refreshed once Drums of War drops."
+    },
+    {
+      "skill": "Cantor's Lament",
+      "note": "The main damage skill on a 2 second cooldown, with Crescendo for an escalating burn."
+    },
+    { "skill": "aa" }
+  ]
+}

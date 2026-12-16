@@ -1182,6 +1182,19 @@
     "sha256": "7c8e520ff593449f48cf48aa7f0d15be67ba1c5fa3c2246fad91495a39a4dcf7"
   },
   {
+    "path": "skills/acolyte.json",
+    "kind": "skills",
+    "name": "Acolyte",
+    "keywords": [],
+    "class": [
+      "Acolyte"
+    ],
+    "autoload": [
+      "Acolyte"
+    ],
+    "sha256": "b8ee18a3caf62a9a1e980025303db564c4efdefa5acacfbf8cc95651d97ac862"
+  },
+  {
     "path": "skills/alphaomega.json",
     "kind": "skills",
     "name": "Alpha Omega",
@@ -1296,6 +1309,45 @@
       "Assassin"
     ],
     "sha256": "2e18e6765ad5d7907976b41afc90aa0cf7ef776281679a0c6dbcbe0966b85e7b"
+  },
+  {
+    "path": "skills/barber.json",
+    "kind": "skills",
+    "name": "Barber",
+    "keywords": [],
+    "class": [
+      "Barber"
+    ],
+    "autoload": [
+      "Barber"
+    ],
+    "sha256": "61b31d44db15609a973c28f19ba8aa6f1663cccd04216ddc48d9872c36bb3550"
+  },
+  {
+    "path": "skills/bard.json",
+    "kind": "skills",
+    "name": "Bard",
+    "keywords": [],
+    "class": [
+      "Bard"
+    ],
+    "autoload": [
+      "Bard"
+    ],
+    "sha256": "454f01714b30e00bcc0b94e09b390dfd7f4a3c741ae0b4f42b1ccadb7a352f79"
+  },
+  {
+    "path": "skills/battlebard.json",
+    "kind": "skills",
+    "name": "Battle Bard",
+    "keywords": [],
+    "class": [
+      "Battle Bard"
+    ],
+    "autoload": [
+      "Battle Bard"
+    ],
+    "sha256": "7a1768b10481f34bde80c0cdf5e8b40c30ecd5605050353709024cf3eb173fd4"
   },
   {
     "path": "skills/battlemage.json",
@@ -1948,12 +2000,14 @@
     "name": "Pirate",
     "keywords": [],
     "class": [
-      "Pirate"
+      "Pirate",
+      "Alpha Pirate"
     ],
     "autoload": [
-      "Pirate"
+      "Pirate",
+      "Alpha Pirate"
     ],
-    "sha256": "e09d5f79dea933f099674e9df9704a92018973866dc18761d1674d605fe0b2d5"
+    "sha256": "e0d65bf4489d6af8d68de61db9b1f3cb30ac40408f01c2791e632c4f2cf700dd"
   },
   {
     "path": "skills/pyromancer.json",

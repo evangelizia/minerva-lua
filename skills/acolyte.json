@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Acolyte"],
+  "name": "Acolyte",
+  "rules": [
+    {
+      "skill": "Healing Word",
+      "when": { "hp_below": 0.7 },
+      "note": "The big heal, with Radiance continuing to heal for 16 seconds. Heartbeat hits harder at high health, so heal early."
+    },
+    {
+      "skill": "Energy Flow",
+      "note": "Cheap mana engine: each hit on the target restores mana for 12 seconds, and Inhibition cuts its damage by 30% for 8 seconds."
+    },
+    {
+      "skill": "Holy",
+      "note": "The heavy hit at 350% damage, more against undead."
+    },
+    {
+      "skill": "Heartbeat",
+      "note": "The filler: 15% of current health plus damage on a 2 second cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

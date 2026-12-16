@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Bard"],
+  "name": "Bard",
+  "rules": [
+    {
+      "skill": "Bodhran",
+      "when": { "self_aura_missing": "Drumbeat" },
+      "note": "Starts Drumbeat and the damage, haste, and crit song; recast once Drumbeat drops."
+    },
+    {
+      "skill": "O'Carolan's Reel",
+      "note": "Keeps the heal over time running; it is also the first note of the O'Carolan, Dissonance, Cantor line."
+    },
+    {
+      "skill": "Dissonance",
+      "note": "The middle note: cuts the target's damage, haste, and crit by 15%, and gives mana to allies striking it."
+    },
+    {
+      "skill": "Cantor's Lament",
+      "note": "The last note, so its damage gets the Drumbeat boost; it applies Crescendo and cannot miss."
+    },
+    { "skill": "aa" }
+  ]
+}

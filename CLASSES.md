@@ -1,13 +1,8 @@
 # Classes
 
-- [ ] Acolyte
-- [ ] Alpha Pirate
 - [ ] Antique Hunter
 - [ ] Arcane Dark Caster
 - [ ] Artifact Hunter
-- [ ] Barber
-- [ ] Bard
-- [ ] Battle Bard
 - [ ] Battle Healer
 - [ ] Battle Warrior
 - [ ] BattleMage of Love
