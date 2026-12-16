@@ -111,6 +111,31 @@ local function updateUnlock()
     return true
 end
 
+local function completedBefore(id)
+    local q = bot.quest(id)
+    if not q.ensureKnown() then return false end
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 then return false end
+    return bot.questValue(data.slot) >= (data.value or 0)
+end
+
+local function prepare()
+    if not Fealty1.completeOnce() then
+        print("Legion Fealty 2: Legion Fealty 1 did not complete, cannot unlock quest "
+            .. QUEST)
+        return false
+    end
+    if not JoinLegion.join() then
+        print("Legion Fealty 2: join the Legion first (see above), then run this again")
+        return false
+    end
+    if not updateUnlock() then return false end
+    local drops = { WREATH }
+    for _, req in ipairs(MATERIALS) do drops[#drops + 1] = req.item end
+    bot.drop.add(drops)
+    return true
+end
+
 local checkpointArea
 
 local function hunt(req)
@@ -131,7 +156,7 @@ local function hunt(req)
     return ok
 end
 
-local function turnInWreath()
+local function runQuestOnce()
     local q = bot.quest(QUEST)
     local known, why = q.ensureKnown()
     if not known then
@@ -152,12 +177,34 @@ local function turnInWreath()
         print("Legion Fealty 2: quest " .. QUEST .. " turn-in failed: " .. tostring(turnErr))
         return false
     end
+    return true, before
+end
+
+local function turnInWreath()
+    local ran, before = runQuestOnce()
+    if not ran then return false end
     local spent = 0
     while wreaths() <= before and spent < 5000 do
         spent = spent + bot.wait(250)
     end
     if wreaths() <= before then
         print("Legion Fealty 2: Conquest Wreath did not arrive after the turn-in")
+        return false
+    end
+    return true
+end
+
+function M.completeOnce()
+    if completedBefore(QUEST) then return true end
+    if not prepare() then return false end
+    print("Legion Fealty 2: completing quest " .. QUEST .. " once")
+    if not runQuestOnce() then return false end
+    local spent = 0
+    while not completedBefore(QUEST) and spent < 3000 do
+        spent = spent + bot.wait(100)
+    end
+    if not completedBefore(QUEST) then
+        print("Legion Fealty 2: quest " .. QUEST .. " did not mark as completed")
         return false
     end
     return true
@@ -170,20 +217,8 @@ function M.conquestWreath(quant, opts)
         print("Legion Fealty 2: already holding " .. wreaths() .. " (target " .. quant .. ")")
         return true
     end
-    if not Fealty1.completeOnce() then
-        print("Legion Fealty 2: Legion Fealty 1 did not complete, cannot unlock quest "
-            .. QUEST)
-        return false
-    end
-    if not JoinLegion.join() then
-        print("Legion Fealty 2: join the Legion first (see above), then run this again")
-        return false
-    end
-    if not updateUnlock() then return false end
+    if not prepare() then return false end
     print("Legion Fealty 2: farming to " .. quant .. " (holding " .. wreaths() .. ")")
-    local drops = { WREATH }
-    for _, req in ipairs(MATERIALS) do drops[#drops + 1] = req.item end
-    bot.drop.add(drops)
     while wreaths() < quant do
         if not turnInWreath() then return false end
         print("Legion Fealty 2: " .. wreaths() .. "/" .. quant)

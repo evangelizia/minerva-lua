@@ -72,7 +72,23 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "dd3c9ce05a12e10a00615c4e4bd01ab167fccbf7b041401406624fd063fbd82c"
+    "sha256": "e1f9a3cccffcee83ec7e5d5a5748bbf960dd4f37f9cc62a8ead6f0df25303385"
+  },
+  {
+    "path": "bots/class/legion-revenant/legion-fealty-3.lua",
+    "kind": "bots",
+    "name": "Legion Fealty 3",
+    "keywords": [
+      "legion",
+      "revenant",
+      "fealty",
+      "exalted crown",
+      "class",
+      "lr"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4534f3c5591860254dd6e6b95e10764d9728f7992ab7db354318459a7f706bb1"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -922,6 +938,21 @@
     "class": [],
     "autoload": [],
     "sha256": "ca9726fe8aa9579ea245a12abc422ac176d84ecf34c3c3a4781d35d3d8c78c79"
+  },
+  {
+    "path": "bots/story/legion/seraphic-war.lua",
+    "kind": "bots",
+    "name": "Seraphic War",
+    "keywords": [
+      "story",
+      "legion",
+      "seraphic war",
+      "worldsoul",
+      "dark token"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "54a3fb7b579d82fa608c26fa2e8bc8985193b62b77565ac5b285b2c5f3b261b3"
   },
   {
     "path": "bots/test/quest-two-items.lua",
