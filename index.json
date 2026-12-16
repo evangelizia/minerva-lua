@@ -138,6 +138,31 @@
     "sha256": "5abd3b7a731aeae33d490e3df38930bc418a2ea5f01ecd330d0150eda0f01751"
   },
   {
+    "path": "bots/farm/lichwar.lua",
+    "kind": "bots",
+    "name": "Lich War XP + Gold",
+    "keywords": [
+      "lich",
+      "lichwar",
+      "lich war",
+      "grimskull",
+      "noxus",
+      "gold",
+      "xp",
+      "exp",
+      "experience",
+      "farm",
+      "max",
+      "100",
+      "level",
+      "leveling",
+      "member"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "404877f9b6a9637dfac3a3a999fa692e1a843800e069b8b9807b0dbb04f5cafa"
+  },
+  {
     "path": "bots/farm/seven-circles-war.lua",
     "kind": "bots",
     "name": "Seven Circles War XP + Gold",
