@@ -471,13 +471,14 @@ function bot.move(cell, pad, timeout)
         pad = ok and resolved or ""
     end
     if is_host() then
+        host_cell_at = nil
         engine.call("call", "world.moveToCell", { cell, pad })
     else
         engine.send("moveToCell", cell, pad)
     end
     local spent = 0
     timeout = timeout or 5000
-    while engine.player.cell ~= cell do
+    while bot.cell() ~= cell do
         if spent >= timeout then return false end
         spent = spent + engine.wait(100)
     end
@@ -546,16 +547,24 @@ local function join_map(map)
     join_area(private_area(map), map)
 end
 
--- The map name arrives with moveToArea, before the client has finished
--- loading the room. A transfer or walk sent meanwhile restarts the load and
--- keeps the screen black, so host mode waits for the client's own flag.
+-- The map name arrives with moveToArea before the client has processed the
+-- room, and its mapEntered flag can still be true from the room it is leaving.
+-- Host mode waits for both the client's area name and its loaded flag, so a
+-- walk cannot be overwritten by the client's own entry move.
 local function wait_map_entered()
     if not is_host() then return end
     local spent = 0
-    while engine.call("get", "world.mapEntered") ~= true do
+    while true do
+        local area = engine.player.area
+        local host_area = host_get("world.strAreaName")
+        if area ~= nil and host_area == area
+            and host_get("world.mapEntered") == true then
+            break
+        end
         if spent >= 15000 then return end
         spent = spent + engine.wait(250)
     end
+    host_cell_at = nil
     engine.log("travel: room entered after " .. spent .. " ms")
 end
 
@@ -589,7 +598,7 @@ end
 -- a caller that retries and would otherwise repeat the same lines.
 local function enter_cell(area, cell, pad, walk_ms, note)
     note = note or engine.log
-    if not cell or engine.player.cell == cell then
+    if not cell or bot.cell() == cell then
         return true
     end
     if not pad then
@@ -613,8 +622,8 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     else
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
-    engine.waitUntil(function() return engine.player.cell == cell end, 10000)
-    return engine.player.cell == cell
+    engine.waitUntil(function() return bot.cell() == cell end, 10000)
+    return bot.cell() == cell
 end
 
 -- Travels to one exact area, room suffix included, whatever the private
@@ -2068,13 +2077,18 @@ local function scan_cell(cell, opts)
     for _, target in ipairs(targets) do
         if tables[target.mon_id] == nil then
             if sent > 0 then engine.wait(pace) end
+            if cell ~= nil and bot.cell() ~= cell then
+                result.aborted = true
+                break
+            end
             sent = sent + 1
             engine.requestMonsterDrops(target.mon_map_id)
             local spent, got = 0, false
             while spent < timeout do
                 -- The tables are cleared with the room, so a reply for the
                 -- room we just left must not be read as this one's.
-                if engine.player.area ~= area then
+                if engine.player.area ~= area
+                    or (cell ~= nil and bot.cell() ~= cell) then
                     result.aborted = true
                     break
                 end
@@ -2106,7 +2120,7 @@ end
 -- the cell it started from when asked to. Answers the same summary with
 -- `cells` per cell and `skipped` for cells the walk could not enter.
 local function walk_scan(opts)
-    local start = engine.player.cell
+    local start = bot.cell()
     local map = engine.player.map
     local area = engine.player.area
     local result = {
@@ -2133,7 +2147,7 @@ local function walk_scan(opts)
             result.aborted = true
             break
         end
-        if cell ~= engine.player.cell then
+        if cell ~= bot.cell() then
             local entered = map ~= nil and bot.travel(map, cell) ~= false
             if entered then
                 add(cell, scan_cell(cell, opts))
@@ -2145,7 +2159,7 @@ local function walk_scan(opts)
     result.complete = not result.aborted and #result.unknown == 0 and #result.skipped == 0
     if opts.return_to and not result.aborted and engine.player.area == area then
         local back = type(opts.return_to) == "string" and opts.return_to or start
-        if back and engine.player.cell ~= back and map ~= nil then
+        if back and bot.cell() ~= back and map ~= nil then
             bot.travel(map, back)
         end
     end
@@ -2160,7 +2174,7 @@ end
 function bot.monsterDrops.scan(opts)
     opts = opts or {}
     if opts.walk or opts.all then return walk_scan(opts) end
-    return scan_cell(opts.cell or engine.player.cell, opts)
+    return scan_cell(opts.cell or bot.cell(), opts)
 end
 
 local function drop_matches(drop, query)
@@ -2330,7 +2344,7 @@ function bot.hunt(drop, qty, opts)
             end
         end
         table.sort(rows, function(a, b) return a.id < b.id end)
-        if rows[1] and engine.player.cell ~= rows[1].cell then
+        if rows[1] and bot.cell() ~= rows[1].cell then
             engine.log("hunt", tostring(opts.monster), "in cell", rows[1].cell)
             bot.travel(map, rows[1].cell)
         end
@@ -2350,7 +2364,7 @@ function bot.hunt(drop, qty, opts)
             unreachable = {}
         end
         local acted = false
-        local here = engine.player.cell
+        local here = bot.cell()
         if here ~= nil and not searched[here] then
             local scan = bot.monsterDrops.scan()
             if scan.complete then
@@ -2380,7 +2394,7 @@ function bot.hunt(drop, qty, opts)
             if usable then
                 acted = true
                 local map = opts.map or engine.player.map
-                local stuck = map ~= nil and engine.player.cell ~= spot.cell
+                local stuck = map ~= nil and bot.cell() ~= spot.cell
                     and bot.travel(map, spot.cell) == false
                 if stuck then
                     -- A cell the walk and the transfer both refuse: stop
