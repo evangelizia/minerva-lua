@@ -107,6 +107,17 @@ local function accept(id)
     return q
 end
 
+local function registerRewards(q)
+    local data = q.data()
+    local rewards = data and data.reward_items and data.reward_items.itemsS
+    for _, reward in ipairs(rewards or {}) do
+        if not reward.coins then
+            if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
+            if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
+        end
+    end
+end
+
 local function waitRewards(q)
     local data = q.data()
     local rewards = data and data.reward_items and data.reward_items.itemsS
@@ -120,6 +131,7 @@ local function waitRewards(q)
 end
 
 local function turnIn(q, wait_rewards)
+    registerRewards(q)
     local ok, err = q.turnIn()
     if not ok then
         error("Wolfwing: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
@@ -290,33 +302,40 @@ end
 
 local function lilRed()
     if completedBefore(514) then return end
+    bot.drop.add("Red's Big Wolf Slaying Axe")
+    if bagQty("Red's Big Wolf Slaying Axe") < 1 then
+        bot.drop.pickup({ "Red's Big Wolf Slaying Axe" })
+        waitFor("Red's Big Wolf Slaying Axe", 1, 1500)
+    end
     local q514 = accept(514)
     if not q514 then return end
-    local q515 = accept(515)
-    if not q515 then return end
-    local docs = {
-        { map = "greenguardeast", monster = "Spider", item = "Spider Documentation" },
-        { map = "greenguardeast", monster = "Wolf", item = "Wolf Documentation" },
-        { map = "greenguardwest", monster = "Slime", item = "Slime Documentation" },
-        { map = "greenguardwest", monster = "Frogzard", item = "Frogzard Documentation" },
-        { map = "greenguardwest", monster = "Big Bad Boar", item = "Wereboar Documentation",
-            cell = "West12", pad = "Up" },
-    }
-    for _, need in ipairs(docs) do
-        local ok, err = huntItem(need.map, {
-            monster = need.monster,
-            item = need.item,
-            qty = 1,
-            cell = need.cell,
-            pad = need.pad,
-        })
-        if not ok then
-            error("Wolfwing: quest 515 hunt " .. need.item .. " failed: " .. tostring(err), 0)
+    if bagQty("Red's Big Wolf Slaying Axe") < 1 then
+        local q515 = accept(515)
+        if not q515 then return end
+        local docs = {
+            { map = "greenguardeast", monster = "Spider", item = "Spider Documentation" },
+            { map = "greenguardeast", monster = "Wolf", item = "Wolf Documentation" },
+            { map = "greenguardwest", monster = "Slime", item = "Slime Documentation" },
+            { map = "greenguardwest", monster = "Frogzard", item = "Frogzard Documentation" },
+            { map = "greenguardwest", monster = "Big Bad Boar", item = "Wereboar Documentation",
+                cell = "West12", pad = "Up" },
+        }
+        for _, need in ipairs(docs) do
+            local ok, err = huntItem(need.map, {
+                monster = need.monster,
+                item = need.item,
+                qty = 1,
+                cell = need.cell,
+                pad = need.pad,
+            })
+            if not ok then
+                error("Wolfwing: quest 515 hunt " .. need.item .. " failed: " .. tostring(err), 0)
+            end
         end
-    end
-    turnIn(q515)
-    if not waitFor("Red's Big Wolf Slaying Axe", 1) then
-        error("Wolfwing: Red's Big Wolf Slaying Axe did not arrive", 0)
+        turnIn(q515)
+        if not waitFor("Red's Big Wolf Slaying Axe", 1) then
+            error("Wolfwing: Red's Big Wolf Slaying Axe did not arrive", 0)
+        end
     end
     turnIn(q514)
 end
@@ -375,18 +394,23 @@ local function run()
     })
 
     if not completedBefore(514) then
-        killQuest(308, "greenguardeast", {
-            { monster = "Wolf", item = "Wolf Pelts", qty = 6 },
-        })
-        killQuest(309, "greenguardwest", {
-            { monster = "Slime", item = "Jars of Ooze", qty = 6 },
-        })
-        killQuest(310, "greenguardwest", {
-            { monster = "Frogzard", item = "Zard's Teeth", qty = 6 },
-        })
-        killQuest(311, "greenguardeast", {
-            { monster = "Spider", item = "Spider Fangs", qty = 6 },
-        })
+        local q514 = bot.quest(514)
+        q514.ensureKnown()
+        local atLilRed = q514.isAccepted() or bagQty("Red's Big Wolf Slaying Axe") >= 1
+        if not atLilRed then
+            killQuest(308, "greenguardeast", {
+                { monster = "Wolf", item = "Wolf Pelts", qty = 6 },
+            })
+            killQuest(309, "greenguardwest", {
+                { monster = "Slime", item = "Jars of Ooze", qty = 6 },
+            })
+            killQuest(310, "greenguardwest", {
+                { monster = "Frogzard", item = "Zard's Teeth", qty = 6 },
+            })
+            killQuest(311, "greenguardeast", {
+                { monster = "Spider", item = "Spider Fangs", qty = 6 },
+            })
+        end
         lilRed()
     end
 
