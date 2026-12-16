@@ -32,29 +32,17 @@ local function turnIn(q, wait_rewards)
     end
 end
 
+local function completeQuest(id, map, steps)
+    local ok, err = Shared.completeQuest(id, map, steps)
+    if not ok then error("Escherion: " .. tostring(err), 0) end
+end
+
 local function killQuest(id, map, items)
-    if completedBefore(id) then return end
-    local q = accept(id)
-    if not q then return end
-    for _, need in ipairs(items) do
-        local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
-        if not ok then
-            error("Escherion: quest " .. id .. " hunt " .. tostring(need.item)
-                .. " failed: " .. tostring(err), 0)
-        end
-    end
-    turnIn(q)
+    completeQuest(id, map, items)
 end
 
 local function mapQuest(id, map, items)
-    if completedBefore(id) then return end
-    local q = accept(id)
-    if not q then return end
-    local collected, err = Shared.collectMapItems(map, items)
-    if not collected then
-        error("Escherion: quest " .. id .. " " .. tostring(err), 0)
-    end
-    turnIn(q)
+    completeQuest(id, map, { { collect = items } })
 end
 
 -- Quest 272: Escherion is invulnerable while the Staff of Inversion stands,

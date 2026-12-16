@@ -35,30 +35,12 @@ local function turnIn(q, wait_rewards)
 end
 
 local function completeQuest(id, map, steps)
-    if completedBefore(id) then return end
-    local q = accept(id)
-    if not q then return end
-    for _, step in ipairs(steps) do
-        if step.collect then
-            local collected, err = Shared.collectMapItems(map, step.collect)
-            if not collected then
-                error("Kitsune: quest " .. id .. " " .. tostring(err), 0)
-            end
-        elseif step.kill then
-            local ok, err = Shared.huntItem(map, step.kill, { hunt_first = true })
-            if not ok then
-                error("Kitsune: quest " .. id .. " hunt "
-                    .. tostring(step.kill.item) .. " failed: " .. tostring(err), 0)
-            end
-        end
-    end
-    turnIn(q)
+    local ok, err = Shared.completeQuest(id, map, steps, { hunt_first = true })
+    if not ok then error("Kitsune: " .. tostring(err), 0) end
 end
 
 local function killQuest(id, map, kills)
-    local steps = {}
-    for _, kill in ipairs(kills) do steps[#steps + 1] = { kill = kill } end
-    completeQuest(id, map, steps)
+    completeQuest(id, map, kills)
 end
 
 local function mapQuest(id, map, collect)

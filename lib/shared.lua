@@ -72,6 +72,47 @@ function M.turnIn(q, opts)
     return true
 end
 
+-- Runs one quest from completion check through accept, its hunt/collect
+-- steps, and turn-in. Steps are raw hunt needs or `{ collect = ... }`; a
+-- `{ kill = need }` step is accepted too. opts: wait_rewards, register_rewards,
+-- hunt_first, wait_chain, chain_timeout.
+function M.completeQuest(id, map, steps, opts)
+    opts = opts or {}
+    local q = bot.quest(id)
+    if q.isCompleted() then return true end
+    local accepted, acceptErr = M.acceptQuest(id, { skip_once = true })
+    if not accepted then
+        if acceptErr then
+            return false, "quest " .. id .. " did not accept: " .. tostring(acceptErr)
+        end
+        return true
+    end
+    for _, step in ipairs(steps or {}) do
+        if step.collect then
+            local collected, err = M.collectMapItems(map, step.collect)
+            if not collected then
+                return false, "quest " .. id .. " " .. tostring(err)
+            end
+        else
+            local need = step.kill or step
+            local ok, err = M.huntItem(map, need, { hunt_first = opts.hunt_first })
+            if not ok then
+                return false, "quest " .. id .. " hunt " .. tostring(need.item)
+                    .. " failed: " .. tostring(err)
+            end
+        end
+    end
+    local turned, turnErr = M.turnIn(q, {
+        wait_rewards = opts.wait_rewards,
+        register_rewards = opts.register_rewards,
+    })
+    if not turned then
+        return false, "quest " .. id .. " turn-in failed: " .. tostring(turnErr)
+    end
+    if opts.wait_chain then q.waitChain(opts.chain_timeout) end
+    return true
+end
+
 function M.collectMapItems(map, items, opts)
     opts = opts or {}
     local timeout = opts.timeout or COLLECT_TIMEOUT

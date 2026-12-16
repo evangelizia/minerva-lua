@@ -70,11 +70,7 @@ local function updateUnlock()
     end
     if bot.questValue(data.slot) >= data.value then return true end
     engine.send("updateQuest", data.slot, data.value)
-    local spent = 0
-    while bot.questValue(data.slot) < data.value and spent < 3000 do
-        spent = spent + bot.wait(100)
-    end
-    if bot.questValue(data.slot) < data.value then
+    if not q.waitChain(3000) then
         print("Legion Fealty 2: quest " .. UNLOCK_QUEST .. " chain value did not update")
     end
     return true

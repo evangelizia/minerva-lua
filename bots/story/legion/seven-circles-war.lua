@@ -14,40 +14,9 @@ local function completedBefore(id)
     return bot.quest(id).isCompleted()
 end
 
-local function accept(id)
-    local q, err = Shared.acceptQuest(id, { skip_once = true })
-    if not q and err then
-        error("Seven Circles War: quest " .. id .. " did not accept: " .. tostring(err), 0)
-    end
-    return q
-end
-
-local function turnIn(q)
-    local ok, err = Shared.turnIn(q, { register_rewards = true })
-    if not ok then
-        error("Seven Circles War: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
-    end
-end
-
 local function completeQuest(id, map, steps)
-    if completedBefore(id) then return end
-    local q = accept(id)
-    if not q then return end
-    for _, step in ipairs(steps) do
-        if step.collect then
-            local collected, err = Shared.collectMapItems(map, step.collect)
-            if not collected then
-                error("Seven Circles War: quest " .. id .. " " .. tostring(err), 0)
-            end
-        else
-            local ok, err = Shared.huntItem(map, step)
-            if not ok then
-                error("Seven Circles War: quest " .. id .. " hunt "
-                    .. tostring(step.item) .. " failed: " .. tostring(err), 0)
-            end
-        end
-    end
-    turnIn(q)
+    local ok, err = Shared.completeQuest(id, map, steps, { register_rewards = true })
+    if not ok then error("Seven Circles War: " .. tostring(err), 0) end
 end
 
 local function killQuest(id, map, kills)

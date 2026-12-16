@@ -10,31 +10,9 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 
-local CHAIN_TIMEOUT = 5000
-
-local function questData(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return nil end
-    return q.data()
-end
-
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
-end
-
-local function waitChain(id, timeout)
-    local data = questData(id)
-    if not data or not data.slot or data.slot < 0 then return true end
-    local target = data.value or 0
-    if target <= 0 then return true end
-    local spent = 0
-    local limit = timeout or CHAIN_TIMEOUT
-    while bot.questValue(data.slot) < target do
-        if spent >= limit then return false end
-        spent = spent + bot.wait(100)
-    end
-    return true
 end
 
 local function accept(id)
@@ -51,27 +29,16 @@ local function turnIn(q, wait_rewards)
     if not ok then
         error("Kimberly: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
     end
-    waitChain(q.id)
+    q.waitChain()
 end
 
 local function completeQuest(id, map, steps, wait_rewards)
-    if completedBefore(id) then return end
-    local q = accept(id)
-    if not q then return end
-    for _, step in ipairs(steps) do
-        local ok, err
-        if step.cell then
-            ok, err = Shared.huntInCell(map, step.cell, step.pad, step.monster,
-                step.item, step.qty)
-        else
-            ok, err = Shared.huntItem(map, step)
-        end
-        if not ok then
-            error("Kimberly: quest " .. id .. " hunt "
-                .. tostring(step.item) .. " failed: " .. tostring(err), 0)
-        end
-    end
-    turnIn(q, wait_rewards)
+    local ok, err = Shared.completeQuest(id, map, steps, {
+        wait_rewards = wait_rewards,
+        register_rewards = true,
+        wait_chain = true,
+    })
+    if not ok then error("Kimberly: " .. tostring(err), 0) end
 end
 
 local function killQuest(id, map, kills)

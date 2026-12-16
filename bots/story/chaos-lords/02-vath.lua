@@ -10,12 +10,6 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 
-local function questData(id)
-    local q = bot.quest(id)
-    if not q.ensureKnown() then return nil end
-    return q.data()
-end
-
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
@@ -112,16 +106,16 @@ local function likeButter()
         error("Vath: could not reach vath CutCap", 0)
     end
     bot.wait(2500)
-    local data = questData(354)
+    local chain = bot.quest(354)
+    if not chain.ensureKnown() then
+        error("Vath: quest 354 has no chain slot", 0)
+    end
+    local data = chain.data()
     if not data or not data.slot or not data.value then
         error("Vath: quest 354 has no chain slot", 0)
     end
     engine.send("updateQuest", data.slot, data.value)
-    local spent = 0
-    while bot.questValue(data.slot) < data.value do
-        if spent >= 3000 then break end
-        spent = spent + bot.wait(100)
-    end
+    chain.waitChain(3000)
     if bot.inventory.count("Thermite") < 1 then
         local q = hunt(353, "dwarfprison", {
             { monster = "Balboa", item = "Balboa Core", qty = 4 },

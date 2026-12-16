@@ -31,32 +31,17 @@ local function accept(id)
     return q
 end
 
-local function waitChain(q)
-    local data = q.data()
-    if not data or not data.once then return end
-    if not data.slot or data.slot < 0 or not data.value or data.value <= 0 then return end
-    local spent = 0
-    while bot.questValue(data.slot) < data.value and spent < CHAIN_TIMEOUT do
-        spent = spent + bot.wait(100)
-    end
-end
-
 local function turnIn(q)
     local ok, err = Shared.turnIn(q, { wait_rewards = false })
     if not ok then
         error(LABEL .. ": quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
     end
-    waitChain(q)
+    if q.data() and q.data().once then q.waitChain(CHAIN_TIMEOUT) end
 end
 
 local function sameText(a, b)
     return a ~= nil and b ~= nil
         and tostring(a):lower() == tostring(b):lower()
-end
-
-local function inArea(map)
-    return sameText(engine.player.map, map)
-        and sameText(engine.player.area, bot.privateArea(map))
 end
 
 local function waitMapArea(map, area)
@@ -107,7 +92,7 @@ end
 
 local function joinHyperium()
     local area = bot.privateArea("hyperium")
-    if inArea("hyperium") then return true end
+    if bot.inArea("hyperium") then return true end
     engine.send("serverUseItem", "+", 5041, "525,275", area)
     if not waitMapArea("hyperium", area) then
         return false, "could not join hyperium"
@@ -125,21 +110,21 @@ local function hyperiumLift()
 end
 
 local function ensureZephyrus()
-    if inArea("zephyrus") then return true end
+    if bot.inArea("zephyrus") then return true end
     local ok, err = hyperiumLift()
     if not ok then return false, err end
     return joinMapArea("zephyrus", "R2", "Up")
 end
 
 local function ensureMoonyard()
-    if inArea("moonyard") then return true end
+    if bot.inArea("moonyard") then return true end
     local ok, err = hyperiumLift()
     if not ok then return false, err end
     return joinMapArea("moonyard")
 end
 
 local function ensureMoonyardB()
-    if inArea("moonyardb") then return true end
+    if bot.inArea("moonyardb") then return true end
     local ok, err = ensureMoonyard()
     if not ok then return false, err end
 
@@ -183,7 +168,7 @@ local function ensureMoonyardB()
 end
 
 local function ensureBypassMap(map, values)
-    if inArea(map) then return true end
+    if bot.inArea(map) then return true end
     local ok, err = pcall(withClientQuestValues, values, function()
         local joined, joinErr = joinMapArea(map)
         if not joined then error(joinErr, 0) end
@@ -249,22 +234,11 @@ local function setChainValue(id)
     end
 end
 
-local function equippedEntry(item)
-    local wanted = tostring(item):lower()
-    for _, row in pairs(engine.inventory.equipped or {}) do
-        if type(row) == "table" and row.name
-            and tostring(row.name):lower() == wanted then
-            return row
-        end
-    end
-end
-
 -- The mop and pillow are non-temporary equipment, so the quest turn-in needs
 -- a copy in the bag and not the bank, house or an equip slot.
 local function buyQuestItem(shopId, map, item)
     if bot.inventory.count(item, "equipped") > 0 then
-        local row = equippedEntry(item)
-        local ok, err = bot.inventory.unequip(row and row.item_id or item)
+        local ok, err = bot.inventory.unequip(item)
         if not ok then return false, err end
         local spent = 0
         while bot.inventory.count(item, "equipped") > 0 and spent < 5000 do

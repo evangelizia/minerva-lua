@@ -85,6 +85,7 @@ local QUEST_TIMEOUT = 5000
 local QUEST_POLL_MS = 50
 local QUEST_RETRY_MS = 1000
 local QUEST_REQUEST_COOLDOWN = 1000
+local CHAIN_TIMEOUT = 5000
 -- The client paces these actions itself and warns when they come too quickly.
 local ACCEPT_COOLDOWN = 1000
 local TURN_IN_COOLDOWN = 1250
@@ -309,6 +310,22 @@ function bot.quest(id)
         local data = q.data()
         if not data or not data.slot or data.slot < 0 then return false end
         return bot.questValue(data.slot) >= (data.value or 0)
+    end
+
+    -- Waits for the quest's chain slot to reach its own value. Quests without
+    -- a chain slot are already satisfied.
+    function q.waitChain(timeout)
+        local data = q.data()
+        if not data or not data.slot or data.slot < 0 then return true end
+        local target = data.value or 0
+        if target <= 0 then return true end
+        local limit = timeout or CHAIN_TIMEOUT
+        local spent = 0
+        while bot.questValue(data.slot) < target do
+            if spent >= limit then return false end
+            spent = spent + bot.wait(100)
+        end
+        return true
     end
 
     -- Accepts the quest. A locked quest is refused before anything is sent, and
@@ -828,14 +845,19 @@ function bot.privateArea(map)
     return private_area(map)
 end
 
+function bot.inArea(map)
+    local area = private_area(map)
+    return sameMap(engine.player.map, map)
+        and (area == map or sameMap(engine.player.area, area))
+end
+
 -- Joins at the entry cell the server expects, for maps whose normal
 -- Enter/Spawn entry is not enough.
 function bot.joinArea(map, cell, pad)
     local area = private_area(map)
     cell = cell or ENTRY_CELL
     pad = pad or ENTRY_PAD
-    if not sameMap(engine.player.map, map)
-        or (area ~= map and not sameMap(engine.player.area, area)) then
+    if not bot.inArea(map) then
         join_area(area, map, nil, cell, pad)
         wait_map_entered()
     end
@@ -844,8 +866,7 @@ end
 
 function bot.travel(map, cell, pad)
     local area = private_area(map)
-    if not sameMap(engine.player.map, map)
-        or (area ~= map and not sameMap(engine.player.area, area)) then
+    if not bot.inArea(map) then
         -- Join the map alone: a cell without its pad drops the avatar at
         -- stage center, which is often clipped.
         join_map(map)
