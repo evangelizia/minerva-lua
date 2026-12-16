@@ -591,9 +591,13 @@ local function join_ready_in()
 end
 
 function bot.move(cell, pad, timeout)
+    local ok, resolved = false, nil
+    if type(engine.resolvePad) == "function" then
+        -- Load the map even when a pad came from elsewhere, so the new cell's
+        -- pad point is known before the position report can be used.
+        ok, resolved = pcall(engine.resolvePad, cell, pad)
+    end
     if pad == nil then
-        -- No pad yet: resolve one from the map when it has loaded.
-        local ok, resolved = pcall(engine.resolvePad, cell)
         pad = ok and resolved or ""
     end
     if is_host() then
@@ -1118,6 +1122,12 @@ function bot.follow()
     end
     if role == "follow" and not arriving and host.cell ~= nil
         and engine.player.cell == host.cell then
+        if engine.player.x == nil or engine.player.y == nil
+            or host.x == nil or host.y == nil then
+            pcall(engine.resolvePad, host.cell, host.pad or engine.player.pad)
+            host = host_row()
+            if not host then return false end
+        end
         return follower.step(host)
     end
     return false
