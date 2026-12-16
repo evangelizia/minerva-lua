@@ -222,10 +222,15 @@ local function unbankItems()
     bot.inventory.ensureBank()
     for index, name in ipairs(policy.items) do
         if index > 24 then break end
-        if bagQty(name) == 0 and bankQty(name) > 0 then
-            bot.inventory.bankWithdraw(name)
-            pause(70)
+        if bagQty(name) == 0 then
+            engine.wait(0)
+            if bankQty(name) > 0 then
+                engine.wait(0)
+                bot.inventory.bankWithdraw(name)
+                pause(70)
+            end
         end
+        engine.wait(0)
     end
 end
 
@@ -233,10 +238,18 @@ local function bankItems()
     if not policy then return end
     for index, name in ipairs(policy.items) do
         if index > 24 then break end
-        if name ~= "Treasure Potion" and bagQty(name) > 0 and not isEquipped(name) then
-            bot.inventory.bankDeposit(name)
-            pause(70)
+        if name ~= "Treasure Potion" then
+            local held = bagQty(name)
+            if held > 0 then
+                engine.wait(0)
+                if not isEquipped(name) then
+                    engine.wait(0)
+                    bot.inventory.bankDeposit(name)
+                    pause(70)
+                end
+            end
         end
+        engine.wait(0)
     end
 end
 
@@ -1511,6 +1524,8 @@ local function runBot(doc, steps)
         local waitMs = math.max(0, delayMs)
         if waitMs > 0 and (not skipDelay or requiresDelay(name)) then
             pause(waitMs)
+        else
+            engine.wait(0)
         end
         pc = nextPc
     end
