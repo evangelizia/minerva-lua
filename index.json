@@ -1051,6 +1051,24 @@
     "sha256": "fb438d7e4fdb8e9de683cdf040e7bc4fb907ca3607078b1141dd97731099e553"
   },
   {
+    "path": "bots/story/j6-saga.lua",
+    "kind": "bots",
+    "name": "J6 Saga",
+    "keywords": [
+      "story",
+      "j6",
+      "j6 saga",
+      "j6saga",
+      "saga",
+      "chronospan",
+      "hyperspace",
+      "alley"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "45b2202e27e338036103db6402672eda1ba8fe7402c378898c3b0a51ca0a16fe"
+  },
+  {
     "path": "bots/story/legion/seraphic-war.lua",
     "kind": "bots",
     "name": "Seraphic War",

@@ -1,0 +1,303 @@
+--- name: J6 Saga
+--- keywords: story, j6, j6 saga, j6saga, saga, chronospan, hyperspace, alley
+
+-- J6 Saga, ported from Story/J6Saga.cs. Completes the storyline through quest
+-- 2858, including the early access chain, ChronoSpan rank 2 and the shop
+-- purchases. Fights with the equipped class.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local Shared = require("lib.shared")
+local ChronoSpan = require("bots.rep.chronospan")
+
+local LABEL = "J6 Saga"
+local CHAIN_TIMEOUT = 5000
+local COLLECT_TIMEOUT = 30000
+local COLLECT_PACE = 1000
+
+local function completedBefore(id)
+    return bot.quest(id).isCompleted()
+end
+
+local function accept(id)
+    local q, err = Shared.acceptQuest(id, { skip_once = true })
+    if not q and err then
+        error(LABEL .. ": quest " .. id .. " did not accept: " .. tostring(err), 0)
+    end
+    return q
+end
+
+local function waitChain(q)
+    local data = q.data()
+    if not data or not data.once then return end
+    if not data.slot or data.slot < 0 or not data.value or data.value <= 0 then return end
+    local spent = 0
+    while bot.questValue(data.slot) < data.value and spent < CHAIN_TIMEOUT do
+        spent = spent + bot.wait(100)
+    end
+end
+
+local function turnIn(q)
+    local ok, err = Shared.turnIn(q, { wait_rewards = false })
+    if not ok then
+        error(LABEL .. ": quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
+    end
+    waitChain(q)
+end
+
+local function collectMapItem(q, map, sends)
+    local arrived, joinErr = bot.travel(map)
+    if arrived == false then
+        return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
+    end
+    local here = engine.player.map
+    if here == nil or tostring(here):lower() ~= tostring(map):lower() then
+        return false, "could not join " .. tostring(map)
+    end
+    local started = engine.now()
+    while not q.isReady() do
+        for _, send in ipairs(sends) do
+            if engine.now() - started >= COLLECT_TIMEOUT then
+                return false, "map item " .. tostring(send) .. " did not arrive in "
+                    .. tostring(map)
+            end
+            engine.send("getMapItem", send)
+            bot.wait(COLLECT_PACE)
+            if q.isReady() then return true end
+        end
+    end
+    return true
+end
+
+-- Skua sends updateQuest before two of the oil hunts; only move the chain
+-- forward when the quest has a real slot.
+local function setChainValue(id)
+    local q = bot.quest(id)
+    if not q.ensureKnown() then return end
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 or not data.value then return end
+    if bot.questValue(data.slot) >= data.value then return end
+    engine.send("updateQuest", data.slot, data.value)
+    local spent = 0
+    while bot.questValue(data.slot) < data.value and spent < CHAIN_TIMEOUT do
+        spent = spent + bot.wait(100)
+    end
+end
+
+local function equippedEntry(item)
+    local wanted = tostring(item):lower()
+    for _, row in pairs(engine.inventory.equipped or {}) do
+        if type(row) == "table" and row.name
+            and tostring(row.name):lower() == wanted then
+            return row
+        end
+    end
+end
+
+-- The mop and pillow are non-temporary equipment, so the quest turn-in needs
+-- a copy in the bag and not the bank, house or an equip slot.
+local function buyQuestItem(shopId, map, item)
+    if bot.inventory.count(item, "equipped") > 0 then
+        local row = equippedEntry(item)
+        local ok, err = bot.inventory.unequip(row and row.item_id or item)
+        if not ok then return false, err end
+        local spent = 0
+        while bot.inventory.count(item, "equipped") > 0 and spent < 5000 do
+            spent = spent + bot.wait(100)
+        end
+        if bot.inventory.count(item, "equipped") > 0 then
+            return false, tostring(item) .. " is still equipped"
+        end
+    end
+    if bot.inventory.count(item) == 0 then
+        bot.inventory.ensureBank()
+        if bot.inventory.count(item, "bank") > 0 then
+            local ok, err = Shared.ensureBag(item)
+            if not ok then return false, err end
+        end
+    end
+    if bot.inventory.count(item) == 0 then
+        local ok, err = bot.shop(shopId, map):buy(item, 1)
+        if not ok then return false, err end
+        local spent = 0
+        while bot.inventory.count(item) == 0 and spent < 5000 do
+            spent = spent + bot.wait(100)
+        end
+        if bot.inventory.count(item) == 0 then
+            return false, tostring(item) .. " did not arrive after buying it"
+        end
+    end
+    return true
+end
+
+local function runSteps(q, defaultMap, steps)
+    for _, step in ipairs(steps) do
+        if step.collect then
+            local ok, err = collectMapItem(q, step.map or defaultMap, step.collect)
+            if not ok then
+                error(LABEL .. ": quest " .. q.id .. " " .. tostring(err), 0)
+            end
+        elseif step.buy then
+            local ok, err = buyQuestItem(step.buy.shop, step.buy.map, step.buy.item)
+            if not ok then
+                error(LABEL .. ": quest " .. q.id .. " buy "
+                    .. tostring(step.buy.item) .. " failed: " .. tostring(err), 0)
+            end
+        elseif step.update then
+            setChainValue(step.update)
+        else
+            local ok, err = Shared.huntItem(step.map or defaultMap, step)
+            if not ok then
+                error(LABEL .. ": quest " .. q.id .. " hunt "
+                    .. tostring(step.item) .. " failed: " .. tostring(err), 0)
+            end
+        end
+    end
+end
+
+local function completeQuest(id, map, steps)
+    if completedBefore(id) then return end
+    local q = accept(id)
+    if not q then return end
+    runSteps(q, map, steps or {})
+    turnIn(q)
+end
+
+local function chainQuest(id)
+    completeQuest(id, nil, {})
+end
+
+local function mapQuest(id, map, sends)
+    completeQuest(id, map, { { collect = sends } })
+end
+
+local function mission6()
+    if completedBefore(2830) then return end
+    local q = accept(2830)
+    if not q then return end
+    local ok, err = Shared.huntItem("xantown", {
+        cell = "Enter", pad = "Spawn", item = "Flare Artifact", qty = 1,
+    })
+    if not ok then
+        error(LABEL .. ": quest 2830 hunt Flare Artifact failed: " .. tostring(err), 0)
+    end
+    turnIn(q)
+    if engine.player.map and tostring(engine.player.map):lower() == "xantown" then
+        bot.move("r12", "Left")
+    end
+end
+
+local function run()
+    if completedBefore(2858) then
+        print("J6 Saga: already complete")
+        return true
+    end
+
+    chainQuest(674)
+    chainQuest(693)
+    mapQuest(694, "zephyrus", { 116, 117 })
+    completeQuest(698, "forest", {
+        { monster = "Zardman Grunt", item = "Mission 1 Item", qty = 1 },
+    })
+    completeQuest(699, "boxes", {
+        { cell = "Boss", pad = "Left", monster = "Sneeviltron",
+            item = "Mission 2 Item", qty = 1 },
+    })
+    completeQuest(1171, "moonyard", {
+        { monster = "Junkyard Wall", item = "Gate Unlocked", qty = 1 },
+    })
+    mapQuest(1172, "moonyard", { 495 })
+    completeQuest(1173, "moonyardb", {
+        { monster = "Robo Guard", item = "Drone Head", qty = 1 },
+    })
+    completeQuest(1177, "marsh2", {
+        { cell = "End", pad = "Left", monster = "Lesser Shadow Serpent",
+            item = "Serpent Scales", qty = 1 },
+    })
+    completeQuest(1178, "marsh2", {
+        { monster = "Lesser Groglurk", item = "Omega Horn", qty = 1 },
+    })
+    chainQuest(2168)
+    chainQuest(2169)
+    chainQuest(2170)
+    chainQuest(2171)
+    completeQuest(2173, "djinn", {
+        { monster = "Harpy", item = "Fanciful Feather", qty = 1 },
+    })
+    mission6()
+    completeQuest(2831, "sandsea", {
+        { update = 811 },
+        { monster = "Cactus Creeper", item = "Cactus Creeper Oil", qty = 3 },
+        { map = "cloister", cell = "r2", pad = "Right", item = "Acornent Oil", qty = 3 },
+        { update = 1176 },
+        { map = "moonyardb", cell = "r4", pad = "Left", item = "Robo Dog Oil", qty = 3 },
+        { map = "farm", cell = "Crop1", pad = "Left",
+            item = "Scarecrow Canola Oil", qty = 3 },
+    })
+    completeQuest(2832, "arcangrove", {
+        { cell = "LeftBack", pad = "Left", monster = "Gorillaphant",
+            item = "Bag of Peanuts", qty = 4 },
+        { map = "earthstorm", cell = "r9", pad = "Left", monster = "Amethite",
+            item = "Stick of Rock Candy", qty = 3 },
+        { map = "palooza", cell = "Act1", pad = "Left", monster = "Tune-a-Fish",
+            item = "Tune-A-Fish Tuna Can", qty = 2 },
+        { map = "giant", cell = "r1", pad = "Left", item = "Bag of Pretzels", qty = 4 },
+    })
+    completeQuest(2833, "bamboo", {
+        { cell = "r3", pad = "Left", monster = "Tanuki", item = "Umeboshi Plum", qty = 4 },
+        { map = "yokaigrave", cell = "Enter2", pad = "Right", item = "Ginger", qty = 1 },
+        { map = "guru", cell = "Field2", pad = "Left", item = "Peppermint Leaf", qty = 3 },
+        { buy = { shop = 16, map = "yulgar", item = "Absorbent Mop" } },
+    })
+    if not completedBefore(2834) then
+        local ok = ChronoSpan.main(2)
+        if ok == false then error(LABEL .. ": ChronoSpan rank 2 failed", 0) end
+        completeQuest(2834, "thespan", {
+            { buy = { shop = 439, map = "thespan", item = "Comfy Pillow" } },
+        })
+    end
+    mapQuest(2837, "hyperspace", { 1742 })
+    mapQuest(2838, "hyperspace", { 1743 })
+    mapQuest(2839, "hyperspace", { 1744 })
+    chainQuest(2856)
+    mapQuest(2840, "hyperspace", { 1745 })
+    completeQuest(2841, "alley", {
+        { monster = "Trash Can", item = "Recyclable Products", qty = 6 },
+    })
+    completeQuest(2842, "alley", {
+        { monster = "Thug Bully", item = "A Lesson in Manners", qty = 4 },
+    })
+    completeQuest(2843, "alley", {
+        { monster = "Thug Bully", item = "Stolen Donation", qty = 5 },
+    })
+    completeQuest(2849, "alley", {
+        { monster = "Thug Boss", item = "Thug Defeated", qty = 1 },
+    })
+    completeQuest(2844, "alley", {
+        { monster = "Security Cam", item = "Security Cam Destroyed", qty = 5 },
+        { monster = "Guard Robot", item = "Destroyed Robo Guard", qty = 7 },
+    })
+    completeQuest(2845, "alley", {
+        { monster = "Guard Dog Robot", item = "Destroyed Robo Dog", qty = 5 },
+    })
+    completeQuest(2846, "alley", {
+        { monster = "Guard Dog Robot", item = "Mystery Key", qty = 1 },
+    })
+    mapQuest(2850, "hyperspace", { 1751 })
+    completeQuest(2851, "alley", {
+        { monster = "Thug Minion", item = "Defeat the Thug", qty = 1 },
+    })
+    mapQuest(2852, "hyperspace", { 1749 })
+    chainQuest(2858)
+    print("J6 Saga: complete")
+    return true
+end
+
+M.main = run
+
+if IS_MAIN then
+    M.main()
+end
+
+return M
