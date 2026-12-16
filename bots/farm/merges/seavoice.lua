@@ -5,12 +5,12 @@
 -- repeatable pearl quests: Undine's Dredge (9339) at trenchobserve for a Dark
 -- Elf Pearl and Sparagmos Andromeda (9302) at midnightzone for a Water Elf
 -- Pearl. Both quests sit on the Age of Ruin chain (slot 511), so the story has
--- to be unlocked first. Fights with the equipped class.
+-- to be unlocked first. Defaults to a full stack of each: 500 Dark Elf Pearls
+-- and 400 Water Elf Pearls. Fights with the equipped class.
 
 local IS_MAIN = bot.isMain()
 
 local M = {}
-local DEFAULT_QUANT = 1
 local DARK_ELF_PEARL = "Dark Elf Pearl"
 local WATER_ELF_PEARL = "Water Elf Pearl"
 
@@ -19,6 +19,7 @@ local Shared = require("lib.shared")
 local DARK_ELF = {
     item = DARK_ELF_PEARL,
     quest = 9339,
+    stack = 500,
     needs = {
         { item = "Noelle's Brooch", qty = 1, map = "trenchobserve", monster = "Lady Noelle" },
         { item = "Green Sea Jelly", qty = 2, map = "trenchobserve", monster = "Sea Spirit" },
@@ -29,6 +30,7 @@ local DARK_ELF = {
 local WATER_ELF = {
     item = WATER_ELF_PEARL,
     quest = 9302,
+    stack = 400,
     needs = {
         { item = "Fleshy Shadows", qty = 8, map = "midnightzone", monster = "Shadow Viscera" },
         { item = "Wraith Memento", qty = 8, map = "midnightzone", monster = "Venerated Wraith" },
@@ -60,7 +62,7 @@ local function unlockedQuest(spec)
 end
 
 local function farmPearl(spec, quant)
-    quant = quant or DEFAULT_QUANT
+    quant = quant or spec.stack
     local item = spec.item
     withdrawBanked(item)
     local have = bot.inventory.count(item)
