@@ -42,6 +42,24 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/dragonslayer.lua",
+    "kind": "bots",
+    "name": "Dragonslayer Class",
+    "keywords": [
+      "dragonslayer",
+      "dragon slayer",
+      "class",
+      "lair",
+      "galanoth",
+      "wyvern",
+      "draconian",
+      "red dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "62cee39744aa474a85d347e8cad81640d56279851a9755e80776a929b18cf191"
+  },
+  {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
     "kind": "bots",
     "name": "Legion Fealty 1",
