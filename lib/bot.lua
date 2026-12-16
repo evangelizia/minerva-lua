@@ -3526,10 +3526,19 @@ local FIGHT_DEFAULTS = {
 
 -- The client's own gate for one action (World.actionTimeCheck): an auto action
 -- waits only on its own cooldown, any other action also waits out the global
--- cooldown since the last non-auto cast. The global cooldown is flat; haste
--- shortens each skill's own cooldown, which the engine already applies.
+-- cooldown since the last non-auto cast. Haste shortens both cooldowns.
 local last_cast_ms = -math.huge
 local unknown_refs = {}
+
+local function effective_gcd(gcd)
+    local haste = engine.player.haste or 0
+    if haste < -1 then
+        haste = -1
+    elseif haste > 0.5 then
+        haste = 0.5
+    end
+    return math.floor(gcd * (1 - haste) + 0.5)
+end
 
 local function castable(ref, row, gcd)
     if row then
@@ -3551,7 +3560,8 @@ end
 -- its skill row (nil for an auto attack the class has not reported). Falls
 -- through rules whose skill is cooling, out of mana, or waiting out the global
 -- cooldown. strict keeps fight's "no such skill" for a ref the class lacks.
-local function next_cast(compiled, gcd, strict)
+local function next_cast(compiled, base_gcd, strict)
+    local gcd = effective_gcd(base_gcd)
     local pick = type(compiled) == "function" and compiled or function() return compiled end
     local skills = engine.skills()
     local skip
@@ -3575,7 +3585,8 @@ end
 
 -- Waits out the global cooldown. The first gar (target set or cooldown
 -- started) confirms the cast, then the rest of the cooldown is filled.
-local function wait_gcd(ref, target_id, gcd, tick)
+local function wait_gcd(ref, target_id, base_gcd, tick)
+    local gcd = effective_gcd(base_gcd)
     local started = engine.now()
     local confirm = started + math.min(gcd, 1000)
     while engine.now() < confirm do
