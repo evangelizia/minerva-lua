@@ -117,8 +117,6 @@
 - [ ] Mystical Dark Caster
 - [ ] Mythic Elemental Warrior
 - [ ] Naval Commander
-- [ ] Nechronomancer
-- [ ] Necrotic Chronomancer
 - [ ] Neo Metal Necro
 - [ ] Ninja Warrior
 - [ ] No Class

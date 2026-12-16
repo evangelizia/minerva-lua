@@ -1969,6 +1969,21 @@
     "sha256": "112d5785460c73c78cff3351cdf8473dd2bcd41b700102068e6a78ee69f67960"
   },
   {
+    "path": "skills/necroticchronomancer.json",
+    "kind": "skills",
+    "name": "Necrotic Chronomancer",
+    "keywords": [],
+    "class": [
+      "Necrotic Chronomancer",
+      "Nechronomancer"
+    ],
+    "autoload": [
+      "Necrotic Chronomancer",
+      "Nechronomancer"
+    ],
+    "sha256": "d95fb329eafcfe49c0e987f77ea877622077249b5fd98f71343b62f1f650f552"
+  },
+  {
     "path": "skills/ninja.json",
     "kind": "skills",
     "name": "Ninja",

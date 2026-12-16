@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Necrotic Chronomancer", "Nechronomancer"],
+  "name": "Necrotic Chronomancer",
+  "rules": [
+    {
+      "skill": "aa",
+      "note": "Mortification: the off-cooldown auto attack that applies Necrosis, a 5 second DoT stacking to 25 and raising ShadowScythe's Past's damage."
+    },
+    {
+      "skill": "a4",
+      "when": [
+        { "hp_below": 0.6 },
+        { "self_aura": "Chaos Rift" }
+      ],
+      "note": "ShadowScythe's Future is the emergency heal: it spends Chaos Rift on Empress's Awakening's healing over 1 second, then applies Debilitated and Flow of Time."
+    },
+    {
+      "skill": "a1",
+      "when": [
+        { "self_aura_missing": "Chaos Rift" },
+        { "self_aura_missing": "Unleashing Doom" }
+      ],
+      "note": "Bleeding Time opens the 2-3-5-4 combo with Chaos Rift, Eternal Frenzy damage and Passage of Time, waiting out Unleashing Doom so the Rift lands."
+    },
+    {
+      "skill": "a2",
+      "when": { "self_aura_missing": "Foreseeable Future" },
+      "note": "Temporal Reanimation keeps the minion and the 8 second buffs up: Traveling Through Time's haste and Foreseeable Future's crit chance."
+    },
+    {
+      "skill": "a4",
+      "when": { "self_aura_missing": "Flow of Time" },
+      "note": "ShadowScythe's Future spends Chaos Rift on Empress's Awakening, clears Passage of Time, and applies Debilitated's 20% hit, dodge and crit cut plus Flow of Time's 20% HoT and DoT boost for 12 seconds."
+    },
+    {
+      "skill": "a3",
+      "when": [
+        { "self_aura": "Flow of Time" },
+        { "self_aura_stacks": { "Chaos Rift": 4 } }
+      ],
+      "note": "ShadowScythe's Past closes the combo at four Chaos Rift, scaling with Necrosis and the damage stored under Chaos Rift, then prevents Rift for 1 second with Unleashing Doom."
+    },
+    {
+      "skill": "a1",
+      "when": { "self_aura_missing": "Unleashing Doom" },
+      "note": "Bleeding Time fills with stacks for ShadowScythe's Past and keeps Eternal Frenzy built while the other skills are cooling."
+    }
+  ]
+}
