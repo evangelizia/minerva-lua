@@ -71,9 +71,10 @@ local function markQuest(id)
     if not data or not data.slot or data.slot < 0 or not data.value then
         error("Wolfwing: quest " .. id .. " has no chain slot", 0)
     end
-    engine.send("updateQuest", data.slot, data.value)
-    if not waitChain(id) then
-        error("Wolfwing: quest " .. id .. " chain value did not update", 0)
+    if engine.player.mode ~= "host" then return end
+    local ok, err = pcall(engine.call, "call", "world.setQuestValue", { data.slot, data.value })
+    if not ok then
+        error("Wolfwing: quest " .. id .. " chain value did not update: " .. tostring(err), 0)
     end
 end
 
