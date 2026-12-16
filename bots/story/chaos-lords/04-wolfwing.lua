@@ -21,15 +21,20 @@ local function lower(text)
     return tostring(text or ""):lower()
 end
 
+local function nameKey(text)
+    local collapsed = tostring(text or ""):gsub("%s+", " ")
+    return collapsed:match("^%s*(.-)%s*$"):lower()
+end
+
 local function bagQty(item)
     if type(item) == "number" then
         local row = engine.inventory.items[item]
         return row and (row.qty or 0) or 0
     end
-    local wanted = lower(item)
+    local wanted = nameKey(item)
     local total = 0
     for _, row in pairs(engine.inventory.items or {}) do
-        if lower(row.name) == wanted then total = total + (row.qty or 1) end
+        if nameKey(row.name) == wanted then total = total + (row.qty or 1) end
     end
     return total
 end
@@ -142,8 +147,8 @@ local function huntInCell(map, cell, pad, monster, item, qty)
         local id = monster
         query = function(found) return found == id end
     elseif monster then
-        local wanted = lower(monster)
-        query = function(_, row) return lower(row.name) == wanted end
+        local wanted = nameKey(monster)
+        query = function(_, row) return nameKey(row.name) == wanted end
     else
         query = function() return true end
     end
@@ -167,10 +172,10 @@ local function huntInCell(map, cell, pad, monster, item, qty)
 end
 
 local function monsterCell(monster)
-    local wanted = lower(monster)
+    local wanted = nameKey(monster)
     local rows = {}
     for id, row in pairs(engine.placements()) do
-        if row.cell and row.name and lower(row.name) == wanted then
+        if row.cell and row.name and nameKey(row.name) == wanted then
             rows[#rows + 1] = { id = id, cell = row.cell }
         end
     end
@@ -179,8 +184,8 @@ local function monsterCell(monster)
 end
 
 -- Quest-objective temp items can be granted on a kill without appearing in
--- the monster's drop table, so bot.hunt cannot see them. Kill the placed
--- monster directly and watch the bag instead.
+-- the monster's drop table. Kill the placed monster directly and watch the
+-- bag instead of searching drop tables.
 local function huntMonster(map, monster, item, qty)
     if not engine.player.map or lower(engine.player.map) ~= lower(map) then
         joinMap(map)
@@ -196,15 +201,10 @@ local function huntItem(map, need)
     if need.cell then
         return huntInCell(map, need.cell, need.pad or "Left", need.monster, need.item, need.qty)
     end
-    local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
-    if ok then return true end
     if need.monster then
-        engine.log("Wolfwing: hunting " .. need.monster .. " without its drop table")
-        local killed, kill_err = huntMonster(map, need.monster, need.item, need.qty)
-        if killed then return true end
-        return false, kill_err or err
+        return huntMonster(map, need.monster, need.item, need.qty)
     end
-    return false, err
+    return false, "no monster for " .. tostring(need.item)
 end
 
 local function collectMapItems(id, map, items)

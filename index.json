@@ -984,7 +984,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "91a79e847a23d07983661b035a7947fcb1b10a348fa4cf483f04c70b53fbe0ce"
+    "sha256": "b0f892080089ed502bfa01811c0e9e31219b8d2c94fec14df2b2b43b0ba6041d"
   },
   {
     "path": "bots/story/legion/seraphic-war.lua",
