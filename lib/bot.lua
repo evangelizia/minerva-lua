@@ -102,6 +102,7 @@ local party_quest_turn_in
 local party_quest_turn_in_done
 local party_quest_hunt_done
 local party_quest_touch
+local party_shop = {}
 
 local function send_quests(cmd, ids)
     local wait = QUEST_REQUEST_COOLDOWN - (engine.now() - last_quest_request)
@@ -1351,7 +1352,7 @@ local function party_quest_read()
     return spec
 end
 
-local function party_quest_members()
+local function party_shared_members()
     local host = engine.player.name
     if type(host) ~= "string" or host == "" then return nil end
     local members = { host }
@@ -1403,7 +1404,7 @@ end
 party_quest_start = function(quest_id)
     if not is_host() then return end
     if engine.shared.get(PARTY_PHASE) ~= nil then return end
-    local members = party_quest_members()
+    local members = party_shared_members()
     if not members then return end
     local current = engine.shared.get(PARTY_QUEST)
     if type(current) == "table" and current.host == engine.player.name then
@@ -1752,6 +1753,7 @@ function bot.party.tick()
     if type(spec) ~= "table" or type(spec.id) ~= "string" then
         party_phase_id, party_phase_reported = nil, false
         party_quest_tick()
+        if party_shop.tick then party_shop.tick() end
         return
     end
     if party_phase_id ~= spec.id then
@@ -2032,27 +2034,29 @@ local function missing_turnin(row)
     return "missing " .. table.concat(missing, ", ")
 end
 
--- Buys one resolved shop row. Buy and buyId share this once the row is
--- picked, so name and id buys send the same packet.
-local function buy_row(self, row, rows, qty, opts)
+local function buy_problem(self, row, qty, opts)
     opts = opts or {}
     local info = self:info()
     if info.merge then
         local missing = missing_turnin(row)
-        if missing then return false, missing end
+        if missing then return missing end
     else
         -- AdventureCoins are bought with money, so spending them has to be
         -- asked for rather than falling out of a name match. A row tagged as
         -- an AC item can still cost 0 AC, which spends nothing.
         local costs_coins = row.coins and row.cost > 0
         if costs_coins and not opts.coins then
-            return false, "that row costs AdventureCoins: pass { coins = true } to spend them"
+            return "that row costs AdventureCoins: pass { coins = true } to spend them"
         end
         local wallet = costs_coins and engine.player.coins or engine.player.gold
         if wallet ~= nil and wallet < row.cost * qty then
-            return false, "insufficient funds"
+            return "insufficient funds"
         end
     end
+    return nil
+end
+
+local function send_buy_row(self, row, rows, qty)
     if is_host() then
         engine.call("shop", "", { op = "buy", item = row.shop_item_id, qty = qty })
     else
@@ -2066,12 +2070,283 @@ local function buy_row(self, row, rows, qty, opts)
     return true, row
 end
 
+party_shop.KEY = "party:shop"
+party_shop.POLL_MS = 100
+party_shop.TIMEOUT = 30000
+party_shop.BUY_TIMEOUT = 5000
+party_shop.EXPIRE_MS = 60000
+party_shop.attempt = 0
+party_shop.last_touch = 0
+party_shop.states = {}
+
+party_shop.key = function(id, member)
+    return party_shop.KEY .. ":" .. tostring(id) .. ":" .. tostring(member):lower()
+end
+
+party_shop.clear = function(spec)
+    if type(spec) ~= "table" then return end
+    engine.shared.set(party_shop.KEY, nil)
+    for _, member in ipairs(spec.members or {}) do
+        engine.shared.set(party_shop.key(spec.id, member), nil)
+    end
+    if party_shop.host_session == spec.id then party_shop.host_session = nil end
+    party_shop.states = {}
+end
+
+party_shop.read = function()
+    local spec = engine.shared.get(party_shop.KEY)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
+    if type(spec.touched) == "number"
+        and engine.now() - spec.touched > party_shop.EXPIRE_MS then
+        if not is_host() then party_shop.clear(spec) end
+        return nil
+    end
+    return spec
+end
+
+party_shop.alive = function(spec)
+    local current = party_shop.read()
+    return type(current) == "table" and current.id == spec.id
+end
+
+party_shop.log = function(spec)
+    local host = tostring(engine.player.name):lower()
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local record = engine.shared.get(party_shop.key(spec.id, member))
+            local state = type(record) == "table" and record.state or nil
+            if state then
+                local text = tostring(state)
+                if state == "helper" and record.reason then
+                    text = "helper (" .. tostring(record.reason) .. ")"
+                elseif state == "error" and record.reason then
+                    text = "failed: " .. tostring(record.reason)
+                end
+                local key = tostring(member):lower()
+                if party_shop.states[key] ~= text then
+                    party_shop.states[key] = text
+                    engine.log("party shop " .. tostring(spec.shop) .. ": "
+                        .. tostring(member) .. " " .. text)
+                end
+            end
+        end
+    end
+end
+
+party_shop.touch = function()
+    if not is_host() or party_shop.host_session == nil then return end
+    local now = engine.now()
+    if now - party_shop.last_touch < 1000 then return end
+    local spec = engine.shared.get(party_shop.KEY)
+    if type(spec) ~= "table" or spec.id ~= party_shop.host_session
+        or spec.host ~= engine.player.name then
+        party_shop.host_session = nil
+        return
+    end
+    spec.touched = now
+    engine.shared.set(party_shop.KEY, spec)
+    party_shop.last_touch = now
+end
+
+party_shop.start = function(shop, row, qty, opts)
+    if not is_host() then return nil end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
+    local members = party_shared_members()
+    if not members then return nil end
+    local current = engine.shared.get(party_shop.KEY)
+    if type(current) == "table" then party_shop.clear(current) end
+    party_shop.attempt = party_shop.attempt + 1
+    local now = engine.now()
+    local spec = {
+        id = tostring(now) .. "-" .. tostring(party_shop.attempt),
+        host = engine.player.name,
+        shop = shop.id,
+        map = engine.player.map or shop.map,
+        shop_item_id = row.shop_item_id,
+        item_id = row.item_id,
+        item_name = row.name,
+        qty = qty,
+        coins = opts ~= nil and opts.coins == true,
+        members = members,
+        touched = now,
+    }
+    party_shop.states = {}
+    party_shop.last_touch = now
+    party_shop.host_session = spec.id
+    engine.shared.set(party_shop.KEY, spec)
+    engine.log("party shop " .. tostring(spec.shop) .. ": sharing "
+        .. tostring(row.name) .. " x" .. tostring(qty) .. " with "
+        .. table.concat(members, ", "))
+    return spec
+end
+
+party_shop.write = function(spec, me, state, reason)
+    local current = engine.shared.get(party_shop.KEY)
+    if type(current) ~= "table" or current.id ~= spec.id then return false end
+    local record = { state = state }
+    if reason then record.reason = tostring(reason) end
+    engine.shared.set(party_shop.key(spec.id, me), record)
+    return true
+end
+
+party_shop.member = function(spec, me)
+    if party_shop.seen_id ~= spec.id then
+        party_shop.seen_id = spec.id
+        party_shop.local_final = nil
+    end
+    if engine.role() ~= "quest" then
+        party_preparing = false
+        if not party_shop.local_final then
+            party_shop.local_final = "helper"
+            party_shop.write(spec, me, "helper",
+                "role is " .. tostring(engine.role()))
+        end
+        return
+    end
+    party_preparing = true
+    if not engine.player.online or party_shop.local_final then return end
+    if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
+
+    local shop = bot.shop(spec.shop, spec.map)
+    local opened, err = pcall(shop.open, shop)
+    if not opened then
+        party_shop.local_final = "error"
+        party_shop.write(spec, me, "error", "shop open failed: " .. tostring(err))
+        return
+    end
+    if not party_shop.alive(spec) then
+        party_preparing = false
+        return
+    end
+    local info = shop:info()
+    local row
+    if info then
+        for _, candidate in ipairs(info.items or {}) do
+            if candidate.shop_item_id == spec.shop_item_id then
+                row = candidate
+                break
+            end
+        end
+    end
+    if not row then
+        party_shop.local_final = "error"
+        party_shop.write(spec, me, "error",
+            info and ("no shop row " .. tostring(spec.shop_item_id))
+                or "shop did not load")
+        return
+    end
+    if row.kind == "Class" and bot.inventory.owns(row.item_id) then
+        party_shop.local_final = "helper"
+        party_shop.write(spec, me, "helper", "already owned")
+        return
+    end
+    local opts = { coins = spec.coins == true }
+    local problem = buy_problem(shop, row, spec.qty, opts)
+    if problem then
+        party_shop.local_final = "helper"
+        party_shop.write(spec, me, "helper", problem)
+        return
+    end
+    local before = bot.inventory.count(row.item_id)
+    local ok, buy_err = send_buy_row(shop, row, { row }, spec.qty)
+    if not ok then
+        party_shop.local_final = "error"
+        party_shop.write(spec, me, "error", buy_err or "purchase failed")
+        return
+    end
+    local want = before + spec.qty
+    local spent = 0
+    while bot.inventory.count(row.item_id) < want do
+        if not party_shop.alive(spec) then
+            party_preparing = false
+            return
+        end
+        if spent >= party_shop.BUY_TIMEOUT then
+            party_shop.local_final = "error"
+            party_shop.write(spec, me, "error", "purchase did not arrive")
+            return
+        end
+        spent = spent + engine.wait(100)
+    end
+    party_shop.local_final = "done"
+    party_shop.write(spec, me, "done")
+end
+
+party_shop.tick = function()
+    local spec = party_shop.read()
+    if not spec or is_host() then return end
+    local me = engine.player.name
+    if type(me) == "string" and type(spec.members) == "table" then
+        for _, member in ipairs(spec.members) do
+            if type(member) == "string" and member:lower() == me:lower() then
+                party_shop.member(spec, me)
+                return
+            end
+        end
+    end
+end
+
+party_shop.wait = function(spec)
+    local deadline = engine.now() + party_shop.TIMEOUT
+    local last_waiting
+    local host = tostring(engine.player.name):lower()
+    local timed_out = false
+    while true do
+        local rows = party_rows()
+        party_shop.log(spec)
+        local pending = {}
+        for _, member in ipairs(spec.members or {}) do
+            if tostring(member):lower() ~= host then
+                local row = rows[tostring(member):lower()]
+                if row and row.online and row.status ~= "offline"
+                    and (row.mode == "host" or row.role == "quest") then
+                    local record = engine.shared.get(party_shop.key(spec.id, member))
+                    local state = type(record) == "table" and record.state or nil
+                    if state == nil or state == "working" then
+                        pending[#pending + 1] = tostring(member)
+                    end
+                end
+            end
+        end
+        local names = table.concat(pending, ", ")
+        if names ~= last_waiting then
+            last_waiting = names
+            if names ~= "" then
+                engine.log("party shop " .. tostring(spec.shop)
+                    .. ": waiting for " .. names)
+            end
+        end
+        if #pending == 0 then break end
+        if engine.now() >= deadline then
+            engine.log("party shop " .. tostring(spec.shop)
+                .. ": timeout waiting for " .. names)
+            timed_out = true
+            break
+        end
+        engine.wait(party_shop.POLL_MS)
+    end
+    party_shop.log(spec)
+    party_shop.clear(spec)
+    if not timed_out then
+        engine.log("party shop " .. tostring(spec.shop) .. ": complete")
+    end
+end
+
+party_shop.buy = function(self, row, rows, qty, opts)
+    local problem = buy_problem(self, row, qty, opts)
+    if problem then return false, problem end
+    local session = party_shop.start(self, row, qty, opts)
+    local ok, result = send_buy_row(self, row, rows, qty)
+    if session then party_shop.wait(session) end
+    return ok, result
+end
+
 function Shop:buy(name, qty, opts)
     qty = qty or 1
     self:open()
     local row, rows = self:row(name)
     if not row then return false, "no item: " .. tostring(name) end
-    return buy_row(self, row, rows, qty, opts)
+    return party_shop.buy(self, row, rows, qty, opts)
 end
 
 -- Buys the shop row with this item id, where names alone would pick the
@@ -2085,7 +2360,7 @@ function Shop:buyId(item_id, qty, opts)
         if candidate.item_id == item_id then row = candidate break end
     end
     if not row then return false, "no shop item: " .. tostring(item_id) end
-    return buy_row(self, row, { row }, qty, opts)
+    return party_shop.buy(self, row, { row }, qty, opts)
 end
 
 function Shop:merge(name, qty)
@@ -3122,7 +3397,10 @@ engine.wait = function(ms)
     if bot.revive() then
         bot.follow()
     end
-    if is_host() then party_quest_touch() end
+    if is_host() then
+        party_quest_touch()
+        party_shop.touch()
+    end
     return raw_wait(ms)
 end
 
