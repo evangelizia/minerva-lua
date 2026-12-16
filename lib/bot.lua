@@ -88,6 +88,12 @@ local last_accept = 0
 local last_turn_in = 0
 local last_accept_warning
 
+local party_quest_start
+local party_quest_turn_in
+local party_quest_turn_in_done
+local party_quest_hunt_done
+local party_quest_touch
+
 function bot.getQuests(ids)
     engine.send("getQuests", table.unpack(ids or {}))
 end
@@ -264,7 +270,10 @@ function bot.quest(id)
     -- a refusal from the server comes back as its own reason. Returns false and
     -- a reason instead of raising.
     function q.accept()
-        if q.isAccepted() then return true end
+        if q.isAccepted() then
+            if is_host() then party_quest_start(id) end
+            return true
+        end
         local ok, err = q.ensureKnown()
         if not ok then return false, err end
         if not q.isUnlocked() then
@@ -293,7 +302,9 @@ function bot.quest(id)
         else
             engine.send("acceptQuest", id)
         end
-        return await_reply(q, before, q.isAccepted)
+        local accepted, reason = await_reply(q, before, q.isAccepted)
+        if accepted and is_host() then party_quest_start(id) end
+        return accepted, reason
     end
 
     -- Turns the quest in, `times` times over (one by default). A quest with
@@ -316,13 +327,17 @@ function bot.quest(id)
         local data = q.data()
         local problem = turn_in_count_problem(data, times) or turn_in_problem(id, times or 1)
         if problem then return false, problem end
+        local auto_session
+        if is_host() then auto_session = party_quest_turn_in(id, choice_id) end
         local wait = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
         if wait > 0 then engine.wait(wait) end
         local reply = quest_reply(id)
         local before = reply and reply.seq or 0
         last_turn_in = engine.now()
         engine.send("tryQuestComplete", id, choice_id, false, times or 1, "wvz")
-        return await_reply(q, before, function() return q.status() == "completed" end)
+        local ok, reason = await_reply(q, before, function() return q.status() == "completed" end)
+        if auto_session then party_quest_turn_in_done(auto_session, ok) end
+        return ok, reason
     end
 
     return q
@@ -868,13 +883,459 @@ local function party_assemble()
         and (host.cell == nil or engine.player.cell == host.cell)
 end
 
+-- Automatic quest sharing
+--
+-- A host script using normal quest accept and turn-in calls shares that quest
+-- with online quest-role accounts. Members accept and turn in as their own
+-- state allows; already completed or unable-to-accept accounts stay helpers.
+-- Follow accounts keep their normal role and are not part of the shared quest.
+
+local PARTY_QUEST = "party:quest"
+local PARTY_QUEST_POLL_MS = 100
+local PARTY_QUEST_TURN_IN_TIMEOUT = 30000
+local PARTY_QUEST_EXPIRE_MS = 60000
+local party_quest_attempt = 0
+local party_quest_host_session
+local party_quest_last_touch = 0
+local party_quest_states = {}
+local party_quest_drop_cache = {}
+
+local party_quest_seen_id
+local party_quest_local_final
+local party_quest_accept_refused
+local party_quest_registered
+local party_quest_write_sig
+
+local function party_quest_key(id, member)
+    return "party:quest:" .. tostring(id) .. ":" .. tostring(member):lower()
+end
+
+local function party_quest_clear(spec)
+    local current = engine.shared.get(PARTY_QUEST)
+    if type(current) == "table" and current.id == spec.id then
+        engine.shared.clear(PARTY_QUEST)
+    end
+    if party_quest_host_session == spec.id then
+        party_quest_host_session = nil
+    end
+    for _, member in ipairs(spec.members or {}) do
+        engine.shared.clear(party_quest_key(spec.id, member))
+    end
+    party_quest_drop_cache = {}
+end
+
+local function party_quest_read()
+    local spec = engine.shared.get(PARTY_QUEST)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
+    if type(spec.touched) == "number"
+        and engine.now() - spec.touched > PARTY_QUEST_EXPIRE_MS then
+        if not is_host() then party_quest_clear(spec) end
+        return nil
+    end
+    return spec
+end
+
+local function party_quest_members()
+    local host = engine.player.name
+    if type(host) ~= "string" or host == "" then return nil end
+    local members = { host }
+    for _, account in ipairs(engine.party()) do
+        if account.mode ~= "host" and account.name and account.online
+            and account.role == "quest" then
+            members[#members + 1] = account.name
+        end
+    end
+    if #members < 2 then return nil end
+    return members
+end
+
+local function party_quest_requirements(quest_id)
+    local list = {}
+    local data = engine.quests()[quest_id]
+    if data and data.turnin then
+        for _, need in ipairs(data.turnin) do
+            list[#list + 1] = { item = need.item, qty = need.qty }
+        end
+    end
+    return list
+end
+
+local function party_quest_log(spec)
+    local host = tostring(engine.player.name):lower()
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local record = engine.shared.get(party_quest_key(spec.id, member))
+            local state = type(record) == "table" and record.state or nil
+            if state then
+                local text = state
+                if state == "helper" and record.reason then
+                    text = "helper (" .. tostring(record.reason) .. ")"
+                elseif state == "error" and record.reason then
+                    text = "failed: " .. tostring(record.reason)
+                end
+                local key = tostring(member):lower()
+                if party_quest_states[key] ~= text then
+                    party_quest_states[key] = text
+                    engine.log("party quest " .. tostring(spec.quest) .. ": "
+                        .. tostring(member) .. " " .. text)
+                end
+            end
+        end
+    end
+end
+
+party_quest_start = function(quest_id)
+    if not is_host() then return end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return end
+    local members = party_quest_members()
+    if not members then return end
+    local current = engine.shared.get(PARTY_QUEST)
+    if type(current) == "table" and current.host == engine.player.name then
+        if current.quest == quest_id and type(current.id) == "string"
+            and (type(current.touched) ~= "number"
+                or engine.now() - current.touched <= PARTY_QUEST_EXPIRE_MS) then
+            current.touched = engine.now()
+            engine.shared.set(PARTY_QUEST, current)
+            party_quest_host_session = current.id
+            return
+        end
+        party_quest_clear(current)
+    end
+    party_quest_attempt = party_quest_attempt + 1
+    local spec = {
+        id = tostring(engine.now()) .. "-" .. tostring(party_quest_attempt),
+        host = engine.player.name,
+        quest = quest_id,
+        members = members,
+        requirements = party_quest_requirements(quest_id),
+        touched = engine.now(),
+    }
+    party_quest_states = {}
+    party_quest_drop_cache = {}
+    party_quest_last_touch = engine.now()
+    engine.shared.set(PARTY_QUEST, spec)
+    party_quest_host_session = spec.id
+    engine.log("party quest " .. tostring(quest_id) .. ": sharing with "
+        .. table.concat(members, ", "))
+end
+
+party_quest_touch = function()
+    if not is_host() or party_quest_host_session == nil then return end
+    local now = engine.now()
+    if now - party_quest_last_touch < 1000 then return end
+    local spec = engine.shared.get(PARTY_QUEST)
+    if type(spec) ~= "table" or spec.id ~= party_quest_host_session
+        or spec.host ~= engine.player.name then
+        party_quest_host_session = nil
+        return
+    end
+    if type(spec.touched) == "number"
+        and now - spec.touched > PARTY_QUEST_EXPIRE_MS then
+        party_quest_host_session = nil
+        return
+    end
+    party_quest_last_touch = now
+    spec.touched = now
+    engine.shared.set(PARTY_QUEST, spec)
+end
+
+local function party_quest_requirement_for_drop(spec, drop)
+    local requirements = type(spec.requirements) == "table" and spec.requirements or {}
+    if #requirements == 0 then return nil end
+    local function for_id(id)
+        for _, need in ipairs(requirements) do
+            if need.item == id then return need end
+        end
+    end
+    if type(drop) == "number" then return for_id(drop) end
+    local cache_key = spec.id .. ":" .. tostring(drop):lower()
+    local cached = party_quest_drop_cache[cache_key]
+    if cached then return cached end
+    local wanted = tostring(drop):lower()
+    local function remember(need)
+        if need then party_quest_drop_cache[cache_key] = need end
+        return need
+    end
+    for id, item in pairs(engine.inventory.items) do
+        if item.name and item.name:lower() == wanted then
+            local need = for_id(id)
+            if need then return remember(need) end
+        end
+    end
+    for id, item in pairs(engine.inventory.catalog) do
+        if item.name and item.name:lower() == wanted then
+            local need = for_id(id)
+            if need then return remember(need) end
+        end
+    end
+    for _, member in ipairs(spec.members or {}) do
+        local record = engine.shared.get(party_quest_key(spec.id, member))
+        if type(record) == "table" and type(record.names) == "table" then
+            for id, name in pairs(record.names) do
+                if tostring(name):lower() == wanted then
+                    local need = for_id(tonumber(id))
+                    if need then return remember(need) end
+                    break
+                end
+            end
+        end
+    end
+end
+
+party_quest_hunt_done = function(drop)
+    if not is_host() then return true end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name then return true end
+    local need = party_quest_requirement_for_drop(spec, drop)
+    if not need then return true end
+    local rows = party_rows()
+    local host = tostring(engine.player.name):lower()
+    local pending = false
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local row = rows[tostring(member):lower()]
+            if row and row.online and row.status ~= "offline"
+                and (row.mode == "host" or row.role == "quest") then
+                local record = engine.shared.get(party_quest_key(spec.id, member))
+                if type(record) == "table" then
+                    if record.state == "working" then
+                        local count = 0
+                        if type(record.items) == "table" then
+                            count = tonumber(record.items[tostring(need.item)]) or 0
+                        end
+                        if count < need.qty then pending = true end
+                    elseif record.state == "ready" or record.state == "done"
+                        or record.state == "helper" or record.state == "error" then
+                        -- No more item work is required from this member.
+                    else
+                        pending = true
+                    end
+                else
+                    pending = true
+                end
+            end
+        end
+    end
+    party_quest_log(spec)
+    return not pending
+end
+
+party_quest_turn_in = function(quest_id, choice_id)
+    if not is_host() then return nil end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
+    if type(choice_id) == "number" and choice_id > 0 then
+        spec.choice = choice_id
+    end
+    spec.touched = engine.now()
+    engine.shared.set(PARTY_QUEST, spec)
+    party_quest_host_session = spec.id
+    local deadline = engine.now() + PARTY_QUEST_TURN_IN_TIMEOUT
+    local last_waiting
+    local host = tostring(engine.player.name):lower()
+    while true do
+        local rows = party_rows()
+        party_quest_log(spec)
+        local pending = {}
+        for _, member in ipairs(spec.members or {}) do
+            if tostring(member):lower() ~= host then
+                local row = rows[tostring(member):lower()]
+                if row and row.online and row.status ~= "offline"
+                    and (row.mode == "host" or row.role == "quest") then
+                    local record = engine.shared.get(party_quest_key(spec.id, member))
+                    local state = type(record) == "table" and record.state or nil
+                    if state == nil or state == "working" or state == "ready" then
+                        pending[#pending + 1] = tostring(member)
+                    end
+                end
+            end
+        end
+        local names = table.concat(pending, ", ")
+        if names ~= last_waiting then
+            last_waiting = names
+            if names ~= "" then
+                engine.log("party quest " .. tostring(quest_id) .. ": waiting for " .. names)
+            end
+        end
+        if #pending == 0 then break end
+        if engine.now() >= deadline then
+            engine.log("party quest " .. tostring(quest_id) .. ": timeout waiting for " .. names)
+            break
+        end
+        engine.wait(PARTY_QUEST_POLL_MS)
+    end
+    return spec.id
+end
+
+party_quest_turn_in_done = function(session_id, ok)
+    local spec = engine.shared.get(PARTY_QUEST)
+    if type(spec) == "table" and spec.id == session_id
+        and spec.host == engine.player.name then
+        party_quest_clear(spec)
+        party_quest_states = {}
+        if ok then
+            engine.log("party quest " .. tostring(spec.quest) .. ": complete")
+        end
+    end
+end
+
+local function party_quest_write(spec, me, state, reason, items, names, signature)
+    if party_quest_write_sig == signature then return end
+    local current = engine.shared.get(PARTY_QUEST)
+    if type(current) ~= "table" or current.id ~= spec.id then return end
+    party_quest_write_sig = signature
+    local record = { state = state, quest = spec.quest }
+    if reason then record.reason = tostring(reason) end
+    if items then record.items = items end
+    if names then record.names = names end
+    engine.shared.set(party_quest_key(spec.id, me), record)
+end
+
+local function party_quest_alive(spec)
+    local current = party_quest_read()
+    if current and current.id == spec.id then return current end
+    party_preparing, party_help_phase = false, false
+end
+
+local function party_quest_member(spec, me)
+    if party_quest_seen_id ~= spec.id then
+        party_quest_seen_id = spec.id
+        party_quest_local_final = nil
+        party_quest_accept_refused = nil
+        party_quest_registered = false
+        party_quest_write_sig = nil
+    end
+    if engine.role() ~= "quest" then
+        party_preparing, party_help_phase = false, false
+        if not party_quest_local_final then
+            party_quest_local_final = "helper"
+            engine.shared.set(party_quest_key(spec.id, me), {
+                state = "helper",
+                reason = "role is " .. tostring(engine.role()),
+                quest = spec.quest,
+            })
+        end
+        return
+    end
+    party_preparing, party_help_phase = true, true
+    if not engine.player.online then return end
+    if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
+    party_assemble()
+    local current = party_quest_alive(spec)
+    if not current then return end
+    spec = current
+    if party_quest_local_final then return end
+    local q = bot.quest(spec.quest)
+    if not q.data() then
+        local known, err = q.ensureKnown()
+        if not known then
+            party_quest_local_final = "helper"
+            party_quest_write(spec, me, "helper",
+                "quest data unavailable: " .. tostring(err), nil, nil, "helper|unavailable")
+            return
+        end
+        current = party_quest_alive(spec)
+        if not current then return end
+        spec = current
+    end
+    local status = q.status()
+    if status == "completed" then
+        party_quest_local_final = "helper"
+        party_quest_write(spec, me, "helper", "already completed", nil, nil, "helper|completed")
+        return
+    end
+    if status ~= "accepted" then
+        if not party_quest_accept_refused then
+            local ok, err = q.accept()
+            if not ok then
+                party_quest_accept_refused = tostring(err or "server refused")
+            end
+        end
+        current = party_quest_alive(spec)
+        if not current then return end
+        spec = current
+        if party_quest_accept_refused then
+            party_quest_local_final = "helper"
+            party_quest_write(spec, me, "helper",
+                "cannot accept: " .. party_quest_accept_refused, nil, nil, "helper|accept")
+            return
+        end
+    end
+    local data = q.data()
+    if not data then
+        party_quest_local_final = "error"
+        party_quest_write(spec, me, "error", "quest data is missing", nil, nil, "error|data")
+        return
+    end
+    if not party_quest_registered then
+        local drops = {}
+        for _, need in ipairs(data.turnin or {}) do drops[#drops + 1] = need.item end
+        if #drops > 0 then bot.drop.add(drops) end
+        party_quest_registered = true
+    end
+    local items, names, sigparts = {}, {}, {}
+    local complete = true
+    for _, need in ipairs(data.turnin or {}) do
+        local item = engine.inventory.items[need.item]
+        local catalog = engine.inventory.catalog[need.item]
+        local count = item and (item.qty or 0) or 0
+        local name = (item and item.name) or (catalog and catalog.name)
+        local key = tostring(need.item)
+        items[key] = count
+        if name then names[key] = name end
+        sigparts[#sigparts + 1] = key .. ":" .. count .. ":" .. tostring(name or "")
+        if count < need.qty then complete = false end
+    end
+    local choices = data.reward_items and data.reward_items.itemsC
+    local has_choice = choices and #choices > 0
+    if not complete then
+        party_quest_write(spec, me, "working", nil, items, names,
+            "working||" .. table.concat(sigparts, ","))
+        return
+    end
+    if has_choice and spec.choice == nil then
+        party_quest_write(spec, me, "ready", "waiting for reward choice", items, names,
+            "ready|waiting||" .. table.concat(sigparts, ","))
+        return
+    end
+    local ok, err = q.turnIn(has_choice and spec.choice or nil)
+    if not ok then
+        party_quest_local_final = "error"
+        party_quest_write(spec, me, "error",
+            "turn-in failed: " .. tostring(err), items, names,
+            "error||" .. table.concat(sigparts, ","))
+        return
+    end
+    party_quest_local_final = "done"
+    party_quest_write(spec, me, "done", nil, items, names,
+        "done||" .. table.concat(sigparts, ","))
+end
+
+local function party_quest_tick()
+    local spec = party_quest_read()
+    if not spec or is_host() then
+        party_preparing, party_help_phase = false, false
+        return
+    end
+    local me = engine.player.name
+    if type(me) == "string" and type(spec.members) == "table" then
+        for _, member in ipairs(spec.members) do
+            if type(member) == "string" and member:lower() == me:lower() then
+                party_quest_member(spec, me)
+                return
+            end
+        end
+    end
+    party_preparing, party_help_phase = false, false
+end
+
 -- Runs this account's local step for the active phase, if it is required.
 -- Only bot.partyLoop calls this; the host runs its own step inside prepare.
 function bot.party.tick()
     local spec = engine.shared.get(PARTY_PHASE)
     if type(spec) ~= "table" or type(spec.id) ~= "string" then
-        party_phase_id, party_phase_reported, party_preparing, party_help_phase =
-            nil, false, false, false
+        party_phase_id, party_phase_reported = nil, false
+        party_quest_tick()
         return
     end
     if party_phase_id ~= spec.id then
@@ -1834,7 +2295,7 @@ function bot.hunt(drop, qty, opts)
     local target = absolute and qty or hunt_count(drop) + qty
     local started = engine.now()
     -- Already satisfied: no travel, no scan.
-    if absolute and hunt_count(drop) >= qty then return true end
+    if absolute and hunt_count(drop) >= qty and party_quest_hunt_done(drop) then return true end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
@@ -1858,7 +2319,7 @@ function bot.hunt(drop, qty, opts)
     local searched_area, searched, unreachable = nil, {}, {}
     while true do
         local have = hunt_count(drop)
-        if have >= target then return true end
+        if have >= target and party_quest_hunt_done(drop) then return true end
         if engine.now() - started >= timeout then
             return false, "hunt timed out: " .. tostring(drop)
                 .. " at " .. have .. "/" .. target
@@ -2109,6 +2570,7 @@ engine.wait = function(ms)
     if bot.revive() then
         bot.follow()
     end
+    if is_host() then party_quest_touch() end
     return raw_wait(ms)
 end
 
