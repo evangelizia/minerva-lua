@@ -162,7 +162,6 @@
 - [ ] Sovereign of Storms
 - [ ] Star Captain
 - [ ] StarLord
-- [ ] SwordMaster
 - [ ] The Collector
 - [ ] Thief of Hours
 - [ ] TimeKeeper

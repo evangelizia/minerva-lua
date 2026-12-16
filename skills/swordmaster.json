@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["SwordMaster", "SwordMaster (Class) (AC)", "SwordMaster (Class) (Merge)"],
+  "name": "SwordMaster",
+  "rules": [
+    {
+      "skill": "Uke Negashi",
+      "when": { "self_aura_missing": "Evasion" },
+      "note": "Grants Evasion for 25 seconds: 25% dodge and 15% crit, and resets Technique."
+    },
+    {
+      "skill": "Nukiuchi",
+      "note": "Heavy strike with a 50% stun and a 50% chance to apply Spinning Dragon, preventing the target's next attack."
+    },
+    {
+      "skill": "Sever",
+      "note": "Reduces the target's outgoing damage by 70% for 5 seconds, with a 35% chance to apply Precise Cut for 30% less damage resistance."
+    },
+    {
+      "skill": "Bladefury",
+      "note": "Hits up to 4 targets; each hit has a 25% chance to apply Bladefury, giving 15% crit chance and 50% crit damage for 5 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "Nukitsuke: fast auto attack and the filler between skill cooldowns."
+    }
+  ]
+}

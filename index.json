@@ -2135,6 +2135,23 @@
     "sha256": "757b597a38cde8002cbf40a96e8cd468af55cd488ca1d1506dc5b0895490d72c"
   },
   {
+    "path": "skills/swordmaster.json",
+    "kind": "skills",
+    "name": "SwordMaster",
+    "keywords": [],
+    "class": [
+      "SwordMaster",
+      "SwordMaster (Class) (AC)",
+      "SwordMaster (Class) (Merge)"
+    ],
+    "autoload": [
+      "SwordMaster",
+      "SwordMaster (Class) (AC)",
+      "SwordMaster (Class) (Merge)"
+    ],
+    "sha256": "4bf6667df1f35ca102abbe8306587716250dd7d10473891f5aca30e536943df9"
+  },
+  {
     "path": "skills/vampirelord.json",
     "kind": "skills",
     "name": "Vampire Lord",
