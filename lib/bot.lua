@@ -225,6 +225,17 @@ local function turn_in_count_problem(data, times)
     return nil
 end
 
+-- A quest chain slot's current value. The host client keeps the packed values
+-- the server sent, so ask it first; the engine's mirror can miss an update.
+function bot.questValue(slot)
+    if slot == nil or slot < 0 then return 0 end
+    if is_host() then
+        local ok, value = pcall(engine.call, "call", "world.getQuestValue", { slot })
+        if ok and type(value) == "number" and value >= 0 then return value end
+    end
+    return engine.questSlots()[slot] or 0
+end
+
 function bot.quest(id)
     local q = { id = id }
 
@@ -248,7 +259,7 @@ function bot.quest(id)
         local data = q.data()
         if not data then return false end
         if data.slot == nil then return true end
-        return (engine.questSlots()[data.slot] or 0) >= (data.value or 0) - 1
+        return bot.questValue(data.slot) >= (data.value or 0) - 1
     end
 
     -- Loads the quest when the account does not have it yet. Returns false and

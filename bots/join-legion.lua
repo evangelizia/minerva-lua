@@ -65,7 +65,7 @@ local function completedBefore(id)
     if q.status() == "completed" then return true end
     local data = q.data()
     if data and data.slot and data.slot >= 0 then
-        return (engine.questSlots()[data.slot] or 0) >= (data.value or 0)
+        return bot.questValue(data.slot) >= (data.value or 0)
     end
     return false
 end

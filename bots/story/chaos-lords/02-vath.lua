@@ -39,9 +39,11 @@ end
 
 -- A chain quest is done once its slot has reached the quest's own value.
 local function completedBefore(id)
-    local data = questData(id)
+    local q = bot.quest(id)
+    if not q.ensureKnown() then return false end
+    local data = q.data()
     if not data or not data.slot or data.slot < 0 then return false end
-    return (engine.questSlots()[data.slot] or 0) >= (data.value or 0)
+    return bot.questValue(data.slot) >= (data.value or 0)
 end
 
 local function waitFor(item, qty, timeout)
@@ -65,6 +67,10 @@ local function accept(id)
     local q = bot.quest(id)
     local ok, err = q.accept()
     if not ok then
+        local data = q.data()
+        if data and data.once and lower(err):find("one time quest only", 1, true) then
+            return nil
+        end
         error("Vath: quest " .. id .. " did not accept: " .. tostring(err), 0)
     end
     return q
@@ -92,6 +98,7 @@ end
 
 local function hunt(id, map, items)
     local q = accept(id)
+    if not q then return nil end
     for _, need in ipairs(items) do
         local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
         if not ok then
@@ -104,12 +111,14 @@ end
 
 local function killQuest(id, map, items, force)
     if not force and completedBefore(id) then return end
-    turnIn(hunt(id, map, items))
+    local q = hunt(id, map, items)
+    if q then turnIn(q) end
 end
 
 local function mapQuest(id, map, send, item, qty)
     if completedBefore(id) then return end
     local q = accept(id)
+    if not q then return end
     joinMap(map)
     local spent = 0
     while bagQty(item) < qty do
@@ -124,7 +133,8 @@ end
 
 local function chainQuest(id, force)
     if not force and completedBefore(id) then return end
-    turnIn(accept(id))
+    local q = accept(id)
+    if q then turnIn(q) end
 end
 
 -- Follow your Nose! gives the gold for Give Snowbeard His Gold.
@@ -172,7 +182,7 @@ local function likeButter()
     end
     engine.send("updateQuest", data.slot, data.value)
     local spent = 0
-    while (engine.questSlots()[data.slot] or 0) < data.value do
+    while bot.questValue(data.slot) < data.value do
         if spent >= 3000 then break end
         spent = spent + bot.wait(100)
     end
@@ -190,7 +200,8 @@ local function likeButter()
     if not bot.travel("dwarfprison", "Enter", "Right") then
         error("Vath: could not enter dwarfprison", 0)
     end
-    turnIn(accept(354))
+    local q = accept(354)
+    if q then turnIn(q) end
 end
 
 -- Big Bada-Boom needs the Tee-En-Tee from Explosives 101.
