@@ -15,6 +15,9 @@ local LABEL = "J6 Saga"
 local CHAIN_TIMEOUT = 5000
 local COLLECT_TIMEOUT = 30000
 local COLLECT_PACE = 1000
+local MAP_TIMEOUT = 20000
+local TEMP_ARMOR = 8733
+local TEMP_ARMOR_ITEM = 499
 
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
@@ -46,7 +49,166 @@ local function turnIn(q)
     waitChain(q)
 end
 
+local function sameText(a, b)
+    return a ~= nil and b ~= nil
+        and tostring(a):lower() == tostring(b):lower()
+end
+
+local function inArea(map)
+    return sameText(engine.player.map, map)
+        and sameText(engine.player.area, bot.privateArea(map))
+end
+
+local function waitMapArea(map, area)
+    local spent = 0
+    while spent < MAP_TIMEOUT do
+        if sameText(engine.player.map, map) then
+            if not bot.isHost() then return true end
+            local okArea, hostArea = pcall(engine.call, "get", "world.strAreaName")
+            local okEntered, entered = pcall(engine.call, "get", "world.mapEntered")
+            if okArea and okEntered and sameText(hostArea, area)
+                and entered == true then
+                return true
+            end
+        end
+        spent = spent + bot.wait(100)
+    end
+    return false
+end
+
+local function withClientQuestValues(values, fn)
+    if not bot.isHost() then
+        fn()
+        return
+    end
+    local saved = {}
+    local ok, err = pcall(function()
+        for _, pair in ipairs(values) do
+            local slot = pair[1]
+            if saved[slot] == nil then
+                saved[slot] = bot.questValue(slot)
+            end
+            engine.call("call", "world.setQuestValue", { slot, pair[2] })
+        end
+        fn()
+    end)
+    for slot, value in pairs(saved) do
+        pcall(engine.call, "call", "world.setQuestValue", { slot, value })
+    end
+    if not ok then error(err, 0) end
+end
+
+local function joinMapArea(map, cell, pad)
+    local ok, joined = pcall(bot.joinArea, map, cell, pad)
+    if not ok then return false, tostring(joined) end
+    if joined == false then return false, "could not join " .. tostring(map) end
+    return true
+end
+
+local function joinHyperium()
+    local area = bot.privateArea("hyperium")
+    if inArea("hyperium") then return true end
+    engine.send("serverUseItem", "+", 5041, "525,275", area)
+    if not waitMapArea("hyperium", area) then
+        return false, "could not join hyperium"
+    end
+    return true
+end
+
+local function hyperiumLift()
+    local ok, err = joinHyperium()
+    if not ok then return false, err end
+    if not bot.travel("hyperium", "R10", "Left") then
+        return false, "could not reach hyperium R10"
+    end
+    return true
+end
+
+local function ensureZephyrus()
+    if inArea("zephyrus") then return true end
+    local ok, err = hyperiumLift()
+    if not ok then return false, err end
+    return joinMapArea("zephyrus", "R2", "Up")
+end
+
+local function ensureMoonyard()
+    if inArea("moonyard") then return true end
+    local ok, err = hyperiumLift()
+    if not ok then return false, err end
+    return joinMapArea("moonyard")
+end
+
+local function ensureMoonyardB()
+    if inArea("moonyardb") then return true end
+    local ok, err = ensureMoonyard()
+    if not ok then return false, err end
+
+    if bot.inventory.count(TEMP_ARMOR, "temp") == 0 then
+        local started = engine.now()
+        while bot.inventory.count(TEMP_ARMOR, "temp") == 0 do
+            engine.send("getMapItem", TEMP_ARMOR_ITEM)
+            bot.wait(COLLECT_PACE)
+            if engine.now() - started >= MAP_TIMEOUT then
+                return false, "temp armor " .. TEMP_ARMOR .. " did not arrive"
+            end
+        end
+    end
+
+    if bot.inventory.count(TEMP_ARMOR, "equipped") == 0 then
+        local equipped, equipErr = bot.inventory.equip(TEMP_ARMOR)
+        if not equipped then
+            return false, "could not equip temp armor " .. TEMP_ARMOR .. ": "
+                .. tostring(equipErr)
+        end
+        local spent = 0
+        while bot.inventory.count(TEMP_ARMOR, "equipped") == 0
+            and spent < CHAIN_TIMEOUT do
+            spent = spent + bot.wait(100)
+        end
+        if bot.inventory.count(TEMP_ARMOR, "equipped") == 0 then
+            return false, "temp armor " .. TEMP_ARMOR .. " did not equip"
+        end
+    end
+
+    if not bot.travel("moonyard", "MoonCut", "Left") then
+        return false, "could not reach moonyard MoonCut"
+    end
+
+    local joined, joinErr = pcall(withClientQuestValues, { { 28, 35 } }, function()
+        local arrived, arrivalErr = joinMapArea("moonyardb")
+        if not arrived then error(arrivalErr, 0) end
+    end)
+    if not joined then return false, tostring(joinErr) end
+    return true
+end
+
+local function ensureBypassMap(map, values)
+    if inArea(map) then return true end
+    local ok, err = pcall(withClientQuestValues, values, function()
+        local joined, joinErr = joinMapArea(map)
+        if not joined then error(joinErr, 0) end
+    end)
+    if not ok then return false, tostring(err) end
+    return true
+end
+
+local function prepareMap(map)
+    if map == "zephyrus" then return ensureZephyrus() end
+    if map == "moonyard" then return ensureMoonyard() end
+    if map == "moonyardb" then return ensureMoonyardB() end
+    if map == "marsh2" then return ensureBypassMap("marsh2", { { 58, 8 } }) end
+    if map == "djinn" then return ensureBypassMap("djinn", { { 36, 28 } }) end
+    return true
+end
+
+local function visitMap(map)
+    local ok, err = prepareMap(map)
+    if not ok then error(LABEL .. ": " .. tostring(err), 0) end
+end
+
 local function collectMapItem(q, map, sends)
+    local ready, prepErr = prepareMap(map)
+    if not ready then return false, tostring(prepErr) end
     local arrived, joinErr = bot.travel(map)
     if arrived == false then
         return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
@@ -70,18 +232,20 @@ local function collectMapItem(q, map, sends)
     return true
 end
 
--- Skua sends updateQuest before two of the oil hunts; only move the chain
--- forward when the quest has a real slot.
+-- Skua marks quest 811 complete on the client before the oil hunts; only
+-- move the chain forward when the quest has a real slot.
 local function setChainValue(id)
+    if not bot.isHost() then return end
     local q = bot.quest(id)
     if not q.ensureKnown() then return end
     local data = q.data()
     if not data or not data.slot or data.slot < 0 or not data.value then return end
     if bot.questValue(data.slot) >= data.value then return end
-    engine.send("updateQuest", data.slot, data.value)
-    local spent = 0
-    while bot.questValue(data.slot) < data.value and spent < CHAIN_TIMEOUT do
-        spent = spent + bot.wait(100)
+    local ok, err = pcall(engine.call, "call", "world.setQuestValue",
+        { data.slot, data.value })
+    if not ok then
+        error(LABEL .. ": quest " .. id .. " chain value did not update: "
+            .. tostring(err), 0)
     end
 end
 
@@ -147,7 +311,12 @@ local function runSteps(q, defaultMap, steps)
         elseif step.update then
             setChainValue(step.update)
         else
-            local ok, err = Shared.huntItem(step.map or defaultMap, step)
+            local map = step.map or defaultMap
+            local ready, prepErr = prepareMap(map)
+            if not ready then
+                error(LABEL .. ": quest " .. q.id .. " " .. tostring(prepErr), 0)
+            end
+            local ok, err = Shared.huntItem(map, step)
             if not ok then
                 error(LABEL .. ": quest " .. q.id .. " hunt "
                     .. tostring(step.item) .. " failed: " .. tostring(err), 0)
@@ -196,7 +365,10 @@ local function run()
 
     chainQuest(674)
     chainQuest(693)
-    mapQuest(694, "zephyrus", { 116, 117 })
+    if not completedBefore(694) then
+        visitMap("zephyrus")
+        mapQuest(694, "zephyrus", { 116, 117 })
+    end
     completeQuest(698, "forest", {
         { monster = "Zardman Grunt", item = "Mission 1 Item", qty = 1 },
     })
@@ -204,6 +376,9 @@ local function run()
         { cell = "Boss", pad = "Left", monster = "Sneeviltron",
             item = "Mission 2 Item", qty = 1 },
     })
+    if not completedBefore(1172) then
+        visitMap("moonyard")
+    end
     completeQuest(1171, "moonyard", {
         { monster = "Junkyard Wall", item = "Gate Unlocked", qty = 1 },
     })

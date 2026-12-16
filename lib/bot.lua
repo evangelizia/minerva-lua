@@ -695,8 +695,10 @@ local function join_arrived(area, map, before)
         and (area == map or not sameMap(engine.player.area, before))
 end
 
-local function join_area(area, map, note)
+local function join_area(area, map, note, cell, pad)
     note = note or engine.log
+    cell = cell or ENTRY_CELL
+    pad = pad or ENTRY_PAD
     for attempt = 1, JOIN_ATTEMPTS do
         local wait = join_ready_in()
         if wait > 0 then engine.wait(wait) end
@@ -706,12 +708,12 @@ local function join_area(area, map, note)
         -- Enter/Spawn is the client's normal entry; an empty cell joins at the
         -- server's default and can land centered.
         if is_host() then
-            local ok, err = host_call("world.gotoTown", { area, ENTRY_CELL, ENTRY_PAD })
+            local ok, err = host_call("world.gotoTown", { area, cell, pad })
             if not ok then
                 note("travel " .. area .. ": client refused: " .. tostring(err))
             end
         else
-            engine.send("cmd", "tfer", engine.player.name, area, ENTRY_CELL, ENTRY_PAD)
+            engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
         end
         local spent = 0
         while spent < 20000 and not join_arrived(area, map, before) do
@@ -817,6 +819,24 @@ function bot.travelExact(area, cell, pad)
     local map = area:match("^(.-)-%d+$") or area
     if not sameMap(engine.player.area, area) then
         join_area(area, map)
+        wait_map_entered()
+    end
+    return enter_cell(area, cell, pad)
+end
+
+function bot.privateArea(map)
+    return private_area(map)
+end
+
+-- Joins at the entry cell the server expects, for maps whose normal
+-- Enter/Spawn entry is not enough.
+function bot.joinArea(map, cell, pad)
+    local area = private_area(map)
+    cell = cell or ENTRY_CELL
+    pad = pad or ENTRY_PAD
+    if not sameMap(engine.player.map, map)
+        or (area ~= map and not sameMap(engine.player.area, area)) then
+        join_area(area, map, nil, cell, pad)
         wait_map_entered()
     end
     return enter_cell(area, cell, pad)
