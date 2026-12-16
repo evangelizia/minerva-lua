@@ -453,7 +453,6 @@ local JOIN_COOLDOWN = 3000
 local JOIN_ATTEMPTS = 3
 local ENTRY_CELL = "Enter"
 local ENTRY_PAD = "Spawn"
-local BLANK_CELL = "Blank"
 local last_join = -JOIN_COOLDOWN
 
 -- ALWAYS PRIVATE ROOM: joins go to <map>-<5 digits> instead of the public
@@ -504,8 +503,7 @@ function bot.move(cell, pad, timeout)
     return true
 end
 
--- The server blocks a transfer while a monster is targeting this account.
--- Moving to the map's Blank cell drops the fight without changing maps.
+-- The server blocks a transfer while this account is still fighting.
 local function monster_targets_us()
     local player = engine.player
     local name = player.name and tostring(player.name):lower()
@@ -537,13 +535,117 @@ local function player_has_live_target()
     return false
 end
 
+local function player_combat_state()
+    local state = engine.player.state
+    if state ~= nil then return state end
+    if is_host() then
+        local host_state = host_get("world.myAvatar.dataLeaf.intState")
+        if host_state ~= nil then return host_state end
+    end
+end
+
 local function in_combat()
+    local state = player_combat_state()
+    if state ~= nil then return state == 2 end
     return monster_targets_us() or player_has_live_target()
 end
 
-local function move_to_safe_cell(cell)
-    local okPad, pad = pcall(engine.resolvePad, cell)
-    if not okPad or pad == nil then pad = ENTRY_PAD end
+local function combat_cleared()
+    local state = player_combat_state()
+    if state ~= nil then return state ~= 2 end
+    return not monster_targets_us()
+end
+
+local function resolved_pad(cell, requested)
+    local ok, resolved = pcall(engine.resolvePad, cell, requested)
+    return ok and resolved or nil
+end
+
+local function cutscene_cell(cell)
+    local lower = cell:lower()
+    return lower == "blank" or lower == "wait" or lower == "out" or lower == "leave"
+        or lower == "game" or lower == "guild" or lower == "moveframe"
+        or lower == "video" or lower == "quest" or lower == "fall"
+        or lower == "move" or lower == "movie" or lower == "innitroom"
+        or lower:match("^cut") ~= nil or lower:match("cut$") ~= nil
+        or lower:match("^move%d+$") ~= nil
+        or lower:match("^r%d+$") ~= nil
+        or lower:match("^e%d+$") ~= nil
+        or lower:match("^frame%d+$") ~= nil
+        or lower:match("^bs%d+$") ~= nil
+        or lower:match("^ar%d+$") ~= nil
+        or lower:match("^ms%d+$") ~= nil
+        or lower:match("^apo%d+$") ~= nil
+end
+
+local function map_cells()
+    if engine.mapCells then
+        local ok, cells = pcall(engine.mapCells)
+        if ok and type(cells) == "table" then return cells end
+    end
+    if not is_host() then return nil end
+    local labels = host_get("world.map.currentScene.labels")
+    if type(labels) ~= "table" then return nil end
+    local cells = {}
+    for _, label in ipairs(labels) do
+        if type(label) == "string" then
+            cells[#cells + 1] = label
+        elseif type(label) == "table" and type(label.name) == "string" then
+            cells[#cells + 1] = label.name
+        end
+    end
+    if #cells == 0 then return nil end
+    return cells
+end
+
+local function occupied_cells()
+    local occupied = {}
+    for _, row in pairs(engine.placements()) do
+        if row.cell then occupied[row.cell] = true end
+    end
+    for _, monster in pairs(engine.monsters()) do
+        if monster.alive and monster.cell then occupied[monster.cell] = true end
+    end
+    return occupied
+end
+
+local function empty_cells(current)
+    local cells = map_cells()
+    local occupied = occupied_cells()
+    local enter, others, seen = nil, {}, {}
+    if cells then
+        for _, cell in ipairs(cells) do
+            if type(cell) == "string" and cell ~= current and not seen[cell]
+                and not occupied[cell] and not cutscene_cell(cell) then
+                seen[cell] = true
+                local pad = resolved_pad(cell, nil)
+                if pad ~= nil then
+                    local candidate = { cell = cell, pad = pad }
+                    if cell:lower() == ENTRY_CELL:lower() then
+                        enter = enter or candidate
+                    else
+                        others[#others + 1] = candidate
+                    end
+                end
+            end
+        end
+    end
+    if enter then table.insert(others, 1, enter) end
+    if #others == 0 and not sameMap(current, ENTRY_CELL)
+        and not occupied[ENTRY_CELL] then
+        local pad = resolved_pad(ENTRY_CELL, nil)
+        if pad ~= nil then others[1] = { cell = ENTRY_CELL, pad = pad } end
+    end
+    return others
+end
+
+local function cancel_combat()
+    if not is_host() then return end
+    host_call("world.cancelAutoAttack", {})
+    host_call("world.cancelTarget", {})
+end
+
+local function move_to_safe_cell(cell, pad)
     local ok, moved = pcall(bot.move, cell, pad, 1500)
     if ok and moved then
         engine.log("travel: moved to " .. cell .. " to leave combat")
@@ -552,21 +654,51 @@ local function move_to_safe_cell(cell)
     return false
 end
 
-local function leave_combat_before_travel()
-    if not in_combat() then return true end
+local function move_in_place()
     local current = bot.cell()
-    if not sameMap(current, BLANK_CELL) then
-        local safe = move_to_safe_cell(BLANK_CELL)
-        if not safe and not sameMap(current, ENTRY_CELL) then
-            safe = move_to_safe_cell(ENTRY_CELL)
-        end
-        if not safe then return false end
-    end
+    if current == nil then return false end
+    local pad = engine.player.pad
+    if pad == nil then pad = resolved_pad(current, nil) or ENTRY_PAD end
+    local ok, moved = pcall(bot.move, current, pad, 1500)
+    return ok and moved
+end
+
+local function wait_combat_clear(ms)
     local spent = 0
-    while monster_targets_us() and spent < 1000 do
-        spent = spent + engine.wait(50)
+    while not combat_cleared() and spent < ms do
+        spent = spent + engine.wait(100)
     end
-    return not monster_targets_us()
+    return combat_cleared()
+end
+
+local function leave_combat_before_travel()
+    local fighting = in_combat()
+    cancel_combat()
+    if not fighting then return true end
+    local current = bot.cell()
+    local moved = false
+    for index, candidate in ipairs(empty_cells(current)) do
+        if index > 3 then break end
+        if move_to_safe_cell(candidate.cell, candidate.pad) then
+            moved = true
+            break
+        end
+    end
+    if not moved then
+        moved = move_in_place()
+        if moved then
+            engine.log("travel: moved within " .. tostring(current) .. " to leave combat")
+        end
+    end
+    if wait_combat_clear(2500) then return true end
+    cancel_combat()
+    for _ = 1, 2 do
+        move_in_place()
+        engine.wait(300)
+    end
+    if wait_combat_clear(1500) then return true end
+    engine.log("travel: still in combat after moving")
+    return false
 end
 
 -- Walks to a point inside the current cell, as opposed to bot.move,
@@ -618,6 +750,7 @@ local function join_area(area, map, note)
         leave_combat_before_travel()
         local wait = join_ready_in()
         if wait > 0 then engine.wait(wait) end
+        if in_combat() then leave_combat_before_travel() end
         last_join = engine.now()
         local before = engine.player.area
         -- Enter/Spawn is the client's normal entry; an empty cell joins at the
@@ -672,11 +805,6 @@ local function wait_map_entered()
     end
     host_cell_at = nil
     engine.log("travel: room entered after " .. spent .. " ms")
-end
-
-local function resolved_pad(cell, requested)
-    local ok, resolved = pcall(engine.resolvePad, cell, requested)
-    return ok and resolved or nil
 end
 
 -- The pad for a cell, waiting for the map's SWF when it is not here yet. A
