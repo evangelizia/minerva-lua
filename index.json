@@ -846,6 +846,21 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/story/chaos-lords/01-escherion.lua",
+    "kind": "bots",
+    "name": "Escherion",
+    "keywords": [
+      "story",
+      "chaos",
+      "escherion",
+      "chiral valley",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "45eb091aeeb17dbd975e58f504949625761797a21389899e5ecc6c286d4a33b0"
+  },
+  {
     "path": "bots/story/chaos-lords/02-vath.lua",
     "kind": "bots",
     "name": "Vath",
