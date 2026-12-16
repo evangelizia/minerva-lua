@@ -4,6 +4,10 @@
 
 return {
     blockers = {
-        { when = { target_aura = "Shapeshifted" } },
+        {
+            when = function()
+                return bot.target ~= nil and bot.target:aura("Shapeshifted") ~= nil
+            end,
+        },
     },
 }
