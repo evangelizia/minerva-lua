@@ -1093,8 +1093,10 @@ function bot.follow()
     local arriving = sameMap(host.cell, ENTRY_CELL)
     local need_cell = role == "follow" and host.cell ~= nil and not arriving
         and engine.player.cell ~= host.cell
-    local was_walking = follower.path ~= nil
-        or (follower.step_at ~= nil and engine.now() - follower.step_at <= follower.settle_ms)
+    local was_walking = (need_map or need_cell)
+        and (follower.path ~= nil
+            or (follower.step_at ~= nil
+                and engine.now() - follower.step_at <= follower.settle_ms))
     if role ~= "follow" or arriving or need_map or need_cell then
         follower.clear()
     end
