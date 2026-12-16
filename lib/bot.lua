@@ -78,6 +78,8 @@ end
 
 local QUEST_TIMEOUT = 5000
 local QUEST_POLL_MS = 50
+local QUEST_RETRY_MS = 1000
+local QUEST_REQUEST_COOLDOWN = 1000
 -- The client paces these actions itself and warns when they come too quickly.
 local ACCEPT_COOLDOWN = 1000
 local TURN_IN_COOLDOWN = 1250
@@ -86,6 +88,7 @@ local MAX_TURN_INS = 250
 
 local last_accept = 0
 local last_turn_in = 0
+local last_quest_request = -QUEST_REQUEST_COOLDOWN
 local last_accept_warning
 
 local party_quest_start
@@ -94,12 +97,19 @@ local party_quest_turn_in_done
 local party_quest_hunt_done
 local party_quest_touch
 
+local function send_quests(cmd, ids)
+    local wait = QUEST_REQUEST_COOLDOWN - (engine.now() - last_quest_request)
+    if wait > 0 then engine.wait(wait) end
+    last_quest_request = engine.now()
+    engine.send(cmd, table.unpack(ids or {}))
+end
+
 function bot.getQuests(ids)
-    engine.send("getQuests", table.unpack(ids or {}))
+    send_quests("getQuests", ids)
 end
 
 function bot.getQuests2(ids)
-    engine.send("getQuests2", table.unpack(ids or {}))
+    send_quests("getQuests2", ids)
 end
 
 -- The reward a turn-in picks. A quest with itemsC rewards cannot be turned in
@@ -268,11 +278,18 @@ function bot.quest(id)
         if q.data() then return true end
         bot.getQuests({ id })
         local spent = 0
+        local since = 0
         while not q.data() do
             if spent >= QUEST_TIMEOUT then
                 return false, "quest " .. id .. " did not load"
             end
-            spent = spent + engine.wait(QUEST_POLL_MS)
+            local step = engine.wait(QUEST_POLL_MS)
+            spent = spent + step
+            since = since + step
+            if since >= QUEST_RETRY_MS and spent < QUEST_TIMEOUT and not q.data() then
+                since = 0
+                bot.getQuests({ id })
+            end
         end
         return true
     end
