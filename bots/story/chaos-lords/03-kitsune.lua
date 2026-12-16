@@ -134,11 +134,45 @@ local function huntInCell(map, cell, pad, monster, item, qty)
     return true
 end
 
+local function monsterCell(monster)
+    local wanted = lower(monster)
+    local rows = {}
+    for id, row in pairs(engine.placements()) do
+        if row.cell and row.name and lower(row.name) == wanted then
+            rows[#rows + 1] = { id = id, cell = row.cell }
+        end
+    end
+    table.sort(rows, function(a, b) return a.id < b.id end)
+    return rows[1] and rows[1].cell
+end
+
+-- Quest-objective temp items can be granted on a kill without appearing in
+-- the monster's drop table, so bot.hunt cannot see them. Kill the placed
+-- monster directly and watch the bag instead.
+local function huntMonster(map, monster, item, qty)
+    if not engine.player.map or lower(engine.player.map) ~= lower(map) then
+        joinMap(map)
+    end
+    local cell = monsterCell(monster)
+    if not cell then
+        return false, "no placement for " .. tostring(monster)
+    end
+    return huntInCell(map, cell, nil, monster, item, qty)
+end
+
 local function huntItem(map, need)
     if need.cell then
         return huntInCell(map, need.cell, need.pad or "Left", need.monster, need.item, need.qty)
     end
-    return bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
+    local ok, err = bot.hunt(need.item, need.qty, { map = map, monster = need.monster })
+    if ok then return true end
+    if need.monster then
+        engine.log("Kitsune: hunting " .. need.monster .. " without its drop table")
+        local killed, kill_err = huntMonster(map, need.monster, need.item, need.qty)
+        if killed then return true end
+        return false, kill_err or err
+    end
+    return false, err
 end
 
 local function collectMapItems(id, map, items)
