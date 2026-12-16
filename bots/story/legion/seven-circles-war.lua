@@ -110,58 +110,75 @@ local function circles()
     return true
 end
 
+-- 7980 and 7981 share slot 395 value 11 with 7979: 7979 advances the
+-- story, while the other two are repeatable medal turn-ins.
+local WAR_STEPS = {
+    { id = 7979, kills = {
+        { monster = "Wrath Guard", item = "Wrath Guards Defeated", qty = 12,
+            cell = "Enter", pad = "Spawn" },
+    } },
+    { id = 7982, kills = {
+        { monster = "Wrath", item = "Wrath Defeated", qty = 1 },
+    } },
+    { id = 7983, kills = {
+        { monster = "Heresy Guard", item = "Heresy Guards Defeated", qty = 12,
+            cell = "r7", pad = "Left" },
+    } },
+    { id = 7984, kills = {
+        { monster = "Violence's Gatekeeper", item = "Gatekeeper of Violence Defeated",
+            qty = 1 },
+    } },
+    { id = 7985, kills = {
+        { monster = "Violence Guard", item = "Violence Guards Defeated", qty = 12,
+            cell = "r9", pad = "Left" },
+    } },
+    { id = 7986, kills = {
+        { monster = "Geryon", item = "Geryon Defeated", qty = 1 },
+    } },
+    { id = 7987, kills = {
+        { monster = "Violence", item = "Violence Defeated", qty = 1 },
+    } },
+    { id = 7988, kills = {
+        { monster = "Treachery Guard", item = "Treachery Guards Defeated", qty = 12,
+            cell = "r13", pad = "Left" },
+    } },
+    { id = 7989, kills = {
+        { monster = "Treachery", item = "Treachery Defeated", qty = 1 },
+    } },
+    { id = 7990, kills = {
+        { monster = "The Beast", item = "The Beast Defeated", qty = 1,
+            cell = "r17", pad = "Left" },
+    } },
+}
+
 local function circlesWar(opts)
     opts = opts or {}
-    local last = opts.excludeBoss and 7989 or 7990
-    if completedBefore(last) then
+    local through = opts.through or (opts.excludeBoss and 7989 or 7990)
+    local valid = false
+    for _, step in ipairs(WAR_STEPS) do
+        if step.id == through then
+            valid = true
+            break
+        end
+    end
+    if not valid then
+        error("Seven Circles War: no war quest " .. tostring(through), 0)
+    end
+    if completedBefore(through) then
         print("Seven Circles War: already complete")
         return true
     end
     if not circles() then return false end
-    print("Seven Circles War: running Seven Circles War quests 7979-7989")
-    -- 7980 and 7981 share slot 395 value 11 with 7979: 7979 advances the
-    -- story, while the other two are repeatable medal turn-ins.
-    killQuest(7979, "sevencircleswar", {
-        { monster = "Wrath Guard", item = "Wrath Guards Defeated", qty = 12,
-            cell = "Enter", pad = "Spawn" },
-    })
-    killQuest(7982, "sevencircleswar", {
-        { monster = "Wrath", item = "Wrath Defeated", qty = 1 },
-    })
-    killQuest(7983, "sevencircleswar", {
-        { monster = "Heresy Guard", item = "Heresy Guards Defeated", qty = 12,
-            cell = "r7", pad = "Left" },
-    })
-    killQuest(7984, "sevencircleswar", {
-        { monster = "Violence's Gatekeeper", item = "Gatekeeper of Violence Defeated",
-            qty = 1 },
-    })
-    killQuest(7985, "sevencircleswar", {
-        { monster = "Violence Guard", item = "Violence Guards Defeated", qty = 12,
-            cell = "r9", pad = "Left" },
-    })
-    killQuest(7986, "sevencircleswar", {
-        { monster = "Geryon", item = "Geryon Defeated", qty = 1 },
-    })
-    killQuest(7987, "sevencircleswar", {
-        { monster = "Violence", item = "Violence Defeated", qty = 1 },
-    })
-    killQuest(7988, "sevencircleswar", {
-        { monster = "Treachery Guard", item = "Treachery Guards Defeated", qty = 12,
-            cell = "r13", pad = "Left" },
-    })
-    killQuest(7989, "sevencircleswar", {
-        { monster = "Treachery", item = "Treachery Defeated", qty = 1 },
-    })
-    if opts.excludeBoss then
-        print("Seven Circles War: complete (boss skipped)")
-        return true
+    print("Seven Circles War: running Seven Circles War quests through " .. through)
+    for _, step in ipairs(WAR_STEPS) do
+        killQuest(step.id, "sevencircleswar", step.kills)
+        if step.id == through then break end
     end
-    killQuest(7990, "sevencircleswar", {
-        { monster = "The Beast", item = "The Beast Defeated", qty = 1,
-            cell = "r17", pad = "Left" },
-    })
-    print("Seven Circles War: complete")
+    if through == 7990 then
+        print("Seven Circles War: complete")
+    else
+        print("Seven Circles War: complete through quest " .. through)
+    end
     return true
 end
 

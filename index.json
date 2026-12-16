@@ -138,6 +138,30 @@
     "sha256": "5abd3b7a731aeae33d490e3df38930bc418a2ea5f01ecd330d0150eda0f01751"
   },
   {
+    "path": "bots/farm/seven-circles-war.lua",
+    "kind": "bots",
+    "name": "Seven Circles War XP + Gold",
+    "keywords": [
+      "seven",
+      "7",
+      "circles",
+      "war",
+      "gold",
+      "xp",
+      "exp",
+      "experience",
+      "farm",
+      "max",
+      "100",
+      "level",
+      "leveling",
+      "legion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2cbb22d81cbe10794bb18ae22d5531abc53b7a8577a279e554929e255e8566f1"
+  },
+  {
     "path": "bots/farm/void-aura.lua",
     "kind": "bots",
     "name": "Smart Void Auras",
@@ -1034,7 +1058,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "867eeabe4986c8c08a927b8839e8584ef7baf0d9cbdc07a43dfd055ab5368b95"
+    "sha256": "650212ae5f16242e866a69f53c73f6615ee8457f3fc13340d40ede28b786ade3"
   },
   {
     "path": "bots/test/quest-two-items.lua",
