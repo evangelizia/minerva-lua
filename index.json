@@ -163,6 +163,24 @@
     "sha256": "ff1c805958b1226d456b16db1bb7f0c2651f177d3013981341b75a35e26ad471"
   },
   {
+    "path": "bots/farm/merges/seavoice.lua",
+    "kind": "bots",
+    "name": "SeaVoice Merge Pearls",
+    "keywords": [
+      "seavoice",
+      "merge",
+      "dark elf pearl",
+      "water elf pearl",
+      "pearl",
+      "trenchobserve",
+      "midnightzone",
+      "farm"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8eb58df16fde8dd48012e57e6576c52c957228291317b1ebcb872869fd9b8f7b"
+  },
+  {
     "path": "bots/farm/seven-circles-war.lua",
     "kind": "bots",
     "name": "Seven Circles War XP + Gold",
