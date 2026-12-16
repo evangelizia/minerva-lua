@@ -2042,11 +2042,13 @@ local function buy_row(self, row, rows, qty, opts)
         if missing then return false, missing end
     else
         -- AdventureCoins are bought with money, so spending them has to be
-        -- asked for rather than falling out of a name match.
-        if row.coins and not opts.coins then
+        -- asked for rather than falling out of a name match. A row tagged as
+        -- an AC item can still cost 0 AC, which spends nothing.
+        local costs_coins = row.coins and row.cost > 0
+        if costs_coins and not opts.coins then
             return false, "that row costs AdventureCoins: pass { coins = true } to spend them"
         end
-        local wallet = row.coins and engine.player.coins or engine.player.gold
+        local wallet = costs_coins and engine.player.coins or engine.player.gold
         if wallet ~= nil and wallet < row.cost * qty then
             return false, "insufficient funds"
         end
