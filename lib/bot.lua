@@ -669,11 +669,52 @@ local function leave_combat_before_travel()
     jump_in_place()
 end
 
+local walking = { step = 24, default_speed = 8 }
+
+function walking.speed()
+    if type(engine.cellSpeed) ~= "function" then return walking.default_speed end
+    local ok, speed = pcall(engine.cellSpeed)
+    if ok and type(speed) == "number" and speed > 0 then return speed end
+    return walking.default_speed
+end
+
+function walking.path(x, y, snap)
+    if type(engine.path) ~= "function" then return nil end
+    local ok, path = pcall(engine.path, x, y, snap)
+    if ok and type(path) == "table" and #path > 0 then return path end
+end
+
+function walking.steps(path, startX, startY)
+    local steps = {}
+    local fromX, fromY = startX, startY
+    for _, point in ipairs(path) do
+        if type(point) == "table" and type(point.x) == "number" and type(point.y) == "number" then
+            local dx, dy = point.x - fromX, point.y - fromY
+            local distance = math.sqrt(dx * dx + dy * dy)
+            if distance > 0 then
+                local count = math.max(1, math.ceil(distance / walking.step))
+                for i = 1, count do
+                    local fraction = i / count
+                    local stepX = math.floor(fromX + dx * fraction + 0.5)
+                    local stepY = math.floor(fromY + dy * fraction + 0.5)
+                    local last = steps[#steps]
+                    if not last or last.x ~= stepX or last.y ~= stepY then
+                        steps[#steps + 1] = { x = stepX, y = stepY }
+                    end
+                end
+            end
+            fromX, fromY = point.x, point.y
+        end
+    end
+    return steps
+end
+
 -- Walks to a point inside the current cell, as opposed to bot.move,
 -- which jumps cell to cell. Host mode asks the client to walk, so its
--- own pathing round the cell props does the rest; headless sends the
--- mv packets a walking client sends, in a straight line. Answers true
--- when the walk lands within a few pixels, false on timeout.
+-- own pathing round the cell props does the rest. Headless follows the
+-- map cell's route at the cell's walk speed, falling back to a straight
+-- line when the map has no route to give. Answers true when the walk
+-- lands within a few pixels, false on timeout.
 function bot.walk(x, y, timeout)
     timeout = timeout or 5000
     local function arrived()
@@ -686,15 +727,16 @@ function bot.walk(x, y, timeout)
     else
         local startX, startY = engine.player.x, engine.player.y
         if startX == nil or startY == nil then return false end
-        local dist = math.sqrt((x - startX) ^ 2 + (y - startY) ^ 2)
-        local steps = math.max(1, math.ceil(dist / 24))
-        for i = 1, steps do
-            local f = i / steps
-            engine.send("mv",
-                math.floor(startX + (x - startX) * f + 0.5),
-                math.floor(startY + (y - startY) * f + 0.5), 8)
+        local path = walking.path(x, y, false)
+        local steps = path and walking.steps(path, startX, startY) or {}
+        if #steps == 0 then
+            steps = walking.steps({ { x = x, y = y } }, startX, startY)
+        end
+        local speed = walking.speed()
+        for i, point in ipairs(steps) do
+            engine.send("mv", point.x, point.y, speed)
             if arrived() then return true end
-            if i < steps then engine.wait(100) end
+            if i < #steps then engine.wait(100) end
         end
     end
     local spent = 0
@@ -877,10 +919,11 @@ end
 
 -- Following the host, steered by the account's live role (`engine.role()`,
 -- which can change mid-run). A follow account mirrors the host's map, cell,
--- and pad; a quest account runs its own script and only follows map changes,
--- so the script keeps owning cells and combat within a map; a solo account
--- follows nobody. The check rides every engine.wait tick (see the wait
--- wrapper below), guarded against re-entering from travel's own waits.
+-- and pad and then walks toward the host inside the cell; a quest account
+-- runs its own script and only follows map changes, so the script keeps
+-- owning cells and combat within a map; a solo account follows nobody. The
+-- check rides every engine.wait tick (see the wait wrapper below), guarded
+-- against re-entering from travel's own waits.
 local following = false
 
 -- Set while this account has local work for the active party phase. The wait
@@ -927,22 +970,116 @@ local function follow_note(message)
     engine.log(message)
 end
 
+local follower = {
+    gap = 40,
+    start = 64,
+    repath = 32,
+    retry_ms = 500,
+    tick_ms = 100,
+    index = 1,
+    next_at = 0,
+    retry_at = 0,
+}
+
+function follower.clear()
+    follower.path = nil
+    follower.index = 1
+end
+
+function follower.step(host)
+    local player = engine.player
+    local px, py = player.x, player.y
+    local hx, hy = host.x, host.y
+    local cell, area = player.cell, player.area
+    if px == nil or py == nil or hx == nil or hy == nil
+        or cell == nil or cell ~= host.cell then
+        follower.clear()
+        return false
+    end
+    if follower.path and (follower.cell ~= cell or follower.area ~= area) then
+        follower.clear()
+    end
+    local distance = math.sqrt((hx - px) ^ 2 + (hy - py) ^ 2)
+    if distance <= follower.gap then
+        follower.clear()
+        return false
+    end
+    local now = engine.now()
+    if now < follower.next_at then return false end
+    if follower.path then
+        local moved = math.abs(hx - follower.host_x) > follower.repath
+            or math.abs(hy - follower.host_y) > follower.repath
+        if moved or follower.index > #follower.path then
+            follower.clear()
+        end
+    end
+    if not follower.path then
+        if distance <= follower.start or now < follower.retry_at then return false end
+        local path = walking.path(hx, hy, true)
+        local steps = path and walking.steps(path, px, py) or {}
+        while #steps > 0 do
+            local last = steps[#steps]
+            if math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2) <= follower.gap then
+                steps[#steps] = nil
+            else
+                break
+            end
+        end
+        if #steps == 0 then
+            follower.retry_at = now + follower.retry_ms
+            return false
+        end
+        follower.path = steps
+        follower.index = 1
+        follower.host_x = hx
+        follower.host_y = hy
+        follower.cell = cell
+        follower.area = area
+    end
+    local step = follower.path[follower.index]
+    follower.index = follower.index + 1
+    engine.send("mv", step.x, step.y, walking.speed())
+    follower.next_at = now + follower.tick_ms
+    return true
+end
+
 function bot.follow()
     if following then return false end
-    if party_preparing then return false end
+    if party_preparing then
+        follower.clear()
+        return false
+    end
     local role = engine.role()
-    if role ~= "follow" and role ~= "quest" then return false end
-    if is_host() then return false end
-    if not engine.player.online then return false end
+    if role ~= "follow" and role ~= "quest" then
+        follower.clear()
+        return false
+    end
+    if is_host() then
+        follower.clear()
+        return false
+    end
+    if not engine.player.online then
+        follower.clear()
+        return false
+    end
     -- The server refuses a transfer while the account is dead, so the
     -- revival in the wait wrapper has to come first.
     local hp = engine.player.hp
-    if hp ~= nil and hp <= 0 then return false end
+    if hp ~= nil and hp <= 0 then
+        follower.clear()
+        return false
+    end
     -- A reaction may have moved us on purpose: mirroring the host's cell
     -- again would undo it.
-    if engine.now() < hold_until then return false end
+    if engine.now() < hold_until then
+        follower.clear()
+        return false
+    end
     local host = host_row()
-    if not host or not host.online or not host.area then return false end
+    if not host or not host.online or not host.area then
+        follower.clear()
+        return false
+    end
     local need_map = engine.player.area ~= host.area
     -- The entry cell is where a join and a revival land, not a place to drag
     -- the party to: mirroring it would pull every follower out of the fight
@@ -950,31 +1087,40 @@ function bot.follow()
     local arriving = sameMap(host.cell, ENTRY_CELL)
     local need_cell = role == "follow" and host.cell ~= nil and not arriving
         and engine.player.cell ~= host.cell
-    if not need_map and not need_cell then return false end
-    local target = tostring(host.area) .. " " .. tostring(host.cell)
-    if target ~= follow_target then
-        follow_target = target
-        follow_notes = {}
+    if role ~= "follow" or arriving or need_map or need_cell then
+        follower.clear()
     end
-    following = true
-    local ok, err = pcall(function()
-        if need_map then
-            -- Join the host's exact instance, private suffix included.
-            join_area(host.area, host.map or host.area, follow_note)
-            wait_map_entered()
+    if need_map or need_cell then
+        local target = tostring(host.area) .. " " .. tostring(host.cell)
+        if target ~= follow_target then
+            follow_target = target
+            follow_notes = {}
         end
-        if role == "follow" and not arriving then
-            -- A locked cell refuses a walk, so a transfer is the fallback.
-            enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
+        following = true
+        local ok, err = pcall(function()
+            if need_map then
+                -- Join the host's exact instance, private suffix included.
+                join_area(host.area, host.map or host.area, follow_note)
+                wait_map_entered()
+            end
+            if role == "follow" and not arriving then
+                -- A locked cell refuses a walk, so a transfer is the fallback.
+                enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
+            end
+        end)
+        following = false
+        if ok then
+            last_send_error = nil
+        else
+            note_send_error("follow", err)
         end
-    end)
-    following = false
-    if ok then
-        last_send_error = nil
-    else
-        note_send_error("follow", err)
+        return ok
     end
-    return ok
+    if role == "follow" and not arriving and host.cell ~= nil
+        and engine.player.cell == host.cell then
+        return follower.step(host)
+    end
+    return false
 end
 
 -- The loop every headless account runs: it reads the role on each tick, so
