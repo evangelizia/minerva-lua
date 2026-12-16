@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Blood Sorceress"],
+  "name": "Blood Sorceress",
+  "rules": [
+    {
+      "skill": "Blood Ritual",
+      "when": [
+        { "hp_above": 0.7 },
+        { "self_aura_missing": "Arcane Pact" }
+      ],
+      "note": "Costs 10% max health for Arcane Pact's +100% spell damage and Mirroring Pact's +20% damage resistance, both lasting 20 seconds."
+    },
+    {
+      "skill": "Mirroring Magic",
+      "note": "The main AoE: +20% haste for you and -20% haste for the targets."
+    },
+    {
+      "skill": "Blood Pulse",
+      "when": { "hp_above": 0.7 },
+      "note": "Free AoE that costs 10% max health per target but heals part of it back later."
+    },
+    {
+      "skill": "Enmity",
+      "when": { "hp_below": 0.7 },
+      "note": "The hurt heal, then its delayed spell damage hits the targets and some attack damage comes back to you."
+    },
+    {
+      "skill": "aa",
+      "note": "Red Lust heals on every strike, more as health drops."
+    }
+  ]
+}

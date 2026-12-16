@@ -1363,6 +1363,19 @@
     "sha256": "8065050de0cacd94f1e58fb5f3acf89a0ecb7e6627d81325242ff1180448d1ad"
   },
   {
+    "path": "skills/bloodsorceress.json",
+    "kind": "skills",
+    "name": "Blood Sorceress",
+    "keywords": [],
+    "class": [
+      "Blood Sorceress"
+    ],
+    "autoload": [
+      "Blood Sorceress"
+    ],
+    "sha256": "be6858dd884df3cd99320a1c9cff48ee71c63ebec81f8f5b56f86b2c67394c9d"
+  },
+  {
     "path": "skills/chaosavenger.json",
     "kind": "skills",
     "name": "Chaos Avenger",

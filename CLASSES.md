@@ -14,7 +14,6 @@
 - [ ] Beast Warrior
 - [ ] Beta Berserker
 - [ ] Blood Ancient
-- [ ] Blood Sorceress
 - [ ] Blood Titan
 - [ ] Brutal Berserker
 - [ ] CardClasher
