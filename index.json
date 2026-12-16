@@ -25,7 +25,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e3c041c30532a211f7b5d03db86bbdb36a4f82fa9a8830fe2dd30907b4050fa3"
+    "sha256": "780cd9702ba4f5729bb5795ef9497ee7de735fd10c52340a3e0cd3e4db7e0cc2"
   },
   {
     "path": "bots/bosses/seavoice.lua",
