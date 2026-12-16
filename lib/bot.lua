@@ -450,6 +450,7 @@ end
 -- The client locks joins for 3 s (world.lock.tfer); pace ourselves too so a
 -- headless run does not hammer the server.
 local JOIN_COOLDOWN = 3000
+local JOIN_ATTEMPTS = 3
 local ENTRY_CELL = "Enter"
 local ENTRY_PAD = "Spawn"
 local BLANK_CELL = "Blank"
@@ -527,18 +528,45 @@ local function monster_targets_us()
     return false
 end
 
+local function player_has_live_target()
+    local target = engine.player.target
+    if target == nil then return false end
+    for id, monster in pairs(engine.monsters()) do
+        if id == target then return monster.alive end
+    end
+    return false
+end
+
+local function in_combat()
+    return monster_targets_us() or player_has_live_target()
+end
+
+local function move_to_safe_cell(cell)
+    local okPad, pad = pcall(engine.resolvePad, cell)
+    if not okPad or pad == nil then pad = ENTRY_PAD end
+    local ok, moved = pcall(bot.move, cell, pad, 1500)
+    if ok and moved then
+        engine.log("travel: moved to " .. cell .. " to leave combat")
+        return true
+    end
+    return false
+end
+
 local function leave_combat_before_travel()
-    if not monster_targets_us() then return end
-    local on_blank = sameMap(bot.cell(), BLANK_CELL)
-    if not on_blank then
-        local ok, moved = pcall(bot.move, BLANK_CELL, ENTRY_PAD, 1500)
-        if not ok or not moved then return end
-        engine.log("travel: moved to Blank to leave combat")
+    if not in_combat() then return true end
+    local current = bot.cell()
+    if not sameMap(current, BLANK_CELL) then
+        local safe = move_to_safe_cell(BLANK_CELL)
+        if not safe and not sameMap(current, ENTRY_CELL) then
+            safe = move_to_safe_cell(ENTRY_CELL)
+        end
+        if not safe then return false end
     end
     local spent = 0
     while monster_targets_us() and spent < 1000 do
         spent = spent + engine.wait(50)
     end
+    return not monster_targets_us()
 end
 
 -- Walks to a point inside the current cell, as opposed to bot.move,
@@ -577,31 +605,52 @@ function bot.walk(x, y, timeout)
     return arrived()
 end
 
+local function join_arrived(area, map, before)
+    -- A private join of the map we are already in keeps the map name;
+    -- wait for the room itself to change.
+    return sameMap(engine.player.map, map)
+        and (area == map or not sameMap(engine.player.area, before))
+end
+
 local function join_area(area, map, note)
     note = note or engine.log
-    leave_combat_before_travel()
-    local wait = join_ready_in()
-    if wait > 0 then engine.wait(wait) end
-    last_join = engine.now()
-    local before = engine.player.area
-    -- Enter/Spawn is the client's normal entry; an empty cell joins at the
-    -- server's default and can land centered.
-    if is_host() then
-        engine.call("call", "world.gotoTown", { area, ENTRY_CELL, ENTRY_PAD })
-    else
-        engine.send("cmd", "tfer", engine.player.name, area, ENTRY_CELL, ENTRY_PAD)
+    for attempt = 1, JOIN_ATTEMPTS do
+        leave_combat_before_travel()
+        local wait = join_ready_in()
+        if wait > 0 then engine.wait(wait) end
+        last_join = engine.now()
+        local before = engine.player.area
+        -- Enter/Spawn is the client's normal entry; an empty cell joins at the
+        -- server's default and can land centered.
+        if is_host() then
+            local ok, err = host_call("world.gotoTown", { area, ENTRY_CELL, ENTRY_PAD })
+            if not ok then
+                note("travel " .. area .. ": client refused: " .. tostring(err))
+            end
+        else
+            engine.send("cmd", "tfer", engine.player.name, area, ENTRY_CELL, ENTRY_PAD)
+        end
+        local spent = 0
+        while spent < 20000 and not join_arrived(area, map, before) do
+            spent = spent + engine.wait(100)
+        end
+        if join_arrived(area, map, before) then
+            note("travel " .. area .. ": joined, waiting for the room")
+            return true
+        end
+        if attempt < JOIN_ATTEMPTS then
+            note("travel " .. area .. ": join failed, retrying ("
+                .. tostring(attempt + 1) .. "/" .. tostring(JOIN_ATTEMPTS) .. ")")
+            engine.wait(250)
+        end
     end
-    engine.waitUntil(function()
-        -- A private join of the map we are already in keeps the map name;
-        -- wait for the room itself to change.
-        return sameMap(engine.player.map, map)
-            and (area == map or not sameMap(engine.player.area, before))
-    end, 20000)
-    note("travel " .. area .. ": joined, waiting for the room")
+    local reason = "travel " .. area .. ": could not join"
+    note(reason)
+    error(reason, 0)
 end
 
 local function join_map(map)
-    join_area(private_area(map), map)
+    return join_area(private_area(map), map)
 end
 
 -- The map name arrives with moveToArea before the client has processed the
