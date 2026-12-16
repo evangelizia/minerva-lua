@@ -73,6 +73,14 @@ local function bagQty(item)
     return row and (row.qty or 0) or 0
 end
 
+-- A rank turn-in does not care which reward it picks, so a quest with reward
+-- choices takes the first one, by the item id the client sends.
+local function rewardChoice(q)
+    local data = q.data()
+    local choices = data and data.reward_items and data.reward_items.itemsC
+    return choices and choices[1] and choices[1].item_id or nil
+end
+
 -- Map items: the server hands the quest item over when the room's own pickup
 -- packet is sent from inside it, so the avatar has to stand there first.
 local function collect(phase, entry)
@@ -123,10 +131,11 @@ end
 -- longer covers a turn-in or the rank target is reached.
 local function turn_in_repeatedly(q, times, stop)
     local done = 0
+    local choice = rewardChoice(q)
     while done < times do
         if stop and stop() then break end
         if not turninReady(q) then break end
-        local ok, err = q.turnIn()
+        local ok, err = q.turnIn(choice)
         if not ok then return done, err end
         done = done + 1
         -- Re-accept for the next turn-in only when there is one left and the
@@ -190,7 +199,7 @@ local function round(label, phase, faction, target)
             if turn_err then return nil, turn_err end
             turned = turned + done
         elseif turninReady(entry.quest) then
-            local done, turn_err = entry.quest.turnIn()
+            local done, turn_err = entry.quest.turnIn(rewardChoice(entry.quest))
             if not done then return nil, turn_err end
             turned = turned + 1
         end
