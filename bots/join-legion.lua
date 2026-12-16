@@ -192,6 +192,10 @@ local function join()
                 break
             end
         end
+        local opened, oerr = pcall(function() return bot.shop(216, "underworld"):open() end)
+        if not opened then
+            print("Join Legion: could not open the Undead Champion shop to sell: " .. tostring(oerr))
+        end
         local sold, serr = bot.inventory.sell("Undead Warrior", bagQty("Undead Warrior"))
         if sold then
             print("Join Legion: sold the Undead Warrior back")

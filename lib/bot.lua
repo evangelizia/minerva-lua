@@ -1560,16 +1560,17 @@ function Shop:locations()
     return nil
 end
 
--- Loading a shop from a map it does not belong to drops the connection, so
--- the guard lives here and not in each script.
+-- Loading a shop or using it from a map it does not belong to drops the
+-- connection, so every action checks the map first, even when the shop was
+-- already loaded earlier in the same run.
 function Shop:open()
-    if self:info() then return true end
     local locations = self:locations()
     assert(locations, "bot.shop(" .. self.id .. "): pass the map the shop lives in")
     if not in_locations(engine.player.map, locations) then
         engine.log("shop " .. self.id .. ": travelling to " .. locations[1])
         bot.travel(locations[1])
     end
+    if self:info() then return true end
     local wait = SHOP_COOLDOWN - (engine.now() - last_shop_open)
     if wait > 0 then engine.wait(wait) end
     last_shop_open = engine.now()
@@ -1673,7 +1674,8 @@ function Shop:merge(name, qty)
     return self:buy(name, qty)
 end
 
--- Selling is an inventory action, not a shop one: no ShopID, no map guard.
+-- A sale belongs to the shop that is open, so make sure the account is in
+-- that shop's map before sending it.
 bot.inventory = {}
 
 -- Resolves an id, an item row, or a name (exact first, then substring).
@@ -1736,6 +1738,12 @@ function bot.inventory.sell(name, qty)
     end
     if not item then return false, "no item: " .. tostring(name) end
     if qty > item.qty then qty = item.qty end
+    local info = engine.shop
+    if not info.id then return false, "no shop is open" end
+    if #info.locations == 0 then
+        return false, "shop " .. info.id .. " has no known map"
+    end
+    bot.shop(info.id):open()
     if is_host() then
         engine.call("shop", "", { op = "sell", item = item_id, qty = qty })
     else
