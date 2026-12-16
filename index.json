@@ -56,7 +56,23 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7421c8fc0934d5226336662dbecf2ac2c00325ad36e8b84f9880e2e84836aa80"
+    "sha256": "02387ab28fc5d77d7a6f5a2036677f8fdd68cfb6ae354a8420e3b3000da75afe"
+  },
+  {
+    "path": "bots/class/legion-revenant/legion-fealty-2.lua",
+    "kind": "bots",
+    "name": "Legion Fealty 2",
+    "keywords": [
+      "legion",
+      "revenant",
+      "fealty",
+      "conquest wreath",
+      "class",
+      "lr"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "dd3c9ce05a12e10a00615c4e4bd01ab167fccbf7b041401406624fd063fbd82c"
   },
   {
     "path": "bots/farm/combat-trophy.lua",

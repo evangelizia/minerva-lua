@@ -106,6 +106,30 @@ local function updateDoomwood()
     return true
 end
 
+local function completedBefore(id)
+    local q = bot.quest(id)
+    local known = q.ensureKnown()
+    if not known then return false end
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 then return false end
+    return bot.questValue(data.slot) >= (data.value or 0)
+end
+
+local function prepare()
+    if not JoinLegion.join() then
+        print("Legion Fealty 1: join the Legion first (see above), then run this again")
+        return false
+    end
+    if not evilRanked() then
+        print("Legion Fealty 1: Evil reputation did not reach rank " .. EVIL_RANK)
+        return false
+    end
+    if not updateDoomwood() then return false end
+    bot.drop.add({ "Aeacus Empowered", "Tethered Soul", "Darkened Essence",
+        "Dracolich Contract", SPELLSCROLL })
+    return true
+end
+
 local checkpointArea
 
 local function hunt(req)
@@ -126,7 +150,7 @@ local function hunt(req)
     return ok
 end
 
-local function turnInSpellscroll()
+local function runQuestOnce()
     local q = bot.quest(QUEST)
     local known, why = q.ensureKnown()
     if not known then
@@ -147,12 +171,34 @@ local function turnInSpellscroll()
         print("Legion Fealty 1: quest " .. QUEST .. " turn-in failed: " .. tostring(turnErr))
         return false
     end
+    return true, before
+end
+
+local function turnInSpellscroll()
+    local ran, before = runQuestOnce()
+    if not ran then return false end
     local spent = 0
     while spellscrolls() <= before and spent < 5000 do
         spent = spent + bot.wait(250)
     end
     if spellscrolls() <= before then
         print("Legion Fealty 1: Revenant's Spellscroll did not arrive after the turn-in")
+        return false
+    end
+    return true
+end
+
+function M.completeOnce()
+    if completedBefore(QUEST) then return true end
+    if not prepare() then return false end
+    print("Legion Fealty 1: completing quest " .. QUEST .. " once")
+    if not runQuestOnce() then return false end
+    local spent = 0
+    while not completedBefore(QUEST) and spent < 3000 do
+        spent = spent + bot.wait(100)
+    end
+    if not completedBefore(QUEST) then
+        print("Legion Fealty 1: quest " .. QUEST .. " did not mark as completed")
         return false
     end
     return true
@@ -165,18 +211,8 @@ function M.revenantSpellscroll(quant, opts)
         print("Legion Fealty 1: already holding " .. spellscrolls() .. " (target " .. quant .. ")")
         return true
     end
-    if not JoinLegion.join() then
-        print("Legion Fealty 1: join the Legion first (see above), then run this again")
-        return false
-    end
-    if not evilRanked() then
-        print("Legion Fealty 1: Evil reputation did not reach rank " .. EVIL_RANK)
-        return false
-    end
-    if not updateDoomwood() then return false end
+    if not prepare() then return false end
     print("Legion Fealty 1: farming to " .. quant .. " (holding " .. spellscrolls() .. ")")
-    bot.drop.add({ "Aeacus Empowered", "Tethered Soul", "Darkened Essence",
-        "Dracolich Contract", SPELLSCROLL })
     while spellscrolls() < quant do
         if not turnInSpellscroll() then return false end
         print("Legion Fealty 1: " .. spellscrolls() .. "/" .. quant)
