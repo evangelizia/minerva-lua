@@ -42,6 +42,24 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/dragonslayer-general.lua",
+    "kind": "bots",
+    "name": "Dragonslayer General Class",
+    "keywords": [
+      "dragonslayer general",
+      "dragon slayer general",
+      "class",
+      "merge",
+      "dragontown",
+      "tempest dracolich",
+      "enchanted scale",
+      "dragon claw"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bbbeb8bd19416c1e9b0398d013bbccc295a2312ff4e938a9e5ff67defdbc8ae1"
+  },
+  {
     "path": "bots/class/dragonslayer.lua",
     "kind": "bots",
     "name": "Dragonslayer Class",
