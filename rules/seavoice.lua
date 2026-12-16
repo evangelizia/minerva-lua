@@ -7,12 +7,20 @@ return {
         {
             text = "You will not resist!",
             action = function()
-                if not engine.player.auras["Vigil"] then
+                local name = tostring(engine.player.name)
+                if engine.player.auras["Vigil"] then
+                    engine.log("seavoice: " .. name .. " already has Vigil")
+                else
+                    engine.log("seavoice: " .. name .. " is using Vigil")
                     local deadline = engine.now() + 4000
+                    local result
                     while engine.now() < deadline do
-                        local result = bot.combat.potion("Vigil")
+                        result = bot.combat.potion("Vigil")
                         if result ~= "wait" then break end
                         engine.wait(100)
+                    end
+                    if result ~= "sent" then
+                        engine.log("seavoice: " .. name .. " could not use Vigil: " .. tostring(result))
                     end
                 end
                 bot.combat.hold(1500)
