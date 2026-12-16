@@ -957,6 +957,21 @@
     "sha256": "ca9726fe8aa9579ea245a12abc422ac176d84ecf34c3c3a4781d35d3d8c78c79"
   },
   {
+    "path": "bots/story/chaos-lords/03-kitsune.lua",
+    "kind": "bots",
+    "name": "Kitsune",
+    "keywords": [
+      "story",
+      "chaos",
+      "kitsune",
+      "yokai",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d2a4f4b28f7f2fd3a16e266d01e2b2c4d5cdf5f203176417c2be18a03dfde2de"
+  },
+  {
     "path": "bots/story/legion/seraphic-war.lua",
     "kind": "bots",
     "name": "Seraphic War",
