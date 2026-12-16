@@ -258,6 +258,7 @@ function M.shogunParagon(quant, opts)
     local found
     for _, row in ipairs(SHOGUN_PETS) do
         if bot.inventory.owns(row.pet) then found = row break end
+        bot.wait(0)
     end
     if not found then
         print("Legion Token (Spring Cleaning): skipped, no listed paragon pet owned")
@@ -424,21 +425,23 @@ end
 local function main(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
-    if tokens() >= quant then
-        print("Legion Token: already holding " .. tokens() .. " (target " .. quant .. ")")
+    local held = tokens()
+    if held >= quant then
+        print("Legion Token: already holding " .. held .. " (target " .. quant .. ")")
         return true
     end
     bot.inventory.ensureBank()
-    if bot.inventory.count(TOKEN, "bank") > 0 then
-        print("Legion Token: withdrawing " .. bot.inventory.count(TOKEN, "bank")
-            .. " Legion Token from the bank")
+    local banked = bot.inventory.count(TOKEN, "bank")
+    if banked > 0 then
+        print("Legion Token: withdrawing " .. banked .. " Legion Token from the bank")
         Shared.withdrawBank(TOKEN)
+        held = tokens()
+        if held >= quant then
+            print("Legion Token: already holding " .. held .. " (target " .. quant .. ")")
+            return true
+        end
     end
-    if tokens() >= quant then
-        print("Legion Token: already holding " .. tokens() .. " (target " .. quant .. ")")
-        return true
-    end
-    print("Legion Token: farming to " .. quant .. " (holding " .. tokens() .. ")")
+    print("Legion Token: farming to " .. quant .. " (holding " .. held .. ")")
     if not JoinLegion.join() then
         print("Legion Token: join the Legion first (see above), then run this again")
         return false
@@ -450,7 +453,7 @@ local function main(quant, opts)
         M.infernalBetrayal, M.legionCastle, M.firstClassEntertainment, M.dreadrock,
     }
     for _, method in ipairs(methods) do
-        if tokens() >= quant then break end
+        bot.wait(0)
         if method(quant, opts) then break end
     end
     local done = tokens() >= quant

@@ -2169,6 +2169,10 @@ end
 
 -- Filters registered for this run: ids and lower-case names each.
 local drop_filters = {}
+-- Hunts register their target on every pass, so remember what is already
+-- covered instead of adding a duplicate filter each time.
+local drop_ids = {}
+local drop_names = {}
 -- item id -> last claim time, so a drop is not re-requested while the
 -- server is still granting the pickup.
 local drop_claims = {}
@@ -2236,12 +2240,34 @@ local function drop_match(item)
     return false
 end
 
+local function register_drop(list)
+    local filter = drop_filter(list)
+    local added = false
+    for id in pairs(filter.ids) do
+        if drop_ids[id] then
+            filter.ids[id] = nil
+        else
+            drop_ids[id] = true
+            added = true
+        end
+    end
+    for name in pairs(filter.names) do
+        if drop_names[name] then
+            filter.names[name] = nil
+        else
+            drop_names[name] = true
+            added = true
+        end
+    end
+    if added then drop_filters[#drop_filters + 1] = filter end
+end
+
 bot.drop = {}
 
 -- Registers items to pick up automatically while the script runs. Entries
 -- are item ids (numbers) or item names (strings).
 function bot.drop.register(list)
-    drop_filters[#drop_filters + 1] = drop_filter(list)
+    register_drop(list)
 end
 
 -- Adds one item (or a list) to the registered drops, alongside anything
@@ -2255,6 +2281,8 @@ bot.registerDrop = bot.drop.register
 -- Forgets every registered filter.
 function bot.drop.clear()
     drop_filters = {}
+    drop_ids = {}
+    drop_names = {}
 end
 
 -- Claims the listed items now, or everything on the floor when the list is
@@ -2270,8 +2298,14 @@ end
 
 -- Registered drops are serviced on every wait tick, so a bot that is
 -- killing, walking or waiting still picks them up. The filters live in this
--- Lua state, so they end with the run.
-local raw_wait = engine.wait
+-- Lua state, so they end with the run. The unwrapped wait is kept across
+-- reloads so a new helper replaces the wrapper instead of stacking on the
+-- previous run's filters.
+local raw_wait = _G.__minerva_raw_wait
+if raw_wait == nil then
+    raw_wait = engine.wait
+    _G.__minerva_raw_wait = raw_wait
+end
 
 -- Monster drop tables
 --
