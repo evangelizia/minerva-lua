@@ -972,6 +972,21 @@
     "sha256": "e6354f1b9c4ca8a4075defdd131d7dc1de792574e901ead4ee48e6710c6910bb"
   },
   {
+    "path": "bots/story/chaos-lords/04-wolfwing.lua",
+    "kind": "bots",
+    "name": "Wolfwing",
+    "keywords": [
+      "story",
+      "chaos",
+      "wolfwing",
+      "darkovia",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "91a79e847a23d07983661b035a7947fcb1b10a348fa4cf483f04c70b53fbe0ce"
+  },
+  {
     "path": "bots/story/legion/seraphic-war.lua",
     "kind": "bots",
     "name": "Seraphic War",
