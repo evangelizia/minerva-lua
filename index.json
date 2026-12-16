@@ -1873,7 +1873,7 @@
     "autoload": [
       "Master Ranger"
     ],
-    "sha256": "c8249f5aff43ef8a59036e1b8e2a482c1761fa868b56a235cad674cbd9328e11"
+    "sha256": "c97e7cd45d02c7a7769edc2bf8b99382a5bacb530b14eba5f1b3bf2258ecdda0"
   },
   {
     "path": "skills/necromancer.json",
@@ -1966,7 +1966,7 @@
     "autoload": [
       "Ranger"
     ],
-    "sha256": "ed1d27f81dcd47a3264187b865a1c84b88329caa16f69e49dc306a4a5743ba4d"
+    "sha256": "1c0cb3536d55752f135451a026857d5ebef22d39fc3169c7586689f3cf594e3b"
   },
   {
     "path": "skills/rogue.json",

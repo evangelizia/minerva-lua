@@ -5,23 +5,23 @@
   "name": "Master Ranger",
   "rules": [
     {
-      "skill": "Scorching Arrow",
-      "when": { "self_aura_stacks": { "Mark": 6 } },
-      "note": "The burn scales with Mark and does not spend it, so it goes in first."
+      "skill": "Explosive Bolt",
+      "when": { "self_aura": "Vampiric Shot" },
+      "note": "While Vampiric Shot's heal is already running, spend the Marks with Explosive Bolt."
     },
     {
       "skill": "Vampiric Shot",
-      "when": { "self_aura_stacks": { "Mark": 6 } },
-      "note": "The heal over time scales the same way."
+      "when": { "self_aura_stacks": { "Marks": 6 } },
+      "note": "At six Marks the hit and heal are strongest; the shot does not spend them."
     },
     {
-      "skill": "Explosive Bolt",
-      "when": { "self_aura_stacks": { "Mark": 6 } },
-      "note": "The spender: 170% per Mark, and then the stacks are gone."
+      "skill": "Scorching Arrow",
+      "when": { "self_aura_stacks": { "Marks": 3 } },
+      "note": "The burn scales with Marks without spending them, so three stacks is enough to start it."
     },
     {
       "skill": "Mark For Death",
-      "note": "Free, every 1.5 seconds, stacking Mark on you and Death Mark on the target."
+      "note": "Free, every 1.5 seconds, stacking Marks on you and Death Mark on the target."
     },
     { "skill": "aa" }
   ]
