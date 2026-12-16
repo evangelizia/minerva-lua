@@ -145,17 +145,24 @@ end
 function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     opts = opts or {}
     qty = qty or 1
-    if bot.inventory.count(item) >= qty then return true end
+    local session = bot.party.huntStart(item, qty)
+    local function finish(ok, why)
+        bot.party.huntFinish(session)
+        return ok, why
+    end
+    if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then
+        return finish(true)
+    end
     local arrived = bot.travel(map, cell, pad)
     if arrived == false then
-        return false, "could not join " .. tostring(map)
+        return finish(false, "could not join " .. tostring(map))
     end
     if engine.player.map == nil or name_key(engine.player.map) ~= name_key(map) then
-        return false, "could not join " .. tostring(map)
+        return finish(false, "could not join " .. tostring(map))
     end
     local here = bot.cell()
     if here and name_key(here) ~= name_key(cell) then
-        return false, "could not reach " .. tostring(cell)
+        return finish(false, "could not reach " .. tostring(cell))
     end
     bot.checkpoint()
     bot.drop.add(item)
@@ -174,13 +181,14 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local timeout = opts.timeout
     if timeout == nil then timeout = HUNT_TIMEOUT end
     local started = engine.now()
-    while bot.inventory.count(item) < qty do
+    while true do
+        if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then break end
         local remaining
         if timeout then
             remaining = timeout - (engine.now() - started)
             if remaining <= 0 then
                 bot.checkpoint(nil)
-                return false, "hunt timed out: " .. tostring(item)
+                return finish(false, "hunt timed out: " .. tostring(item))
             end
         end
         if bot.monster(query) then
@@ -192,7 +200,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         end
     end
     bot.checkpoint(nil)
-    return true
+    return finish(true)
 end
 
 function M.monsterCell(monster)

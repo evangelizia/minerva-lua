@@ -391,7 +391,9 @@ function bot.quest(id)
         local problem = turn_in_count_problem(data, times) or turn_in_problem(id, times or 1)
         if problem then return false, problem end
         local auto_session
-        if is_host() then auto_session = party_quest_turn_in(id, choice_id) end
+        if is_host() then
+            auto_session = party_quest_turn_in(id, choice_id, times or 1)
+        end
         local wait = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
         if wait > 0 then engine.wait(wait) end
         local reply = quest_reply(id)
@@ -1499,12 +1501,13 @@ local function party_quest_requirement_for_drop(spec, drop)
     end
 end
 
-party_quest_hunt_done = function(drop)
+party_quest_hunt_done = function(drop, target)
     if not is_host() then return true end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name then return true end
     local need = party_quest_requirement_for_drop(spec, drop)
     if not need then return true end
+    local wanted = math.max(tonumber(target) or 0, need.qty)
     local rows = party_rows()
     local host = tostring(engine.player.name):lower()
     local pending = false
@@ -1515,14 +1518,14 @@ party_quest_hunt_done = function(drop)
                 and (row.mode == "host" or row.role == "quest") then
                 local record = engine.shared.get(party_quest_key(spec.id, member))
                 if type(record) == "table" then
-                    if record.state == "working" then
+                    if record.state == "working" or record.state == "ready" then
                         local count = 0
                         if type(record.items) == "table" then
                             count = tonumber(record.items[tostring(need.item)]) or 0
                         end
-                        if count < need.qty then pending = true end
-                    elseif record.state == "ready" or record.state == "done"
-                        or record.state == "helper" or record.state == "error" then
+                        if count < wanted then pending = true end
+                    elseif record.state == "done" or record.state == "helper"
+                        or record.state == "error" then
                         -- No more item work is required from this member.
                     else
                         pending = true
@@ -1537,13 +1540,19 @@ party_quest_hunt_done = function(drop)
     return not pending
 end
 
-party_quest_turn_in = function(quest_id, choice_id)
+bot.party.huntDone = function(drop, qty)
+    if not party_quest_hunt_done(drop, qty) then return false end
+    return bot.party.hunt.done(drop, qty)
+end
+
+party_quest_turn_in = function(quest_id, choice_id, times)
     if not is_host() then return nil end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
     if type(choice_id) == "number" and choice_id > 0 then
         spec.choice = choice_id
     end
+    spec.turnin_times = times or 1
     spec.touched = engine.now()
     engine.shared.set(PARTY_QUEST, spec)
     party_quest_host_session = spec.id
@@ -1643,7 +1652,8 @@ local function party_quest_member(spec, me)
     spec = current
     if party_quest_local_final then return end
     local q = bot.quest(spec.quest)
-    if not q.data() then
+    local data = q.data()
+    if not data then
         local known, err = q.ensureKnown()
         if not known then
             party_quest_local_final = "helper"
@@ -1654,9 +1664,11 @@ local function party_quest_member(spec, me)
         current = party_quest_alive(spec)
         if not current then return end
         spec = current
+        data = q.data()
     end
     local status = q.status()
-    if status == "completed" then
+    local repeatable = data and not data.once and data.field == nil
+    if status == "completed" and not repeatable then
         party_quest_local_final = "helper"
         party_quest_write(spec, me, "helper", "already completed", nil, nil, "helper|completed")
         return
@@ -1678,7 +1690,6 @@ local function party_quest_member(spec, me)
             return
         end
     end
-    local data = q.data()
     if not data then
         party_quest_local_final = "error"
         party_quest_write(spec, me, "error", "quest data is missing", nil, nil, "error|data")
@@ -1715,7 +1726,12 @@ local function party_quest_member(spec, me)
             "ready|waiting||" .. table.concat(sigparts, ","))
         return
     end
-    local ok, err = q.turnIn(has_choice and spec.choice or nil)
+    if spec.turnin_times == nil then
+        party_quest_write(spec, me, "ready", "waiting for turn-in", items, names,
+            "ready|turn-in||" .. table.concat(sigparts, ","))
+        return
+    end
+    local ok, err = q.turnIn(has_choice and spec.choice or nil, spec.turnin_times)
     if not ok then
         party_quest_local_final = "error"
         party_quest_write(spec, me, "error",
@@ -1746,6 +1762,245 @@ local function party_quest_tick()
     party_preparing, party_help_phase = false, false
 end
 
+-- Automatic party hunts
+--
+-- A host hunt shares its drop and target count with online quest accounts.
+-- While the hunt is open they stand with the host, mirror its target and
+-- report their own count; the host keeps hunting until every member has the
+-- target.
+
+bot.party.hunt = {}
+bot.party.hunt.KEY = "party:hunt"
+bot.party.hunt.POLL_MS = 100
+bot.party.hunt.EXPIRE_MS = 60000
+bot.party.hunt.attempt = 0
+bot.party.hunt.last_touch = 0
+bot.party.hunt.states = {}
+bot.party.hunt.seen_id = nil
+bot.party.hunt.write_sig = nil
+
+bot.party.hunt.key = function(id, member)
+    return bot.party.hunt.KEY .. ":" .. tostring(id) .. ":" .. tostring(member):lower()
+end
+
+bot.party.hunt.clear = function(spec)
+    if type(spec) ~= "table" then return end
+    local current = engine.shared.get(bot.party.hunt.KEY)
+    if type(current) == "table" and current.id == spec.id then
+        engine.shared.clear(bot.party.hunt.KEY)
+    end
+    if bot.party.hunt.host_session == spec.id then
+        bot.party.hunt.host_session = nil
+    end
+    for _, member in ipairs(spec.members or {}) do
+        engine.shared.clear(bot.party.hunt.key(spec.id, member))
+    end
+    bot.party.hunt.states = {}
+end
+
+bot.party.hunt.read = function()
+    local spec = engine.shared.get(bot.party.hunt.KEY)
+    if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
+    if type(spec.touched) == "number"
+        and engine.now() - spec.touched > bot.party.hunt.EXPIRE_MS then
+        if not is_host() then bot.party.hunt.clear(spec) end
+        return nil
+    end
+    return spec
+end
+
+bot.party.hunt.key_for = function(drop)
+    local item = drop
+    if type(item) == "table" then item = item.item_id or item.name end
+    if type(item) == "number" then return tostring(item), item end
+    if type(item) == "string" then return item:lower(), item end
+    return nil, nil
+end
+
+bot.party.hunt.log = function(spec)
+    local host = tostring(engine.player.name):lower()
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local record = engine.shared.get(bot.party.hunt.key(spec.id, member))
+            local state = type(record) == "table" and record.state or nil
+            if state then
+                local text = tostring(state)
+                if state == "helper" and record.reason then
+                    text = "helper (" .. tostring(record.reason) .. ")"
+                elseif state == "error" and record.reason then
+                    text = "failed: " .. tostring(record.reason)
+                end
+                local key = tostring(member):lower()
+                if bot.party.hunt.states[key] ~= text then
+                    bot.party.hunt.states[key] = text
+                    engine.log("party hunt " .. tostring(spec.item) .. ": "
+                        .. tostring(member) .. " " .. text)
+                end
+            end
+        end
+    end
+end
+
+bot.party.hunt.touch = function()
+    if not is_host() or bot.party.hunt.host_session == nil then return end
+    local now = engine.now()
+    if now - bot.party.hunt.last_touch < 1000 then return end
+    local spec = engine.shared.get(bot.party.hunt.KEY)
+    if type(spec) ~= "table" or spec.id ~= bot.party.hunt.host_session
+        or spec.host ~= engine.player.name then
+        bot.party.hunt.host_session = nil
+        return
+    end
+    if type(spec.touched) == "number"
+        and now - spec.touched > bot.party.hunt.EXPIRE_MS then
+        bot.party.hunt.host_session = nil
+        return
+    end
+    bot.party.hunt.last_touch = now
+    spec.touched = now
+    engine.shared.set(bot.party.hunt.KEY, spec)
+end
+
+bot.party.hunt.start = function(drop, qty)
+    if not is_host() then return nil end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
+    qty = tonumber(qty) or 0
+    if qty <= 0 then return nil end
+    local quest = party_quest_read()
+    if quest and party_quest_requirement_for_drop(quest, drop) then return nil end
+    local members = party_shared_members()
+    if not members then return nil end
+    local key, item = bot.party.hunt.key_for(drop)
+    if key == nil then return nil end
+    local current = engine.shared.get(bot.party.hunt.KEY)
+    if type(current) == "table" then bot.party.hunt.clear(current) end
+    bot.party.hunt.attempt = bot.party.hunt.attempt + 1
+    local now = engine.now()
+    local spec = {
+        id = tostring(now) .. "-" .. tostring(bot.party.hunt.attempt),
+        host = engine.player.name,
+        item = item,
+        key = key,
+        qty = qty,
+        members = members,
+        touched = now,
+    }
+    bot.party.hunt.states = {}
+    bot.party.hunt.last_touch = now
+    bot.party.hunt.host_session = spec.id
+    engine.shared.set(bot.party.hunt.KEY, spec)
+    engine.log("party hunt " .. tostring(spec.item) .. " x" .. tostring(qty)
+        .. ": sharing with " .. table.concat(members, ", "))
+    return spec.id
+end
+
+bot.party.hunt.finish = function(session_id)
+    if not is_host() or session_id == nil then return end
+    local spec = engine.shared.get(bot.party.hunt.KEY)
+    if type(spec) == "table" and spec.id == session_id
+        and spec.host == engine.player.name then
+        bot.party.hunt.clear(spec)
+    elseif bot.party.hunt.host_session == session_id then
+        bot.party.hunt.host_session = nil
+    end
+end
+
+bot.party.hunt.done = function(drop, qty)
+    if not is_host() then return true end
+    local spec = bot.party.hunt.read()
+    if not spec or spec.host ~= engine.player.name then return true end
+    local key = bot.party.hunt.key_for(drop)
+    if key ~= spec.key then return true end
+    local wanted = math.max(tonumber(qty) or 0, tonumber(spec.qty) or 0)
+    local rows = party_rows()
+    local host = tostring(engine.player.name):lower()
+    local pending = false
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local row = rows[tostring(member):lower()]
+            if row and row.online and row.status ~= "offline"
+                and (row.mode == "host" or row.role == "quest") then
+                local record = engine.shared.get(bot.party.hunt.key(spec.id, member))
+                if type(record) == "table" then
+                    if record.state == "working" or record.state == "ready" then
+                        local count = tonumber(record.count) or 0
+                        if count < wanted then pending = true end
+                    elseif record.state == "done" or record.state == "helper"
+                        or record.state == "error" then
+                    else
+                        pending = true
+                    end
+                else
+                    pending = true
+                end
+            end
+        end
+    end
+    bot.party.hunt.log(spec)
+    return not pending
+end
+
+bot.party.hunt.member = function(spec, me)
+    if bot.party.hunt.seen_id ~= spec.id then
+        bot.party.hunt.seen_id = spec.id
+        bot.party.hunt.write_sig = nil
+    end
+    if engine.role() ~= "quest" then
+        party_preparing, party_help_phase = false, false
+        if bot.party.hunt.write_sig ~= "helper" then
+            local current = engine.shared.get(bot.party.hunt.KEY)
+            if type(current) == "table" and current.id == spec.id then
+                bot.party.hunt.write_sig = "helper"
+                engine.shared.set(bot.party.hunt.key(spec.id, me), {
+                    state = "helper",
+                    reason = "role is " .. tostring(engine.role()),
+                })
+            end
+        end
+        return
+    end
+    party_preparing, party_help_phase = true, true
+    if not engine.player.online then return end
+    if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
+    party_assemble()
+    local current = bot.party.hunt.read()
+    if not current or current.id ~= spec.id then return end
+    spec = current
+    local count = bot.inventory.count(spec.item)
+    local target = tonumber(spec.qty) or 0
+    local state = count >= target and "ready" or "working"
+    local sig = tostring(count) .. "|" .. state
+    if bot.party.hunt.write_sig == sig then return end
+    bot.party.hunt.write_sig = sig
+    engine.shared.set(bot.party.hunt.key(spec.id, me), {
+        state = state,
+        count = count,
+        qty = target,
+    })
+end
+
+bot.party.huntTick = function()
+    local spec = bot.party.hunt.read()
+    if not spec or is_host() then return end
+    local me = engine.player.name
+    if type(me) == "string" and type(spec.members) == "table" then
+        for _, member in ipairs(spec.members) do
+            if type(member) == "string" and member:lower() == me:lower() then
+                bot.party.hunt.member(spec, me)
+                return
+            end
+        end
+    end
+end
+
+bot.party.huntStart = function(drop, qty)
+    return bot.party.hunt.start(drop, qty)
+end
+
+bot.party.huntFinish = function(session_id)
+    bot.party.hunt.finish(session_id)
+end
+
 -- Runs this account's local step for the active phase, if it is required.
 -- Only bot.partyLoop calls this; the host runs its own step inside prepare.
 function bot.party.tick()
@@ -1753,6 +2008,7 @@ function bot.party.tick()
     if type(spec) ~= "table" or type(spec.id) ~= "string" then
         party_phase_id, party_phase_reported = nil, false
         party_quest_tick()
+        bot.party.huntTick()
         if party_shop.tick then party_shop.tick() end
         return
     end
@@ -3120,9 +3376,15 @@ function bot.hunt(drop, qty, opts)
     if timeout == nil then timeout = HUNT_TIMEOUT end
     local absolute = opts.absolute ~= false
     local target = absolute and qty or hunt_count(drop) + qty
+    local hunt = bot.party.huntStart(drop, target)
+    local function finish(ok, why)
+        bot.party.huntFinish(hunt)
+        return ok, why
+    end
     local started = engine.now()
     -- Already satisfied: no travel, no scan.
-    if absolute and hunt_count(drop) >= qty and party_quest_hunt_done(drop) then return true end
+    if absolute and hunt_count(drop) >= qty
+        and bot.party.huntDone(drop, target) then return finish(true) end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
     end
@@ -3146,10 +3408,10 @@ function bot.hunt(drop, qty, opts)
     local searched_area, searched, unreachable = nil, {}, {}
     while true do
         local have = hunt_count(drop)
-        if have >= target and party_quest_hunt_done(drop) then return true end
+        if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
         if timeout and engine.now() - started >= timeout then
-            return false, "hunt timed out: " .. tostring(drop)
-                .. " at " .. have .. "/" .. target
+            return finish(false, "hunt timed out: " .. tostring(drop)
+                .. " at " .. have .. "/" .. target)
         end
         local area = engine.player.area
         if area ~= searched_area then
@@ -3166,9 +3428,9 @@ function bot.hunt(drop, qty, opts)
             elseif scan.aborted then
                 engine.wait(100)
             else
-                return false, "hunt " .. tostring(drop)
+                return finish(false, "hunt " .. tostring(drop)
                     .. ": drop tables incomplete in cell " .. here
-                    .. " (" .. #scan.unknown .. " types unanswered)"
+                    .. " (" .. #scan.unknown .. " types unanswered)")
             end
         end
         if here ~= nil and not searched[here] then
@@ -3230,11 +3492,11 @@ function bot.hunt(drop, qty, opts)
                 end
                 if next_cell == nil then
                     if opts.monster then
-                        return false, "hunt " .. tostring(drop) .. ": "
-                            .. tostring(opts.monster) .. " does not drop it in this room"
+                        return finish(false, "hunt " .. tostring(drop) .. ": "
+                            .. tostring(opts.monster) .. " does not drop it in this room")
                     end
-                    return false, "hunt " .. tostring(drop)
-                        .. ": nothing obtainable drops it anywhere in this room (quest accepted?)"
+                    return finish(false, "hunt " .. tostring(drop)
+                        .. ": nothing obtainable drops it anywhere in this room (quest accepted?)")
                 end
                 -- Walking there is what lets the next pass scan it: the cell
                 -- is only marked searched once its scan is done, so a move
@@ -3400,6 +3662,7 @@ engine.wait = function(ms)
     if is_host() then
         party_quest_touch()
         party_shop.touch()
+        bot.party.hunt.touch()
     end
     return raw_wait(ms)
 end
