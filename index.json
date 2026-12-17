@@ -240,6 +240,24 @@
     "sha256": "029021d545add14c2afeaa1e1fa166b25ffc4b4a6ee60cfe0a209dceb0afb10c"
   },
   {
+    "path": "bots/farm/merges/fire-avatar.lua",
+    "kind": "bots",
+    "name": "Fire Avatar Merge",
+    "keywords": [
+      "fire avatar",
+      "fireavatar",
+      "merge",
+      "avatar tyndarius",
+      "tyndarius",
+      "infernal flame pyromancer",
+      "fire avatar's favor",
+      "favor"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "31202756539ff70d68e6f96bd43ef03bfb6aa2cc9f07e7508e1ffb50848e9d51"
+  },
+  {
     "path": "bots/farm/merges/seavoice.lua",
     "kind": "bots",
     "name": "SeaVoice Merge Pearls",
