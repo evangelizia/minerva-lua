@@ -1162,7 +1162,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0220f17526a410e85776690d2371d99db52d4bbc1d8a8ed2595165730d99bbfb"
+    "sha256": "16107ad469ba7893188df7f08fab2b1fae1cd6f6ccbc05814c7b1cc5e05efeac"
   },
   {
     "path": "bots/story/chaos-lords/10-lionfang.lua",

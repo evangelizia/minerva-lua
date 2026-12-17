@@ -190,7 +190,7 @@ local function run()
         { monster = "Vultragon", item = "Chaorrupted Dragon Egg", qty = 1 },
     })
     killQuest(2475, "dflesson", {
-        { monster = "Chaos Sp-Eye", item = "Blinded Sp-Eyes", qty = 5 },
+        { monster = "Chaos Sp-Eye", item = "Blinded Sp-Eyes", qty = 4 },
     })
     killQuest(2476, "dflesson", {
         { monster = "Chaorrupted Evil Soldier", item = "Smashed Skeletons", qty = 8 },
