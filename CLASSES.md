@@ -111,7 +111,6 @@
 - [ ] Love Caster
 - [ ] Martial Artist
 - [ ] Master Martial Artist
-- [ ] Master of Moglins
 - [ ] MechaJouster
 - [ ] MindBreaker
 - [ ] Mystical Dark Caster

@@ -75,7 +75,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "62cee39744aa474a85d347e8cad81640d56279851a9755e80776a929b18cf191"
+    "sha256": "8f8de27ff9031e80eda5311849e9c324b9ad7617cc6b0768d505bf2fd0be38d0"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
@@ -1995,6 +1995,23 @@
       "Mage"
     ],
     "sha256": "4be3db04df23af5307d9f2c6548c7252f636b1c9d94dd1ae0eac9aa62149055f"
+  },
+  {
+    "path": "skills/masterofmoglins.json",
+    "kind": "skills",
+    "name": "Master of Moglins",
+    "keywords": [],
+    "class": [
+      "Master of Moglins",
+      "Master of Moglins (Class) (1)",
+      "Master of Moglins (Class) (2)"
+    ],
+    "autoload": [
+      "Master of Moglins",
+      "Master of Moglins (Class) (1)",
+      "Master of Moglins (Class) (2)"
+    ],
+    "sha256": "ee687dcc54c5a9a29fcf3c297cdacdbc91f49f84f950010459de079023bb2cfd"
   },
   {
     "path": "skills/masterranger.json",

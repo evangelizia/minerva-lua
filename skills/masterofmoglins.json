@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Master of Moglins", "Master of Moglins (Class) (1)", "Master of Moglins (Class) (2)"],
+  "name": "Master of Moglins",
+  "rules": [
+    {
+      "skill": "Moglin Life",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal: restores you and up to 6 allies, then applies Twilly, Twig and Cupcake for 20 seconds."
+    },
+    {
+      "skill": "Moglin Spirit",
+      "note": "Hits up to 4 targets and applies Pirate, Frogzard, Quibble, Paladin and Dricken for 20 seconds, in that order."
+    },
+    {
+      "skill": "Moglin Menace",
+      "note": "Hits up to 4 targets and rolls the Zorbak, Legion, Mort and Memet auras for 20 seconds."
+    },
+    {
+      "skill": "Moglin Life",
+      "when": [
+        { "self_aura_missing": "Cupcake" },
+        { "mp_above": 0.5 }
+      ],
+      "note": "Keeps the Twilly, Twig and Cupcake cycle going when healing is not needed, while leaving mana for the other skills."
+    },
+    {
+      "skill": "Moglins Frenzy!",
+      "note": "The payoff: turns every active moglin buff into its matching 10 second debuff, and Moglin Blitz makes each successive hit deal 45% more, up to 12 hits."
+    },
+    {
+      "skill": "aa",
+      "note": "Moglin's Magical Strike: 4-target auto attack that scales with spell power."
+    }
+  ]
+}
