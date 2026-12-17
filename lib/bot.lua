@@ -7,6 +7,19 @@ local function is_host()
     return engine.player.mode == "host"
 end
 
+local function pauses_for_host_cutscene()
+    if is_host() then return true end
+    local role = engine.role()
+    return role == "follow" or role == "quest"
+end
+
+local function host_in_cutscene()
+    if not pauses_for_host_cutscene() then return false end
+    return type(engine.cutscene) == "function" and engine.cutscene() == true
+end
+
+local pause_for_cutscene
+
 -- Host calls raise when the game movie refuses a path or throws inside one, and
 -- an unguarded one ends the whole script on a raw client error. Every caller
 -- here asks for a value or a refusal instead, so a host problem reads as a
@@ -1061,6 +1074,10 @@ end
 
 function bot.follow()
     if following then return false end
+    if host_in_cutscene() then
+        follower.clear()
+        return false
+    end
     if party_preparing then
         follower.clear()
         return false
@@ -1162,6 +1179,7 @@ end
 -- a mode change takes effect on the next one without reloading anything.
 function bot.partyLoop()
     while true do
+        pause_for_cutscene()
         bot.party.tick()
         if not party_preparing then bot.follow() end
         bot.partyAttack()
@@ -2952,6 +2970,23 @@ if raw_wait == nil then
     _G.__minerva_raw_wait = raw_wait
 end
 
+local CUTSCENE_POLL_MS = 100
+local cutscene_paused = false
+
+pause_for_cutscene = function()
+    while host_in_cutscene() do
+        if not cutscene_paused then
+            cutscene_paused = true
+            engine.log("cutscene: paused")
+        end
+        raw_wait(CUTSCENE_POLL_MS)
+    end
+    if cutscene_paused then
+        cutscene_paused = false
+        engine.log("cutscene: resumed")
+    end
+end
+
 -- Monster drop tables
 --
 -- getMonsterDrops answers per monster, and the table belongs to the monster
@@ -3588,6 +3623,7 @@ function bot.revive()
 end
 
 engine.wait = function(ms)
+    pause_for_cutscene()
     if #drop_filters > 0 then
         sweep(drop_match)
     end
@@ -3605,7 +3641,9 @@ engine.wait = function(ms)
         party_shop.touch()
         bot.party.hunt.touch()
     end
-    return raw_wait(ms)
+    local elapsed = raw_wait(ms)
+    pause_for_cutscene()
+    return elapsed
 end
 
 -- Combat
@@ -4281,6 +4319,7 @@ end
 -- unloads the loop, so a dropped connection costs one console line.
 function bot.partyAttack()
     if is_host() then return false end
+    if host_in_cutscene() then return false end
     local role = engine.role()
     if role ~= "follow" and not (role == "quest" and party_help_phase) then
         return false
