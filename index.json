@@ -1150,6 +1150,21 @@
     "sha256": "a9a184b84f90315d23f0e916794365ca54ba97e392ae13446d38fc35901684db"
   },
   {
+    "path": "bots/story/chaos-lords/09-iadoa.lua",
+    "kind": "bots",
+    "name": "Iadoa",
+    "keywords": [
+      "story",
+      "chaos",
+      "iadoa",
+      "the span",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3ee1d08856d59bbfb5b579dd66b3e5de2d950e992c0774e6c04240494c44d54a"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
