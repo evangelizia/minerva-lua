@@ -271,7 +271,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f96889a4130066ba8f873946754dc2827e1c9055260c690010d587f34e8186bf"
+    "sha256": "578b7e6ebc70bbe5f9815d807420bb7fc85a4af8a40f1f9c1d15fb81a6dea0ad"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",

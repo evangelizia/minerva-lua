@@ -215,15 +215,14 @@ function M.main()
     end
 
     local drops = {}
-    for _, target in ipairs(suppliesTargets) do
+    for _, target in ipairs(SUPPLIES_TARGETS) do
         drops[#drops + 1] = target.name
     end
     if returnDuring then
         for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
-        for _, target in ipairs(returnTargets) do
+        for _, target in ipairs(RETURN_TARGETS) do
             drops[#drops + 1] = target.name
         end
-        drops[#drops + 1] = "Receipt of Swindle"
     end
     bot.drop.add(drops)
 
