@@ -8,7 +8,10 @@
 -- once the quest before them is actually turned in, so moving the chain
 -- slot forward on its own is not enough to reach Binky: run through quest
 -- 2954 (M.binkyDoor) to open his door at r5, or through 3008 (the full
--- story) to the end. Hunts never time out.
+-- story) to the end. Hunts never time out. The map is full of lever doors
+-- and first-entry cutscene throws into initRoom (Enter, r5, r8, r10, r14,
+-- r36): levers only block walking, so transfer spawns in the target cell
+-- need no clicks, and enterCell re-enters after a throw.
 
 local IS_MAIN = bot.isMain()
 
@@ -25,7 +28,7 @@ local STEPS = {
     { id = 2954, mapId = 6, item = "Mage Slain", qty = 10 },
     { id = 2955, cutscene = "r8", mapId = 13, item = "Shelleton Slain", qty = 8 },
     { id = 2965, cutscene = "r10", mapId = 18, item = "Spyball Slain", qty = 6 },
-    { id = 2966, cell = "r14", item = "Hand of the Princess", qty = 1 },
+    { id = 2966, cutscene = "r14", cell = "r14", item = "Hand of the Princess", qty = 1 },
     { id = 2967, mapId = 22, item = "Ectomancer Slain", qty = 10 },
     { id = 2968, mapId = 25, item = "Stone Key", qty = 1 },
     { id = 2969, mapId = 30, item = "Grim Soul", qty = 50 },
@@ -53,24 +56,33 @@ local function placementCell(mapId)
     return nil
 end
 
+-- Entering some sections first throws the avatar into the initRoom
+-- cutscene cell; that visit sets the map's seen-it flag for the section,
+-- so entering again sticks. Skua's CutSceneFixer does the same jump back.
+local function enterCell(cell)
+    for _ = 1, 3 do
+        local called, arrived = pcall(bot.travel, MAP, cell, "Left")
+        if bot.cell() == cell then
+            bot.wait(300)
+            if bot.cell() == cell then return true end
+        end
+        if bot.cell() ~= "initRoom" then
+            if not called then return false, tostring(arrived) end
+            if arrived == false then return false, "could not reach " .. cell end
+        end
+        bot.wait(250)
+    end
+    return false, "could not reach " .. cell
+end
+
 local function huntMapId(mapId, item, qty)
     local arrived = bot.travel(MAP)
     if arrived == false then return false, "could not join " .. MAP end
     local cell = placementCell(mapId)
     if not cell then return false, "no placement for monster " .. mapId end
+    local entered, enterErr = enterCell(cell)
+    if not entered then return false, enterErr end
     return Shared.huntInCell(MAP, cell, "Left", mapId, item, qty, { timeout = false })
-end
-
--- Entering some sections first throws the avatar into the initRoom
--- cutscene cell; Skua's CutSceneFixer jumps back to the intended cell.
-local function fixCutscene(cell)
-    local arrived = bot.travel(MAP, cell, "Left")
-    if arrived == false then return false, "could not reach " .. cell end
-    if bot.cell() == "initRoom" then
-        arrived = bot.travel(MAP, cell, "Left")
-        if arrived == false then return false, "could not reach " .. cell end
-    end
-    return true
 end
 
 local function runQuest(step)
@@ -92,9 +104,9 @@ local function runQuest(step)
     end
     q = accepted
     if step.cutscene then
-        local fixed, fixErr = fixCutscene(step.cutscene)
-        if not fixed then
-            return false, "quest " .. step.id .. " " .. tostring(fixErr)
+        local entered, enterErr = enterCell(step.cutscene)
+        if not entered then
+            return false, "quest " .. step.id .. " " .. tostring(enterErr)
         end
     end
     local ok, err
@@ -146,6 +158,10 @@ local function runThrough(through)
     print("DoomVault: complete through quest " .. through)
     return true
 end
+
+-- Enters a cell, catching a first-entry initRoom throw and re-entering
+-- once the map's seen-it flag is set.
+M.enterCell = enterCell
 
 -- Runs the story through quest 2954, which opens Binky's door (r5).
 function M.binkyDoor()

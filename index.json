@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0933e0dcd68bf7b66595f49c7fe75c8fc0278f44a1d7a68ca704a83345dcea72"
+    "sha256": "85cdfd9fb76c82791c29ff2c463aff4b90f940eb3af82c782da35a9fc3628bc4"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -1405,7 +1405,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2d09db6bd986196b957f26df95d71f42c6f4ce44c35bfc55fdf32b6d07056f33"
+    "sha256": "2279416d6bb121ca689f8b167cbe1d549a2f15e8e60c060c8c66035a094e0fe6"
   },
   {
     "path": "bots/story/j6-saga.lua",

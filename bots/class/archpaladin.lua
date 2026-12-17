@@ -575,6 +575,16 @@ local function strongBase()
     })
 end
 
+-- Binky's cell throws a first-time avatar into the initRoom cutscene cell
+-- instead of landing in r5; enterCell re-enters once the seen-it flag is
+-- set, then the hunt runs from there.
+local function huntBinky()
+    local entered, enterErr = DoomVault.enterCell("r5")
+    if not entered then return false, enterErr end
+    return Shared.huntInCell("doomvault", "r5", "Left", "Binky",
+        "Binky's Uni-horn", 1, { timeout = false })
+end
+
 local function proofOfValor()
     return runQuest(5464, {
         { run = unlockMineCrafting },
@@ -583,8 +593,7 @@ local function proofOfValor()
             if DoomVault.binkyDoor() then return true end
             return false, "doomvault Binky door did not open"
         end },
-        { map = "doomvault", cell = "r5", pad = "Left", monster = "Binky",
-            item = "Binky's Uni-horn", qty = 1 },
+        { run = huntBinky },
         { map = "banished", monster = "Desterrat Moya",
             item = "Desterrat Moya Tentacle", qty = 1 },
         { map = "dreadfight", cell = "Enter", pad = "Spawn",
