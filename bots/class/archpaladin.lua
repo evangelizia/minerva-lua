@@ -35,6 +35,7 @@ local SEAL = "Exalted Paladin Seal"
 local SEAL_GOLD = 500000
 local SCROLL = "Scroll of Ethereal Slumber"
 local SCROLL_QUEST = 2347
+local ARCHMAGE_INK_ID = 13289
 local SPIRIT_ORB = "Spirit Orb"
 local SPIRIT_ORB_QTY = 100
 local UNDEAD_ENERGY_QTY = 1000
@@ -497,6 +498,24 @@ local function buyFrom(shop, map, item)
     return true
 end
 
+-- ArchMage Ink by item id, a whole stack at a time: shop 549 is a merge
+-- shop whose row grants five per merge, and buying by name can pick a
+-- different row sharing the name. The arrival check counts by id too.
+local function buyInkFrom(shop, map)
+    local before = bot.inventory.count(ARCHMAGE_INK_ID)
+    local called, bought, err = pcall(function()
+        return bot.shop(shop, map):buyId(ARCHMAGE_INK_ID, 5)
+    end)
+    if not called then
+        return false, "shop " .. shop .. " failed: " .. tostring(bought)
+    end
+    if not bought then return false, tostring(err) end
+    if not Shared.waitFor(ARCHMAGE_INK_ID, before + 1, { timeout = 5000 }) then
+        return false, "Archmage Ink did not arrive after buying it from shop " .. shop
+    end
+    return true
+end
+
 local function sellAll(name)
     local held = bot.inventory.count(name)
     if held > 0 then pcall(bot.inventory.sell, name, held) end
@@ -522,30 +541,33 @@ local function buyQuillInk()
             return false, "Arcane Quill did not arrive after buying it"
         end
     end
-    return buyFrom(622, "spellcraft", "Archmage Ink")
+    return buyInkFrom(622, "spellcraft")
 end
 
 local function ensureScroll()
     if bot.inventory.count(SCROLL) >= 1 then return true end
     print("ArchPaladin: getting " .. SCROLL)
     local inkErr
-    if bot.inventory.count("Archmage Ink") < 1 then
+    if bot.inventory.count(ARCHMAGE_INK_ID) < 1 then
         if not Spellcrafting.main(8) then
             return false, "SpellCrafting reputation did not reach rank 8"
         end
         local ok, err
         if bot.inventory.count("Mystic Shards") >= 2 then
-            ok, err = buyFrom(549, "spellcraft", "Archmage Ink")
+            ok, err = buyInkFrom(549, "spellcraft")
         else
             ok, err = buyQuillInk()
         end
-        if not ok then inkErr = err end
+        if not ok then
+            inkErr = err
+            print("ArchPaladin: Archmage Ink attempt failed: " .. tostring(err))
+        end
     end
-    if bot.inventory.count("Archmage Ink") < 1 then
+    if bot.inventory.count(ARCHMAGE_INK_ID) < 1 then
         local ok, err = Shared.huntMonster("underworld", "Skull Warrior",
             "Mystic Shards", 2, { timeout = false })
         if not ok then return false, err end
-        ok, err = buyFrom(549, "dragonrune", "Archmage Ink")
+        ok, err = buyInkFrom(549, "dragonrune")
         if not ok then return false, err or inkErr end
     end
     local q, acceptErr = Shared.acceptQuest(SCROLL_QUEST, { skip_once = true })
