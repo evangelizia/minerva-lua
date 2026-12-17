@@ -218,6 +218,28 @@
     "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
   },
   {
+    "path": "bots/farm/merges/cragglerock.lua",
+    "kind": "bots",
+    "name": "CraggleRock Merge",
+    "keywords": [
+      "cragglerock",
+      "craggle rock",
+      "merge",
+      "skinwalker",
+      "void skinwalker",
+      "tribal skinwalker",
+      "empowered voidstone",
+      "ice diamond",
+      "dark bloodstone",
+      "butterfly sapphire",
+      "understone",
+      "rainbow moonstone"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "029021d545add14c2afeaa1e1fa166b25ffc4b4a6ee60cfe0a209dceb0afb10c"
+  },
+  {
     "path": "bots/farm/merges/seavoice.lua",
     "kind": "bots",
     "name": "SeaVoice Merge Pearls",
