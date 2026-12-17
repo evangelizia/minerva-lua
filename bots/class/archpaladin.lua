@@ -124,7 +124,9 @@ local function runQuest(id, steps, opts)
         elseif step.buy then
             ok, err = buyQuestItem(step.buy)
         else
-            ok, err = Shared.huntItem(step.map, step)
+            -- Hunts never time out: this chain is long with low-rate drops,
+            -- and a timed-out hunt would abandon the quest mid-way.
+            ok, err = Shared.huntItem(step.map, step, { timeout = false })
         end
         if not ok then
             return false, "quest " .. id .. " " .. tostring(err or "step failed")
@@ -191,7 +193,7 @@ local function farmSpiritOrbs()
             end
             local target = bot.inventory.count(need.item) + need.qty
             local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
-                "Skeleton Warrior", need.item, target)
+                "Skeleton Warrior", need.item, target, { timeout = false })
             if not ok then return false, err end
             local before = bot.inventory.count(SPIRIT_ORB)
             local turned, turnErr = Shared.turnIn(q, {
@@ -247,7 +249,7 @@ local function farmUndeadEnergy()
     if bot.inventory.count("Undead Energy") >= UNDEAD_ENERGY_QTY then return true end
     print("ArchPaladin: farming " .. UNDEAD_ENERGY_QTY .. " Undead Energy")
     local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn", nil,
-        "Undead Energy", UNDEAD_ENERGY_QTY)
+        "Undead Energy", UNDEAD_ENERGY_QTY, { timeout = false })
     if not ok then return false, err end
     return true
 end
@@ -563,7 +565,7 @@ local function ensureScroll()
     end
     if bot.inventory.count("Archmage Ink") < 1 then
         local ok, err = Shared.huntMonster("underworld", "Skull Warrior",
-            "Mystic Shards", 2)
+            "Mystic Shards", 2, { timeout = false })
         if not ok then return false, err end
         ok, err = buyFrom(549, "dragonrune", "Archmage Ink")
         if not ok then return false, err or inkErr end
