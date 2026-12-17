@@ -1408,6 +1408,21 @@
     "sha256": "044b36d505c39b5191ff16007589eabddcbe4370d546bb40cdea4981b38db759"
   },
   {
+    "path": "bots/story/doomvault/doomvaultb.lua",
+    "kind": "bots",
+    "name": "DoomVault B Story",
+    "keywords": [
+      "doomvaultb",
+      "doom vault b",
+      "story",
+      "grim underdungeon",
+      "raxgore"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9475f2109ed410036b96bd018140cbc567044af7248d40d475b2cf24a57e7e0c"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
