@@ -1165,6 +1165,21 @@
     "sha256": "0220f17526a410e85776690d2371d99db52d4bbc1d8a8ed2595165730d99bbfb"
   },
   {
+    "path": "bots/story/chaos-lords/10-lionfang.lua",
+    "kind": "bots",
+    "name": "Lionfang",
+    "keywords": [
+      "story",
+      "chaos",
+      "lionfang",
+      "darkblood",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "891f0516cdb6f2ce9a962e10cb013a36e1a019054cce3641fd696e09279200e2"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
