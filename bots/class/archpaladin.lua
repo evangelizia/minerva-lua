@@ -11,9 +11,9 @@
 -- (bots/rep/good, bots/rep/spellcrafting), Gold Vouchers for the Arcane Quill
 -- (lib/gold-voucher), and the quest/hunt/collect/shop helpers in lib/shared
 -- and lib/bot. Prerequisites with no reusable module yet are inlined below:
--- BattleUnder A-C plus the mine-crafting unlock (2066-2084) and 1000 Undead
--- Energy for 5464 (with the doomvault Binky door chain point, quest 2954),
--- Xan's Lair for 5469, and the Paladin unlock for members.
+-- The mine-crafting unlock (2066-2084) and 1000 Undead Energy for 5464
+-- (with the doomvault Binky door chain point, quest 2954), Xan's Lair for
+-- 5469, and the Paladin unlock for members.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass choices and
 -- boosts (fights use the equipped class), its gold farm (the 500k Exalted
@@ -167,97 +167,50 @@ local function leaveXanTown()
     return true
 end
 
--- BattleUnder A-C (slot 24, quests 374-939), the prerequisite SoulSearching
--- runs before farming Spirit Orbs.
-local BATTLE_UNDER = {
-    { id = 374, steps = {
-        { map = "battleundera", monster = "Skeletal Warrior", item = "Yara's Ring", qty = 1 },
-    } },
-    { id = 375, steps = {
-        { map = "battleundera", monster = "Skeletal Warrior", item = "Skeletal Claymore", qty = 6 },
-        { map = "battleundera", monster = "Skeletal Warrior", item = "Bony Chestplate", qty = 3 },
-    } },
-    { id = 376, steps = {
-        { map = "battleundera", monster = "Bone Terror", item = "Bone Terror's Head", qty = 1 },
-    } },
-    { id = 377, steps = {
-        { map = "battleundera", monster = "Skeletal Warrior", item = "Unidentified Weapon", qty = 1 },
-    } },
-    { id = 689, steps = {
-        { map = "battleunderb", monster = "Skeleton Warrior", item = "Glowing Wood Fragment", qty = 6 },
-    } },
-    { id = 690, steps = {
-        { map = "battleunderb", monster = "Skeleton Warrior", item = "Shining Crystal Fragment", qty = 6 },
-    } },
-    { id = 691, steps = {
-        { map = "battleunderb", monster = "Skeleton Warrior", item = "Pitted Stone Fragment", qty = 6 },
-    } },
-    { id = 692, steps = {
-        { map = "battleunderb", monster = "Undead Champion", item = "Key of the Void", qty = 1 },
-    } },
-    { id = 935, steps = {
-        { map = "battleunderb", collect = { { send = 253, item = "Rune Portal Unlocked", qty = 1 } } },
-    } },
-    { id = 936, steps = {
-        { map = "battleunderc", monster = "Blue Crystalized Undead", item = "Crystal Skelly Bone", qty = 8 },
-    } },
-    { id = 937, steps = {
-        { map = "battleunderc", monster = "Blue Crystalized Undead", item = "Crystal Core", qty = 12 },
-    } },
-    { id = 938, steps = {
-        { map = "battleunderc", monster = "Crystalized Jellyfish", item = "Captured Crystallized Jellyfish", qty = 1 },
-    } },
-    { id = 939, steps = {
-        { map = "battleundera", monster = "Bone Terror", item = "Bone Terror Soul", qty = 1 },
-        { map = "battleunderb", monster = "Undead Champion", item = "Undead Champion Soul", qty = 1 },
-        { map = "battleunderc", monster = "Crystalized Jellyfish", item = "Jellyfish Soul", qty = 1 },
-    } },
+-- Spirit Orbs for 2084, by way of the 2082/2083 turn-ins instead of
+-- SoulSearching's boss loop: in battleunderb the Skeleton Warrior drops
+-- Undead Essence and Bone Dust in one cell, and each turn-in pays Spirit
+-- Orbs directly, so progress never depends on a boss drop or a map hop.
+local ORB_QUESTS = {
+    { id = 2082, item = "Undead Essence", qty = 25 },
+    { id = 2083, item = "Bone Dust", qty = 40 },
 }
 
-local function battleUnder()
-    if chainCompleted(bot.quest(939)) then return true end
-    print("ArchPaladin: running BattleUnder quests 374-939")
-    if not runQuestList(BATTLE_UNDER) then return false end
-    print("ArchPaladin: BattleUnder complete")
-    return true
-end
-
-local SOUL_FARM = {
-    { map = "battleunderc", cell = "r5", pad = "Left", monster = "Crystalized Jellyfish" },
-    { map = "battleundera", cell = "r7", pad = "Left", monster = "Bone Terror" },
-    { map = "battleunderb", cell = "r3", pad = "Right", monster = "Undead Champion" },
-}
-
--- CoreBLOD.SpiritOrb by way of SoulSearching: with 2082, 2083 and 939
--- accepted, the three soul bosses drop Spirit Orbs until the bag holds 100.
 local function farmSpiritOrbs()
     if bot.inventory.count(SPIRIT_ORB) >= SPIRIT_ORB_QTY then return true end
-    if not chainCompleted(bot.quest(939)) then
-        if not battleUnder() then
-            return false, "BattleUnder did not complete"
-        end
-    end
-    for _, id in ipairs({ 2082, 2083, 939 }) do
-        Shared.acceptQuest(id)
-    end
-    bot.drop.add({ SPIRIT_ORB, "Bone Dust", "Undead Energy", "Cavern Celestite",
-        "Undead Essence" })
+    bot.drop.add({ SPIRIT_ORB, "Undead Essence", "Bone Dust" })
     print("ArchPaladin: farming " .. SPIRIT_ORB_QTY .. " Spirit Orb (holding "
         .. bot.inventory.count(SPIRIT_ORB) .. ")")
     while bot.inventory.count(SPIRIT_ORB) < SPIRIT_ORB_QTY do
-        for _, spot in ipairs(SOUL_FARM) do
-            local arrived = bot.travel(spot.map, spot.cell, spot.pad)
-            if arrived ~= false then
-                bot.checkpoint()
-                local result = bot.kill(spot.monster, { timeout = 120000 })
-                bot.drop.pickup({ SPIRIT_ORB })
-                if result ~= "killed" then bot.wait(500) end
+        for _, need in ipairs(ORB_QUESTS) do
+            if bot.inventory.count(SPIRIT_ORB) >= SPIRIT_ORB_QTY then break end
+            local q, acceptErr = Shared.acceptQuest(need.id)
+            if not q then
+                return false, "quest " .. need.id .. " did not accept: "
+                    .. tostring(acceptErr)
             end
+            local target = bot.inventory.count(need.item) + need.qty
+            local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
+                "Skeleton Warrior", need.item, target)
+            if not ok then return false, err end
+            local before = bot.inventory.count(SPIRIT_ORB)
+            local turned, turnErr = Shared.turnIn(q, {
+                choice = q.rewardChoice(SPIRIT_ORB),
+                register_rewards = true,
+                wait_rewards = false,
+            })
+            if not turned then
+                return false, "quest " .. need.id .. " turn-in failed: "
+                    .. tostring(turnErr)
+            end
+            if not Shared.waitFor(SPIRIT_ORB, before + 1, { timeout = 10000 }) then
+                return false, "Spirit Orb did not arrive after quest "
+                    .. need.id .. " turn-in"
+            end
+            print("ArchPaladin: Spirit Orb " .. bot.inventory.count(SPIRIT_ORB)
+                .. "/" .. SPIRIT_ORB_QTY)
         end
-        print("ArchPaladin: Spirit Orb " .. bot.inventory.count(SPIRIT_ORB)
-            .. "/" .. SPIRIT_ORB_QTY)
     end
-    bot.checkpoint(nil)
     return true
 end
 
