@@ -296,6 +296,29 @@
     "sha256": "062f34b76df892b3e99fb01ca6a46d794292d9b16838561f62d9b24afed7c408"
   },
   {
+    "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
+    "kind": "bots",
+    "name": "New Worlds, New Opportunities",
+    "keywords": [
+      "new worlds new opportunities",
+      "nwno",
+      "nation",
+      "nulgath",
+      "bounty hunter's drone pet",
+      "nulgath's birthday gift",
+      "pet",
+      "unidentified 13",
+      "uni 13",
+      "uni13",
+      "totem of nulgath",
+      "blood gem",
+      "fiend token"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bd9c250c34eb968f63f59f064ef9a1bc38d02068c897a2b90497155c1074de11"
+  },
+  {
     "path": "bots/farm/nation/supplies.lua",
     "kind": "bots",
     "name": "Supplies to Spin the Wheel",
@@ -332,7 +355,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4de1706a5635484f9bbbcab0a169e74f00d69d1c0d9164f7c6285c21d020142f"
+    "sha256": "85dd9350e60ee5c384a96d9bafd09078e4a473aa405834697a4d1249c4852db4"
   },
   {
     "path": "bots/farm/nation/unidentified-34.lua",

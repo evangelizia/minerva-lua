@@ -17,6 +17,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 local Relic = require("bots.farm.materials.relic-of-chaos")
+local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
 
 local TOTEM = "Totem of Nulgath"
 local TOTEM_MAX = 100
@@ -27,11 +28,6 @@ local VOUCHER = "Voucher of Nulgath (non-mem)"
 local SUPPLIES_QUEST = 2857
 local TARO_QUEST = 726
 local VOUCHER_QUEST = 4778
-
-local PETS = {
-    { item = "Bounty Hunter's Drone Pet", quest = 6183 },
-    { item = "Nulgath's Birthday Gift", quest = 6697 },
-}
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -191,73 +187,8 @@ local function farmVoucher(target, boss, essenceSource)
     return true
 end
 
-local function petQuest()
-    for _, pet in ipairs(PETS) do
-        if bot.inventory.owns(pet.item) then
-            local ok, err = ensureInBag(pet.item, 1)
-            if not ok then
-                return nil, nil, "bring " .. pet.item .. " into the bag: "
-                    .. tostring(err)
-            end
-            return pet.item, pet.quest
-        end
-    end
-    return nil, nil, "no Nulgath's Birthday Gift or Bounty Hunter's Drone Pet"
-end
-
-local function farmPet(target)
-    local pet, questId, petErr = petQuest()
-    if not pet then return false, petErr end
-    print("Totem of Nulgath: pet quest " .. questId .. " with " .. pet)
-    local steps = {
-        { map = "mobius", monster = "Slugfit",
-            item = "Slugfit Horn", qty = 5 },
-        { map = "faerie", monster = "Cyclops Warlord",
-            item = "Cyclops Horn", qty = 3 },
-        { map = "tercessuinotlim", cell = "m2", pad = "Top",
-            monster = "Dark Makai", item = "Makai Fang", qty = 5 },
-        { map = "hydra", monster = "Fire Imp",
-            item = "Imp Flame", qty = 3 },
-        { map = "greenguardwest", monster = "Big Bad Boar",
-            item = "Wereboar Tusk", qty = 2 },
-    }
-    while bot.inventory.count(TOTEM) < target do
-        local q, err = acceptQuest(questId)
-        if not q then return false, err end
-        for _, step in ipairs(steps) do
-            local ok, huntErr = huntTo(step.map, step.monster, step.item,
-                step.qty, step.cell, step.pad)
-            if not ok then return false, huntErr end
-        end
-        local beforeTotem = bot.inventory.count(TOTEM)
-        local beforeShard = bot.inventory.count("Dark Crystal Shard")
-        local beforeDiamond = bot.inventory.count("Diamond of Nulgath")
-        local turned, turnErr = q.turnIn()
-        if not turned then
-            return false, "quest " .. questId .. " turn-in failed: "
-                .. tostring(turnErr)
-        end
-        local spent = 0
-        while bot.inventory.count(TOTEM) == beforeTotem
-            and bot.inventory.count("Dark Crystal Shard") == beforeShard
-            and bot.inventory.count("Diamond of Nulgath") == beforeDiamond
-            and spent < 5000 do
-            spent = spent + bot.wait(100)
-        end
-        bot.wait(500)
-        print("Totem of Nulgath: Birthday Gift / Drone Pet "
-            .. bot.inventory.count(TOTEM) .. "/" .. target)
-        bot.wait(250)
-    end
-    return true
-end
-
 local function autoMethod()
-    for _, pet in ipairs(PETS) do
-        if bot.inventory.owns(pet.item) then
-            return "Birthday Gift / Drone Pet"
-        end
-    end
+    if NWNO.petQuest() then return "Birthday Gift / Drone Pet" end
     return "Taro's Manslayer"
 end
 
@@ -291,7 +222,7 @@ function M.farm(quantity, opts)
     elseif method == "Voucher Item" then
         return farmVoucher(quantity, boss, essenceSource)
     elseif method == "Birthday Gift / Drone Pet" then
-        return farmPet(quantity)
+        return NWNO.farm(TOTEM, quantity)
     end
     return false, "unknown Method: " .. tostring(method)
 end
