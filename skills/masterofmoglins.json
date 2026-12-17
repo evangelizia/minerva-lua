@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Master of Moglins", "Master of Moglins (Class) (1)", "Master of Moglins (Class) (2)"],
+  "class": ["Master of Moglins", "Master of Moglins (Class) (1)", "Master of Moglins (Class) (2)", "Dark Master of Moglins"],
   "name": "Master of Moglins",
   "rules": [
     {
@@ -28,6 +28,10 @@
     {
       "skill": "Moglins Frenzy!",
       "note": "The payoff: turns every active moglin buff into its matching 10 second debuff, and Moglin Blitz makes each successive hit deal 45% more, up to 12 hits."
+    },
+    {
+      "skill": "Moglin Frenzy!",
+      "note": "Dark Master of Moglins spells it without the s: same payoff, turning active buffs into 10 second debuffs under Moglin Blitz."
     },
     {
       "skill": "aa",

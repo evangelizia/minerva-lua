@@ -2289,14 +2289,16 @@
     "class": [
       "Master of Moglins",
       "Master of Moglins (Class) (1)",
-      "Master of Moglins (Class) (2)"
+      "Master of Moglins (Class) (2)",
+      "Dark Master of Moglins"
     ],
     "autoload": [
       "Master of Moglins",
       "Master of Moglins (Class) (1)",
-      "Master of Moglins (Class) (2)"
+      "Master of Moglins (Class) (2)",
+      "Dark Master of Moglins"
     ],
-    "sha256": "ee687dcc54c5a9a29fcf3c297cdacdbc91f49f84f950010459de079023bb2cfd"
+    "sha256": "e018c8260b88acae85aa78de0c50fd555f97e74ff4807215c9f8730eecc1f8a0"
   },
   {
     "path": "skills/masterranger.json",

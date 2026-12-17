@@ -35,7 +35,6 @@
 - [ ] Dark Harbinger
 - [ ] Dark Legendary Hero
 - [ ] Dark Lord
-- [ ] Dark Master of Moglins
 - [ ] Dark Metal Necro
 - [ ] Dark Ultra OmniNight
 - [ ] Darkblood StormKing
