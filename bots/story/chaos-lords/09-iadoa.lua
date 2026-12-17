@@ -233,7 +233,7 @@ local function run()
     })
 
     killQuest(2513, "deepchaos", {
-        { monster = "Chaotic Merdrac", item = "Spy Slain", qty = 5 },
+        { monster = "Chaotic Merdrac", item = "Spy Slain", qty = 8 },
     })
     killQuest(2515, "deepchaos", {
         { monster = "Chaos Angler", item = "Sanity Lure", qty = 7 },
