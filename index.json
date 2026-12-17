@@ -1104,7 +1104,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "49b09071601e26cdf55f22f33147c1cbecdb8b412d25fde09e3577ceaa4636ff"
+    "sha256": "d031e25a7d0e7af14670a57bca8bb46f736b883f234bd1cd11aa8b3455aea144"
   },
   {
     "path": "bots/rep/swordhaven.lua",

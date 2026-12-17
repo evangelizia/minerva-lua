@@ -2271,17 +2271,23 @@ function Shop:row(name)
 end
 
 -- The server consumes a merge's requirements from the bag and then the house,
--- so both count. The bank does not.
-local function missing_turnin(row)
+-- so both count. The bank does not. One merge grants the row's stack (`qty`,
+-- five for the Spell Ink shop), so buying `qty` items takes that many merges
+-- worth of each requirement.
+local function missing_turnin(row, qty)
+    local stack = row.qty and row.qty > 0 and row.qty or 1
+    local merges = math.ceil((qty or 1) / stack)
     local missing = {}
     for _, need in ipairs(row.turnin) do
+        local want = need.qty * merges
         local in_bag = engine.inventory.lookup(need.item_id, "bag")
         local in_house = engine.inventory.lookup(need.item_id, "house")
         local have = in_bag or in_house
-        local qty = (in_bag and in_bag.qty or 0) + (in_house and in_house.qty or 0)
-        if qty < need.qty then
-            local name = have and have.name or ("item " .. need.item_id)
-            missing[#missing + 1] = (need.qty - qty) .. " x " .. name
+        local held = (in_bag and in_bag.qty or 0) + (in_house and in_house.qty or 0)
+        if held < want then
+            local name = (have and have.name) or engine.inventory.nameOf(need.item_id)
+                or ("item " .. need.item_id)
+            missing[#missing + 1] = (want - held) .. " x " .. name
         end
     end
     if #missing == 0 then return nil end
@@ -2292,7 +2298,7 @@ local function buy_problem(self, row, qty, opts)
     opts = opts or {}
     local info = self:info()
     if info.merge then
-        local missing = missing_turnin(row)
+        local missing = missing_turnin(row, qty)
         if missing then return missing end
     else
         -- AdventureCoins are bought with money, so spending them has to be
