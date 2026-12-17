@@ -1,23 +1,24 @@
 --- name: Totem of Nulgath
 --- keywords: totem of nulgath, totem, nulgath, nation, taro, manslayer, voucher item, spin wheel, supplies, birthday gift, drone pet
 --- select[Method]: Auto, Taro's Manslayer, Voucher Item, Birthday Gift / Drone Pet
+--- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 --- input[Quantity]: number, 100
 
 -- Taro's Manslayer (726), Voucher Item (4778), or New Worlds, New
 -- Opportunities (6697/6183). The spin wheel only supplies the voucher for
--- 4778; it does not award Totems.
+-- 4778 and needs Relic of Chaos per spin; it does not award Totems.
 
 local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
+local Relic = require("bots.farm.materials.relic-of-chaos")
 
 local TOTEM = "Totem of Nulgath"
 local TOTEM_MAX = 100
 local ESSENCE = "Essence of Nulgath"
 local TARO = "Taro's Manslayer"
 local VOUCHER = "Voucher of Nulgath (non-mem)"
-local RELIC = "Relic of Chaos"
 local UNI10 = "Unidentified 10"
 
 local SUPPLIES_QUEST = 2857
@@ -119,17 +120,15 @@ local function waitReward(signal, before)
     bot.wait(500)
 end
 
-local function ensureVoucher()
+local function ensureVoucher(boss)
     if ensureInBag(VOUCHER, 1) then return true end
     print("Totem of Nulgath: spinning the Wheel of Chance for a Voucher of Nulgath (non-mem)")
-    bot.combat.rules("Escherion", "rules.escherion")
     while bot.inventory.count(VOUCHER) < 1 do
         local q, err = acceptQuest(SUPPLIES_QUEST)
         if not q then return false, err end
-        local ok, huntErr = Shared.huntInCell("escherion", "Boss", "Left",
-            "Escherion", RELIC, 1)
+        local ok, huntErr = Relic.hunt(boss, 1)
         if not ok then
-            return false, "Relic of Chaos hunt failed: " .. tostring(huntErr)
+            return false, huntErr
         end
         local beforeUni10 = bot.inventory.count(UNI10)
         local turned, turnErr = q.turnIn()
@@ -160,9 +159,9 @@ local function farmTaro(target)
     return true
 end
 
-local function farmVoucher(target)
+local function farmVoucher(target, boss)
     while bot.inventory.count(TOTEM) < target do
-        local voucherOk, voucherErr = ensureVoucher()
+        local voucherOk, voucherErr = ensureVoucher(boss)
         if not voucherOk then return false, voucherErr end
         local q, err = acceptQuest(VOUCHER_QUEST)
         if not q then return false, err end
@@ -253,6 +252,7 @@ function M.main()
     if quantity > TOTEM_MAX then quantity = TOTEM_MAX end
 
     local method = input("Method", "Auto")
+    local relicBoss = input("Relic of Chaos boss", "Escherion")
     if method == "Auto" then
         method = autoMethod()
         print("Totem of Nulgath: using " .. method)
@@ -269,7 +269,12 @@ function M.main()
     if method == "Taro's Manslayer" then
         ok, err = farmTaro(quantity)
     elseif method == "Voucher Item" then
-        ok, err = farmVoucher(quantity)
+        if not Relic.bosses[relicBoss] then
+            print("Totem of Nulgath: unknown Relic of Chaos boss: "
+                .. relicBoss)
+            return false
+        end
+        ok, err = farmVoucher(quantity, relicBoss)
     elseif method == "Birthday Gift / Drone Pet" then
         ok, err = farmPet(quantity)
     else

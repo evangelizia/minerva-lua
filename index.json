@@ -199,6 +199,25 @@
     "sha256": "ff1c805958b1226d456b16db1bb7f0c2651f177d3013981341b75a35e26ad471"
   },
   {
+    "path": "bots/farm/materials/relic-of-chaos.lua",
+    "kind": "bots",
+    "name": "Relic of Chaos",
+    "keywords": [
+      "relic of chaos",
+      "relic",
+      "chaos",
+      "escherion",
+      "ultra chaos alteon",
+      "hydra",
+      "nation",
+      "nulgath",
+      "material"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
+  },
+  {
     "path": "bots/farm/merges/seavoice.lua",
     "kind": "bots",
     "name": "SeaVoice Merge Pearls",
@@ -252,7 +271,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1beea5583caab3bbebba77e40a171e9a83916b17a539fba7ef279f3e08d24902"
+    "sha256": "5ae3c011bd6b3d45ec2967a535474e16ca0485fed4e4b98111b888f4eb49f1af"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
@@ -273,7 +292,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "72cbe8450c063ef80cf298cd5d6c0a4bafd0c28e8f2e021b2abf4481ee430d04"
+    "sha256": "6754181b919954af9c65f7acbd26b25d1c9b005a671e66687ea83eca250c5a8f"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

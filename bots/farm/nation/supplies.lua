@@ -17,11 +17,10 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
+local Relic = require("bots.farm.materials.relic-of-chaos")
 
 local SUPPLIES_QUEST = 2857
 local RETURN_QUEST = 7551
-local RELIC = "Relic of Chaos"
-local RELIC_STACK = 13
 local DARK_MAKAI_RUNE = "Dark Makai Rune"
 local DARK_MAKAI_MAP = "evilmarsh"
 local DARK_MAKAI_CELL = "Field1"
@@ -61,28 +60,6 @@ local UNIS = {
     "Unidentified 9",
     "Unidentified 16",
     "Unidentified 20",
-}
-
-local RELIC_SOURCES = {
-    Escherion = {
-        map = "escherion",
-        cell = "Boss",
-        pad = "Left",
-        monster = "Escherion",
-        rules = "rules.escherion",
-    },
-    ["Ultra Chaos Alteon"] = {
-        map = "ultraalteon",
-        cell = "r10",
-        pad = "Left",
-        monster = "Ultra Chaos Alteon",
-    },
-    ["Hydra Head 90"] = {
-        map = "hydrachallenge",
-        cell = "h90",
-        pad = "Left",
-        monster = "Hydra Head 90",
-    },
 }
 
 local function input(name, fallback)
@@ -138,11 +115,10 @@ end
 local function farmSupplies(source, maxStackRelic)
     local q, err = ensureQuest(SUPPLIES_QUEST)
     if not q then return false, err end
-    local relicTarget = maxStackRelic and RELIC_STACK or 1
-    local hunted, huntErr = Shared.huntInCell(
-        source.map, source.cell, source.pad, source.monster, RELIC, relicTarget)
+    local relicTarget = maxStackRelic and Relic.STACK or 1
+    local hunted, huntErr = Relic.hunt(source, relicTarget)
     if not hunted then
-        return false, "Relic of Chaos hunt failed: " .. tostring(huntErr)
+        return false, huntErr
     end
     local times = maxStackRelic and q.maxTurnIns() or 1
     if times < 1 then
@@ -232,14 +208,10 @@ function M.main()
         print("Supplies: unknown Swindle's Return reward: " .. returnChoice)
         return false
     end
-    local source = RELIC_SOURCES[boss]
+    local source = Relic.bosses[boss]
     if not source then
         print("Supplies: unknown Relic of Chaos boss: " .. boss)
         return false
-    end
-
-    if source.rules then
-        bot.combat.rules(source.monster, source.rules)
     end
 
     print("Supplies: Supplies reward " .. suppliesChoice
