@@ -64,7 +64,6 @@
 - [ ] Enchanted Vampire Lord
 - [ ] Enforcer
 - [ ] Eternal Chronomancer
-- [ ] Eternal Inversionist
 - [ ] Evolved ClawSuit
 - [ ] Evolved Dark Caster
 - [ ] Exalted Harbinger

@@ -1869,6 +1869,23 @@
     "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
   },
   {
+    "path": "skills/eternalinversionist.json",
+    "kind": "skills",
+    "name": "Eternal Inversionist",
+    "keywords": [],
+    "class": [
+      "Eternal Inversionist",
+      "Eternal Inversionist (Class) (AC)",
+      "Eternal Inversionist (Class) (0 AC)"
+    ],
+    "autoload": [
+      "Eternal Inversionist",
+      "Eternal Inversionist (Class) (AC)",
+      "Eternal Inversionist (Class) (0 AC)"
+    ],
+    "sha256": "a3ed729d1ed345685f90f1828c6dbd440cf36706ac6234ccfc32ca0f1eff6178"
+  },
+  {
     "path": "skills/evolvedleprechaun.json",
     "kind": "skills",
     "name": "Evolved Leprechaun",

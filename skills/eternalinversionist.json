@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Eternal Inversionist", "Eternal Inversionist (Class) (AC)", "Eternal Inversionist (Class) (0 AC)"],
+  "name": "Eternal Inversionist",
+  "rules": [
+    {
+      "skill": "Caricature",
+      "note": "The nuke: huge damage to 6 targets that cannot miss and always crits, with a 25% chance to stun for 4 seconds with Shock of Consciousness."
+    },
+    {
+      "skill": "Ancient Wrap",
+      "note": "Ages 6 targets: 25% more damage taken, 25% lower hit chance, and a DoT for 8 seconds."
+    },
+    {
+      "skill": "Twisted Viper",
+      "note": "Inverts 6 targets, cutting their outgoing damage by 30% for 15 seconds."
+    },
+    {
+      "skill": "Stasis",
+      "when": { "target_aura_missing": "Warped" },
+      "note": "Applies Warped to 6 targets, reducing their haste by 30% for 15 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "Inverted Blade: long range filler with a 25% chance to apply Rejuvenation, an HoT over time."
+    }
+  ]
+}
