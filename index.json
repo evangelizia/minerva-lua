@@ -1367,6 +1367,23 @@
     "sha256": "b8c1af697d549325dcc2736224c04a891138a9440efa3b56ff80896c8cf60be3"
   },
   {
+    "path": "bots/story/nation/bamboozle.lua",
+    "kind": "bots",
+    "name": "Bamboozle",
+    "keywords": [
+      "story",
+      "nation",
+      "bamboozle",
+      "cragglerock",
+      "craggle rock",
+      "sandsea",
+      "quest"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
