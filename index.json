@@ -288,6 +288,24 @@
     "sha256": "e0d323b54ecbe37a732a90f672603e3fd3b13f2454161b3e8e251328923c0553"
   },
   {
+    "path": "bots/nation/supplies.lua",
+    "kind": "bots",
+    "name": "Supplies to Spin the Wheel",
+    "keywords": [
+      "supplies",
+      "swindle",
+      "swindle's return policy",
+      "nation",
+      "nulgath",
+      "escherion",
+      "ultra chaos alteon",
+      "hydra"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "607a71839d1fcf74dac22ff800a5b808307c6e47d991023c89f3ae0aff2d02f1"
+  },
+  {
     "path": "bots/rep/aegis.lua",
     "kind": "bots",
     "name": "Aegis REP",

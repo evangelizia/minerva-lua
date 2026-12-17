@@ -1,0 +1,295 @@
+--- name: Supplies to Spin the Wheel
+--- keywords: supplies, swindle, swindle's return policy, nation, nulgath, escherion, ultra chaos alteon, hydra
+--- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Essence of Nulgath
+--- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
+--- select[Swindle's Return during Supplies]: Yes, No
+--- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
+
+-- Supplies to Spin the Wheel (2857) and Swindle's Return Policy (7551):
+-- turns in the Supplies quest one Relic of Chaos at a time, and while doing
+-- so, turns in Swindle's Return Policy whenever the five Unidentified items
+-- and a Dark Makai Rune are in hand. Ported from CoreNation.Supplies and
+-- SuppliesToSpinTheWheelofChance.cs. Fights with the equipped class.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local Shared = require("lib.shared")
+
+local SUPPLIES_QUEST = 2857
+local RETURN_QUEST = 7551
+local RELIC = "Relic of Chaos"
+local DARK_MAKAI_RUNE = "Dark Makai Rune"
+local DARK_MAKAI_MAP = "evilmarsh"
+local DARK_MAKAI_CELL = "Field1"
+local DARK_MAKAI_PAD = "Left"
+
+local SUPPLIES_TARGETS = {
+    { name = "Tainted Gem", max = 1000 },
+    { name = "Dark Crystal Shard", max = 1000 },
+    { name = "Diamond of Nulgath", max = 1000 },
+    { name = "Voucher of Nulgath", max = 1 },
+    { name = "Voucher of Nulgath (non-mem)", max = 1 },
+    { name = "Gem of Nulgath", max = 1000 },
+    { name = "Unidentified 10", max = 1000 },
+    { name = "Essence of Nulgath", max = 100 },
+}
+
+local RETURN_TARGETS = {
+    { name = "Tainted Gem", max = 1000 },
+    { name = "Dark Crystal Shard", max = 1000 },
+    { name = "Diamond of Nulgath", max = 1000 },
+    { name = "Gem of Nulgath", max = 1000 },
+    { name = "Blood Gem of the Archfiend", max = 100 },
+    { name = "Receipt of Swindle", max = 100 },
+}
+
+local RETURN_CHOICES = {
+    "Tainted Gem",
+    "Dark Crystal Shard",
+    "Diamond of Nulgath",
+    "Gem of Nulgath",
+    "Blood Gem of the Archfiend",
+}
+
+local UNIS = {
+    "Unidentified 1",
+    "Unidentified 6",
+    "Unidentified 9",
+    "Unidentified 16",
+    "Unidentified 20",
+}
+
+local RELIC_SOURCES = {
+    Escherion = {
+        map = "escherion",
+        cell = "Boss",
+        pad = "Left",
+        monster = "Escherion",
+        rules = "rules.escherion",
+    },
+    ["Ultra Chaos Alteon"] = {
+        map = "ultraalteon",
+        cell = "r10",
+        pad = "Left",
+        monster = "Ultra Chaos Alteon",
+    },
+    ["Hydra Head 90"] = {
+        map = "hydrachallenge",
+        cell = "h90",
+        pad = "Left",
+        monster = "Hydra Head 90",
+    },
+}
+
+local function input(name, fallback)
+    local value = MINERVA.inputs[name]
+    if value == nil or value == "" then return fallback end
+    return tostring(value)
+end
+
+local function targetByName(targets, name)
+    for _, target in ipairs(targets) do
+        if target.name == name then return target end
+    end
+end
+
+local function pickTargets(targets, choice)
+    if choice == "All" then return targets end
+    local target = targetByName(targets, choice)
+    if not target then return nil end
+    return { target }
+end
+
+local function maxed(targets)
+    for _, target in ipairs(targets) do
+        if bot.inventory.count(target.name) < target.max then return false end
+    end
+    return true
+end
+
+local function progress(targets)
+    local parts = {}
+    for _, target in ipairs(targets) do
+        parts[#parts + 1] = target.name .. " "
+            .. math.min(bot.inventory.count(target.name), target.max)
+            .. "/" .. target.max
+    end
+    return table.concat(parts, ", ")
+end
+
+local function ensureQuest(id)
+    local q = bot.quest(id)
+    local known, why = q.ensureKnown()
+    if not known then
+        return nil, "quest " .. id .. " did not load: " .. tostring(why)
+    end
+    if q.isAccepted() then return q end
+    local accepted, err = q.accept()
+    if not accepted then
+        return nil, "quest " .. id .. " did not accept: " .. tostring(err)
+    end
+    return q
+end
+
+local function farmSupplies(source)
+    local q, err = ensureQuest(SUPPLIES_QUEST)
+    if not q then return false, err end
+    local hunted, huntErr = Shared.huntInCell(
+        source.map, source.cell, source.pad, source.monster, RELIC, 1)
+    if not hunted then
+        return false, "Relic of Chaos hunt failed: " .. tostring(huntErr)
+    end
+    local turned, turnErr = Shared.turnIn(q, { wait_rewards = false })
+    if not turned then
+        return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    return true
+end
+
+-- The five Unis must be in the bag, not equipped or banked, to turn 7551 in.
+local function unisReady()
+    for _, name in ipairs(UNIS) do
+        if bot.inventory.count(name, "equipped") > 0 then
+            local ok, err = bot.inventory.unequip(name)
+            if not ok then
+                return false, "could not unequip " .. name .. ": " .. tostring(err)
+            end
+            local spent = 0
+            while bot.inventory.count(name, "equipped") > 0 and spent < 5000 do
+                spent = spent + bot.wait(100)
+            end
+            if bot.inventory.count(name, "equipped") > 0 then
+                return false, name .. " is still equipped"
+            end
+        end
+        if bot.inventory.count(name) < 1 then
+            bot.inventory.ensureBank()
+            if bot.inventory.count(name, "bank") > 0 then
+                local ok, err = Shared.ensureBag(name)
+                if not ok then return false, err end
+            end
+        end
+        if bot.inventory.count(name) < 1 then return false end
+    end
+    return true
+end
+
+local function pickReturnChoice(selected, targets)
+    if selected ~= "All" and selected ~= "Receipt of Swindle" then
+        return selected
+    end
+    for _, name in ipairs(RETURN_CHOICES) do
+        local target = targetByName(targets, name)
+        local full = target and target.max or 1000
+        if bot.inventory.count(name) < full then return name end
+    end
+    return RETURN_CHOICES[1]
+end
+
+local function farmReturnPolicy(selected, targets)
+    local q, err = ensureQuest(RETURN_QUEST)
+    if not q then return false, err end
+    local hunted, huntErr = Shared.huntInCell(
+        DARK_MAKAI_MAP, DARK_MAKAI_CELL, DARK_MAKAI_PAD,
+        "Dark Makai", DARK_MAKAI_RUNE, 1)
+    if not hunted then
+        return false, "Dark Makai Rune hunt failed: " .. tostring(huntErr)
+    end
+    local choice = pickReturnChoice(selected, targets)
+    local turned, turnErr = Shared.turnIn(q, { choice = choice, wait_rewards = false })
+    if not turned then
+        return false, "quest " .. RETURN_QUEST .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    print("Swindle's Return: " .. choice .. " | " .. progress(targets))
+    return true
+end
+
+function M.main()
+    local suppliesChoice = input("Supplies reward", "All")
+    local returnChoice = input("Swindle's Return reward", "All")
+    local returnDuring = input("Swindle's Return during Supplies", "Yes") ~= "No"
+    local boss = input("Relic of Chaos boss", "Escherion")
+
+    local suppliesTargets = pickTargets(SUPPLIES_TARGETS, suppliesChoice)
+    if not suppliesTargets then
+        print("Supplies: unknown Supplies reward: " .. suppliesChoice)
+        return false
+    end
+    local returnTargets = pickTargets(RETURN_TARGETS, returnChoice)
+    if not returnTargets then
+        print("Supplies: unknown Swindle's Return reward: " .. returnChoice)
+        return false
+    end
+    local source = RELIC_SOURCES[boss]
+    if not source then
+        print("Supplies: unknown Relic of Chaos boss: " .. boss)
+        return false
+    end
+
+    if source.rules then
+        bot.combat.rules(source.monster, source.rules)
+    end
+
+    print("Supplies: Supplies reward " .. suppliesChoice
+        .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
+        .. ", Relic from " .. boss)
+
+    local suppliesDone = maxed(suppliesTargets)
+    local returnDone = (not returnDuring) or maxed(returnTargets)
+    local cycles = 0
+
+    while not (suppliesDone and returnDone) do
+        cycles = cycles + 1
+
+        local ok, err = farmSupplies(source)
+        if not ok then
+            print("Supplies: " .. tostring(err))
+            return false
+        end
+        if not suppliesDone and maxed(suppliesTargets) then
+            print("Supplies: selected Supplies reward maxed")
+        end
+        suppliesDone = maxed(suppliesTargets)
+
+        if returnDuring and not returnDone then
+            returnDone = maxed(returnTargets)
+            if not returnDone then
+                local ready, readyErr = unisReady()
+                if readyErr then
+                    print("Supplies: " .. tostring(readyErr))
+                    return false
+                end
+                if ready then
+                    local done, returnErr = farmReturnPolicy(returnChoice, returnTargets)
+                    if not done then
+                        print("Supplies: " .. tostring(returnErr))
+                        return false
+                    end
+                    bot.wait(250)
+                    returnDone = maxed(returnTargets)
+                    if returnDone then
+                        print("Supplies: selected Swindle's Return reward maxed")
+                    end
+                end
+            end
+        end
+
+        if cycles % 25 == 0 then
+            print("Supplies: " .. progress(suppliesTargets)
+                .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets)) or ""))
+        end
+        bot.wait(250)
+    end
+
+    print("Supplies: done")
+    return true
+end
+
+if IS_MAIN then
+    M.main()
+end
+
+return M
