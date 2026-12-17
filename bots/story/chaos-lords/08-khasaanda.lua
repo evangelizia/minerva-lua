@@ -145,17 +145,17 @@ local function run()
     chainQuest(1241)
     chainQuest(1273)
 
-    mapQuest(1280, "ravnetemple", { 553 })
-    mapQuest(1281, "ravnetemple", { 554, 555, 556 })
-    killQuest(1282, "ravnetemple", {
+    mapQuest(1280, "ravinetemple", { 553 })
+    mapQuest(1281, "ravinetemple", { 554, 555, 556 })
+    killQuest(1282, "ravinetemple", {
         { monster = "Temple Guardian", item = "Monster Memory", qty = 10 },
     })
     questSteps(1283, {
-        { map = "ravnetemple", monster = "Temple Guardian",
+        { map = "ravinetemple", monster = "Temple Guardian",
             item = "Sharpened Bone Stake", qty = 5 },
-        { map = "ravnetemple", collect = { 557 } },
+        { map = "ravinetemple", collect = { 557 } },
     })
-    killQuest(1284, "ravnetemple", {
+    killQuest(1284, "ravinetemple", {
         { monster = "Temple Guardian", item = "Weapons Manufacturing Material", qty = 6 },
     })
 

@@ -1225,7 +1225,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d342455ea41da04f7b27a1c82e726a65211182651bb4d474f5937f1c85090030"
+    "sha256": "662a8f804bffc3bac012de6c7d46771814853c44b94b03a4e479cad29821c0b8"
   },
   {
     "path": "bots/story/chaos-lords/09-iadoa.lua",
