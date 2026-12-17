@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "45d4340f1993376627bd60a37172e8036af873d208380a2dc2a801195b6d666f"
+    "sha256": "d8b328dbe6c2a12a4a97f30e22cea7a301bb604f51287894528a64e4ad038555"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",

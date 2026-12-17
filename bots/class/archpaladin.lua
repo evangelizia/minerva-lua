@@ -12,7 +12,8 @@
 -- (lib/gold-voucher), and the quest/hunt/collect/shop helpers in lib/shared
 -- and lib/bot. Prerequisites with no reusable module yet are inlined below:
 -- BattleUnder A-C plus the mine-crafting unlock (2066-2084) and 1000 Undead
--- Energy for 5464, Xan's Lair for 5469, and the Paladin unlock for members.
+-- Energy for 5464 (with the doomvault Binky door chain point, quest 2954),
+-- Xan's Lair for 5469, and the Paladin unlock for members.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass choices and
 -- boosts (fights use the equipped class), its gold farm (the 500k Exalted
@@ -295,6 +296,29 @@ local function farmUndeadEnergy()
     local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn", nil,
         "Undead Energy", UNDEAD_ENERGY_QTY)
     if not ok then return false, err end
+    return true
+end
+
+-- Doomvault's doors are gated by its opening chain (slot 126): Binky's cell
+-- r5 only opens once the chain reaches quest 2954's value, and a transfer
+-- into the cell is refused before that on a first-time account. Skua's
+-- Darkon scripts send UpdateQuest(2954) before joining Binky; only move
+-- the chain forward here.
+local function updateBinkyDoor()
+    local q = bot.quest(2954)
+    local known, why = q.ensureKnown()
+    if not known then
+        return false, "quest 2954 did not load: " .. tostring(why)
+    end
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 or not data.value then
+        return false, "quest 2954 has no chain slot"
+    end
+    if bot.questValue(data.slot) >= data.value then return true end
+    engine.send("updateQuest", data.slot, data.value)
+    if not q.waitChain(3000) then
+        print("ArchPaladin: quest 2954 chain value did not update")
+    end
     return true
 end
 
@@ -622,6 +646,7 @@ local function proofOfValor()
     return runQuest(5464, {
         { run = unlockMineCrafting },
         { run = farmUndeadEnergy },
+        { run = updateBinkyDoor },
         { map = "doomvault", cell = "r5", pad = "Left", monster = "Binky",
             item = "Binky's Uni-horn", qty = 1 },
         { map = "banished", monster = "Desterrat Moya",
