@@ -1255,7 +1255,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "891f0516cdb6f2ce9a962e10cb013a36e1a019054cce3641fd696e09279200e2"
+    "sha256": "ac388e5d373cc1ccef50ef8a734639d517475344ffab1f05684b4cdfa51d4f57"
   },
   {
     "path": "bots/story/chaos-lords/11-xiang.lua",

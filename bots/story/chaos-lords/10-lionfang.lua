@@ -13,6 +13,12 @@ local Shared = require("lib.shared")
 local MAP_ITEM_TIMEOUT = 120000
 local MAP_ITEM_PACE = 1000
 
+-- Onslaught Tower's toxic rooms need the Undead Fighter temp armor worn
+-- until the amulets are placed (quest 2627); map item 68 in the tower
+-- grants it once quest 2621 is done.
+local TOXIC_ARMOR = 2096
+local TOXIC_ARMOR_MAP_ITEM = 68
+
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
 end
@@ -90,6 +96,37 @@ local function mapItemQuest(id, map, sends, hunts)
     turnIn(q)
 end
 
+local function wearToxicArmor()
+    if completedBefore(2627) then return end
+    if bot.inventory.count(TOXIC_ARMOR, { scope = "equipped" }) >= 1 then return end
+    local arrived, joinErr = bot.travel("onslaughttower")
+    if arrived == false then
+        error("Lionfang: could not join onslaughttower: " .. tostring(joinErr), 0)
+    end
+    if bot.player.map == nil
+        or tostring(bot.player.map):lower() ~= "onslaughttower" then
+        error("Lionfang: could not join onslaughttower", 0)
+    end
+    if bot.inventory.count(TOXIC_ARMOR, { scope = "equipped" }) >= 1 then return end
+    local started = engine.now()
+    while bot.inventory.count(TOXIC_ARMOR, { temp = true }) < 1 do
+        if engine.now() - started >= 30000 then
+            error("Lionfang: Undead Fighter temp armor did not arrive"
+                .. " in onslaughttower", 0)
+        end
+        engine.send("getMapItem", TOXIC_ARMOR_MAP_ITEM)
+        bot.wait(500)
+    end
+    started = engine.now()
+    while bot.inventory.count(TOXIC_ARMOR, { scope = "equipped" }) < 1 do
+        if engine.now() - started >= 10000 then
+            error("Lionfang: could not equip Undead Fighter temp armor", 0)
+        end
+        pcall(bot.inventory.equip, TOXIC_ARMOR)
+        bot.wait(500)
+    end
+end
+
 local function run()
     if completedBefore(2814) then
         print("Lionfang: already complete")
@@ -120,15 +157,21 @@ local function run()
     })
     mapItemQuest(2621, "blackhorn", { 1619 })
 
+    wearToxicArmor()
     mapItemQuest(2622, "onslaughttower", { 1620, 1621, 1622, 1623 })
+    wearToxicArmor()
     killQuest(2623, "onslaughttower", {
         { monster = "Golden Caster", item = "Soldiers Searched", qty = 8 },
     })
+    wearToxicArmor()
     killQuest(2624, "onslaughttower", {
         { monster = "Golden Caster", item = "Amulet of Protection", qty = 4 },
     })
+    wearToxicArmor()
     mapItemQuest(2625, "onslaughttower", { 1624 })
+    wearToxicArmor()
     mapItemQuest(2626, "onslaughttower", { 1625 })
+    wearToxicArmor()
     mapItemQuest(2627, "onslaughttower", { 1626 })
     killQuest(2628, "onslaughttower", {
         { monster = "Golden Caster", item = "Knight Searched", qty = 6 },
