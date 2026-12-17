@@ -358,6 +358,25 @@
     "sha256": "85dd9350e60ee5c384a96d9bafd09078e4a473aa405834697a4d1249c4852db4"
   },
   {
+    "path": "bots/farm/nation/unidentified-13.lua",
+    "kind": "bots",
+    "name": "Unidentified 13",
+    "keywords": [
+      "unidentified 13",
+      "uni 13",
+      "uni13",
+      "nation",
+      "nulgath",
+      "void knight sword quest",
+      "new worlds new opportunities",
+      "supplies",
+      "relic of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9bccad227128d8a7921d23a4faba54f4ca9b948133ccb392a36aafac33f0065d"
+  },
+  {
     "path": "bots/farm/nation/unidentified-34.lua",
     "kind": "bots",
     "name": "Unidentified 34",
@@ -373,7 +392,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d8e1dae15496f030ee6a90f29c4d61d66c02304d3e3306f46932a7a78419250c"
+    "sha256": "c9aa346d80b0d154aaeae8022d4d2fee81da3cf61a974cb9430580f5e094869d"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

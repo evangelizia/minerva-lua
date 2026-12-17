@@ -11,9 +11,10 @@
 -- Nulgath's Approval, and grants a random 1, 2, 3 or 5 Unidentified 34.
 -- Ported from WillpowerExtraction.cs (Unidentified34). Facebreakers are
 -- made through "Kindness" of Nulgath (3046) when missing; its Unidentified
--- 13, Dark Crystal Shards, Tainted Gems and Diamond come from spinning
--- Supplies. Members buy Unidentified 19 in Tercessuinotlim; non-members
--- spin Supplies for it. Fights with the equipped class.
+-- 13 comes from the Unidentified 13 farm, and its Dark Crystal Shards,
+-- Tainted Gems and Diamond come from spinning Supplies. Members buy
+-- Unidentified 19 in Tercessuinotlim; non-members spin Supplies for it.
+-- Fights with the equipped class.
 --
 -- M.farmUni34(quantity, opts) is exported so other scripts can farm
 -- Unidentified 34 without going through the inputs; opts takes boss,
@@ -26,6 +27,7 @@ local Shared = require("lib.shared")
 local Relic = require("bots.farm.materials.relic-of-chaos")
 local Supplies = require("bots.farm.nation.supplies")
 local Totem = require("bots.farm.nation.totem-of-nulgath")
+local Uni13 = require("bots.farm.nation.unidentified-13")
 
 local UNI34 = "Unidentified 34"
 local UNI34_MAX = 300
@@ -169,8 +171,8 @@ local function ensureFacebreakers(boss)
     if not q then return false, err end
 
     if not Shared.ensureBag(UNI13, 1) then
-        local ok, spinErr = Supplies.spinFor(UNI13, 1, boss)
-        if not ok then return false, spinErr end
+        local ok, uniErr = Uni13.farmUni13(1, { boss = boss })
+        if not ok then return false, uniErr end
     end
 
     local ok, huntErr = Shared.huntMonster("citadel", "Grand Inquisitor",
