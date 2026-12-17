@@ -1120,6 +1120,21 @@
     "sha256": "41a59c5f1862f936207113bb04adc8a110dc15b1854aa4912d77740778445038"
   },
   {
+    "path": "bots/story/chaos-lords/07-tibicenas.lua",
+    "kind": "bots",
+    "name": "Tibicenas",
+    "keywords": [
+      "story",
+      "chaos",
+      "tibicenas",
+      "sandsea",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "847b98747906951d49c562d7b7afb60ec192c5d0aaecb5b2de256df62f3926a4"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
