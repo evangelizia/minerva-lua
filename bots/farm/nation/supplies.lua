@@ -214,6 +214,19 @@ function M.main()
         return false
     end
 
+    local drops = {}
+    for _, target in ipairs(suppliesTargets) do
+        drops[#drops + 1] = target.name
+    end
+    if returnDuring then
+        for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
+        for _, target in ipairs(returnTargets) do
+            drops[#drops + 1] = target.name
+        end
+        drops[#drops + 1] = "Receipt of Swindle"
+    end
+    bot.drop.add(drops)
+
     print("Supplies: Supplies reward " .. suppliesChoice
         .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
         .. ", Relic from " .. boss

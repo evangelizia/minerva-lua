@@ -271,7 +271,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5ae3c011bd6b3d45ec2967a535474e16ca0485fed4e4b98111b888f4eb49f1af"
+    "sha256": "f96889a4130066ba8f873946754dc2827e1c9055260c690010d587f34e8186bf"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
@@ -1240,7 +1240,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "16107ad469ba7893188df7f08fab2b1fae1cd6f6ccbc05814c7b1cc5e05efeac"
+    "sha256": "d3877f1ca4bb2fad53cdf942595803f5eb60711d9d1395be754adde47692a490"
   },
   {
     "path": "bots/story/chaos-lords/10-lionfang.lua",
