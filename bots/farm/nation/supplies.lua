@@ -7,11 +7,12 @@
 --- select[Max Stack for Relic of Chaos]: No, Yes
 
 -- Supplies to Spin the Wheel (2857) and Swindle's Return Policy (7551):
--- turns in the Supplies quest for Relic of Chaos, and while doing so, turns
--- in Swindle's Return Policy whenever the five Unidentified items and a Dark
--- Makai Rune are in hand. With max stack on, it hunts Relic of Chaos to its
--- 13 stack before turning the quest in. Ported from CoreNation.Supplies and
--- SuppliesToSpinTheWheelofChance.cs. Fights with the equipped class.
+-- accepts Swindle's Return Policy while it is enabled, turns in the Supplies
+-- quest for Relic of Chaos, and turns in Swindle's Return Policy whenever the
+-- five Unidentified items and a Dark Makai Rune are in hand. With max stack
+-- on, it hunts Relic of Chaos to its 13 stack before turning the quest in.
+-- Ported from CoreNation.Supplies and SuppliesToSpinTheWheelofChance.cs.
+-- Fights with the equipped class.
 
 local IS_MAIN = bot.isMain()
 
@@ -237,6 +238,15 @@ function M.main()
 
     while not (suppliesDone and returnDone) do
         cycles = cycles + 1
+
+        if returnDuring and not returnDone and not bot.quest(RETURN_QUEST).isAccepted() then
+            local accepted, acceptErr = ensureQuest(RETURN_QUEST)
+            if not accepted then
+                print("Supplies: " .. tostring(acceptErr))
+                return false
+            end
+            print("Supplies: Swindle's Return Policy accepted")
+        end
 
         local ok, err = farmSupplies(source, maxStackRelic)
         if not ok then
