@@ -311,7 +311,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c7925a2a8fdcd6edc11dc2e5728ded5db77db8806f48960df64517563f22f2c0"
+    "sha256": "ab5ca53aa93331e070e9dd898e69cc72623b70184bcbf56be89133938b34fbec"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
@@ -332,7 +332,25 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a6fdb2f669680482d48b6715b03b7000e71d515b9e4f688fa3ec3d3497b24311"
+    "sha256": "4de1706a5635484f9bbbcab0a169e74f00d69d1c0d9164f7c6285c21d020142f"
+  },
+  {
+    "path": "bots/farm/nation/unidentified-34.lua",
+    "kind": "bots",
+    "name": "Unidentified 34",
+    "keywords": [
+      "unidentified 34",
+      "uni 34",
+      "uni34",
+      "willpower extraction",
+      "5258",
+      "nation",
+      "nulgath",
+      "archfiend"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d8e1dae15496f030ee6a90f29c4d61d66c02304d3e3306f46932a7a78419250c"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

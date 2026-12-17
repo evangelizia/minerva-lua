@@ -8,6 +8,9 @@
 -- Taro's Manslayer (726), Voucher Item (4778), or New Worlds, New
 -- Opportunities (6697/6183). Supplies (2857) supplies the voucher for 4778
 -- and Essence of Nulgath when chosen as its source; it does not award Totems.
+-- M.farm(quantity, opts) is exported so other scripts can farm Totems
+-- without going through the inputs; opts takes method, essenceSource and
+-- boss, with the same values as the selects below.
 
 local IS_MAIN = bot.isMain()
 
@@ -258,14 +261,47 @@ local function autoMethod()
     return "Taro's Manslayer"
 end
 
+-- Farms Totems up to quantity in the bag (clamped to the 100 stack).
+-- opts.method: Auto, Taro's Manslayer, Voucher Item, or
+-- Birthday Gift / Drone Pet. opts.essenceSource: Supplies or Dark Makai.
+-- opts.boss: a Relic of Chaos boss name, used when spinning Supplies.
+function M.farm(quantity, opts)
+    opts = opts or {}
+    quantity = math.floor(tonumber(quantity) or TOTEM_MAX)
+    if quantity < 1 then quantity = 1 end
+    if quantity > TOTEM_MAX then quantity = TOTEM_MAX end
+
+    local method = opts.method or "Auto"
+    if method == "Auto" then method = autoMethod() end
+    local essenceSource = opts.essenceSource or "Supplies"
+    local boss = opts.boss or "Escherion"
+
+    if bot.inventory.count(TOTEM) >= quantity then return true end
+    if essenceSource ~= "Supplies" and essenceSource ~= "Dark Makai" then
+        return false, "unknown Essence source: " .. essenceSource
+    end
+    local needsRelic = (method == "Voucher Item"
+            or (method == "Taro's Manslayer" and essenceSource == "Supplies"))
+    if needsRelic and not Relic.bosses[boss] then
+        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+
+    if method == "Taro's Manslayer" then
+        return farmTaro(quantity, essenceSource, boss)
+    elseif method == "Voucher Item" then
+        return farmVoucher(quantity, boss, essenceSource)
+    elseif method == "Birthday Gift / Drone Pet" then
+        return farmPet(quantity)
+    end
+    return false, "unknown Method: " .. tostring(method)
+end
+
 function M.main()
     local quantity = math.floor(tonumber(input("Quantity", "100")) or 100)
     if quantity < 1 then quantity = 1 end
     if quantity > TOTEM_MAX then quantity = TOTEM_MAX end
 
     local method = input("Method", "Auto")
-    local relicBoss = input("Relic of Chaos boss", "Escherion")
-    local essenceSource = input("Essence source", "Supplies")
     if method == "Auto" then
         method = autoMethod()
         print("Totem of Nulgath: using " .. method)
@@ -276,29 +312,13 @@ function M.main()
         print("Totem of Nulgath: already have " .. have .. "/" .. quantity)
         return true
     end
-    if essenceSource ~= "Supplies" and essenceSource ~= "Dark Makai" then
-        print("Totem of Nulgath: unknown Essence source: " .. essenceSource)
-        return false
-    end
-    local needsRelic = (method == "Voucher Item"
-            or (method == "Taro's Manslayer" and essenceSource == "Supplies"))
-    if needsRelic and not Relic.bosses[relicBoss] then
-        print("Totem of Nulgath: unknown Relic of Chaos boss: " .. relicBoss)
-        return false
-    end
     print("Totem of Nulgath: " .. method .. ", " .. have .. "/" .. quantity)
 
-    local ok, err
-    if method == "Taro's Manslayer" then
-        ok, err = farmTaro(quantity, essenceSource, relicBoss)
-    elseif method == "Voucher Item" then
-        ok, err = farmVoucher(quantity, relicBoss, essenceSource)
-    elseif method == "Birthday Gift / Drone Pet" then
-        ok, err = farmPet(quantity)
-    else
-        print("Totem of Nulgath: unknown Method: " .. method)
-        return false
-    end
+    local ok, err = M.farm(quantity, {
+        method = method,
+        essenceSource = input("Essence source", "Supplies"),
+        boss = input("Relic of Chaos boss", "Escherion"),
+    })
     if not ok then
         print("Totem of Nulgath: " .. tostring(err))
         return false

@@ -245,6 +245,37 @@ local function farmReturnPolicy(selected, targets)
     return true
 end
 
+-- Spins Supplies (2857) until the bag holds qty of item, which must be one
+-- of the quest's rewards. The reward is random, so this loops turn-ins
+-- until the item lands. boss is a Relic of Chaos boss name (see
+-- bots.farm.materials.relic-of-chaos). Exported for other Nation farms
+-- that need a single reward, like Unidentified 34.
+function M.spinFor(item, qty, boss)
+    qty = qty or 1
+    local source = type(boss) == "table" and boss or Relic.bosses[boss]
+    if not source then
+        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+    bot.drop.add(item)
+    while bot.inventory.count(item) < qty do
+        local q, err = ensureQuest(SUPPLIES_QUEST)
+        if not q then return false, err end
+        local hunted, huntErr = Relic.hunt(source, 1)
+        if not hunted then return false, huntErr end
+        local before = bot.inventory.count(item)
+        local turned, turnErr = Shared.turnIn(q, { times = 1, wait_rewards = false })
+        if not turned then
+            return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
+                .. tostring(turnErr)
+        end
+        local spent = 0
+        while bot.inventory.count(item) == before and spent < 2000 do
+            spent = spent + bot.wait(100)
+        end
+    end
+    return true
+end
+
 function M.main()
     local suppliesChoice = input("Supplies reward", "All")
     local returnChoice = input("Swindle's Return reward", "All")
