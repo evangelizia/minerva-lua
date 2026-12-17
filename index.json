@@ -255,6 +255,27 @@
     "sha256": "1beea5583caab3bbebba77e40a171e9a83916b17a539fba7ef279f3e08d24902"
   },
   {
+    "path": "bots/farm/nation/totem-of-nulgath.lua",
+    "kind": "bots",
+    "name": "Totem of Nulgath",
+    "keywords": [
+      "totem of nulgath",
+      "totem",
+      "nulgath",
+      "nation",
+      "taro",
+      "manslayer",
+      "voucher item",
+      "spin wheel",
+      "supplies",
+      "birthday gift",
+      "drone pet"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "72cbe8450c063ef80cf298cd5d6c0a4bafd0c28e8f2e021b2abf4481ee430d04"
+  },
+  {
     "path": "bots/farm/seven-circles-war.lua",
     "kind": "bots",
     "name": "Seven Circles War XP + Gold",
