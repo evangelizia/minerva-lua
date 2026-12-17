@@ -1,12 +1,13 @@
 --- name: Totem of Nulgath
 --- keywords: totem of nulgath, totem, nulgath, nation, taro, manslayer, voucher item, spin wheel, supplies, birthday gift, drone pet
 --- select[Method]: Auto, Taro's Manslayer, Voucher Item, Birthday Gift / Drone Pet
+--- select[Essence source]: Supplies, Dark Makai
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 --- input[Quantity]: number, 100
 
 -- Taro's Manslayer (726), Voucher Item (4778), or New Worlds, New
--- Opportunities (6697/6183). The spin wheel only supplies the voucher for
--- 4778 and needs Relic of Chaos per spin; it does not award Totems.
+-- Opportunities (6697/6183). Supplies (2857) supplies the voucher for 4778
+-- and Essence of Nulgath when chosen as its source; it does not award Totems.
 
 local IS_MAIN = bot.isMain()
 
@@ -19,7 +20,6 @@ local TOTEM_MAX = 100
 local ESSENCE = "Essence of Nulgath"
 local TARO = "Taro's Manslayer"
 local VOUCHER = "Voucher of Nulgath (non-mem)"
-local UNI10 = "Unidentified 10"
 
 local SUPPLIES_QUEST = 2857
 local TARO_QUEST = 726
@@ -112,40 +112,52 @@ local function turnInFor(q, choice, item, gain, cap)
     return true
 end
 
-local function waitReward(signal, before)
+local function waitSupplyReward(item, beforeItem)
     local spent = 0
-    while signal() == before and spent < 5000 do
+    while bot.inventory.count(item) == beforeItem and spent < 300 do
         spent = spent + bot.wait(100)
     end
-    bot.wait(500)
 end
 
-local function ensureVoucher(boss)
-    if ensureInBag(VOUCHER, 1) then return true end
-    print("Totem of Nulgath: spinning the Wheel of Chance for a Voucher of Nulgath (non-mem)")
-    while bot.inventory.count(VOUCHER) < 1 do
+local function spinSupplies(item, qty, boss)
+    while bot.inventory.count(item) < qty do
         local q, err = acceptQuest(SUPPLIES_QUEST)
         if not q then return false, err end
         local ok, huntErr = Relic.hunt(boss, 1)
-        if not ok then
-            return false, huntErr
-        end
-        local beforeUni10 = bot.inventory.count(UNI10)
+        if not ok then return false, huntErr end
+        local beforeItem = bot.inventory.count(item)
         local turned, turnErr = q.turnIn()
         if not turned then
             return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
                 .. tostring(turnErr)
         end
-        waitReward(function() return bot.inventory.count(UNI10) end, beforeUni10)
+        waitSupplyReward(item, beforeItem)
     end
+    return true
+end
+
+local function ensureVoucher(boss)
+    if ensureInBag(VOUCHER, 1) then return true end
+    print("Totem of Nulgath: spinning Supplies for " .. VOUCHER)
+    local ok, err = spinSupplies(VOUCHER, 1, boss)
+    if not ok then return false, err end
     return ensureInBag(VOUCHER, 1)
 end
 
-local function farmTaro(target)
+local function ensureEssence(qty, source, boss)
+    if ensureInBag(ESSENCE, qty) then return true end
+    if source == "Dark Makai" then return huntEssence(qty) end
+    print("Totem of Nulgath: spinning Supplies for " .. ESSENCE)
+    local ok, err = spinSupplies(ESSENCE, qty, boss)
+    if not ok then return false, err end
+    return ensureInBag(ESSENCE, qty)
+end
+
+local function farmTaro(target, essenceSource, boss)
     while bot.inventory.count(TOTEM) < target do
         local q, err = acceptQuest(TARO_QUEST)
         if not q then return false, err end
-        local essenceOk, essenceErr = huntEssence(25)
+        local essenceOk, essenceErr = ensureEssence(25, essenceSource, boss)
         if not essenceOk then return false, essenceErr end
         local taroOk, taroErr = huntTo("tercessuinotlim", "Taro Blademaster",
             TARO, 1)
@@ -159,13 +171,13 @@ local function farmTaro(target)
     return true
 end
 
-local function farmVoucher(target, boss)
+local function farmVoucher(target, boss, essenceSource)
     while bot.inventory.count(TOTEM) < target do
         local voucherOk, voucherErr = ensureVoucher(boss)
         if not voucherOk then return false, voucherErr end
         local q, err = acceptQuest(VOUCHER_QUEST)
         if not q then return false, err end
-        local essenceOk, essenceErr = huntEssence(60)
+        local essenceOk, essenceErr = ensureEssence(60, essenceSource, boss)
         if not essenceOk then return false, essenceErr end
         local turned, turnErr = turnInFor(q, TOTEM, TOTEM, 1, TOTEM_MAX)
         if not turned then return false, turnErr end
@@ -253,6 +265,7 @@ function M.main()
 
     local method = input("Method", "Auto")
     local relicBoss = input("Relic of Chaos boss", "Escherion")
+    local essenceSource = input("Essence source", "Supplies")
     if method == "Auto" then
         method = autoMethod()
         print("Totem of Nulgath: using " .. method)
@@ -263,18 +276,23 @@ function M.main()
         print("Totem of Nulgath: already have " .. have .. "/" .. quantity)
         return true
     end
+    if essenceSource ~= "Supplies" and essenceSource ~= "Dark Makai" then
+        print("Totem of Nulgath: unknown Essence source: " .. essenceSource)
+        return false
+    end
+    local needsRelic = (method == "Voucher Item"
+            or (method == "Taro's Manslayer" and essenceSource == "Supplies"))
+    if needsRelic and not Relic.bosses[relicBoss] then
+        print("Totem of Nulgath: unknown Relic of Chaos boss: " .. relicBoss)
+        return false
+    end
     print("Totem of Nulgath: " .. method .. ", " .. have .. "/" .. quantity)
 
     local ok, err
     if method == "Taro's Manslayer" then
-        ok, err = farmTaro(quantity)
+        ok, err = farmTaro(quantity, essenceSource, relicBoss)
     elseif method == "Voucher Item" then
-        if not Relic.bosses[relicBoss] then
-            print("Totem of Nulgath: unknown Relic of Chaos boss: "
-                .. relicBoss)
-            return false
-        end
-        ok, err = farmVoucher(quantity, relicBoss)
+        ok, err = farmVoucher(quantity, relicBoss, essenceSource)
     elseif method == "Birthday Gift / Drone Pet" then
         ok, err = farmPet(quantity)
     else
