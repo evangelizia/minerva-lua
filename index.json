@@ -1735,6 +1735,23 @@
     "sha256": "10c5732a99bd4e4afabb09b4f71ad08d6363a6073329082a1ea7852a7843c36c"
   },
   {
+    "path": "skills/chronoshadowslayer.json",
+    "kind": "skills",
+    "name": "Chrono ShadowSlayer",
+    "keywords": [],
+    "class": [
+      "Chrono ShadowSlayer",
+      "Chrono ShadowSlayer (Class)",
+      "Chrono ShadowHunter"
+    ],
+    "autoload": [
+      "Chrono ShadowSlayer",
+      "Chrono ShadowSlayer (Class)",
+      "Chrono ShadowHunter"
+    ],
+    "sha256": "e0c90427e927da42000581a149e38d8c0b5c51db6f4fc074d3074ec919e046d4"
+  },
+  {
     "path": "skills/cryomancer.json",
     "kind": "skills",
     "name": "Cryomancer",

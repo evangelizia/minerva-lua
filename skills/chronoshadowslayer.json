@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Chrono ShadowSlayer", "Chrono ShadowSlayer (Class)", "Chrono ShadowHunter"],
+  "name": "Chrono ShadowSlayer",
+  "rules": [
+    {
+      "skill": "Reload",
+      "when": { "self_aura": "Rounds Empty" },
+      "note": "The cylinder is empty: reload restores six shots and mana, and clears Bang."
+    },
+    {
+      "skill": "aa",
+      "when": { "self_aura": "Gunslinger Stance" },
+      "note": "During Gunslinger Stance shots are free, so fan the hammer to generate Chaos Rifts and their crit damage stacks."
+    },
+    {
+      "skill": "Silver Bullet",
+      "when": { "self_aura": "Chaos Rift" },
+      "note": "The finisher after the stance: it scales with damage recorded under a rift, blinds the target, and spends every Chaos Rift."
+    },
+    {
+      "skill": "Reload",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift, reloading trades them for Gunslinger Stance instead of letting them expire."
+    },
+    {
+      "skill": "Tracer Rounds",
+      "when": { "hp_below": 0.7 },
+      "note": "The defensive rounds when hurt: 20% defense, 40% dodge and a heal over time until reload, plus Painted's damage, dodge and crit cut."
+    },
+    {
+      "skill": "Reload",
+      "when": { "mp_below": 0.2 },
+      "note": "Reload also refills mana, so it beats firing dry."
+    },
+    {
+      "skill": "FMJ Rounds",
+      "note": "The offensive rounds: a stronger shot, 25% more physical damage until reload, a Temporal Rift, and Shredded's defense cut."
+    },
+    {
+      "skill": "aa",
+      "note": "Fire!: rapid fire between cooldowns, one cylinder of six before the reload."
+    }
+  ]
+}

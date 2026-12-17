@@ -19,8 +19,6 @@
 - [ ] Chrono Commandant
 - [ ] Chrono DataKnight
 - [ ] Chrono DragonKnight
-- [ ] Chrono ShadowHunter
-- [ ] Chrono ShadowSlayer
 - [ ] ChronoCommander
 - [ ] ChronoCorruptor
 - [ ] Chronomancer Prime
