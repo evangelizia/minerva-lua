@@ -189,7 +189,8 @@ function M.chain(label, steps)
 end
 
 -- Farms `faction` to `rank` (10 unless given). opts: name (label), faction,
--- rank, alignment (the quest slot 41 value to set first), phases.
+-- rank, alignment (the quest slot 41 value to switch to and confirm first),
+-- phases.
 function M.farm(opts)
     local faction = opts.faction
     local target = opts.rank or 10
@@ -199,9 +200,37 @@ function M.farm(opts)
         return true
     end
     local upgraded = engine.player.upgraded and true or false
-    if opts.alignment then
-        engine.send("updateQuest", 41, opts.alignment)
-        bot.wait(1200)
+    if opts.alignment and bot.questValue(41) ~= opts.alignment then
+        -- Switch alignment the way the client does: an injected updateQuest
+        -- packet alone can leave the account on the old side, where the
+        -- other side's quests accept but their drops never land. Send
+        -- through the client in host mode, then confirm slot 41 took the
+        -- value before farming anything.
+        local function sendAlignment()
+            if bot.isHost() then
+                local ok = pcall(engine.call, "call", "world.sendUpdateQuestRequest",
+                    { 41, opts.alignment })
+                if ok then return end
+            end
+            engine.send("updateQuest", 41, opts.alignment)
+        end
+        local function waitAlignment(ms)
+            local spent = 0
+            while bot.questValue(41) ~= opts.alignment and spent < ms do
+                spent = spent + bot.wait(250)
+            end
+        end
+        sendAlignment()
+        waitAlignment(5000)
+        if bot.questValue(41) ~= opts.alignment then
+            sendAlignment()
+            waitAlignment(3000)
+        end
+        if bot.questValue(41) ~= opts.alignment then
+            print(opts.name .. ": alignment did not switch to " .. opts.alignment
+                .. " (still " .. bot.questValue(41) .. "), stopping")
+            return false
+        end
     end
     bot.checkpoint()
     local skipped = {}
