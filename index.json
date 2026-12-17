@@ -1180,6 +1180,22 @@
     "sha256": "891f0516cdb6f2ce9a962e10cb013a36e1a019054cce3641fd696e09279200e2"
   },
   {
+    "path": "bots/story/chaos-lords/11-xiang.lua",
+    "kind": "bots",
+    "name": "Xiang",
+    "keywords": [
+      "story",
+      "chaos",
+      "xiang",
+      "overworld",
+      "mirror realm",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "efb8f849feca74cb2b5a6a2cd14beb5807bea717a3d4b9585eb859f40756ec65"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
