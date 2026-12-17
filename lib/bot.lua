@@ -4043,8 +4043,10 @@ end
 -- The first rotation rule that can be cast right now, as the ref to send plus
 -- its skill row (nil for an auto attack the class has not reported). Falls
 -- through rules whose skill is cooling, out of mana, or waiting out the global
--- cooldown. strict keeps fight's "no such skill" for a ref the class lacks.
-local function next_cast(compiled, base_gcd, strict)
+-- cooldown, and rules naming a skill this class does not have, logged once per
+-- ref: a rotation shared by class variants may name a skill only one variant
+-- has (Master of Moglins and its dark twin spell their payoff differently).
+local function next_cast(compiled, base_gcd)
     local gcd = effective_gcd(base_gcd)
     local pick = type(compiled) == "function" and compiled or function() return compiled end
     local skills = engine.skills()
@@ -4053,13 +4055,9 @@ local function next_cast(compiled, base_gcd, strict)
         local ref = pick(skip)
         if ref == nil then return nil end
         local row = row_of(skills, ref)
-        if not row then
-            if strict then
-                assert(ref == "aa", "no such skill: " .. tostring(ref))
-            elseif not unknown_refs[ref] then
-                unknown_refs[ref] = true
-                engine.log("no such skill: " .. tostring(ref))
-            end
+        if not row and ref ~= "aa" and not unknown_refs[ref] then
+            unknown_refs[ref] = true
+            engine.log("no such skill: " .. tostring(ref))
         end
         if castable(ref, row, gcd) then return ref, row end
         skip = skip or {}
@@ -4226,7 +4224,7 @@ function bot.combat.fight(target, rotation, opts)
         elseif engine.now() < hold_until then
             engine.wait(math.min(hold_until - engine.now(), opts.tick))
         else
-            local ref, row = next_cast(compiled, opts.gcd, true)
+            local ref, row = next_cast(compiled, opts.gcd)
             if ref == nil then
                 engine.wait(opts.tick)
             else
@@ -4301,7 +4299,7 @@ function bot.partyAttack()
     local rules = combat_rules(monster)
     if rules and rules.reactions then run_reactions(rules.reactions, events) end
     if engine.now() < hold_until then return false end
-    local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd, false)
+    local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd)
     if ref == nil then return false end
     local ok, err = pcall(bot.combat.cast, row and row.reference or ref, "m:" .. monster.id)
     if not ok then
