@@ -1,0 +1,170 @@
+--- name: DoomVault Story
+--- keywords: doomvault, doom vault, story, binky, raxgore, door
+--- select[End at]: Full story, Binky door
+
+-- DoomVault (A) story, ported from Story/DoomVault.cs: quests 2952-3008
+-- (chain slot 126) fought through doomvault by monster placement id, the
+-- way Skua's HuntMonsterMapID does. The doors between sections only open
+-- once the quest before them is actually turned in, so moving the chain
+-- slot forward on its own is not enough to reach Binky: run through quest
+-- 2954 (M.binkyDoor) to open his door at r5, or through 3008 (the full
+-- story) to the end. Hunts never time out.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local MAP = "doomvault"
+local BINKY_DOOR_QUEST = 2954
+local FULL_STORY_QUEST = 3008
+
+local Shared = require("lib.shared")
+
+local STEPS = {
+    { id = 2952, mapId = 1, item = "Soldier Slain", qty = 5 },
+    { id = 2953, mapId = 4, item = "Fighter Slain", qty = 6 },
+    { id = 2954, mapId = 6, item = "Mage Slain", qty = 10 },
+    { id = 2955, cutscene = "r8", mapId = 13, item = "Shelleton Slain", qty = 8 },
+    { id = 2965, cutscene = "r10", mapId = 18, item = "Spyball Slain", qty = 6 },
+    { id = 2966, cell = "r14", item = "Hand of the Princess", qty = 1 },
+    { id = 2967, mapId = 22, item = "Ectomancer Slain", qty = 10 },
+    { id = 2968, mapId = 25, item = "Stone Key", qty = 1 },
+    { id = 2969, mapId = 30, item = "Grim Soul", qty = 50 },
+    { id = 2970, mapId = 34, item = "Princess Key", qty = 1 },
+    { id = 2971, cutscene = "r24", mapId = 37, item = "Angler Slain", qty = 1 },
+    { id = 2974, mapId = 38, item = "Mage Slain", qty = 5 },
+    { id = 2981, mapId = 45, item = "Lich Slain", qty = 3 },
+    { id = 2982, mapId = 48, item = "Fighter Slain", qty = 7 },
+    { id = 2983, mapId = 51, item = "Ectomancer Slain", qty = 3 },
+    { id = 3006, mapId = 54, item = "Shelleton Slain", qty = 3 },
+    { id = 3007, mapId = 58, item = "Raxgore's Key", qty = 1 },
+    { id = 3008, cutscene = "r36", mapId = 60, item = "King Slayer", qty = 1 },
+}
+
+local function chainCompleted(q)
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
+    return bot.questValue(data.slot) >= (data.value or 0)
+end
+
+local function placementCell(mapId)
+    for id, row in pairs(engine.placements()) do
+        if tonumber(id) == mapId then return row.cell end
+    end
+    return nil
+end
+
+local function huntMapId(mapId, item, qty)
+    local arrived = bot.travel(MAP)
+    if arrived == false then return false, "could not join " .. MAP end
+    local cell = placementCell(mapId)
+    if not cell then return false, "no placement for monster " .. mapId end
+    return Shared.huntInCell(MAP, cell, "Left", mapId, item, qty, { timeout = false })
+end
+
+-- Entering some sections first throws the avatar into the initRoom
+-- cutscene cell; Skua's CutSceneFixer jumps back to the intended cell.
+local function fixCutscene(cell)
+    local arrived = bot.travel(MAP, cell, "Left")
+    if arrived == false then return false, "could not reach " .. cell end
+    if bot.cell() == "initRoom" then
+        arrived = bot.travel(MAP, cell, "Left")
+        if arrived == false then return false, "could not reach " .. cell end
+    end
+    return true
+end
+
+local function runQuest(step)
+    local q = bot.quest(step.id)
+    local known, why = q.ensureKnown()
+    if not known then
+        return false, "quest " .. step.id .. " did not load: " .. tostring(why)
+    end
+    if chainCompleted(q) then
+        print("DoomVault: quest " .. step.id .. " is already completed")
+        return true
+    end
+    local accepted, acceptErr = Shared.acceptQuest(step.id, { skip_once = true })
+    if not accepted then
+        if acceptErr then
+            return false, "quest " .. step.id .. " did not accept: " .. tostring(acceptErr)
+        end
+        return true
+    end
+    q = accepted
+    if step.cutscene then
+        local fixed, fixErr = fixCutscene(step.cutscene)
+        if not fixed then
+            return false, "quest " .. step.id .. " " .. tostring(fixErr)
+        end
+    end
+    local ok, err
+    if step.cell then
+        ok, err = Shared.huntInCell(MAP, step.cell, "Left", nil, step.item, step.qty,
+            { timeout = false })
+    else
+        ok, err = huntMapId(step.mapId, step.item, step.qty)
+    end
+    if not ok then
+        return false, "quest " .. step.id .. " " .. tostring(err or "step failed")
+    end
+    local turned, turnErr = Shared.turnIn(q,
+        { choice = q.rewardChoice(), register_rewards = true })
+    if not turned then
+        return false, "quest " .. step.id .. " turn-in failed: " .. tostring(turnErr)
+    end
+    local data = q.data()
+    if data and data.slot and data.slot > 0 and not chainCompleted(q) then
+        if not q.waitChain() then
+            return false, "quest " .. step.id .. " did not advance its chain slot"
+        end
+    end
+    return true
+end
+
+local function runThrough(through)
+    local valid = false
+    for _, step in ipairs(STEPS) do
+        if step.id == through then valid = true break end
+    end
+    if not valid then
+        print("DoomVault: no doomvault quest " .. tostring(through))
+        return false
+    end
+    if chainCompleted(bot.quest(through)) then
+        print("DoomVault: already complete through quest " .. through)
+        return true
+    end
+    print("DoomVault: running quests 2952-" .. through)
+    for _, step in ipairs(STEPS) do
+        local ok, err = runQuest(step)
+        if not ok then
+            print("DoomVault: " .. tostring(err))
+            return false
+        end
+        if step.id == through then break end
+    end
+    print("DoomVault: complete through quest " .. through)
+    return true
+end
+
+-- Runs the story through quest 2954, which opens Binky's door (r5).
+function M.binkyDoor()
+    return runThrough(BINKY_DOOR_QUEST)
+end
+
+-- opts.through ends the run at that quest (default: the full story, or the
+-- End at input when run as the entry script).
+function M.main(opts)
+    opts = opts or {}
+    local through = opts.through
+    if through == nil and MINERVA.inputs["End at"] == "Binky door" then
+        through = BINKY_DOOR_QUEST
+    end
+    return runThrough(through or FULL_STORY_QUEST)
+end
+
+if IS_MAIN then
+    M.main()
+end
+
+return M

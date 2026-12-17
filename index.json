@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7903949e968f25f7f374f99c7898b49617027d4ad139e751c09be2d0e50a7f77"
+    "sha256": "0933e0dcd68bf7b66595f49c7fe75c8fc0278f44a1d7a68ca704a83345dcea72"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -1390,6 +1390,22 @@
     "class": [],
     "autoload": [],
     "sha256": "8cf4a718c4eb62e31ed0d7f0c2b2ee0279fcff6bcd487932ddca6a9e8fbf4ae6"
+  },
+  {
+    "path": "bots/story/doomvault/doomvault.lua",
+    "kind": "bots",
+    "name": "DoomVault Story",
+    "keywords": [
+      "doomvault",
+      "doom vault",
+      "story",
+      "binky",
+      "raxgore",
+      "door"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2d09db6bd986196b957f26df95d71f42c6f4ce44c35bfc55fdf32b6d07056f33"
   },
   {
     "path": "bots/story/j6-saga.lua",
