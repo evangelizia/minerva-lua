@@ -900,6 +900,14 @@ function bot.inArea(map)
         and (area == map or sameMap(engine.player.area, area))
 end
 
+-- Clears combat and waits out the client's transfer lock before a raw
+-- transfer packet, which the server refuses while the account is fighting.
+function bot.prepareTransfer()
+    leave_combat_before_travel()
+    local wait = join_ready_in()
+    if wait > 0 then engine.wait(wait) end
+end
+
 -- Joins at the entry cell the server expects, for maps whose normal
 -- Enter/Spawn entry is not enough.
 function bot.joinArea(map, cell, pad)

@@ -61,26 +61,74 @@ local function waitMapArea(map, area)
     return false
 end
 
+local function setClientQuestValue(slot, value)
+    if not bot.isHost() then return true end
+    local lastErr
+    for _ = 1, 3 do
+        local ok, err = pcall(engine.call, "call", "world.setQuestValue",
+            { slot, value })
+        if ok and bot.questValue(slot) == value then return true end
+        lastErr = err or ("client quest slot " .. tostring(slot)
+            .. " did not reach " .. tostring(value))
+        bot.wait(100)
+    end
+    return false, lastErr
+end
+
 local function withClientQuestValues(values, fn)
     if not bot.isHost() then
         fn()
         return
     end
     local saved = {}
+    for _, pair in ipairs(values) do
+        if saved[pair[1]] == nil then
+            saved[pair[1]] = bot.questValue(pair[1])
+        end
+    end
     local ok, err = pcall(function()
         for _, pair in ipairs(values) do
-            local slot = pair[1]
-            if saved[slot] == nil then
-                saved[slot] = bot.questValue(slot)
-            end
-            engine.call("call", "world.setQuestValue", { slot, pair[2] })
+            local set, setErr = setClientQuestValue(pair[1], pair[2])
+            if not set then error(setErr, 0) end
         end
         fn()
     end)
+    local restoreErr
     for slot, value in pairs(saved) do
-        pcall(engine.call, "call", "world.setQuestValue", { slot, value })
+        local restored, why = setClientQuestValue(slot, value)
+        if not restored then restoreErr = why end
     end
     if not ok then error(err, 0) end
+    if restoreErr then
+        error(LABEL .. ": client quest value restore failed: "
+            .. tostring(restoreErr), 0)
+    end
+end
+
+local function acceptedOnClient(id)
+    local ok, status = pcall(engine.call, "get",
+        "world.questTree." .. tostring(id) .. ".status")
+    return ok and status ~= nil
+end
+
+-- A stopped join can leave the MoonyardB bypass value on the client, which
+-- makes the script think the whole saga is finished. Restore the value of an
+-- accepted quest and let the run resume from it.
+local function repairClientProgress()
+    if not bot.isHost() then return end
+    for _, entry in ipairs({
+        { id = 1173, slot = 28, value = 8 },
+        { id = 2831, slot = 28, value = 17 },
+    }) do
+        if acceptedOnClient(entry.id) and bot.questValue(entry.slot) >= entry.value then
+            local set, setErr = setClientQuestValue(entry.slot, entry.value - 1)
+            if not set then
+                error(LABEL .. ": could not repair client quest slot "
+                    .. tostring(entry.slot) .. ": " .. tostring(setErr), 0)
+            end
+            engine.log(LABEL .. ": repaired client quest value for " .. entry.id)
+        end
+    end
 end
 
 local function joinMapArea(map, cell, pad)
@@ -93,11 +141,15 @@ end
 local function joinHyperium()
     local area = bot.privateArea("hyperium")
     if bot.inArea("hyperium") then return true end
-    engine.send("serverUseItem", "+", 5041, "525,275", area)
-    if not waitMapArea("hyperium", area) then
-        return false, "could not join hyperium"
+    for attempt = 1, 2 do
+        bot.prepareTransfer()
+        engine.send("serverUseItem", "+", 5041, "525,275", area)
+        if waitMapArea("hyperium", area) then return true end
+        if attempt == 1 then
+            engine.log(LABEL .. ": hyperium did not open, trying again")
+        end
     end
-    return true
+    return false, "could not join hyperium"
 end
 
 local function hyperiumLift()
@@ -226,11 +278,10 @@ local function setChainValue(id)
     local data = q.data()
     if not data or not data.slot or data.slot < 0 or not data.value then return end
     if bot.questValue(data.slot) >= data.value then return end
-    local ok, err = pcall(engine.call, "call", "world.setQuestValue",
-        { data.slot, data.value })
-    if not ok then
+    local set, setErr = setClientQuestValue(data.slot, data.value)
+    if not set then
         error(LABEL .. ": quest " .. id .. " chain value did not update: "
-            .. tostring(err), 0)
+            .. tostring(setErr), 0)
     end
 end
 
@@ -333,8 +384,11 @@ end
 
 local function run()
     if completedBefore(2858) then
-        print("J6 Saga: already complete")
-        return true
+        repairClientProgress()
+        if completedBefore(2858) then
+            print("J6 Saga: already complete")
+            return true
+        end
     end
 
     chainQuest(674)
