@@ -1135,6 +1135,21 @@
     "sha256": "847b98747906951d49c562d7b7afb60ec192c5d0aaecb5b2de256df62f3926a4"
   },
   {
+    "path": "bots/story/chaos-lords/08-khasaanda.lua",
+    "kind": "bots",
+    "name": "Khasaanda",
+    "keywords": [
+      "story",
+      "chaos",
+      "khasaanda",
+      "horc",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a9a184b84f90315d23f0e916794365ca54ba97e392ae13446d38fc35901684db"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
