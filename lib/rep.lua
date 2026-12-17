@@ -30,6 +30,9 @@
 -- `quests`. Order the phases by how much they pay: the last one the account
 -- can take is the one used, so a higher quest is picked up as soon as it
 -- opens. `member = true` marks a phase for upgraded accounts only.
+-- `minRank` marks a phase the account can take only from that faction rank
+-- up (a quest that needs a reputation rank to accept): below it the phase
+-- down is farmed instead, and the gated phase opens as soon as the rank does.
 
 -- A map pickup is answered in about a second; this is the patience for one
 -- item before the room is called broken.
@@ -209,6 +212,8 @@ function M.farm(opts)
             local candidate = opts.phases[i]
             if not skipped[candidate]
                 and (not candidate.member or upgraded)
+                and (not candidate.minRank
+                    or bot.faction(faction).rank >= candidate.minRank)
                 and unlocked(entries(candidate)[1].id) then
                 phase = candidate
                 break

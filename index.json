@@ -490,7 +490,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a5bb6d9bf59926653889181242a67808234cdf9b5240a31013ae8258d715cf62"
+    "sha256": "7cad40bff249a29f4ec5c5d01359215da9302b62644b66b3a3427175a17e6356"
   },
   {
     "path": "bots/rep/blacksmithing.lua",
@@ -790,7 +790,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5fe0a39738e162ad8b49f767ad7099d2475dc8b55b08f84febad8e1323808f79"
+    "sha256": "3d31239bc16e32e848fec181631a78d22dae8ec70fbf5c4bf955e362852e86a5"
   },
   {
     "path": "bots/rep/glacera.lua",
@@ -819,7 +819,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3ce8d49d3e6931fe33cd2652f1b1ea2b723b1d9b40506a2d40fcfad37ccaadfe"
+    "sha256": "59cd908e188a5016f7677100246a18875d54ab09d4bd145b44bcf0bb381dcbc1"
   },
   {
     "path": "bots/rep/hollowborn.lua",
