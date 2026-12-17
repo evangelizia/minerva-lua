@@ -83,26 +83,8 @@ do
     for _, name in ipairs(UNIS) do add(name) end
 end
 
--- One pass over a list counts every tracked name at once. Calling
--- bot.inventory.count once per name scans the whole bag each time and can
--- exhaust the per-tick instruction budget in a large inventory.
-local function listCounts(list, names)
-    local wanted = {}
-    for _, name in ipairs(names) do wanted[nameKey(name)] = true end
-    local counts = {}
-    for _, row in pairs(list or {}) do
-        if type(row) == "table" and row.name then
-            local key = nameKey(row.name)
-            if wanted[key] then
-                counts[key] = (counts[key] or 0) + (row.qty or 0)
-            end
-        end
-    end
-    return counts
-end
-
 local function bagCounts()
-    return listCounts(engine.inventory.items, TRACKED)
+    return bot.inventory.counts(TRACKED)
 end
 
 local function countOf(counts, name)
@@ -182,8 +164,9 @@ end
 -- The five Unis must be in the bag, not equipped or banked, to turn 7551 in.
 local function unisReady(counts)
     local bankCounts
+    local equippedCounts = bot.inventory.counts(UNIS, "equipped")
     for _, name in ipairs(UNIS) do
-        if bot.inventory.count(name, "equipped") > 0 then
+        if countOf(equippedCounts, name) > 0 then
             local ok, err = bot.inventory.unequip(name)
             if not ok then
                 return false, "could not unequip " .. name .. ": " .. tostring(err)
@@ -200,7 +183,7 @@ local function unisReady(counts)
         if countOf(counts, name) < 1 then
             bot.inventory.ensureBank()
             if not bankCounts then
-                bankCounts = listCounts(engine.inventory.bank, UNIS)
+                bankCounts = bot.inventory.counts(UNIS, "bank")
             end
             if countOf(bankCounts, name) > 0 then
                 local ok, err = Shared.ensureBag(name)

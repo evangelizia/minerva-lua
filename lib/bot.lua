@@ -1483,17 +1483,9 @@ local function party_quest_requirement_for_drop(spec, drop)
         if need then party_quest_drop_cache[cache_key] = need end
         return need
     end
-    for id, item in pairs(engine.inventory.items) do
-        if item.name and item.name:lower() == wanted then
-            local need = for_id(id)
-            if need then return remember(need) end
-        end
-    end
-    for id, item in pairs(engine.inventory.catalog) do
-        if item.name and item.name:lower() == wanted then
-            local need = for_id(id)
-            if need then return remember(need) end
-        end
+    for _, need in ipairs(requirements) do
+        local name = engine.inventory.nameOf(need.item)
+        if name and name:lower() == wanted then return remember(need) end
     end
     for _, member in ipairs(spec.members or {}) do
         local record = engine.shared.get(party_quest_key(spec.id, member))
@@ -2640,9 +2632,8 @@ local function item_id(item)
     if type(item) == "number" then return item end
     if type(item) == "table" and item.item_id then return item.item_id end
     if type(item) ~= "string" then return nil end
-    for id, entry in pairs(engine.inventory.items) do
-        if same_name(entry.name, item) then return id end
-    end
+    local row = engine.inventory.lookup(item, "bag")
+    if row then return row.item_id end
     return engine.inventory.find(item)[1]
 end
 
@@ -2686,14 +2677,9 @@ end
 
 function bot.inventory.sell(name, qty)
     qty = qty or 1
-    local item_id, item
-    for id, entry in pairs(engine.inventory.items) do
-        if same_name(entry.name, name) then
-            item_id, item = id, entry
-            break
-        end
-    end
+    local item = type(name) == "string" and engine.inventory.lookup(name, "bag") or nil
     if not item then return false, "no item: " .. tostring(name) end
+    local item_id = item.item_id
     if qty > item.qty then qty = item.qty end
     local info = engine.shop
     if not info.id then return false, "no shop is open" end
@@ -2721,18 +2707,10 @@ local bank_loaded = false
 
 -- Resolves an id, an item row, or a name against one list: exact first, then
 -- substring. Returns the id and the row.
-local function listed_item(list, item)
-    if type(item) == "number" then return item, list[item] end
-    if type(item) == "table" and item.item_id then return item.item_id, list[item.item_id] end
-    if type(item) ~= "string" then return nil end
-    for id, entry in pairs(list) do
-        if same_name(entry.name, item) then return id, entry end
-    end
-    local needle = item:lower()
-    for id, entry in pairs(list) do
-        if (entry.name or ""):lower():find(needle, 1, true) then return id, entry end
-    end
-    return nil
+local function listed_item(scope, item)
+    local row = engine.inventory.lookup(item, scope, true)
+    if not row then return nil end
+    return row.item_id, row
 end
 
 -- The bank is keyed by ItemID and loads from any area. These send in both
@@ -2747,9 +2725,9 @@ end
 
 -- The whole stack leaves the bag or the house.
 function bot.inventory.bankDeposit(item)
-    local id, entry = listed_item(engine.inventory.items, item)
+    local id, entry = listed_item("bag", item)
     if not entry then
-        id, entry = listed_item(engine.inventory.house, item)
+        id, entry = listed_item("house", item)
     end
     if not entry then return false, "no such item: " .. tostring(item) end
     if not entry.char_item_id then return false, "no CharItemID for " .. tostring(item) end
@@ -2759,7 +2737,7 @@ function bot.inventory.bankDeposit(item)
 end
 
 function bot.inventory.bankWithdraw(item)
-    local id, entry = listed_item(engine.inventory.bank, item)
+    local id, entry = listed_item("bank", item)
     if not entry then return false, "not in the bank: " .. tostring(item) end
     if not entry.char_item_id then return false, "no CharItemID for " .. tostring(item) end
     engine.send("bankToInv", id, entry.char_item_id)
@@ -2769,12 +2747,12 @@ end
 
 -- The carried stack and the bank stack trade places.
 function bot.inventory.bankSwap(inv_item, bank_item)
-    local inv_id, inv_entry = listed_item(engine.inventory.items, inv_item)
+    local inv_id, inv_entry = listed_item("bag", inv_item)
     if not inv_entry then
-        inv_id, inv_entry = listed_item(engine.inventory.house, inv_item)
+        inv_id, inv_entry = listed_item("house", inv_item)
     end
     if not inv_entry then return false, "no such item: " .. tostring(inv_item) end
-    local bank_id, bank_entry = listed_item(engine.inventory.bank, bank_item)
+    local bank_id, bank_entry = listed_item("bank", bank_item)
     if not bank_entry then return false, "not in the bank: " .. tostring(bank_item) end
     if not inv_entry.char_item_id or not bank_entry.char_item_id then
         return false, "no CharItemID for the swap"
@@ -2784,31 +2762,7 @@ function bot.inventory.bankSwap(inv_item, bank_item)
     return true
 end
 
-local function name_key(text)
-    local collapsed = tostring(text or ""):gsub("%s+", " ")
-    return collapsed:match("^%s*(.-)%s*$"):lower()
-end
-
-local function item_criteria(item)
-    if type(item) == "number" then
-        return true, item
-    elseif type(item) == "table" then
-        if type(item.item_id) == "number" then return true, item.item_id end
-        if type(item.name) == "string" then
-            local wanted = name_key(item.name)
-            if wanted ~= "" then return false, wanted end
-        end
-    elseif type(item) == "string" then
-        local wanted = name_key(item)
-        if wanted ~= "" then return false, wanted end
-    end
-    return nil
-end
-
--- Bag count by default; "bank", "house", and "equipped" select the other
--- lists. An item id or an exact case-insensitive name both resolve. opts.temp
--- limits a bag count to temporary quest rows.
-function bot.inventory.count(item, opts)
+local function inventory_query(opts)
     local scope, temp_only = "bag", false
     if type(opts) == "string" then
         scope = opts
@@ -2819,47 +2773,22 @@ function bot.inventory.count(item, opts)
     if scope == "temp" then
         scope, temp_only = "bag", true
     end
-    local by_id, wanted = item_criteria(item)
-    if by_id == nil then return 0 end
-    if scope == "equipped" then
-        local total = 0
-        local items, catalog = engine.inventory.items or {}, engine.inventory.catalog or {}
-        for _, row in pairs(engine.inventory.equipped or {}) do
-            if type(row) == "table" then
-                if by_id then
-                    if row.item_id == wanted then total = total + 1 end
-                else
-                    local held = items[row.item_id] or catalog[row.item_id]
-                    local name = held and held.name or row.name
-                    if name and name_key(name) == wanted then total = total + 1 end
-                end
-            end
-        end
-        return total
-    end
-    local list
-    if scope == "bag" then
-        list = engine.inventory.items
-    elseif scope == "bank" then
-        list = engine.inventory.bank
-    elseif scope == "house" then
-        list = engine.inventory.house
-    else
-        return 0
-    end
-    local total = 0
-    for id, row in pairs(list or {}) do
-        if type(row) == "table" and (not temp_only or row.temp) then
-            local matched
-            if by_id then
-                matched = id == wanted or row.item_id == wanted
-            else
-                matched = row.name ~= nil and name_key(row.name) == wanted
-            end
-            if matched then total = total + (row.qty or 0) end
-        end
-    end
-    return total
+    return scope, temp_only
+end
+
+-- Bag count by default; "bank", "house", and "equipped" select the other
+-- lists. An item id or an exact case-insensitive name both resolve. opts.temp
+-- limits a bag count to temporary quest rows.
+function bot.inventory.count(item, opts)
+    local scope, temp_only = inventory_query(opts)
+    return engine.inventory.count(item, scope, temp_only)
+end
+
+-- Counts a list of item ids or names in one native pass. The result is keyed
+-- by id for numeric/id rows and by the normalized name for name rows.
+function bot.inventory.counts(items, opts)
+    local scope, temp_only = inventory_query(opts)
+    return engine.inventory.counts(items, scope, temp_only)
 end
 
 -- The bank is loaded at most once per script VM.

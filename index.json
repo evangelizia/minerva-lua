@@ -316,7 +316,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bd9c250c34eb968f63f59f064ef9a1bc38d02068c897a2b90497155c1074de11"
+    "sha256": "5e3b6ae8a611393584be720a0df04f313fac28734e4793d4cb8159c1dce7b69c"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
@@ -334,7 +334,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ab5ca53aa93331e070e9dd898e69cc72623b70184bcbf56be89133938b34fbec"
+    "sha256": "b331f9fd3bbe2e114519f62273aadb050529b2fb2d20a0ca1d12c3df0ac49adb"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
@@ -374,7 +374,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9bccad227128d8a7921d23a4faba54f4ca9b948133ccb392a36aafac33f0065d"
+    "sha256": "a3ed5d7c41d98dcd46b3103d76a5a37f8b7fee8235a145f4548d4421055c7e46"
   },
   {
     "path": "bots/farm/nation/unidentified-34.lua",

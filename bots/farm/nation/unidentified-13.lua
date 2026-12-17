@@ -69,21 +69,8 @@ do
     for _, step in ipairs(VK_STEPS) do add(step.item) end
 end
 
-local WANTED = {}
-for _, name in ipairs(TRACKED) do WANTED[nameKey(name)] = true end
-
--- One pass over the bag counts the rewards and quest items at once.
 local function bagCounts()
-    local counts = {}
-    for _, row in pairs(engine.inventory.items or {}) do
-        if type(row) == "table" and row.name then
-            local key = nameKey(row.name)
-            if WANTED[key] then
-                counts[key] = (counts[key] or 0) + (row.qty or 0)
-            end
-        end
-    end
-    return counts
+    return bot.inventory.counts(TRACKED)
 end
 
 local function countOf(counts, name)
