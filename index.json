@@ -217,6 +217,26 @@
     "sha256": "064501470a77e6f57aee700231e7f3f56f5f12f03b13c5f4deb24650c1a71057"
   },
   {
+    "path": "bots/farm/nation/crag-bamboozle.lua",
+    "kind": "bots",
+    "name": "Assisting Crag and Bamboozle",
+    "keywords": [
+      "crag",
+      "bamboozle",
+      "assisting crag and bamboozle",
+      "nation",
+      "nulgath",
+      "member",
+      "tendurrr",
+      "sparrow's blood",
+      "fiend seal",
+      "round 4 medal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "062f34b76df892b3e99fb01ca6a46d794292d9b16838561f62d9b24afed7c408"
+  },
+  {
     "path": "bots/farm/nation/supplies.lua",
     "kind": "bots",
     "name": "Supplies to Spin the Wheel",
