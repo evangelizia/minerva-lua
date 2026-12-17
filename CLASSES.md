@@ -1,8 +1,5 @@
 # Classes
 
-- [ ] Battle Warrior
-- [ ] BattleMage of Love
-- [ ] Beast Warrior
 - [ ] Beta Berserker
 - [ ] Blood Ancient
 - [ ] Blood Titan
@@ -34,7 +31,6 @@
 - [ ] ClawSuit
 - [ ] Continuum Chronomancer
 - [ ] Corrupted Chronomancer
-- [ ] Dark BattleMage
 - [ ] Dark Cryomancer
 - [ ] Dark Harbinger
 - [ ] Dark Legendary Hero
@@ -69,7 +65,6 @@
 - [ ] Frostblood Titan
 - [ ] Frostval Barbarian
 - [ ] Giftbox
-- [ ] Glacial Berserker Test
 - [ ] Great Thief
 - [ ] Grunge Rocker
 - [ ] Guardian
@@ -127,12 +122,10 @@
 - [ ] Prismatic ClawSuit
 - [ ] ProtoSartorium
 - [ ] Psionic MindBreaker
-- [ ] Pumpkin Lord
 - [ ] PvP Test - Bard
 - [ ] PvP Test - Healer
 - [ ] Quantum Chronomancer
 - [ ] Renegade
-- [ ] Royal BattleMage
 - [ ] Royal Vampire Lord
 - [ ] Rustbucket
 - [ ] Sakura Cryomancer
@@ -175,6 +168,5 @@
 - [ ] Verus DoomKnight
 - [ ] Vindicator Of They
 - [ ] Void Highlord Tester
-- [ ] Warlord
 - [ ] WarriorScythe General
 - [ ] Witch

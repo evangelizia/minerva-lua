@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Beast Warrior", "Warlord", "Pumpkin Lord", "Glacial Berserker Test"],
+  "name": "Beast Warrior",
+  "rules": [
+    {
+      "skill": "On Guard",
+      "when": { "hp_below": 0.6 },
+      "note": "Guard when hurt: 50% damage resistance for 5 seconds."
+    },
+    {
+      "skill": "Imbalancing Strike",
+      "note": "240% weapon damage, and it stuns the target for 3 seconds."
+    },
+    {
+      "skill": "On Guard",
+      "when": { "skill_ready": "Prepared Strike" },
+      "note": "Otherwise hold the guard for Prepared Strike, whose crits deal double damage when it is applied under On Guard."
+    },
+    {
+      "skill": "Prepared Strike",
+      "note": "Turns the next two auto attacks into unavoidable critical hits."
+    },
+    {
+      "skill": "Decisive Strike",
+      "note": "130% weapon damage, and Armor Shred cuts the target's damage resistance by 10% for 5 seconds."
+    },
+    { "skill": "aa" }
+  ]
+}

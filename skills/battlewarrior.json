@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Battle Warrior"],
+  "name": "Battle Warrior",
+  "rules": [
+    {
+      "skill": "Imbalancing Strike",
+      "note": "The heaviest hit, and it stuns the target for 4 seconds."
+    },
+    {
+      "skill": "Prepared Strike",
+      "note": "The next two auto attacks taken within 5 seconds are unavoidable critical hits."
+    },
+    {
+      "skill": "Decisive Strike",
+      "note": "The filler: a 190% damage strike on a short cooldown."
+    },
+    {
+      "skill": "aa"
+    }
+  ]
+}

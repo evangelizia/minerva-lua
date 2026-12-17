@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["BattleMage"],
+  "class": ["BattleMage", "BattleMage of Love", "Dark BattleMage", "Royal BattleMage"],
   "name": "BattleMage",
   "rules": [
     {

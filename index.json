@@ -1637,12 +1637,31 @@
     "name": "BattleMage",
     "keywords": [],
     "class": [
-      "BattleMage"
+      "BattleMage",
+      "BattleMage of Love",
+      "Dark BattleMage",
+      "Royal BattleMage"
     ],
     "autoload": [
-      "BattleMage"
+      "BattleMage",
+      "BattleMage of Love",
+      "Dark BattleMage",
+      "Royal BattleMage"
     ],
-    "sha256": "59b7d013d019c94916ed6de6d00f9eeeb746fea0175120ac9b7ee616f02c0a82"
+    "sha256": "8e3b68d65db5e1c0702d88c97be7d06492c5d2c45b260661ab98e9452250ee10"
+  },
+  {
+    "path": "skills/battlewarrior.json",
+    "kind": "skills",
+    "name": "Battle Warrior",
+    "keywords": [],
+    "class": [
+      "Battle Warrior"
+    ],
+    "autoload": [
+      "Battle Warrior"
+    ],
+    "sha256": "5047682763d9207a8e226420d81ebb7971e2c6944da17aaddf7ac4229f25cf4e"
   },
   {
     "path": "skills/beastmaster.json",
@@ -1656,6 +1675,25 @@
       "BeastMaster"
     ],
     "sha256": "8dc5a888ea5505b5a8eebd57f068a379f6db3937b8c0911531dbf6a37b2e716b"
+  },
+  {
+    "path": "skills/beastwarrior.json",
+    "kind": "skills",
+    "name": "Beast Warrior",
+    "keywords": [],
+    "class": [
+      "Beast Warrior",
+      "Warlord",
+      "Pumpkin Lord",
+      "Glacial Berserker Test"
+    ],
+    "autoload": [
+      "Beast Warrior",
+      "Warlord",
+      "Pumpkin Lord",
+      "Glacial Berserker Test"
+    ],
+    "sha256": "46b566be4302d6bc33702197284eb7e6d9256da2e833a4a15aa103d783f12748"
   },
   {
     "path": "skills/berserker.json",
