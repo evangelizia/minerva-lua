@@ -1,6 +1,6 @@
 --- name: DoomVault Story
 --- keywords: doomvault, doom vault, story, binky, raxgore, door
---- select[End at]: Full story, Binky door
+--- select[End at]: Full story, Binky door, Unlock DoomVault B
 
 -- DoomVault (A) story, ported from Story/DoomVault.cs: quests 2952-3008
 -- (chain slot 126) fought through doomvault by monster placement id, the
@@ -11,7 +11,10 @@
 -- story) to the end. Hunts never time out. The map is full of lever doors
 -- and first-entry cutscene throws into initRoom (Enter, r5, r8, r10, r14,
 -- r36): levers only block walking, so transfer spawns in the target cell
--- need no clicks, and enterCell re-enters after a throw.
+-- need no clicks, and enterCell re-enters after a throw. DoomVault B is
+-- gated by the Troll Bridge achievement (ia0/18), normally earned by
+-- stepping on the r22 bridge plate 100 times; M.unlockDoomvaultB grants
+-- it directly instead.
 
 local IS_MAIN = bot.isMain()
 
@@ -168,6 +171,59 @@ function M.binkyDoor()
     return runThrough(BINKY_DOOR_QUEST)
 end
 
+local function trollBridgeGranted()
+    local ok, has = pcall(engine.call, "call", "world.getAchievement", { "ia0", 18 })
+    if ok then return tonumber(has) end
+    return nil
+end
+
+local function waitTrollBridge()
+    for _ = 1, 12 do
+        if trollBridgeGranted() == 1 then return true end
+        bot.wait(250)
+    end
+    return trollBridgeGranted() == 1
+end
+
+-- Grants the Troll Bridge achievement (ia0/18) that gates DoomVault B
+-- without walking the r22 bridge plate 100 times. On the host the plate
+-- increments a client session counter the r22 frame script checks on
+-- entry, so set the counter, enter r22, and let the map grant it; fall
+-- back to calling the client's own setAchievement directly. Headless has
+-- no client session or frame scripts, so send the same packet the client
+-- sends at 100 crossings (the server records it; nothing here can read
+-- the achievement back).
+function M.unlockDoomvaultB()
+    if bot.isHost() then
+        if trollBridgeGranted() == 1 then
+            print("DoomVault: Troll Bridge already granted")
+            return true
+        end
+        local called, arrived = pcall(bot.travel, MAP)
+        if not called or arrived == false then
+            print("DoomVault: could not join " .. MAP .. " for the Troll Bridge grant")
+            return false
+        end
+        pcall(engine.call, "set",
+            "world.objSession.objFoundGrimskullItem.r22count", 100)
+        enterCell("r22")
+        if waitTrollBridge() then
+            print("DoomVault: Troll Bridge granted")
+            return true
+        end
+        pcall(engine.call, "call", "world.setAchievement", { "ia0", 18 })
+        if waitTrollBridge() then
+            print("DoomVault: Troll Bridge granted")
+            return true
+        end
+        print("DoomVault: Troll Bridge achievement did not grant")
+        return false
+    end
+    engine.send("setAchievement", "ia0", 18, 1)
+    print("DoomVault: Troll Bridge achievement sent (headless, unverifiable here)")
+    return true
+end
+
 -- opts.through ends the run at that quest (default: the full story, or the
 -- End at input when run as the entry script).
 function M.main(opts)
@@ -175,6 +231,10 @@ function M.main(opts)
     local through = opts.through
     if through == nil and MINERVA.inputs["End at"] == "Binky door" then
         through = BINKY_DOOR_QUEST
+    end
+    if through == nil and MINERVA.inputs["End at"] == "Unlock DoomVault B" then
+        if not runThrough(FULL_STORY_QUEST) then return false end
+        return M.unlockDoomvaultB()
     end
     return runThrough(through or FULL_STORY_QUEST)
 end

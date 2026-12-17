@@ -1405,7 +1405,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2279416d6bb121ca689f8b167cbe1d549a2f15e8e60c060c8c66035a094e0fe6"
+    "sha256": "044b36d505c39b5191ff16007589eabddcbe4370d546bb40cdea4981b38db759"
   },
   {
     "path": "bots/story/j6-saga.lua",
