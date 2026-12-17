@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Battle Healer"],
+  "name": "Battle Healer",
+  "rules": [
+    {
+      "skill": "Healing Word",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal when hurt: a large immediate heal, smaller to nearby allies, and Radiance healing over 16 seconds."
+    },
+    {
+      "skill": "Energy Flow",
+      "note": "Restores your mana as the target takes damage for 12 seconds, and applies Inhibition's 30% damage cut for 8 seconds."
+    },
+    {
+      "skill": "Clear Mind",
+      "when": { "mp_below": 0.5 },
+      "note": "Halves friendly mana costs for 10 seconds, so it pays off when mana is running low."
+    },
+    {
+      "skill": "Heart Beat",
+      "note": "Flat, unavoidable damage that cannot crit: the filler between heals."
+    },
+    {
+      "skill": "aa"
+    }
+  ]
+}

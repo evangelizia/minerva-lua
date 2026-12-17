@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Arcane Dark Caster", "Mystical Dark Caster", "Timeless Dark Caster", "Timeless Dark Caster (0 AC)", "Timeless Dark Caster (AC)", "Timeless Dark Caster (Quest)"],
+  "name": "Arcane Dark Caster",
+  "rules": [
+    {
+      "skill": "Arcane Overwhelming",
+      "when": { "target_aura_stacks": { "Consumed by Shadows": 20 } },
+      "note": "The burst at full Consumed by Shadows: restores all mana, then spends 5 seconds silenced while Dark Pulse scales with the stacks, with 30% haste and dodge and 100% crit."
+    },
+    {
+      "skill": "aa",
+      "when": { "self_aura": "Silenced" },
+      "note": "While silenced under Arcane Overwhelming only the free Dark Pulse can fire, scaling with Consumed by Shadows stacks."
+    },
+    {
+      "skill": "Summon Arcane Shadow Minion",
+      "when": { "self_aura_missing": "Pact" },
+      "note": "Forms the Pact: 10% outgoing damage and damage resistance for 15 seconds, stacking to five."
+    },
+    {
+      "skill": "Dark Leech",
+      "note": "The cannot-miss leech: drains health over time and cuts the target's hit, crit and dodge by 15% for 15 seconds."
+    },
+    {
+      "skill": "Envelop in Darkness",
+      "note": "Stacks Consumed by Shadows, a 15 second DoT that builds to 20 for the next Arcane Overwhelming."
+    },
+    {
+      "skill": "aa",
+      "note": "Dark Pulse: spell power filler with a 20% chance to Flinch and stun for 1 second."
+    }
+  ]
+}

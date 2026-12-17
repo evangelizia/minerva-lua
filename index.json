@@ -1437,6 +1437,29 @@
     "sha256": "464c4869a8a412a694bc17a910fb587af773eaceaf7f29a12c2e35152350492b"
   },
   {
+    "path": "skills/antiquehunter.json",
+    "kind": "skills",
+    "name": "Antique Hunter",
+    "keywords": [],
+    "class": [
+      "Antique Hunter",
+      "Antique Hunter (Class) (AC)",
+      "Antique Hunter (Class) (0 AC)",
+      "Artifact Hunter",
+      "Artifact Hunter (Class) (AC)",
+      "Artifact Hunter (Class) (Merge)"
+    ],
+    "autoload": [
+      "Antique Hunter",
+      "Antique Hunter (Class) (AC)",
+      "Antique Hunter (Class) (0 AC)",
+      "Artifact Hunter",
+      "Artifact Hunter (Class) (AC)",
+      "Artifact Hunter (Class) (Merge)"
+    ],
+    "sha256": "ad7baadc05ab639d0b83d2a3eef3859a1ed838814688e92a4060aefbc4273017"
+  },
+  {
     "path": "skills/arachnomancer.json",
     "kind": "skills",
     "name": "Arachnomancer",
@@ -1465,6 +1488,29 @@
       "Arcana Invoker"
     ],
     "sha256": "ab0adeb09760865fef0cf42ebfaf6c1a9de22fb717e016dff8653720be43f439"
+  },
+  {
+    "path": "skills/arcanedarkcaster.json",
+    "kind": "skills",
+    "name": "Arcane Dark Caster",
+    "keywords": [],
+    "class": [
+      "Arcane Dark Caster",
+      "Mystical Dark Caster",
+      "Timeless Dark Caster",
+      "Timeless Dark Caster (0 AC)",
+      "Timeless Dark Caster (AC)",
+      "Timeless Dark Caster (Quest)"
+    ],
+    "autoload": [
+      "Arcane Dark Caster",
+      "Mystical Dark Caster",
+      "Timeless Dark Caster",
+      "Timeless Dark Caster (0 AC)",
+      "Timeless Dark Caster (AC)",
+      "Timeless Dark Caster (Quest)"
+    ],
+    "sha256": "202b9055d4465c1b95f53a6194bcdbc62a6783fa727e859b9b9d2ef8ef7a9932"
   },
   {
     "path": "skills/archfiend.json",
@@ -1571,6 +1617,19 @@
       "Battle Bard"
     ],
     "sha256": "7a1768b10481f34bde80c0cdf5e8b40c30ecd5605050353709024cf3eb173fd4"
+  },
+  {
+    "path": "skills/battlehealer.json",
+    "kind": "skills",
+    "name": "Battle Healer",
+    "keywords": [],
+    "class": [
+      "Battle Healer"
+    ],
+    "autoload": [
+      "Battle Healer"
+    ],
+    "sha256": "684d3146bce15b20d6b0aa033237a7c89b1651a00ef62eea2afa800dd5c92d13"
   },
   {
     "path": "skills/battlemage.json",

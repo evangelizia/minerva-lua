@@ -1,9 +1,5 @@
 # Classes
 
-- [ ] Antique Hunter
-- [ ] Arcane Dark Caster
-- [ ] Artifact Hunter
-- [ ] Battle Healer
 - [ ] Battle Warrior
 - [ ] BattleMage of Love
 - [ ] Beast Warrior
@@ -110,7 +106,6 @@
 - [ ] Master Martial Artist
 - [ ] MechaJouster
 - [ ] MindBreaker
-- [ ] Mystical Dark Caster
 - [ ] Mythic Elemental Warrior
 - [ ] Naval Commander
 - [ ] Neo Metal Necro
@@ -163,7 +158,6 @@
 - [ ] TimeKeeper
 - [ ] TimeKiller
 - [ ] Timeless Chronomancer
-- [ ] Timeless Dark Caster
 - [ ] Troll Spellsmith
 - [ ] Troubador of Love
 - [ ] Ultra Elemental Warrior

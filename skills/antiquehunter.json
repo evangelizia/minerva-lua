@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Antique Hunter", "Antique Hunter (Class) (AC)", "Antique Hunter (Class) (0 AC)", "Artifact Hunter", "Artifact Hunter (Class) (AC)", "Artifact Hunter (Class) (Merge)"],
+  "name": "Antique Hunter",
+  "rules": [
+    {
+      "skill": "Destiny or Doom",
+      "when": [
+        { "self_aura_missing": "Doom" },
+        { "self_aura_missing": "Destiny" }
+      ],
+      "note": "A coin flip each cast: Doom is 40% damage, 30% STR and 15% crit for 6 seconds, Destiny is a large HoT with 30% INT and 15% haste."
+    },
+    {
+      "skill": "Shiny Mirror Shield",
+      "when": { "hp_below": 0.7 },
+      "note": "The defensive ward when hurt: Burning Ward reflects damage and Mirrored Resists cuts incoming damage by 90% for 6 seconds."
+    },
+    {
+      "skill": "Supreme Arcane Spell",
+      "when": { "target_aura_missing": "Supreme Arcane Burn" },
+      "note": "Always hits and crits, and applies the Supreme Arcane Burn DoT for 6 seconds."
+    },
+    {
+      "skill": "Strike of Awe",
+      "note": "Blade of Awe strike with a 25% chance to apply Awe'd and stun for 2 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "Auto Attack: weapon damage filler between cooldowns."
+    }
+  ]
+}
