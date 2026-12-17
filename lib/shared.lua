@@ -160,8 +160,18 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     if engine.player.map == nil or name_key(engine.player.map) ~= name_key(map) then
         return finish(false, "could not join " .. tostring(map))
     end
-    local here = bot.cell()
-    if here and name_key(here) ~= name_key(cell) then
+    -- A first entry can throw the avatar into another cell (a cutscene
+    -- cell, an entry cell on resume); re-enter instead of giving up.
+    local function ensureInCell()
+        for _ = 1, 3 do
+            local now = bot.cell()
+            if now and name_key(now) == name_key(cell) then return true end
+            if bot.travel(map, cell, pad) == false then return false end
+        end
+        local now = bot.cell()
+        return now ~= nil and name_key(now) == name_key(cell)
+    end
+    if not ensureInCell() then
         return finish(false, "could not reach " .. tostring(cell))
     end
     bot.checkpoint()
@@ -190,6 +200,17 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
                 bot.checkpoint(nil)
                 return finish(false, "hunt timed out: " .. tostring(item))
             end
+        end
+        -- A cutscene ending can land the avatar in another cell than the
+        -- hunt cell; go back to the hunt (checkpoint) cell instead of
+        -- waiting here for a monster that will never spawn in this cell.
+        local now = bot.cell()
+        if now and name_key(now) ~= name_key(cell) then
+            if not ensureInCell() then
+                bot.checkpoint(nil)
+                return finish(false, "could not reach " .. tostring(cell))
+            end
+            bot.checkpoint()
         end
         if bot.monster(query) then
             local result = bot.kill(query, { timeout = remaining })
