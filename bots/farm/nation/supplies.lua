@@ -63,6 +63,52 @@ local UNIS = {
     "Unidentified 20",
 }
 
+local function nameKey(text)
+    local collapsed = tostring(text or ""):gsub("%s+", " ")
+    return collapsed:match("^%s*(.-)%s*$"):lower()
+end
+
+local TRACKED = {}
+do
+    local seen = {}
+    local function add(name)
+        local key = nameKey(name)
+        if not seen[key] then
+            seen[key] = true
+            TRACKED[#TRACKED + 1] = name
+        end
+    end
+    for _, target in ipairs(SUPPLIES_TARGETS) do add(target.name) end
+    for _, target in ipairs(RETURN_TARGETS) do add(target.name) end
+    for _, name in ipairs(UNIS) do add(name) end
+end
+
+-- One pass over a list counts every tracked name at once. Calling
+-- bot.inventory.count once per name scans the whole bag each time and can
+-- exhaust the per-tick instruction budget in a large inventory.
+local function listCounts(list, names)
+    local wanted = {}
+    for _, name in ipairs(names) do wanted[nameKey(name)] = true end
+    local counts = {}
+    for _, row in pairs(list or {}) do
+        if type(row) == "table" and row.name then
+            local key = nameKey(row.name)
+            if wanted[key] then
+                counts[key] = (counts[key] or 0) + (row.qty or 0)
+            end
+        end
+    end
+    return counts
+end
+
+local function bagCounts()
+    return listCounts(engine.inventory.items, TRACKED)
+end
+
+local function countOf(counts, name)
+    return counts[nameKey(name)] or 0
+end
+
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
     if value == nil or value == "" then return fallback end
@@ -82,18 +128,18 @@ local function pickTargets(targets, choice)
     return { target }
 end
 
-local function maxed(targets)
+local function maxed(targets, counts)
     for _, target in ipairs(targets) do
-        if bot.inventory.count(target.name) < target.max then return false end
+        if countOf(counts, target.name) < target.max then return false end
     end
     return true
 end
 
-local function progress(targets)
+local function progress(targets, counts)
     local parts = {}
     for _, target in ipairs(targets) do
         parts[#parts + 1] = target.name .. " "
-            .. math.min(bot.inventory.count(target.name), target.max)
+            .. math.min(countOf(counts, target.name), target.max)
             .. "/" .. target.max
     end
     return table.concat(parts, ", ")
@@ -134,7 +180,8 @@ local function farmSupplies(source, maxStackRelic)
 end
 
 -- The five Unis must be in the bag, not equipped or banked, to turn 7551 in.
-local function unisReady()
+local function unisReady(counts)
+    local bankCounts
     for _, name in ipairs(UNIS) do
         if bot.inventory.count(name, "equipped") > 0 then
             local ok, err = bot.inventory.unequip(name)
@@ -148,27 +195,33 @@ local function unisReady()
             if bot.inventory.count(name, "equipped") > 0 then
                 return false, name .. " is still equipped"
             end
+            counts = bagCounts()
         end
-        if bot.inventory.count(name) < 1 then
+        if countOf(counts, name) < 1 then
             bot.inventory.ensureBank()
-            if bot.inventory.count(name, "bank") > 0 then
+            if not bankCounts then
+                bankCounts = listCounts(engine.inventory.bank, UNIS)
+            end
+            if countOf(bankCounts, name) > 0 then
                 local ok, err = Shared.ensureBag(name)
                 if not ok then return false, err end
+                counts = bagCounts()
+                bankCounts = nil
             end
         end
-        if bot.inventory.count(name) < 1 then return false end
+        if countOf(counts, name) < 1 then return false end
     end
     return true
 end
 
-local function pickReturnChoice(selected, targets)
+local function pickReturnChoice(selected, targets, counts)
     if selected ~= "All" and selected ~= "Receipt of Swindle" then
         return selected
     end
     for _, name in ipairs(RETURN_CHOICES) do
         local target = targetByName(targets, name)
         local full = target and target.max or 1000
-        if bot.inventory.count(name) < full then return name end
+        if countOf(counts, name) < full then return name end
     end
     return RETURN_CHOICES[1]
 end
@@ -182,7 +235,7 @@ local function farmReturnPolicy(selected, targets)
     if not hunted then
         return false, "Dark Makai Rune hunt failed: " .. tostring(huntErr)
     end
-    local choice = pickReturnChoice(selected, targets)
+    local choice = pickReturnChoice(selected, targets, bagCounts())
     local turned, turnErr = Shared.turnIn(q, { choice = choice, wait_rewards = false })
     if not turned then
         return false, "quest " .. RETURN_QUEST .. " turn-in failed: "
@@ -232,8 +285,9 @@ function M.main()
         .. ", Relic from " .. boss
         .. (maxStackRelic and " (max stack)" or ""))
 
-    local suppliesDone = maxed(suppliesTargets)
-    local returnDone = (not returnDuring) or maxed(returnTargets)
+    local counts = bagCounts()
+    local suppliesDone = maxed(suppliesTargets, counts)
+    local returnDone = (not returnDuring) or maxed(returnTargets, counts)
     local cycles = 0
 
     while not (suppliesDone and returnDone) do
@@ -253,19 +307,22 @@ function M.main()
             print("Supplies: " .. tostring(err))
             return false
         end
-        if not suppliesDone and maxed(suppliesTargets) then
+        counts = bagCounts()
+        local suppliesMaxed = maxed(suppliesTargets, counts)
+        if not suppliesDone and suppliesMaxed then
             print("Supplies: selected Supplies reward maxed")
         end
-        suppliesDone = maxed(suppliesTargets)
+        suppliesDone = suppliesMaxed
 
         if returnDuring and not returnDone then
-            returnDone = maxed(returnTargets)
+            returnDone = maxed(returnTargets, counts)
             if not returnDone then
-                local ready, readyErr = unisReady()
+                local ready, readyErr = unisReady(counts)
                 if readyErr then
                     print("Supplies: " .. tostring(readyErr))
                     return false
                 end
+                counts = bagCounts()
                 if ready then
                     local done, returnErr = farmReturnPolicy(returnChoice, returnTargets)
                     if not done then
@@ -273,7 +330,8 @@ function M.main()
                         return false
                     end
                     bot.wait(250)
-                    returnDone = maxed(returnTargets)
+                    counts = bagCounts()
+                    returnDone = maxed(returnTargets, counts)
                     if returnDone then
                         print("Supplies: selected Swindle's Return reward maxed")
                     end
@@ -282,8 +340,9 @@ function M.main()
         end
 
         if cycles % 25 == 0 then
-            print("Supplies: " .. progress(suppliesTargets)
-                .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets)) or ""))
+            counts = bagCounts()
+            print("Supplies: " .. progress(suppliesTargets, counts)
+                .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets, counts)) or ""))
         end
         bot.wait(250)
     end
