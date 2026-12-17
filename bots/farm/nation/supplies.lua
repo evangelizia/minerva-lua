@@ -4,11 +4,13 @@
 --- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Return during Supplies]: Yes, No
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
+--- select[Max Stack for Relic of Chaos]: No, Yes
 
 -- Supplies to Spin the Wheel (2857) and Swindle's Return Policy (7551):
--- turns in the Supplies quest one Relic of Chaos at a time, and while doing
--- so, turns in Swindle's Return Policy whenever the five Unidentified items
--- and a Dark Makai Rune are in hand. Ported from CoreNation.Supplies and
+-- turns in the Supplies quest for Relic of Chaos, and while doing so, turns
+-- in Swindle's Return Policy whenever the five Unidentified items and a Dark
+-- Makai Rune are in hand. With max stack on, it hunts Relic of Chaos to its
+-- 13 stack before turning the quest in. Ported from CoreNation.Supplies and
 -- SuppliesToSpinTheWheelofChance.cs. Fights with the equipped class.
 
 local IS_MAIN = bot.isMain()
@@ -19,6 +21,7 @@ local Shared = require("lib.shared")
 local SUPPLIES_QUEST = 2857
 local RETURN_QUEST = 7551
 local RELIC = "Relic of Chaos"
+local RELIC_STACK = 13
 local DARK_MAKAI_RUNE = "Dark Makai Rune"
 local DARK_MAKAI_MAP = "evilmarsh"
 local DARK_MAKAI_CELL = "Field1"
@@ -132,15 +135,20 @@ local function ensureQuest(id)
     return q
 end
 
-local function farmSupplies(source)
+local function farmSupplies(source, maxStackRelic)
     local q, err = ensureQuest(SUPPLIES_QUEST)
     if not q then return false, err end
+    local relicTarget = maxStackRelic and RELIC_STACK or 1
     local hunted, huntErr = Shared.huntInCell(
-        source.map, source.cell, source.pad, source.monster, RELIC, 1)
+        source.map, source.cell, source.pad, source.monster, RELIC, relicTarget)
     if not hunted then
         return false, "Relic of Chaos hunt failed: " .. tostring(huntErr)
     end
-    local turned, turnErr = Shared.turnIn(q, { wait_rewards = false })
+    local times = maxStackRelic and q.maxTurnIns() or 1
+    if times < 1 then
+        return false, "quest " .. SUPPLIES_QUEST .. " has no Relic of Chaos to turn in"
+    end
+    local turned, turnErr = Shared.turnIn(q, { times = times, wait_rewards = false })
     if not turned then
         return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
             .. tostring(turnErr)
@@ -212,6 +220,7 @@ function M.main()
     local returnChoice = input("Swindle's Return reward", "All")
     local returnDuring = input("Swindle's Return during Supplies", "Yes") ~= "No"
     local boss = input("Relic of Chaos boss", "Escherion")
+    local maxStackRelic = input("Max Stack for Relic of Chaos", "No") == "Yes"
 
     local suppliesTargets = pickTargets(SUPPLIES_TARGETS, suppliesChoice)
     if not suppliesTargets then
@@ -235,7 +244,8 @@ function M.main()
 
     print("Supplies: Supplies reward " .. suppliesChoice
         .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
-        .. ", Relic from " .. boss)
+        .. ", Relic from " .. boss
+        .. (maxStackRelic and " (max stack)" or ""))
 
     local suppliesDone = maxed(suppliesTargets)
     local returnDone = (not returnDuring) or maxed(returnTargets)
@@ -244,7 +254,7 @@ function M.main()
     while not (suppliesDone and returnDone) do
         cycles = cycles + 1
 
-        local ok, err = farmSupplies(source)
+        local ok, err = farmSupplies(source, maxStackRelic)
         if not ok then
             print("Supplies: " .. tostring(err))
             return false
