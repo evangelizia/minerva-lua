@@ -42,6 +42,24 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/archpaladin.lua",
+    "kind": "bots",
+    "name": "ArchPaladin Class",
+    "keywords": [
+      "archpaladin",
+      "arch paladin",
+      "class",
+      "paladin",
+      "silver paladin",
+      "templar",
+      "tank",
+      "darkthronehub"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "45d4340f1993376627bd60a37172e8036af873d208380a2dc2a801195b6d666f"
+  },
+  {
     "path": "bots/class/dragonslayer-general.lua",
     "kind": "bots",
     "name": "Dragonslayer General Class",
