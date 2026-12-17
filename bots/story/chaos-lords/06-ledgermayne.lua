@@ -85,7 +85,7 @@ local function boughQuest()
     if not q then return end
     local shop = bot.shop(1100, "embersea")
     shop:open()
-    local old = engine.inventory.items[43280]
+    local old = engine.inventory.lookup(43280, "bag")
     if old then
         local sold, err = bot.inventory.sell(old.name, 1)
         if not sold then

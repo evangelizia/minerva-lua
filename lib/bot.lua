@@ -207,13 +207,12 @@ end
 local function turn_in_problem(id, times)
     local data = engine.quests()[id]
     if not data or not data.turnin then return nil end
-    local items = engine.inventory.items
     local equipped = {}
     for _, row in pairs(engine.inventory.equipped) do
         equipped[row.item_id] = true
     end
     for _, need in ipairs(data.turnin) do
-        local have = items[need.item]
+        local have = engine.inventory.lookup(need.item, "bag")
         local name = have and have.name or tostring(need.item)
         local want = need.qty * times
         if not have or (have.qty or 0) < want then
@@ -433,7 +432,7 @@ function bot.quest(id)
         end
         local times
         for _, need in ipairs(data.turnin) do
-            local row = engine.inventory.items[need.item]
+            local row = engine.inventory.lookup(need.item, "bag")
             local sets = 0
             if row and not equipped[need.item] and (need.qty or 0) > 0 then
                 sets = math.floor((row.qty or 0) / need.qty)
@@ -1704,10 +1703,9 @@ local function party_quest_member(spec, me)
     local items, names, sigparts = {}, {}, {}
     local complete = true
     for _, need in ipairs(data.turnin or {}) do
-        local item = engine.inventory.items[need.item]
-        local catalog = engine.inventory.catalog[need.item]
+        local item = engine.inventory.lookup(need.item, "bag")
         local count = item and (item.qty or 0) or 0
-        local name = (item and item.name) or (catalog and catalog.name)
+        local name = (item and item.name) or engine.inventory.nameOf(need.item)
         local key = tostring(need.item)
         items[key] = count
         if name then names[key] = name end
@@ -2276,9 +2274,9 @@ end
 -- so both count. The bank does not.
 local function missing_turnin(row)
     local missing = {}
-    local items, house = engine.inventory.items, engine.inventory.house
     for _, need in ipairs(row.turnin) do
-        local in_bag, in_house = items[need.item_id], house[need.item_id]
+        local in_bag = engine.inventory.lookup(need.item_id, "bag")
+        local in_house = engine.inventory.lookup(need.item_id, "house")
         local have = in_bag or in_house
         local qty = (in_bag and in_bag.qty or 0) + (in_house and in_house.qty or 0)
         if qty < need.qty then

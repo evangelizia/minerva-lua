@@ -160,7 +160,7 @@ end
 
 local function sellPotions()
     if bot.inventory.count(POTION_ITEM) < 1 then return end
-    local entry = engine.inventory.items[POTION_ITEM]
+    local entry = engine.inventory.lookup(POTION_ITEM, "bag")
     if entry and entry.equip then
         engine.send("unequipItem", POTION_ITEM)
         bot.wait(750)

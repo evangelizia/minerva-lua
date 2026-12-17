@@ -118,11 +118,23 @@ local function isEquipped(name)
     return bot.inventory.count(name, "equipped") > 0
 end
 
+local stack_cache = {}
+
 local function maxStack(name)
     local wanted = lower(name)
+    if wanted == "" then return 0 end
+    local cached = stack_cache[wanted]
+    if cached then return cached end
+    local ids = engine.inventory.find(name)
+    if #ids == 0 then return 0 end
     local catalog = engine.inventory.catalog
-    for _, row in pairs(catalog or {}) do
-        if lower(row.name) == wanted then return row.stack or 0 end
+    for _, id in ipairs(ids) do
+        local row = catalog[id]
+        if row and lower(row.name) == wanted then
+            local stack = row.stack or 0
+            if stack > 0 then stack_cache[wanted] = stack end
+            return stack
+        end
     end
     return 0
 end
@@ -276,7 +288,7 @@ local function turninShortfall(q)
     if not data or not data.turnin then return "" end
     local parts = {}
     for _, need in ipairs(data.turnin) do
-        local have = engine.inventory.items[need.item]
+        local have = engine.inventory.lookup(need.item, "bag")
         local qty = have and have.qty or 0
         if qty < need.qty or bot.inventory.count(need.item, "equipped") > 0 then
             local name = have and have.name or tostring(need.item)

@@ -122,14 +122,7 @@ local function join()
 
     -- The armor was only bought to get in; sell it back for the ACs.
     if bot.inventory.owns("Undead Warrior") then
-        local items, catalog = engine.inventory.items, engine.inventory.catalog
-        for slot, row in pairs(engine.inventory.equipped or {}) do
-            local held = items[row.item_id] or catalog[row.item_id]
-            if held and tostring(held.name):lower() == "undead warrior" then
-                bot.inventory.unequip(slot)
-                break
-            end
-        end
+        bot.inventory.unequip("Undead Warrior")
         local opened, oerr = pcall(function() return bot.shop(216, "underworld"):open() end)
         if not opened then
             print("Join Legion: could not open the Undead Champion shop to sell: " .. tostring(oerr))

@@ -168,7 +168,7 @@ local function farmGem(spec, quant)
 end
 
 local function nameFor(itemId)
-    local row = engine.inventory.items[itemId]
+    local row = engine.inventory.lookup(itemId, "bag")
     return (row and row.name) or ("item " .. itemId)
 end
 
