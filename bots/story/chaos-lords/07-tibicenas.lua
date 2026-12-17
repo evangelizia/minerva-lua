@@ -120,7 +120,7 @@ local function run()
             cell = "r3", pad = "Right" },
     })
     killQuest(975, "wanders", {
-        { monster = "Lotus Spider", item = "Spider Defeated", qty = 6,
+        { monster = "Lotus Spider", item = "Spider Defeated", qty = 10,
             cell = "r5", pad = "Right" },
     })
     mapQuest(976, "wanders", {

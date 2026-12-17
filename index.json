@@ -1132,7 +1132,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "847b98747906951d49c562d7b7afb60ec192c5d0aaecb5b2de256df62f3926a4"
+    "sha256": "355ba7df67d9bd3699ddf3d568689e5cf430db4a07f9f03e4523adc28ad57209"
   },
   {
     "path": "bots/story/chaos-lords/08-khasaanda.lua",
@@ -1147,7 +1147,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a9a184b84f90315d23f0e916794365ca54ba97e392ae13446d38fc35901684db"
+    "sha256": "d342455ea41da04f7b27a1c82e726a65211182651bb4d474f5937f1c85090030"
   },
   {
     "path": "bots/story/chaos-lords/09-iadoa.lua",
@@ -1162,7 +1162,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3ee1d08856d59bbfb5b579dd66b3e5de2d950e992c0774e6c04240494c44d54a"
+    "sha256": "0220f17526a410e85776690d2371d99db52d4bbc1d8a8ed2595165730d99bbfb"
   },
   {
     "path": "bots/story/j6-saga.lua",

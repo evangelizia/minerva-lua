@@ -161,8 +161,8 @@ local function run()
 
     mapQuest(1375, "alliance", { 679, 680 })
     killQuest(1376, "alliance", {
-        { monster = "Good Soldier", item = "Good Soldier Vanquished", qty = 6 },
-        { monster = "Evil Soldier", item = "Evil Soldier Vanquished", qty = 6 },
+        { monster = "Good Soldier", item = "Good Soldier Vanquished", qty = 10 },
+        { monster = "Evil Soldier", item = "Evil Soldier Vanquished", qty = 10 },
     })
     mapQuest(1377, "alliance", { 675 })
     mapQuest(1378, "alliance", { 676 })

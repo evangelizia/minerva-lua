@@ -201,7 +201,7 @@ local function run()
     })
     killQuest(2478, "dflesson", {
         { monster = "Chaotic Horcboar", item = "Hero Protein", qty = 1 },
-        { monster = "Chaotic Chicken", item = "Spell Rune", qty = 8 },
+        { monster = "Chaotic Chicken", item = "Spell Rune", qty = 5 },
     })
     killQuest(2479, "dflesson", {
         { monster = "Fluffy the Dracolich", item = "Fluffy Finished", qty = 1 },
