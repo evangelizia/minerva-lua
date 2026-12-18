@@ -371,6 +371,126 @@
     "sha256": "ff1c805958b1226d456b16db1bb7f0c2651f177d3013981341b75a35e26ad471"
   },
   {
+    "path": "bots/farm/materials/a-melody.lua",
+    "kind": "bots",
+    "name": "A Melody",
+    "keywords": [
+      "darkon",
+      "a melody",
+      "melody",
+      "material",
+      "astravia judgement",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e8afed456487b6f50257c91d4eca5652c7d59bfed655ca19ddb2fadc91371ce7"
+  },
+  {
+    "path": "bots/farm/materials/ancient-remnant.lua",
+    "kind": "bots",
+    "name": "Ancient Remnant",
+    "keywords": [
+      "darkon",
+      "ancient remnant",
+      "remnant",
+      "material",
+      "first observatory",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "567809a99e247fd2b325d0194b33a42428dbcfa09deec33fa22ceb50d425c670"
+  },
+  {
+    "path": "bots/farm/materials/astravian-medal.lua",
+    "kind": "bots",
+    "name": "Astravian Medal",
+    "keywords": [
+      "darkon",
+      "astravian medal",
+      "medal",
+      "material",
+      "astravia castle",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "07440f84d7e567e0bb703bc08d1c473cb0acf7ce5b617c6af68067ce3e0d272f"
+  },
+  {
+    "path": "bots/farm/materials/bandits-correspondence.lua",
+    "kind": "bots",
+    "name": "Bandit's Correspondence",
+    "keywords": [
+      "darkon",
+      "bandit's correspondence",
+      "correspondence",
+      "material",
+      "eridani past",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1c9153a975628cb893638e69a7cff9bbbaf7f0be5684bac43f0c6bc7e3725cc0"
+  },
+  {
+    "path": "bots/farm/materials/darkons-receipt.lua",
+    "kind": "bots",
+    "name": "Darkon's Receipt",
+    "keywords": [
+      "darkon",
+      "darkon's receipt",
+      "receipt",
+      "material",
+      "errand",
+      "first errand",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "966414766a7968d5c7b62805a23964dac17154574df2c10c5fd02edaaf078a88"
+  },
+  {
+    "path": "bots/farm/materials/las-gratitude.lua",
+    "kind": "bots",
+    "name": "La's Gratitude",
+    "keywords": [
+      "darkon",
+      "la's gratitude",
+      "gratitude",
+      "material",
+      "astravia",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "16619b6ef576c21c5df9956930f901d4ed712334519ac312761371e09d11636d"
+  },
+  {
+    "path": "bots/farm/materials/mourning-flower.lua",
+    "kind": "bots",
+    "name": "Mourning Flower",
+    "keywords": [
+      "darkon",
+      "mourning flower",
+      "flower",
+      "material",
+      "genesis garden",
+      "elegy of madness",
+      "arcana invoker",
+      "jus divinum scale"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ab4d84f88da0974324a0e6f1a9bc9c1e465f8a5f459b0dbf752af16aac66ed76"
+  },
+  {
     "path": "bots/farm/materials/relic-of-chaos.lua",
     "kind": "bots",
     "name": "Relic of Chaos",
@@ -388,6 +508,57 @@
     "class": [],
     "autoload": [],
     "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
+  },
+  {
+    "path": "bots/farm/materials/sukis-prestige.lua",
+    "kind": "bots",
+    "name": "Suki's Prestige",
+    "keywords": [
+      "darkon",
+      "suki's prestige",
+      "prestige",
+      "material",
+      "astravia past",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3af23d5aa4de933bed366a1b44d0184fbc39c846485a7af9501bd98f23519733"
+  },
+  {
+    "path": "bots/farm/materials/teeth.lua",
+    "kind": "bots",
+    "name": "Teeth",
+    "keywords": [
+      "darkon",
+      "teeth",
+      "tooth",
+      "material",
+      "eridani",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2d5d5a1d35d30f20823d92653cd15c4bbf380d269d0d1f87a348ff766a6eefbe"
+  },
+  {
+    "path": "bots/farm/materials/unfinished-musical-score.lua",
+    "kind": "bots",
+    "name": "Unfinished Musical Score",
+    "keywords": [
+      "darkon",
+      "unfinished musical score",
+      "musical score",
+      "material",
+      "the world",
+      "elegy of madness",
+      "arcana invoker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5ab9170ead410837d2cb55bcace4dcec3b1e702b5e73613d09729350051b4176"
   },
   {
     "path": "bots/farm/merges/abyssal-zone.lua",
