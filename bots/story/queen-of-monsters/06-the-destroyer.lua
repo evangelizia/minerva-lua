@@ -108,7 +108,7 @@ local function run()
     })
 
     mapItemQuest(5805, "charredpath", { 5256 }, {
-        { monster = "Noxious Fumes", item = "Noxious Fumes Eradicated", qty = 5,
+        { monster = "Noxious Fumes", item = "Noxious Fumes Eradicated", qty = 7,
             cell = "r3", pad = "Left" },
         { monster = "Toxic Bile", item = "Toxic Bile Eradicated", qty = 5,
             cell = "r3", pad = "Left" },
