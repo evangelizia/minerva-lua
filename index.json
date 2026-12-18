@@ -1835,7 +1835,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bbb0ea7ca8bb12f34dfba4fa25892355a8cdac0b554f80d7c873bd2b24d68ffe"
+    "sha256": "5d7f0744ed49a707090cd9809d01ce8d43f9862d0f6dfb6728e9884f3082c972"
   },
   {
     "path": "bots/story/age-of-ruin/02-ashray-village.lua",

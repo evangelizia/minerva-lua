@@ -3,6 +3,10 @@
 
 -- Termina Temple, ported from CoreAOR.TerminaTemple (base quests).
 -- Quests 9213-9214 train the defenders of Termina Temple.
+-- Skua's TerminaTemple calls SoW.ManaCradle() first; deliberately not
+-- ported here: 9213 is slot 508 value 1 with no accept requirements, the
+-- Age of Ruin chain advances on its own slots, and Sea Voice preps Vigil
+-- from shop 2320 itself, so this chapter accepts on a fresh account.
 
 local IS_MAIN = bot.isMain()
 
