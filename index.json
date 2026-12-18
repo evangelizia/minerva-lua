@@ -1485,6 +1485,141 @@
     "sha256": "af466c398500e29d6eb8f091d05b0180d01946e454ed37670f79552a6f07dc4e"
   },
   {
+    "path": "bots/story/age-of-ruin/17-thelima-city.lua",
+    "kind": "bots",
+    "name": "Thelima City",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "thelima city",
+      "thelimacity",
+      "flame of maleno"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bb473faafcbb96f0dab294ab32ff099783ff365e333ac754d2df601e912464ce"
+  },
+  {
+    "path": "bots/story/age-of-ruin/18-mount-maleno.lua",
+    "kind": "bots",
+    "name": "Mount Maleno",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "mount maleno",
+      "mountmaleno",
+      "idalion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f5aca90d6bc49af7854bfbc89a0879ac32896c9baf45e7361a2a240730a33b36"
+  },
+  {
+    "path": "bots/story/age-of-ruin/19-sanctuary-aiwass.lua",
+    "kind": "bots",
+    "name": "Sanctuary Aiwass",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "sanctuary aiwass",
+      "sanctuaryaiwass",
+      "aiwass"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6408bc330b9001226c46ae78194bc9c423fc5c36a62a28d0ca4f243468c60447"
+  },
+  {
+    "path": "bots/story/age-of-ruin/20-forge-albedo.lua",
+    "kind": "bots",
+    "name": "Forge Albedo",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "forge albedo",
+      "forgealbedo",
+      "flame of albedo"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "242f219ce915bb3b7ed30f9eb77f51dfcfc9f11b8b8cfb89f6de6acb3ecd6728"
+  },
+  {
+    "path": "bots/story/age-of-ruin/21-fort-luma.lua",
+    "kind": "bots",
+    "name": "Fort Luma",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "fort luma",
+      "fortluma",
+      "flame of citrinitas"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a4fb214ea6b3a721a4011d99542a962e044cb6f2d42e1a93d31d4c75493c5ff3"
+  },
+  {
+    "path": "bots/story/age-of-ruin/22-warwick-forest.lua",
+    "kind": "bots",
+    "name": "WarWick Forest",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "warwick forest",
+      "warwickforest",
+      "kolr",
+      "flame of rubedo"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4e25da291e3b51a505b77b69ce3a171eb0efe59a57d0b2a0e7e566dcadf2373f"
+  },
+  {
+    "path": "bots/story/age-of-ruin/23-magnum-opus.lua",
+    "kind": "bots",
+    "name": "Magnum Opus",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "magnum opus",
+      "magnumopus",
+      "flame of the beyond"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "91523af51851b80d4af0ea879d7b7539fb187811d34e307421889646bfdb4633"
+  },
+  {
+    "path": "bots/story/age-of-ruin/24-rubedo-peak.lua",
+    "kind": "bots",
+    "name": "Rubedo Peak",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "rubedo peak",
+      "rubedopeak"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cdb3c8439ce2aa8c37355c79932427be16474f990f7b1230e997d8e1ca9ac9f4"
+  },
+  {
+    "path": "bots/story/age-of-ruin/25-forge-citrinitas.lua",
+    "kind": "bots",
+    "name": "Forge Citrinitas",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "forge citrinitas",
+      "forgecitrinitas",
+      "clematis"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ff924582602261225483b77ad1d586cfe9bed4836f4a8893220ea0e8c162092e"
+  },
+  {
     "path": "bots/story/chaos-lords/01-escherion.lua",
     "kind": "bots",
     "name": "Escherion",
