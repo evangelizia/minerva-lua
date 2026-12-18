@@ -391,7 +391,27 @@ function M.create(spec)
         end
         local stack = row.qty and row.qty > 0 and row.qty or 1
         local merges = math.ceil(qty / stack)
-        for _, need in ipairs(row.turnin or {}) do
+        -- Merge ingredients first: a nested merge spends shared costs (the
+        -- same ornaments, shards and vouchers this row also needs), so
+        -- farming direct costs first would have them spent out from under
+        -- this row before its own merge.
+        local ordered = {}
+        for pass = 1, 2 do
+            for _, need in ipairs(row.turnin or {}) do
+                local entry = byId[need.item_id]
+                local isMerge
+                if entry then
+                    isMerge = entry.spec.kind == "merge"
+                else
+                    local needRow = rowById(shop, need.item_id)
+                    isMerge = needRow ~= nil and #(needRow.turnin or {}) > 0
+                end
+                if (pass == 1) == isMerge then
+                    ordered[#ordered + 1] = need
+                end
+            end
+        end
+        for _, need in ipairs(ordered) do
             local name = nameFor(need.item_id)
             local want = (need.qty or 1) * merges
                 + reserveQty(opts, need.item_id, name)
