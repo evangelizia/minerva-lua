@@ -1711,6 +1711,39 @@
     "sha256": "ce24647343ac532d115c4f1041d0ddccbefd0fcc9d6b09baf74386c0b4391b9a"
   },
   {
+    "path": "bots/story/legion/dark-war-legion.lua",
+    "kind": "bots",
+    "name": "Dark War Legion",
+    "keywords": [
+      "story",
+      "legion",
+      "nation",
+      "dark war",
+      "dagerecruit",
+      "dirtlicker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ebb3f41c00050f099fd047003f5ae5081f8e30ec7957d4102024f3b53f79b41e"
+  },
+  {
+    "path": "bots/story/legion/dark-war-nation.lua",
+    "kind": "bots",
+    "name": "Dark War Nation",
+    "keywords": [
+      "story",
+      "legion",
+      "nation",
+      "dark war",
+      "darkwarnation",
+      "skew",
+      "dage"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "39813e5773056c33aa7c3ba4bab57360a45b5e0f96e023508325ce1d6fa0df70"
+  },
+  {
     "path": "bots/story/legion/seraphic-war.lua",
     "kind": "bots",
     "name": "Seraphic War",
