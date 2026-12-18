@@ -242,13 +242,13 @@ local function run()
 
     mapItemQuest(2792, "venomvaults", { 1724 })
     killQuest(2793, "venomvaults", {
-        { monster = "Chaonslaught Warrior", item = "Warriors defeated", qty = 3 },
+        { monster = "Chaonslaught Warrior", item = "Warriors defeated", qty = 6 },
     })
     mapItemQuest(2794, "venomvaults", { 1725 })
     mapItemQuest(2796, "venomvaults", { 1726 })
     if not completedBefore(2798) then
         killQuest(2797, "venomvaults", {
-            { monster = "Chaonslaught Caster", item = "Mages Defeated", qty = 4 },
+            { monster = "Chaonslaught Caster", item = "Mages Defeated", qty = 6 },
         })
         mapItemQuest(2798, "venomvaults", { 1727 })
     end
