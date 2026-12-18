@@ -800,11 +800,12 @@
       "class points",
       "cp",
       "icestormunder",
-      "rank farm"
+      "rank farm",
+      "equipped class"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "be16330f2cb90ca884e4c535c9b4ca10a48eb80c602617ecc9182127408b2e54"
+    "sha256": "813277261fcfd7ead625f6fd4cc6b0057aaa6be403aeb04a7c9ed57bcfa87e4a"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

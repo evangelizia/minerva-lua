@@ -1,12 +1,11 @@
 --- name: Rank Up Class
---- keywords: rank up class, rank 10, class points, cp, icestormunder, rank farm
---- input[Class]: string, Void Highlord
+--- keywords: rank up class, rank 10, class points, cp, icestormunder, rank farm, equipped class
 
 -- Rank Up Class: equip a class and farm its class points to rank 10
 -- (302,500 CP) killing at icestormunder r2, the loop the class acquire
 -- scripts used to carry separately (ArchPaladin's Warrior/Healer,
 -- Dragonslayer General's Dragonslayer, Void Highlord). Run standalone
--- with the Class input naming any owned class.
+-- to rank up the currently equipped class.
 --
 -- M.rankUpClass(name, opts) is exported for class acquire scripts;
 -- opts.label prefixes its log lines (default "Rank Up Class"), so
@@ -23,12 +22,6 @@ local RANK_10_CP = 302500
 local RANK_MAP = "icestormunder"
 local RANK_CELL = "r2"
 local RANK_PAD = "Top"
-
-local function input(name, fallback)
-    local value = MINERVA.inputs[name]
-    if value == nil or value == "" then return fallback end
-    return tostring(value)
-end
 
 function M.rankUpClass(name, opts)
     opts = opts or {}
@@ -78,7 +71,12 @@ end
 M.farm = M.rankUpClass
 
 function M.main()
-    return M.rankUpClass(input("Class", "Void Highlord"))
+    local name = bot.player.class
+    if name == nil or name == "" then
+        print("Rank Up Class: no class equipped")
+        return false
+    end
+    return M.rankUpClass(name)
 end
 
 if IS_MAIN then
