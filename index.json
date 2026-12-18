@@ -1761,6 +1761,82 @@
     "sha256": "031f54d0dd5b139b2afcaf712c7be8d4ec5b7cd32bbf14ad690be768db172c05"
   },
   {
+    "path": "bots/story/shadows-of-war/17-timekeep.lua",
+    "kind": "bots",
+    "name": "Timekeep",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "timekeep",
+      "mumbler",
+      "mal-formed gar"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ac8b7524f2846019edfa3030cfc062c8e91f8b0440c572051a5a95927fadc5c9"
+  },
+  {
+    "path": "bots/story/shadows-of-war/18-timestream-war.lua",
+    "kind": "bots",
+    "name": "Timestream War",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "timestream war",
+      "streamwar",
+      "second speaker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e9bdb33e9dc4a1e26de1eb3982167a7d409ee29ff2aa104b758aaddbdb33b156"
+  },
+  {
+    "path": "bots/story/shadows-of-war/19-dead-lines.lua",
+    "kind": "bots",
+    "name": "Dead Lines",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "dead lines",
+      "deadlines",
+      "eternal dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2028b459097228bdf63d948d33e93f7e73160c89efc482f86eca678ff6654b57"
+  },
+  {
+    "path": "bots/story/shadows-of-war/20-shadowflame.lua",
+    "kind": "bots",
+    "name": "ShadowFlame",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "shadowflame",
+      "worlds core",
+      "mask of tranquility"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c01447939f571ac7c6e00f9be775a8e3259078b2d1f887ce6820e9ad713b3016"
+  },
+  {
+    "path": "bots/story/shadows-of-war/21-mana-cradle.lua",
+    "kind": "bots",
+    "name": "ManaCradle",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "mana cradle",
+      "manacradle",
+      "malgor",
+      "mainyu"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bf999d8d259a351b49f18a8e7c718b2d59bc5dd58caca1444720cb9e22f8f38a"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
