@@ -137,8 +137,13 @@ local function run()
         { monster = "Skeletal Viking", item = "Skeleton Skulls", qty = 6 },
     })
     arrival()
+    -- Quest 196's drop goes by two names: the quest data calls item 900
+    -- "Sepulchures Remains", but the wiki lists the Chaorrupted Armor's
+    -- temporary drop as "Sepulchure's Armor". Hunting the name the game
+    -- actually drops never counts, so the bot kills the boss forever;
+    -- hunt item 900 by id, which is what the turn-in consumes either way.
     killQuest(196, "chaoscrypt", {
-        { monster = "Chaorrupted Armor", item = "Sepulchures Remains", qty = 1 },
+        { monster = "Chaorrupted Armor", item = 900, qty = 1 },
     })
     bondQuest()
     mapQuest(6217, "chaoscrypt", {

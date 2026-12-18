@@ -2241,7 +2241,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33e2506503fd1f1212dbd72d777ad85fe6a67eff21b24571e1a28bda968f00a2"
+    "sha256": "3e4848b03b43b728b040df08a491e0ad69f1e8bf77ac9b9da4fa179aa75f0048"
   },
   {
     "path": "bots/story/chaos-lords/01-escherion.lua",
