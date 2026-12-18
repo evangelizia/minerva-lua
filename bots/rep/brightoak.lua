@@ -21,6 +21,23 @@ local PHASES = {
 }
 
 function M.main(rank)
+    local target = rank or 10
+    local standing = bot.faction("Brightoak")
+    if standing.rank >= target then
+        print("Brightoak REP: already rank " .. standing.rank)
+        return true
+    end
+    local q = bot.quest(4667)
+    local known, known_err = q.ensureKnown()
+    if not known then
+        print("Brightoak REP: " .. tostring(known_err))
+        return false
+    end
+    if not q.isUnlocked() then
+        print("Brightoak REP: quest 4667 Unlocking the Guardian's Mouth is not unlocked yet;"
+            .. " do the Brightoak saga till Elfhame first, through 4666")
+        return false
+    end
     return Rep.farm({
         name = "Brightoak REP",
         faction = "Brightoak",
