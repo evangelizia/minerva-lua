@@ -1861,6 +1861,153 @@
     "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
   },
   {
+    "path": "bots/story/queen-of-monsters/01-the-theft-of-light.lua",
+    "kind": "bots",
+    "name": "The Theft of Light",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "theft of light",
+      "celestialrealm",
+      "lostruins",
+      "infernalspire",
+      "malxas"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b0199590559f524edfd7a3b17fc32bb7a6dfd1afdf4c65ae114ed6de63d2642b"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/02-doomwood-paladins-trial.lua",
+    "kind": "bots",
+    "name": "Doomwood Paladin's Trial",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "doomwood",
+      "paladin trial",
+      "doompally",
+      "skeletal subjugator"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "94854c70a80aaf3eedfb6711a6412c9a65b97ac6e9bc68e8a7923a09a6484e91"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/03-darkovia-dark-diaspora.lua",
+    "kind": "bots",
+    "name": "Darkovia Dark Diaspora",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "darkovia",
+      "dark diaspora",
+      "safiriainvasion",
+      "lycaninvasion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0b553f01f11455dacdc6025451fc22f89c0fdab4f3f1a58079bf35f42dc373fe"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/04-shadowfall-darkness-rising.lua",
+    "kind": "bots",
+    "name": "Shadowfall Darkness Rising",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "shadowfall",
+      "darkness rising",
+      "shadowfallinvasion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d41fd7a40ac5fe3ed5f11ecc9fbb23545944dce1d32b0d69fe03a17d2aadfdbe"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/05-swordhaven-the-new-world.lua",
+    "kind": "bots",
+    "name": "Swordhaven The New World",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "swordhaven",
+      "new world",
+      "castleinvasion",
+      "giant worm"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d9a7b9942a6f72a6618e51410f10490e9ec364bef886f3e6c1381f4326958306"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/06-the-destroyer.lua",
+    "kind": "bots",
+    "name": "The Destroyer",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "destroyer",
+      "therift",
+      "charredpath",
+      "underglade",
+      "extriki"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e6e31e9495d9df1dc11b08f3e1f3d7d3d2836c7a425de27a9a76f24300b920e8"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/07-the-reshaper.lua",
+    "kind": "bots",
+    "name": "The Reshaper",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "reshaper",
+      "pilgrimage",
+      "guardiantree",
+      "twistedcavern",
+      "kolyaban"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cfe8c5cefa093b0b0b4b6e83c865be31300d2740080435ee1d8b3e1803e4c008"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/08-the-book.lua",
+    "kind": "bots",
+    "name": "The Book",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "book",
+      "forestreach",
+      "backroom",
+      "deepforest",
+      "aberration"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c6205d340ed7f28603648929572262875c2c50501e85bad94695553bb92578b3"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/09-the-queens-secrets.lua",
+    "kind": "bots",
+    "name": "The Queen's Secrets",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "queens secrets",
+      "transformation",
+      "downbelow",
+      "anka"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b0f788e1cb0f437571ea068bd50ea81d15f109b6d18fad8a3e6089dcc34b384b"
+  },
+  {
     "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
     "kind": "bots",
     "name": "Shadowfall's Rise",
