@@ -6,7 +6,7 @@
   "rules": [
     {
       "skill": "King's Shield",
-      "when": { "hp_below": 0.5, "self_aura_missing": "Royal Resolve" },
+      "when": { "hp_below": 0.7, "self_aura_missing": "Royal Resolve" },
       "note": "Half the damage taken and a heal over time while hurt. The barrier and Focus only come back after CORVAK!."
     },
     {
