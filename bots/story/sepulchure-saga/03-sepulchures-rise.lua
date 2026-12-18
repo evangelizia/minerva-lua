@@ -199,8 +199,12 @@ local function run()
     mapItemQuest(6373, "ebonslate", { 5896 }, {
         { monster = "Ebonslate Guard", item = "Ebonslate Guards Defeated", qty = 2 },
     })
+    -- The Ebonslate Key also drops off the Lycan Brutes (wiki:
+    -- Sir Valen's Quests); Skua's KillQuest batches every
+    -- requirement off the monster, so both items are hunted.
     mapItemQuest(6374, "ebonslate", { 5897 }, {
         { monster = "Lycan Brute", item = "Lycan Brutes Defeated", qty = 2 },
+        { monster = "Lycan Brute", item = "Ebonslate Key", qty = 1 },
     })
     mapItemQuest(6375, "ebonslate", { 5898 })
     killQuest(6376, "ebonslate", {
