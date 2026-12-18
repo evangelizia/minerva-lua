@@ -2,11 +2,11 @@
 --- keywords: dragonslayer general, dragon slayer general, class, merge, dragontown, tempest dracolich, enchanted scale, dragon claw
 
 -- Dragonslayer General class unlock through the merge route, ported from
--- Other/Classes/DragonslayerGeneral.cs. Unlocks Dragonslayer if needed, brings
--- it to rank 10 for quest 5294 (DragonSlayer General Class), turns that quest
+-- Other/Classes/DragonslayerGeneral.cs. Unlocks Dragonslayer if needed,
+-- assumes it is rank 10 for quest 5294 (DragonSlayer General Class; the
+-- rank-up that force-equips it is commented out in main), turns that quest
 -- in for 75 Enchanted Scales, farms 100 Dragon Claws, then merges the class
--- from shop 1286 in dragontown. Equips Dragonslayer while ranking it; Skua's
--- class rank boost is not ported.
+-- from shop 1286 in dragontown. Skua's class rank boost is not ported.
 
 local IS_MAIN = bot.isMain()
 
@@ -120,11 +120,13 @@ function M.main()
             return false
         end
     end
-    if not RankUp.rankUpClass(BASE_CLASS,
-        { label = "Dragonslayer General" }) then
-        print("Dragonslayer General: not acquired")
-        return false
-    end
+    -- Rank-up force-equips Dragonslayer; commented out, assumes it is
+    -- already rank 10 for quest 5294.
+    -- if not RankUp.rankUpClass(BASE_CLASS,
+    --     { label = "Dragonslayer General" }) then
+    --     print("Dragonslayer General: not acquired")
+    --     return false
+    -- end
     Shared.withdrawBank(SCALE)
     Shared.withdrawBank(CLAW)
     if not farmScales(SCALE_QTY) then
