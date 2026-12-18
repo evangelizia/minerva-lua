@@ -11,9 +11,10 @@
 -- (bots/rep/good, bots/rep/spellcrafting), Gold Vouchers for the Arcane Quill
 -- (lib/gold-voucher), the quest/hunt/collect/shop helpers in lib/shared and
 -- lib/bot, and the doomvault story through the Binky door
--- (bots/story/doomvault/doomvault). Prerequisites with no reusable module
--- yet are inlined below: the mine-crafting unlock (2066-2084) and 1000
--- Undead Energy for 5464, Xan's Lair for 5469, and the Paladin unlock.
+-- (bots/story/doomvault/doomvault) and the mine-crafting unlock
+-- (lib/minecrafting). Prerequisites with no reusable module yet are
+-- inlined below: 1000 Undead Energy for 5464, Xan's Lair for 5469,
+-- and the Paladin unlock.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass choices and
 -- boosts (fights use the equipped class), its gold farm (the 500k Exalted
@@ -36,12 +37,11 @@ local SEAL_GOLD = 500000
 local SCROLL = "Scroll of Ethereal Slumber"
 local SCROLL_QUEST = 2347
 local ARCHMAGE_INK_ID = 13289
-local SPIRIT_ORB = "Spirit Orb"
-local SPIRIT_ORB_QTY = 100
 local UNDEAD_ENERGY_QTY = 1000
 
 local DoomVault = require("bots.story.doomvault.doomvault")
 local Good = require("bots.rep.good")
+local MineCrafting = require("lib.minecrafting")
 local Shared = require("lib.shared")
 local RankUp = require("bots.farm.rank-up-class")
 local Spellcrafting = require("bots.rep.spellcrafting")
@@ -167,79 +167,11 @@ local function leaveXanTown()
     return true
 end
 
--- Spirit Orbs for 2084, by way of the 2082/2083 turn-ins instead of
--- SoulSearching's boss loop: in battleunderb the Skeleton Warrior drops
--- Undead Essence and Bone Dust in one cell, and each turn-in pays Spirit
--- Orbs directly, so progress never depends on a boss drop or a map hop.
-local ORB_QUESTS = {
-    { id = 2082, item = "Undead Essence", qty = 25 },
-    { id = 2083, item = "Bone Dust", qty = 40 },
-}
-
-local function farmSpiritOrbs()
-    if bot.inventory.count(SPIRIT_ORB) >= SPIRIT_ORB_QTY then return true end
-    bot.drop.add({ SPIRIT_ORB, "Undead Essence", "Bone Dust" })
-    print("ArchPaladin: farming " .. SPIRIT_ORB_QTY .. " Spirit Orb (holding "
-        .. bot.inventory.count(SPIRIT_ORB) .. ")")
-    while bot.inventory.count(SPIRIT_ORB) < SPIRIT_ORB_QTY do
-        for _, need in ipairs(ORB_QUESTS) do
-            if bot.inventory.count(SPIRIT_ORB) >= SPIRIT_ORB_QTY then break end
-            local q, acceptErr = Shared.acceptQuest(need.id)
-            if not q then
-                return false, "quest " .. need.id .. " did not accept: "
-                    .. tostring(acceptErr)
-            end
-            local target = bot.inventory.count(need.item) + need.qty
-            local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
-                "Skeleton Warrior", need.item, target, { timeout = false })
-            if not ok then return false, err end
-            local before = bot.inventory.count(SPIRIT_ORB)
-            local turned, turnErr = Shared.turnIn(q, {
-                choice = q.rewardChoice(SPIRIT_ORB),
-                register_rewards = true,
-                wait_rewards = false,
-            })
-            if not turned then
-                return false, "quest " .. need.id .. " turn-in failed: "
-                    .. tostring(turnErr)
-            end
-            if not Shared.waitFor(SPIRIT_ORB, before + 1, { timeout = 10000 }) then
-                return false, "Spirit Orb did not arrive after quest "
-                    .. need.id .. " turn-in"
-            end
-            print("ArchPaladin: Spirit Orb " .. bot.inventory.count(SPIRIT_ORB)
-                .. "/" .. SPIRIT_ORB_QTY)
-        end
-    end
-    return true
-end
-
--- CoreBLOD.UnlockMineCrafting: handle and medal from the doomwood shop, the
--- two essence/dust quests, then 100 Spirit Orbs and a Celestial Compass.
+-- CoreBLOD.UnlockMineCrafting lives in lib/minecrafting now.
 local function unlockMineCrafting()
-    if chainCompleted(bot.quest(2084)) then return true end
-    print("ArchPaladin: unlocking undead crafting quests 2066-2084")
-    local list = {
-        { id = 2066, steps = {
-            { buy = { shop = 276, map = "doomwood", item = "Blinding Light of Destiny Handle" } },
-        } },
-        { id = 2067, steps = {
-            { buy = { shop = 276, map = "doomwood", item = "Bonegrinder Medal" } },
-        } },
-        { id = 2082, steps = {
-            { map = "battleunderb", monster = "Skeleton Warrior", item = "Undead Essence", qty = 25 },
-        }, opts = { choice = SPIRIT_ORB } },
-        { id = 2083, steps = {
-            { map = "battleunderb", monster = "Skeleton Warrior", item = "Bone Dust", qty = 40 },
-        }, opts = { choice = SPIRIT_ORB } },
-        { id = 2084, steps = {
-            { run = farmSpiritOrbs },
-            { map = "timevoid", monster = "Ephemerite", item = "Celestial Compass", qty = 1 },
-        } },
-    }
-    if not runQuestList(list) then return false end
-    print("ArchPaladin: undead crafting unlocked")
-    return true
+    local ok, err = MineCrafting.unlock()
+    if not ok then print("ArchPaladin: " .. tostring(err)) end
+    return ok
 end
 
 local function farmUndeadEnergy()

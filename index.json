@@ -93,7 +93,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ada51d30b0f2961db8605b300ae58161fb670bee76f5582f02ed4c6bdf0ff763"
+    "sha256": "521aa29205a7cc9740a75f77fe802d91b8f09045ca0dac74797282f1eaaf5e3f"
   },
   {
     "path": "bots/class/dragon-of-time.lua",
@@ -326,6 +326,30 @@
     "class": [],
     "autoload": [],
     "sha256": "7487c5e8685e130f918ce76b930ddbd23f3bd14b69c79f72662563c7bca0f9c3"
+  },
+  {
+    "path": "bots/dailies/mine-crafting.lua",
+    "kind": "bots",
+    "name": "Mine Crafting (Daily)",
+    "keywords": [
+      "mine crafting",
+      "minecrafting",
+      "daily",
+      "barium",
+      "copper",
+      "silver",
+      "platinum",
+      "aluminum",
+      "gold",
+      "iron",
+      "metal",
+      "raw ore",
+      "stalagbite",
+      "balboa"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "aeb5f1abcdd69cc34a9f37adaaac82acedcf74e2d59a1cfa6988694de017498c"
   },
   {
     "path": "bots/dailies/sparrows-blood.lua",
@@ -1476,7 +1500,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5b68e49f0e5d5631b6185e1fab7541680430cb2dd46a954bbac931bf6dea0326"
+    "sha256": "a7b198e2370234de26348237e23a75aedbc15a29e212b3cef8a04830d1b88753"
   },
   {
     "path": "bots/join-legion.lua",
