@@ -1656,6 +1656,21 @@
     "sha256": "a3a745d1eae2ce7c4f8d7f31c70cb6e6ad4800d0f1697214381761d12d89defd"
   },
   {
+    "path": "bots/story/shadows-of-war/10-ghost-nexus.lua",
+    "kind": "bots",
+    "name": "Ghost Nexus",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "ghost nexus",
+      "akio",
+      "mahou"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9b6af6624f1d5ae917faea30698ce946bc7231ffe5d3958ddc0b91e071efe2a6"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
