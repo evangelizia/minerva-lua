@@ -97,6 +97,22 @@ local function ensureBagItem(item, qty)
         .. " in the bag" .. (bankErr and (": " .. tostring(bankErr)) or "")
 end
 
+-- Where a stackable sits outside the bag. A stack at its 100 limit in the
+-- bank or the house makes the shop refuse more, however empty the bag is.
+local STACK_LIMIT = 100
+
+local function stackWhere(item)
+    bot.inventory.ensureBank()
+    local parts = {}
+    local maxed
+    for _, scope in ipairs({ "bag", "bank", "house" }) do
+        local held = bot.inventory.count(item, scope)
+        parts[#parts + 1] = scope .. " " .. held
+        if held >= STACK_LIMIT and scope ~= "bag" then maxed = scope end
+    end
+    return table.concat(parts, ", "), maxed
+end
+
 local function buyTopUp(shopId, map, item, qty)
     local before = bot.inventory.count(item)
     local ok, err = bot.shop(shopId, map):buy(item, qty)
@@ -108,7 +124,12 @@ local function buyTopUp(shopId, map, item, qty)
         spent = spent + bot.wait(100)
     end
     if bot.inventory.count(item) == before then
-        return false, item .. " did not arrive after buying it"
+        local where, maxed = stackWhere(item)
+        local msg = item .. " did not arrive after buying it (" .. where .. ")"
+        if maxed then
+            msg = msg .. "; the " .. maxed .. " stack is at its limit, move it to the bag or reduce it first"
+        end
+        return false, msg
     end
     return true
 end
@@ -116,6 +137,21 @@ end
 -- Necrot, Chaoroot and Doomatter: 5 per turn-in, bought 10 at a time.
 local function ensureStackable(item)
     if Shared.ensureBag(item, 5) then return true end
+    -- A stack left in house storage does not count for the turn-in, and a
+    -- maxed one there blocks buying more, so route it through the bank.
+    if bot.inventory.count(item, "house") > 0
+        and bot.inventory.bankDeposit(item) then
+        local spent = 0
+        while bot.inventory.count(item, "house") > 0 and spent < 5000 do
+            spent = spent + bot.wait(100)
+        end
+        if Shared.ensureBag(item, 5) then return true end
+    end
+    local where, maxed = stackWhere(item)
+    if maxed then
+        return false, item .. " is at its stack limit in the " .. maxed
+            .. " (" .. where .. "); move it to the bag or reduce it first"
+    end
     return buyTopUp(TERCESS_SHOP, TERCESS_MAP, item, 10)
 end
 
