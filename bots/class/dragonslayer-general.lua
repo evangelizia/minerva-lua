@@ -24,79 +24,12 @@ local CELL = "r4"
 local PAD = "Right"
 local SCALE_QTY = 75
 local CLAW_QTY = 100
-local RANK_10 = 302500
 local TEMP_STACK = 120
 local TEMP_PER_TURNIN = 12
-local RANK_MAP = "icestormunder"
-local RANK_CELL = "r2"
-local RANK_PAD = "Top"
 
 local Base = require("bots.class.dragonslayer")
 local Shared = require("lib.shared")
-
-local function sameName(a, b)
-    return a ~= nil and b ~= nil and tostring(a):lower() == tostring(b):lower()
-end
-
-local function waitForBaseClass()
-    local spent = 0
-    while not sameName(bot.player.class, BASE_CLASS) do
-        if spent >= 10000 then return false end
-        spent = spent + bot.wait(250)
-    end
-    return true
-end
-
-local function equipBaseClass()
-    if sameName(bot.player.class, BASE_CLASS) then return true end
-    local ok, err = pcall(bot.inventory.equip, BASE_CLASS)
-    if not ok then
-        print("Dragonslayer General: could not equip " .. BASE_CLASS .. ": " .. tostring(err))
-        return false
-    end
-    if not waitForBaseClass() then
-        print("Dragonslayer General: " .. BASE_CLASS .. " did not become the equipped class")
-        return false
-    end
-    return true
-end
-
-local function rankUpBase()
-    if not bot.inventory.owns(BASE_CLASS) then
-        print("Dragonslayer General: " .. BASE_CLASS .. " is not owned")
-        return false
-    end
-    if not equipBaseClass() then return false end
-    if (bot.player.cp or 0) >= RANK_10 then
-        print("Dragonslayer General: " .. BASE_CLASS .. " is already rank 10")
-        return true
-    end
-    print("Dragonslayer General: ranking " .. BASE_CLASS .. " to 10 ("
-        .. tostring(bot.player.cp or 0) .. "/" .. RANK_10 .. ")")
-    local arrived = bot.travel(RANK_MAP, RANK_CELL, RANK_PAD)
-    if arrived == false then
-        print("Dragonslayer General: could not reach " .. RANK_MAP)
-        return false
-    end
-    bot.checkpoint()
-    local nextReport = ((bot.player.cp or 0) // 25000 + 1) * 25000
-    while (bot.player.cp or 0) < RANK_10 do
-        local cp = bot.player.cp or 0
-        if cp >= nextReport then
-            print("Dragonslayer General: " .. BASE_CLASS .. " " .. cp .. "/" .. RANK_10)
-            nextReport = nextReport + 25000
-        end
-        if not bot.inArea(RANK_MAP) or bot.cell() ~= RANK_CELL then
-            bot.travel(RANK_MAP, RANK_CELL, RANK_PAD)
-            bot.checkpoint()
-        end
-        local result = bot.kill(function() return true end, { timeout = 120000 })
-        if result ~= "killed" then bot.wait(500) end
-    end
-    bot.checkpoint(nil)
-    print("Dragonslayer General: " .. BASE_CLASS .. " reached rank 10")
-    return true
-end
+local RankUp = require("bots.farm.rank-up-class")
 
 local function farmScales(quant)
     local q = bot.quest(QUEST)
@@ -187,7 +120,8 @@ function M.main()
             return false
         end
     end
-    if not rankUpBase() then
+    if not RankUp.rankUpClass(BASE_CLASS,
+        { label = "Dragonslayer General" }) then
         print("Dragonslayer General: not acquired")
         return false
     end

@@ -39,12 +39,11 @@ local ARCHMAGE_INK_ID = 13289
 local SPIRIT_ORB = "Spirit Orb"
 local SPIRIT_ORB_QTY = 100
 local UNDEAD_ENERGY_QTY = 1000
-local RANK_10_CP = 302500
 
 local DoomVault = require("bots.story.doomvault.doomvault")
 local Good = require("bots.rep.good")
 local Shared = require("lib.shared")
-local Class = require("lib.class")
+local RankUp = require("bots.farm.rank-up-class")
 local Spellcrafting = require("bots.rep.spellcrafting")
 local Voucher = require("lib.gold-voucher")
 
@@ -394,49 +393,6 @@ local function xanLair()
     return true
 end
 
-local function equipClass(name)
-    local ok, err = Class.equipClass(name)
-    if not ok then
-        print("ArchPaladin: " .. tostring(err))
-        return false
-    end
-    return true
-end
-
--- Class points to rank 10 at icestormunder, the loop Dragonslayer General
--- uses for its base class. Only for Warrior and Healer here.
-local function rankUpClass(name)
-    Shared.withdrawBank(name)
-    if not bot.inventory.owns(name) then
-        print("ArchPaladin: " .. name .. " is not owned")
-        return false
-    end
-    if not equipClass(name) then return false end
-    if (bot.player.cp or 0) >= RANK_10_CP then
-        print("ArchPaladin: " .. name .. " is already rank 10")
-        return true
-    end
-    print("ArchPaladin: ranking " .. name .. " to 10 ("
-        .. tostring(bot.player.cp or 0) .. "/" .. RANK_10_CP .. ")")
-    local arrived = bot.travel("icestormunder", "r2", "Top")
-    if arrived == false then
-        print("ArchPaladin: could not reach icestormunder")
-        return false
-    end
-    bot.checkpoint()
-    while (bot.player.cp or 0) < RANK_10_CP do
-        if not bot.inArea("icestormunder") or bot.cell() ~= "r2" then
-            bot.travel("icestormunder", "r2", "Top")
-            bot.checkpoint()
-        end
-        local result = bot.kill(function() return true end, { timeout = 120000 })
-        if result ~= "killed" then bot.wait(500) end
-    end
-    bot.checkpoint(nil)
-    print("ArchPaladin: " .. name .. " reached rank 10")
-    return true
-end
-
 -- Paladin.GetPaladin(false) for the member chain: Warrior and Healer from
 -- the necropolis shop, both ranked, Good rank 5, then Paladin itself.
 local function ensurePaladin()
@@ -452,7 +408,9 @@ local function ensurePaladin()
         end
     end
     for _, name in ipairs({ "Warrior", "Healer" }) do
-        if not rankUpClass(name) then return false end
+        if not RankUp.rankUpClass(name, { label = "ArchPaladin" }) then
+            return false
+        end
     end
     if not Good.main(5) then
         print("ArchPaladin: Good reputation did not reach rank 5")

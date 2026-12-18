@@ -75,7 +75,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "813d42972e4616f5345578905670888c9056fc5ed8d864a90892cec8166e2fff"
+    "sha256": "ada51d30b0f2961db8605b300ae58161fb670bee76f5582f02ed4c6bdf0ff763"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -93,7 +93,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bbbeb8bd19416c1e9b0398d013bbccc295a2312ff4e938a9e5ff67defdbc8ae1"
+    "sha256": "045955eee4fbf1386fc86dbb9f8548654502db42d80e4e9792f2835450784268"
   },
   {
     "path": "bots/class/dragonslayer.lua",
@@ -250,7 +250,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "99be3d86e10dd7eafbe98f343bebe683f34ad4be9ac4ca7e6ae264d85aa8b849"
+    "sha256": "c3ed12012c9ac3f23d91750845c0c9869a3c10a6241def592cc03f0abde34df5"
   },
   {
     "path": "bots/dailies/elders-blood.lua",
@@ -789,6 +789,22 @@
     "class": [],
     "autoload": [],
     "sha256": "c6eef37b9bc7cb9e3c0e3dede68d3158c585837608fccdb1e6dfd8a531fed55d"
+  },
+  {
+    "path": "bots/farm/rank-up-class.lua",
+    "kind": "bots",
+    "name": "Rank Up Class",
+    "keywords": [
+      "rank up class",
+      "rank 10",
+      "class points",
+      "cp",
+      "icestormunder",
+      "rank farm"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "be16330f2cb90ca884e4c535c9b4ca10a48eb80c602617ecc9182127408b2e54"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

@@ -23,7 +23,7 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
-local Class = require("lib.class")
+local RankUp = require("bots.farm.rank-up-class")
 local Crystals = require("bots.farm.nation.void-crystals")
 local Roentgenium = require("bots.farm.nation.roentgenium-of-nulgath")
 
@@ -32,7 +32,6 @@ local CLASS_ITEM = 38259
 local CLASS_SHOP = 1355
 local CLASS_MAP = "tercessuinotlim"
 local ROENTGENIUM_QTY = 15
-local RANK_10_CP = 302500
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -61,45 +60,6 @@ local function buyClass()
         print("Void Highlord: the class did not arrive after buying it")
         return false
     end
-    return true
-end
-
--- Class points to rank 10 at icestormunder, the loop ArchPaladin and
--- Dragonslayer General use for their classes.
-local function rankUpClass()
-    Shared.withdrawBank(CLASS)
-    if not bot.inventory.owns(CLASS) then
-        print("Void Highlord: " .. CLASS .. " is not owned")
-        return false
-    end
-    local equipped, equipErr = Class.equipClass(CLASS)
-    if not equipped then
-        print("Void Highlord: " .. tostring(equipErr))
-        return false
-    end
-    if (bot.player.cp or 0) >= RANK_10_CP then
-        print("Void Highlord: already rank 10")
-        return true
-    end
-    print("Void Highlord: ranking to 10 (" .. tostring(bot.player.cp or 0)
-        .. "/" .. RANK_10_CP .. ")")
-    local arrived = bot.travel("icestormunder", "r2", "Top")
-    if arrived == false then
-        print("Void Highlord: could not reach icestormunder")
-        return false
-    end
-    bot.checkpoint()
-    while (bot.player.cp or 0) < RANK_10_CP do
-        if not bot.inArea("icestormunder") or bot.cell() ~= "r2" then
-            bot.travel("icestormunder", "r2", "Top")
-            bot.checkpoint()
-        end
-        local result = bot.kill(function() return true end,
-            { timeout = 120000 })
-        if result ~= "killed" then bot.wait(500) end
-    end
-    bot.checkpoint(nil)
-    print("Void Highlord: reached rank 10")
     return true
 end
 
@@ -143,7 +103,8 @@ function M.getVoidHighlord(opts)
     end
     print("Void Highlord: acquired")
 
-    if opts.rankUp and not rankUpClass() then
+    if opts.rankUp and not RankUp.rankUpClass(CLASS,
+        { label = "Void Highlord" }) then
         return false, "Void Highlord acquired but rank 10 not reached"
     end
     return true
