@@ -613,6 +613,26 @@
     "sha256": "5e3b6ae8a611393584be720a0df04f313fac28734e4793d4cb8159c1dce7b69c"
   },
   {
+    "path": "bots/farm/nation/roentgenium-of-nulgath.lua",
+    "kind": "bots",
+    "name": "Roentgenium of Nulgath",
+    "keywords": [
+      "roentgenium of nulgath",
+      "roentgenium",
+      "roent",
+      "nation",
+      "nulgath",
+      "void highlord",
+      "vhl",
+      "void highlord's challenge",
+      "tercessuinotlim",
+      "elders blood"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "323f6a2d6f72a60225c5705d881981a5eb96a511df4640588f893bb63edddd91"
+  },
+  {
     "path": "bots/farm/nation/supplies.lua",
     "kind": "bots",
     "name": "Supplies to Spin the Wheel",
