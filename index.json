@@ -1392,6 +1392,22 @@
     "sha256": "520636fc715cb04a08a4563de564aeeed482b3056a253cf3f195a984c734725c"
   },
   {
+    "path": "bots/story/chaos-lords/12-alteon.lua",
+    "kind": "bots",
+    "name": "Alteon",
+    "keywords": [
+      "story",
+      "chaos",
+      "alteon",
+      "swordhaven",
+      "archives",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f71b4ac9d9e721b8496498798fb7d2d560d09a211aa42ae5aa7b4126ecb874b5"
+  },
+  {
     "path": "bots/story/doomvault/doomvault.lua",
     "kind": "bots",
     "name": "DoomVault Story",
