@@ -2658,6 +2658,21 @@
     "sha256": "94c2acb4ae72aab3faf1d42104a8143dc5bc90a884f90f459cd4cfd36f647a4d"
   },
   {
+    "path": "bots/story/fable-forest.lua",
+    "kind": "bots",
+    "name": "Fable Forest",
+    "keywords": [
+      "story",
+      "fable forest",
+      "greendragon",
+      "fae",
+      "earth stone"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c9b862e14d493dae8e60151373e74c5351eb7a56a43fde76e99485ac0d8cb414"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
@@ -2860,6 +2875,23 @@
     "class": [],
     "autoload": [],
     "sha256": "5098658e02e876b39f1a9e336f88f3ce8a10dfd9185b38684fc72f9df544de8a"
+  },
+  {
+    "path": "bots/story/nation/void-refuge.lua",
+    "kind": "bots",
+    "name": "Void Refuge",
+    "keywords": [
+      "story",
+      "nation",
+      "void refuge",
+      "voidrefuge",
+      "nulgath",
+      "carcano",
+      "gravelyn"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "453c796f2171f75772da8841a1d46adb24f43f6464529aa05bb1ff0f6fe09526"
   },
   {
     "path": "bots/story/queen-of-monsters/01-the-theft-of-light.lua",
