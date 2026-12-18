@@ -8,15 +8,21 @@
 -- runtime, the way Skua's StartBuyAllMerge reads them. Taught costs:
 -- Enthralling Gem Shards through Die Heimkehr (10240, or 10242 for members),
 -- Victorious' Golden Scale off Victorious, Vaughn Crests and the Anjou drops
--- off Garde Wraith and Elder Necromancer. A cost the script has not been
--- taught stops the buy instead of guessing. Runs the Bocklin Grove story
--- first, like Skua. Fights with the equipped class.
+-- off Garde Wraith and Elder Necromancer, Gold Voucher 100k bought with
+-- held gold (StartBuyAllMerge buys voucher costs itself in Skua), and the
+-- shop's own pieces merged first when a row turns one in. A cost the script
+-- has not been taught stops the buy instead of guessing. Runs the Bocklin
+-- Grove story first, like Skua, plus Shadowfall's Rise for Champion
+-- Lynaria Armor, which the shop gates on Corrupted Light (6591). Fights
+-- with the equipped class.
 
 local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
 local GroveStory = require("bots.story.lynaria.01-bocklin-grove")
+local ShadowfallRise = require("bots.story.sepulchure-saga.01-shadowfall-rise")
+local Voucher = require("lib.gold-voucher")
 
 local SHOP = 2576
 local MAP = "bocklingrove"
@@ -34,7 +40,16 @@ local INGREDIENTS = {
     ["Golden Anjou Helm"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
     ["Vaughn's Crimson Sash"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
     ["Sheathed Aquitaine"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Gold Voucher 100k"] = { kind = "voucher", size = "100k" },
 }
+
+-- Pieces this shop itself merges, bought first when a row turns one in.
+for _, name in ipairs({
+    "Aquitaine", "Chiral Valley Knight", "Chiral Valley Noble",
+    "Regal Golden Anjou Helm", "Golden Anjou Visor",
+}) do
+    INGREDIENTS[name] = { kind = "merge" }
+end
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -60,11 +75,18 @@ local function withdrawBanked(item)
     Shared.withdrawBank(item)
 end
 
-local function prerequisites()
+local function prerequisites(item)
     local ok, err = pcall(function() return GroveStory.main() end)
     if not ok then
         print("Bocklin Grove Merge: Bocklin Grove story did not complete: " .. tostring(err))
         return false
+    end
+    if item == "Champion Lynaria Armor" then
+        ok, err = pcall(function() return ShadowfallRise.main() end)
+        if not ok then
+            print("Bocklin Grove Merge: Shadowfall's Rise did not complete: " .. tostring(err))
+            return false
+        end
     end
     return true
 end
@@ -175,11 +197,25 @@ local function farmHuntItem(item, spec, quant)
     return true
 end
 
+local function farmVoucher(item, spec, quant)
+    local ok, err = Voucher.buy(spec.size, quant)
+    if not ok then
+        print("Bocklin Grove Merge: could not buy " .. item .. ": " .. tostring(err))
+        return false
+    end
+    withdrawBanked(item)
+    return owned(item) >= quant
+end
+
 local function farmIngredient(item, quant)
     local spec = INGREDIENTS[item]
     if not spec then return false end
     if spec.kind == "quest" then
         return farmQuestItem(item, spec, quant)
+    elseif spec.kind == "merge" then
+        return M.buy(item, quant)
+    elseif spec.kind == "voucher" then
+        return farmVoucher(item, spec, quant)
     end
     return farmHuntItem(item, spec, quant)
 end
@@ -225,7 +261,7 @@ function M.buy(item, qty)
         print("Bocklin Grove Merge: already owned: " .. item)
         return true
     end
-    if not prerequisites() then
+    if not prerequisites(item) then
         print("Bocklin Grove Merge: not bought: " .. item)
         return false
     end

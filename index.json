@@ -290,7 +290,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2617800c351428b18251540eb234b5bcb9253b3343714772bf670256d466a98d"
+    "sha256": "84bc82891849cacad3e93fa6b83eced14f9250c33e1ffe656c89cc68af5d35b7"
   },
   {
     "path": "bots/farm/merges/bocklin-grove.lua",
@@ -310,7 +310,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4043b6a4b5d148a93d7ddfe353e89466f19586a92034df664da9d0777c7ed866"
+    "sha256": "7c3597eb5c2fdda70806454383b8096c252b245a44803c2899585748707ee4b4"
   },
   {
     "path": "bots/farm/merges/bocklin-treasury.lua",

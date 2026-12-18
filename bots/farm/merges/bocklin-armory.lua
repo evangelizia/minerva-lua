@@ -8,11 +8,13 @@
 -- runtime, the way Skua's StartBuyAllMerge reads them. Taught costs: Bocklin
 -- Ornaments through Anjou Fleur (10253, or 10255 for members), Monster Blood
 -- and the Forbidden EarthVessel drops off Dethrix and Headless Knight,
--- Vaughn Crests off Garde Wraith, the Anjou drops off Elder Necromancer, and
--- the Chiral Valley and Aquitaine pieces merged through the Bocklin Grove
--- shop. A cost the script has not been taught stops the buy instead of
--- guessing. Runs the Bocklin Castle story first, like Skua. Fights with the
--- equipped class.
+-- Vaughn Crests off Garde Wraith, the Anjou drops off Elder Necromancer, the
+-- Chiral Valley and Aquitaine pieces merged through the Bocklin Grove
+-- shop, and Gold Voucher 100k bought with held gold (StartBuyAllMerge buys
+-- voucher costs itself in Skua). A cost the script has not been taught
+-- stops the buy instead of guessing. Runs the Bocklin Castle story first,
+-- like Skua, plus Shadowfall's Rise for Valen's Knightly Armor, which the
+-- shop gates on Corrupted Light (6591). Fights with the equipped class.
 
 local IS_MAIN = bot.isMain()
 
@@ -20,6 +22,8 @@ local M = {}
 local Shared = require("lib.shared")
 local CastleStory = require("bots.story.lynaria.02-bocklin-castle")
 local Grove = require("bots.farm.merges.bocklin-grove")
+local ShadowfallRise = require("bots.story.sepulchure-saga.01-shadowfall-rise")
+local Voucher = require("lib.gold-voucher")
 
 local SHOP = 2577
 local MAP = "bocklincastle"
@@ -48,6 +52,7 @@ local INGREDIENTS = {
     ["Forbidden EarthVessel Rapiers"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
     ["Forbidden EarthVessel Kris"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
     ["Forbidden Dual EarthVessel Kris"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
+    ["Gold Voucher 100k"] = { kind = "voucher", size = "100k" },
 }
 
 -- Pieces the Grove shop merges, forwarded to the Grove merge script.
@@ -83,11 +88,18 @@ local function withdrawBanked(item)
     Shared.withdrawBank(item)
 end
 
-local function prerequisites()
+local function prerequisites(item)
     local ok, err = pcall(function() return CastleStory.main() end)
     if not ok then
         print("Bocklin Armory Merge: Bocklin Castle story did not complete: " .. tostring(err))
         return false
+    end
+    if item == "Valen's Knightly Armor" then
+        ok, err = pcall(function() return ShadowfallRise.main() end)
+        if not ok then
+            print("Bocklin Armory Merge: Shadowfall's Rise did not complete: " .. tostring(err))
+            return false
+        end
     end
     return true
 end
@@ -198,6 +210,16 @@ local function farmHuntItem(item, spec, quant)
     return true
 end
 
+local function farmVoucher(item, spec, quant)
+    local ok, err = Voucher.buy(spec.size, quant)
+    if not ok then
+        print("Bocklin Armory Merge: could not buy " .. item .. ": " .. tostring(err))
+        return false
+    end
+    withdrawBanked(item)
+    return owned(item) >= quant
+end
+
 local function farmIngredient(item, quant)
     local spec = INGREDIENTS[item]
     if not spec then return false end
@@ -205,6 +227,8 @@ local function farmIngredient(item, quant)
         return farmQuestItem(item, spec, quant)
     elseif spec.kind == "merge" then
         return Grove.buy(item, quant)
+    elseif spec.kind == "voucher" then
+        return farmVoucher(item, spec, quant)
     end
     return farmHuntItem(item, spec, quant)
 end
@@ -250,7 +274,7 @@ function M.buy(item, qty)
         print("Bocklin Armory Merge: already owned: " .. item)
         return true
     end
-    if not prerequisites() then
+    if not prerequisites(item) then
         print("Bocklin Armory Merge: not bought: " .. item)
         return false
     end
