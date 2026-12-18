@@ -1242,7 +1242,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "099e066f6d81e9c01a54ee18b9d47b5767dc1e802a1891b47842095c2849dd9a"
+    "sha256": "6f07de0a1d02f1f4a07df4b11d0b52441565aba6341cd9cb7fe5f5dba1b63568"
   },
   {
     "path": "bots/farm/nation/gem-of-nulgath.lua",
@@ -1263,7 +1263,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "caf81ca09882defa327bdbf488f06c0c81e1e5052898061343aaccd519eef4d7"
+    "sha256": "7106d17539a53ce8773a89f771d4ba5893c737527c4d608f85f1562a4852dcb8"
   },
   {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
@@ -1327,7 +1327,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "60dafc4c1a22bbd388acad93fefe28367edb9bdbe67daac395f81910d872aca1"
+    "sha256": "54bdc673a51b53c98b5256c551bde3be5857a7d3193ff8b708060919359115cd"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
@@ -1386,7 +1386,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "85dd9350e60ee5c384a96d9bafd09078e4a473aa405834697a4d1249c4852db4"
+    "sha256": "95126c8f271b127ff29200c3fa19c3c839489201931498e5e1ca79fd94a0700e"
   },
   {
     "path": "bots/farm/nation/unidentified-13.lua",
@@ -1477,7 +1477,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "813277261fcfd7ead625f6fd4cc6b0057aaa6be403aeb04a7c9ed57bcfa87e4a"
+    "sha256": "6b4a776c0968e25f70c2c5ea685d9f727308512b5c23ba71ba67aac3ef040629"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",

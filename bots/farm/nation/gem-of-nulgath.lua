@@ -153,10 +153,10 @@ local function ensureNeed(step)
     local ok, err
     if step.cell then
         ok, err = Shared.huntInCell(step.map, step.cell, step.pad,
-            step.monster, step.item, step.qty)
+            step.monster, step.item, step.qty, { timeout = step.timeout })
     else
         ok, err = Shared.huntMonster(step.map, step.monster, step.item,
-            step.qty)
+            step.qty, { timeout = step.timeout })
     end
     if not ok then
         return false, step.item .. " hunt failed: " .. tostring(err)
@@ -243,10 +243,12 @@ end
 local function ensureEssence(source, boss)
     if ensureInBag(ESSENCE, ESSENCE_PER_VOUCHER) then return true end
     if source == "Dark Makai" then
+        -- No hunt timeout: 60 Essence takes ~10 min at Makai rates, and
+        -- abandoning 4778 mid-turn-in strands the quest.
         return ensureNeed({
             map = "tercessuinotlim", cell = "m2", pad = "Left",
             monster = "Dark Makai", item = ESSENCE,
-            qty = ESSENCE_PER_VOUCHER,
+            qty = ESSENCE_PER_VOUCHER, timeout = false,
         })
     end
     print("Gem of Nulgath: farming " .. ESSENCE_PER_VOUCHER .. " "

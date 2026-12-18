@@ -138,7 +138,7 @@ end
 local function ensureEssence()
     if Shared.ensureBag(ESSENCE, 20) then return true end
     local ok, err = Shared.huntInCell("tercessuinotlim", "m2", "Left",
-        "Dark Makai", ESSENCE, 20)
+        "Dark Makai", ESSENCE, 20, { timeout = false })
     if not ok then
         return false, "Essence of Nulgath hunt failed: " .. tostring(err)
     end

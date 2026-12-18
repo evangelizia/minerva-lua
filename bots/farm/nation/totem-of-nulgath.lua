@@ -76,13 +76,14 @@ local function acceptQuest(id)
     return q
 end
 
-local function huntTo(map, monster, item, qty, cell, pad)
+local function huntTo(map, monster, item, qty, cell, pad, opts)
     if ensureInBag(item, qty) then return true end
     local ok, err
     if cell then
-        ok, err = Shared.huntInCell(map, cell, pad or "Left", monster, item, qty)
+        ok, err = Shared.huntInCell(map, cell, pad or "Left", monster, item,
+            qty, opts)
     else
-        ok, err = Shared.huntMonster(map, monster, item, qty)
+        ok, err = Shared.huntMonster(map, monster, item, qty, opts)
     end
     if not ok then
         return false, item .. " hunt failed: " .. tostring(err)
@@ -94,7 +95,8 @@ local function huntTo(map, monster, item, qty, cell, pad)
 end
 
 local function huntEssence(qty)
-    return huntTo("tercessuinotlim", "Dark Makai", ESSENCE, qty, "m2", "Left")
+    return huntTo("tercessuinotlim", "Dark Makai", ESSENCE, qty, "m2", "Left",
+        { timeout = false })
 end
 
 local function turnInFor(q, choice, item, gain, cap)
