@@ -613,7 +613,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c40753511b590391f09514f102f379896bc68a828724143c75c77abb9cd6361e"
+    "sha256": "e2209ffafa3a04b7f9c29b7f9b93ac1a4046d8e42ea2426c1d4762db98f6d4b0"
   },
   {
     "path": "bots/farm/merges/bocklin-armory.lua",
@@ -675,6 +675,37 @@
     "sha256": "a79aa394bf55a3645b515816bde746f813d251f7d3a8b805c524706a0eb26643"
   },
   {
+    "path": "bots/farm/merges/brightforest.lua",
+    "kind": "bots",
+    "name": "BrightForest Merge",
+    "keywords": [
+      "brightforest",
+      "bright forest",
+      "merge",
+      "shadowflame empress",
+      "shadowflame armor scrap"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b03c260726397f4c962b29e5e34ca573e3e5ada68dea3f54dd112df276cf880e"
+  },
+  {
+    "path": "bots/farm/merges/celestial-challenger.lua",
+    "kind": "bots",
+    "name": "Celestial Challenger Merge",
+    "keywords": [
+      "celestial challenger",
+      "merge",
+      "blessed abezeth",
+      "lumin badge",
+      "celes badge",
+      "celestial arena"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5d47931354bdfb8ffee22df7a323783f26ec24825dfaf7637c0ab2c6d44e3978"
+  },
+  {
     "path": "bots/farm/merges/cragglerock.lua",
     "kind": "bots",
     "name": "CraggleRock Merge",
@@ -713,6 +744,22 @@
     "class": [],
     "autoload": [],
     "sha256": "e08147f5716b917108b057ae8c553c58eb25cecdf322091cfa922ccbbf992591"
+  },
+  {
+    "path": "bots/farm/merges/goose.lua",
+    "kind": "bots",
+    "name": "Goose Merge",
+    "keywords": [
+      "goose",
+      "merge",
+      "goose",
+      "queen's sage",
+      "queen's sage scythe",
+      "cysero's cookie"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4ef18a1554950e0fcded4a5673878e235e6a2cbfce8bfeb46040f14e12799fb0"
   },
   {
     "path": "bots/farm/merges/midnight-zone.lua",
@@ -821,6 +868,22 @@
     "class": [],
     "autoload": [],
     "sha256": "df77f1d967ffb78967fafb40b9dabc45b158941e031b4ce8919854b5991e5696"
+  },
+  {
+    "path": "bots/farm/merges/spoils-of-light.lua",
+    "kind": "bots",
+    "name": "Spoils of Light Merge",
+    "keywords": [
+      "spoils of light",
+      "merge",
+      "lightguardwar",
+      "inquisitor of the light",
+      "medal of light",
+      "citadel crusader"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0edf0b37455d32c7da1f1d2ab96e01afc923008e29b4ec8d3085a5844af987a3"
   },
   {
     "path": "bots/farm/merges/thirdspell.lua",
