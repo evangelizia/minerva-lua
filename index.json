@@ -4579,6 +4579,91 @@
     "sha256": "696d6d6be2cec4c61876c5499d2d1d8649e0244eec2498b18d694e7316923d0b"
   },
   {
+    "path": "bots/story/yokai/00-yokai.lua",
+    "kind": "bots",
+    "name": "Yokai Story",
+    "keywords": [
+      "story",
+      "yokai",
+      "complete",
+      "all",
+      "shogun war",
+      "shogunwar",
+      "shinrin grove",
+      "shinringrove",
+      "green shell",
+      "greenshell",
+      "shadowfortress",
+      "shadow fortress",
+      "heiwa valley",
+      "jaaku",
+      "shogun of shadows",
+      "ai no miko"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "193d9f4ec7b9b01382e87bea7e1e92312a3e031b8e7e5457e2f7cd418962fa72"
+  },
+  {
+    "path": "bots/story/yokai/01-shogun-war.lua",
+    "kind": "bots",
+    "name": "Shogun War",
+    "keywords": [
+      "story",
+      "yokai",
+      "shogun war",
+      "shogunwar",
+      "jaaku",
+      "shadow samurai",
+      "orochi",
+      "ai no miko"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3f87c5d1fbe8b10b341956702346fa9e5e0afc14e063f7dbe87f5cbb8630ce2d"
+  },
+  {
+    "path": "bots/story/yokai/02-shinrin-grove.lua",
+    "kind": "bots",
+    "name": "Shinrin Grove",
+    "keywords": [
+      "story",
+      "yokai",
+      "shinrin grove",
+      "shinringrove",
+      "green shell",
+      "greenshell",
+      "kame",
+      "otoroshi",
+      "nagami",
+      "shinrin do"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8f8f49a6f8e31aba6ecebcf5d5f83d223ef5825c04227502b73b9ad5d8e201cc"
+  },
+  {
+    "path": "bots/story/yokai/03-shadowfortress.lua",
+    "kind": "bots",
+    "name": "Shadowfortress",
+    "keywords": [
+      "story",
+      "yokai",
+      "shadowfortress",
+      "shadow fortress",
+      "heiwa valley",
+      "heiwavalley",
+      "jaaku",
+      "shogun of shadows",
+      "8th head of orochi",
+      "onryo",
+      "wasabi"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bcbb9999290b45fa76574a7dc16724185d09871aa65306fdd53bbc1c8bc374e1"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
