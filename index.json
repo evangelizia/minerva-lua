@@ -1408,6 +1408,21 @@
     "sha256": "f71b4ac9d9e721b8496498798fb7d2d560d09a211aa42ae5aa7b4126ecb874b5"
   },
   {
+    "path": "bots/story/chaos-lords/13-drakath.lua",
+    "kind": "bots",
+    "name": "Drakath",
+    "keywords": [
+      "story",
+      "chaos",
+      "drakath",
+      "finale",
+      "13th lord of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "09d4a26cd2c31d0fee39f8bc96b8aa2086f77831ad5492262c98dc5f19588cca"
+  },
+  {
     "path": "bots/story/doomvault/doomvault.lua",
     "kind": "bots",
     "name": "DoomVault Story",
