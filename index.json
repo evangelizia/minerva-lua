@@ -1183,6 +1183,27 @@
     "sha256": "5e3b6ae8a611393584be720a0df04f313fac28734e4793d4cb8159c1dce7b69c"
   },
   {
+    "path": "bots/farm/nation/nulgath-larvae.lua",
+    "kind": "bots",
+    "name": "Nulgath Larvae",
+    "keywords": [
+      "nulgath larvae",
+      "larvae",
+      "nulgath's roulette of misfortune",
+      "roulette of misfortune",
+      "nation",
+      "nulgath",
+      "mana energy",
+      "charged mana energy",
+      "elemental",
+      "mana golem",
+      "mana falcon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4feef21fd59678555f160daa28d1ce9f5fc9c90c68b104ad7c8450dfc14c0d6d"
+  },
+  {
     "path": "bots/farm/nation/roentgenium-of-nulgath.lua",
     "kind": "bots",
     "name": "Roentgenium of Nulgath",
