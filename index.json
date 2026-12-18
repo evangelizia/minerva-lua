@@ -1552,6 +1552,20 @@
     "sha256": "0158b58a620964d69acb295fd04c6c35a6056bf960a439c0585d02ee1c5564d9"
   },
   {
+    "path": "bots/story/shadows-of-war/03-timestream.lua",
+    "kind": "bots",
+    "name": "Timestream",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "timestream",
+      "shadowknight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9ca182df62d0238a0cd0a79f5c4bc7a0603fb1c8f7ccf290f329a47ffc139fe7"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
