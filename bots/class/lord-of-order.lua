@@ -30,6 +30,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 
 local Shared = require("lib.shared")
+local Class = require("lib.class")
 local CitadelRuins = require("bots.story.nation.citadel-ruins")
 local DragonFableOrigins = require("bots.story.dragonfable-origins")
 local Fishing = require("bots.rep.fishing")
@@ -42,32 +43,14 @@ local LEVEL = 50
 local FIRST_QUEST = 7156
 local LAST_QUEST = 7165
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 -- Skua sends UpdateQuest before the Lionfang and Gaiazor hunts so their
 -- chains open; only move the chain slot forward.
 local function updateChain(questId)
-    local q = bot.quest(questId)
-    local known, why = q.ensureKnown()
-    if not known then
-        print("Lord of Order: quest " .. questId .. " did not load: " .. tostring(why))
-        return false
-    end
-    local data = q.data()
-    if not data or not data.slot or not data.value then
-        print("Lord of Order: quest " .. questId .. " has no chain slot")
-        return false
-    end
-    if bot.questValue(data.slot) >= data.value then return true end
-    engine.send("updateQuest", data.slot, data.value)
-    if not q.waitChain(3000) then
-        print("Lord of Order: quest " .. questId .. " chain value did not update")
-    end
-    return true
+    local ok, err = Shared.updateChain(questId)
+    if err then print("Lord of Order: " .. tostring(err)) end
+    return ok, err
 end
 
 local function buy(shopId, map, item, qty)
@@ -103,59 +86,19 @@ local function bankRewards(q, keep, choice)
     end
 end
 
--- Runs one quest: accept, then its steps in order (hunts, collects, or a
--- `run` function), then turn it in. Hunts never time out: these chains are
--- long with low-rate drops, and a timed-out hunt would abandon the quest
--- mid-way. `opts.choice` picks the turn-in reward; `opts.keep` exempts one
--- reward name from banking.
+-- Runs one quest through lib.class, banking its rewards afterwards.
+-- `opts.choice` picks the turn-in reward; `opts.keep` exempts one reward
+-- name from banking.
 local function runQuest(id, steps, opts)
     opts = opts or {}
-    local q = bot.quest(id)
-    local known, why = q.ensureKnown()
-    if not known then
-        return false, "quest " .. id .. " did not load: " .. tostring(why)
-    end
-    if chainCompleted(q) then
+    if chainCompleted(bot.quest(id)) then
         print("Lord of Order: quest " .. id .. " is already completed")
-        return true
     end
-    local accepted, acceptErr = Shared.acceptQuest(id, { skip_once = true })
-    if not accepted then
-        if acceptErr then
-            return false, "quest " .. id .. " did not accept: "
-                .. tostring(acceptErr)
-        end
-        return true
+    if opts.register_rewards == nil then opts.register_rewards = true end
+    opts.afterTurnIn = function(q, choice)
+        bankRewards(q, opts.keep, choice)
     end
-    q = accepted
-    for _, step in ipairs(steps or {}) do
-        local ok, err
-        if step.run then
-            ok, err = step.run()
-        elseif step.collect then
-            ok, err = Shared.collectMapItems(step.map, step.collect)
-        else
-            ok, err = Shared.huntItem(step.map, step, { timeout = false })
-        end
-        if not ok then
-            return false, "quest " .. id .. " " .. tostring(err or "step failed")
-        end
-    end
-    local choice = opts.choice
-    if choice == nil then choice = q.rewardChoice() end
-    local turned, turnErr = Shared.turnIn(q,
-        { choice = choice, register_rewards = true })
-    if not turned then
-        return false, "quest " .. id .. " turn-in failed: " .. tostring(turnErr)
-    end
-    bankRewards(q, opts.keep, choice)
-    local data = q.data()
-    if data and data.slot and data.slot > 0 and not chainCompleted(q) then
-        if not q.waitChain() then
-            return false, "quest " .. id .. " did not advance its chain slot"
-        end
-    end
-    return true
+    return Class.runQuest(id, steps, opts)
 end
 
 local function ensureCitadelPolish()

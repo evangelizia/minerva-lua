@@ -46,11 +46,7 @@ local STEPS = {
     { id = 3008, cutscene = "r36", mapId = 60, item = "King Slayer", qty = 1 },
 }
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 local function placementCell(mapId)
     for id, row in pairs(engine.placements()) do

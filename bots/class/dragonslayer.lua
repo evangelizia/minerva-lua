@@ -22,11 +22,7 @@ local QUEST_STEPS = {
     { id = 168, item = "Dragonslayer Marshal Medal", qty = 1, monster = "Red Dragon" },
 }
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 local function completeStep(step)
     local q = bot.quest(step.id)

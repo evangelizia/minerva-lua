@@ -78,6 +78,36 @@ function M.turnIn(q, opts)
     return true
 end
 
+-- A slotted quest counts completed once its chain slot reaches the quest's
+-- value; unslotted quests fall back to their completion status.
+function M.chainCompleted(q)
+    local data = q.data()
+    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
+    return bot.questValue(data.slot) >= (data.value or 0)
+end
+
+-- Moves a quest's chain slot forward to its value (Skua's UpdateQuest):
+-- some hunts expect the chain opened first. Answers true, or false and
+-- why; a chain value that does not move answers true with the warning as
+-- the second value, for callers that only log it.
+function M.updateChain(questId, timeout)
+    local q = bot.quest(questId)
+    local known, why = q.ensureKnown()
+    if not known then
+        return false, "quest " .. questId .. " did not load: " .. tostring(why)
+    end
+    local data = q.data()
+    if not data or not data.slot or not data.value then
+        return false, "quest " .. questId .. " has no chain slot"
+    end
+    if bot.questValue(data.slot) >= data.value then return true end
+    engine.send("updateQuest", data.slot, data.value)
+    if not q.waitChain(timeout or 3000) then
+        return true, "quest " .. questId .. " chain value did not update"
+    end
+    return true
+end
+
 -- Runs one quest from completion check through accept, its hunt/collect
 -- steps, and turn-in. Steps are raw hunt needs or `{ collect = ... }`; a
 -- `{ kill = need }` step is accepted too. Hunts never time out by default

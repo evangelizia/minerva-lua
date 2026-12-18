@@ -75,7 +75,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1dca9a01309bb5e6e580391f98828c13ba53181e4052bd9c78e649cd36aa485d"
+    "sha256": "813d42972e4616f5345578905670888c9056fc5ed8d864a90892cec8166e2fff"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -111,7 +111,24 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8f8de27ff9031e80eda5311849e9c324b9ad7617cc6b0768d505bf2fd0be38d0"
+    "sha256": "159f79d4db940bb21399335a4bfb8975221b78e683a9611eb6c346611e26539e"
+  },
+  {
+    "path": "bots/class/kathool-adept.lua",
+    "kind": "bots",
+    "name": "Kathool Adept Class",
+    "keywords": [
+      "kathool adept",
+      "class",
+      "callofkathool",
+      "bottom feeder",
+      "adeptus kathooli",
+      "somnia",
+      "fishing"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5dbc475fc2ce6e5112f2303c5bf9c2a77b74aac72336aee5c89fa98ee711610e"
   },
   {
     "path": "bots/class/kings-echo.lua",
@@ -129,7 +146,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ad423edfc5b3c43618aa7e961f863413ae914014721a339df7c02e292eb3925e"
+    "sha256": "eb9c0265ff8e88842b4c35fa9dcfa1ee5c75f70d97673684a3c96801cb69ed3a"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
@@ -213,7 +230,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ca32155bdd2c9118d3fa260b5419336f965cb5d10dbbc7844939302893929919"
+    "sha256": "14f7d66d521d78ec55594ec972c92ad16dc92e3956d12a911f16625dc1a6dc88"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -2147,7 +2164,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "044b36d505c39b5191ff16007589eabddcbe4370d546bb40cdea4981b38db759"
+    "sha256": "4e0e1858029e210e25939687420277fa12be20979a0c5df05fa667f5fa7fbd0d"
   },
   {
     "path": "bots/story/doomvault/doomvaultb.lua",
@@ -2162,7 +2179,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9475f2109ed410036b96bd018140cbc567044af7248d40d475b2cf24a57e7e0c"
+    "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
   },
   {
     "path": "bots/story/dragonfable-origins.lua",
@@ -2346,7 +2363,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
+    "sha256": "76c105ba9fa38bc724a952a7cf4923f3f9bb034a91c86d96518bb0b6b0eb55fc"
   },
   {
     "path": "bots/story/nation/citadel-ruins.lua",
@@ -2383,7 +2400,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e64d09e1714fce5489f888088b7cb58248f4c01cbf02717b96083e1d90dbbfaf"
+    "sha256": "5098658e02e876b39f1a9e336f88f3ce8a10dfd9185b38684fc72f9df544de8a"
   },
   {
     "path": "bots/story/queen-of-monsters/01-the-theft-of-light.lua",

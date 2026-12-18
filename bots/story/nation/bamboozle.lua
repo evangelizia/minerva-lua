@@ -47,23 +47,9 @@ end
 
 -- Skua sends UpdateQuest(id) before some hunts; only move the chain forward.
 local function updateChain(questId)
-    local q = bot.quest(questId)
-    local known, why = q.ensureKnown()
-    if not known then
-        print("Bamboozle: quest " .. questId .. " did not load: " .. tostring(why))
-        return false
-    end
-    local data = q.data()
-    if not data or not data.slot or not data.value then
-        print("Bamboozle: quest " .. questId .. " has no chain slot")
-        return false
-    end
-    if bot.questValue(data.slot) >= data.value then return true end
-    engine.send("updateQuest", data.slot, data.value)
-    if not q.waitChain(3000) then
-        print("Bamboozle: quest " .. questId .. " chain value did not update")
-    end
-    return true
+    local ok, err = Shared.updateChain(questId)
+    if err then print("Bamboozle: " .. tostring(err)) end
+    return ok
 end
 
 local function runSteps(map, steps)

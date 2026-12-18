@@ -44,6 +44,7 @@ local RANK_10_CP = 302500
 local DoomVault = require("bots.story.doomvault.doomvault")
 local Good = require("bots.rep.good")
 local Shared = require("lib.shared")
+local Class = require("lib.class")
 local Spellcrafting = require("bots.rep.spellcrafting")
 local Voucher = require("lib.gold-voucher")
 
@@ -51,11 +52,7 @@ local function nameKey(text)
     return tostring(text or ""):lower()
 end
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 local function ensureGold(amount, purpose)
     local gold = engine.player.gold or 0
@@ -397,24 +394,10 @@ local function xanLair()
     return true
 end
 
-local function waitForClass(name)
-    local spent = 0
-    while nameKey(bot.player.class) ~= nameKey(name) do
-        if spent >= 10000 then return false end
-        spent = spent + bot.wait(250)
-    end
-    return true
-end
-
 local function equipClass(name)
-    if nameKey(bot.player.class) == nameKey(name) then return true end
-    local called, err = pcall(bot.inventory.equip, name)
-    if not called then
-        print("ArchPaladin: could not equip " .. name .. ": " .. tostring(err))
-        return false
-    end
-    if not waitForClass(name) then
-        print("ArchPaladin: " .. name .. " did not become the equipped class")
+    local ok, err = Class.equipClass(name)
+    if not ok then
+        print("ArchPaladin: " .. tostring(err))
         return false
     end
     return true

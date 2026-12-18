@@ -43,11 +43,7 @@ local Swordhaven = require("bots.rep.swordhaven")
 local Treasury = require("bots.farm.merges.bocklin-treasury")
 local Voucher = require("lib.gold-voucher")
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 -- The saga runner raises on a failed chapter.
 local function complete13LoC()

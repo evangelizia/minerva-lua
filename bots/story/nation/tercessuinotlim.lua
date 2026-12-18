@@ -34,11 +34,7 @@ local CITADEL_QUESTS = {
     { id = 182, item = "Ring of Evil Intent", qty = 1, monster = "Grand Inquisitor" },
 }
 
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
+local chainCompleted = Shared.chainCompleted
 
 local function completeStep(id, map, steps)
     if chainCompleted(bot.quest(id)) then

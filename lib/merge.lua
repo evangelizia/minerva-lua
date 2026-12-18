@@ -130,23 +130,9 @@ function M.create(spec)
     -- Some hunts expect a chain slot moved forward first (Skua's
     -- UpdateQuest). Only move it forward.
     local function updateChain(questId)
-        local q = bot.quest(questId)
-        local known, why = q.ensureKnown()
-        if not known then
-            say("quest " .. questId .. " did not load: " .. tostring(why))
-            return false
-        end
-        local data = q.data()
-        if not data or not data.slot or not data.value then
-            say("quest " .. questId .. " has no chain slot")
-            return false
-        end
-        if bot.questValue(data.slot) >= data.value then return true end
-        engine.send("updateQuest", data.slot, data.value)
-        if not q.waitChain(3000) then
-            say("quest " .. questId .. " chain value did not update")
-        end
-        return true
+        local ok, err = Shared.updateChain(questId)
+        if err then say(err) end
+        return ok
     end
 
     -- The reward choices carry the same item at several quantities; take the
