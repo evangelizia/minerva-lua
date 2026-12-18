@@ -127,7 +127,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "045955eee4fbf1386fc86dbb9f8548654502db42d80e4e9792f2835450784268"
+    "sha256": "fa081c544ffbd16ae28084b8e5d7470047229d243c8f931bb46cd1e47f66bce3"
   },
   {
     "path": "bots/class/dragonslayer.lua",
@@ -284,6 +284,27 @@
     "class": [],
     "autoload": [],
     "sha256": "e1fcae81e39ee8ce1fe612fbc2fbb5b5d05b7190b399db297b0d742658d74754"
+  },
+  {
+    "path": "bots/class/stone-crusher.lua",
+    "kind": "bots",
+    "name": "StoneCrusher Class",
+    "keywords": [
+      "stonecrusher",
+      "stone crusher",
+      "sc",
+      "class",
+      "gaiazor",
+      "brightoak",
+      "mythsong",
+      "arcangrove",
+      "earths song token",
+      "shaman armor",
+      "kimberly"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7b0a3d7a1c22157a96ba7bd18fd8786879bb04ff6203369dbef5ad7a49f5fe32"
   },
   {
     "path": "bots/class/void-highlord.lua",
