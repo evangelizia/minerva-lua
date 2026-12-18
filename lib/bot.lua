@@ -3725,7 +3725,7 @@ function bot.combat.cast(ref, target)
     if is_host() then
         local ok, err = pcall(engine.call, "cast", "", { ref = ref, target = target })
         if not ok then note_send_error("cast", err) end
-        return ok
+        return ok, err
     end
     engine.cast(ref, target)
     return true
@@ -4185,6 +4185,14 @@ function bot.combat.fight(target, rotation, opts)
     -- Without an explicit rotation, a class change mid-fight switches it.
     local dynamic = rotation == nil
     local match = matcher(target)
+    -- Monsters the client cannot cast at (no movie placed for the roster
+    -- entry) are skipped for the rest of this fight instead of being
+    -- re-picked every tick while castable ones stand by.
+    local failed_casts = {}
+    local base_match = match
+    match = function(id, monster)
+        return failed_casts[id] ~= true and base_match(id, monster)
+    end
     local blocked_until = {}
     local blocked_failed = {}
     local started = engine.now()
@@ -4277,13 +4285,22 @@ function bot.combat.fight(target, rotation, opts)
             else
                 -- Names and slots resolve to the action ref the client sends.
                 local action = row and row.reference or ref
-                bot.combat.cast(action, "m:" .. monster.id)
-                note_cast(row)
-                if row and row.auto then
-                    -- An auto action is not held by the global cooldown.
+                local castOk, castErr = bot.combat.cast(action, "m:" .. monster.id)
+                local errText = tostring(castErr)
+                if castOk == false and castErr ~= nil
+                    and (errText:find("monster movie not ready", 1, true)
+                        or errText:find("no avatar", 1, true)) then
+                    failed_casts[monster.id] = true
+                    bot.target = nil
                     engine.wait(opts.tick)
                 else
-                    wait_gcd(action, monster.id, opts.gcd, opts.tick)
+                    note_cast(row)
+                    if row and row.auto then
+                        -- An auto action is not held by the global cooldown.
+                        engine.wait(opts.tick)
+                    else
+                        wait_gcd(action, monster.id, opts.gcd, opts.tick)
+                    end
                 end
             end
         end
@@ -4349,11 +4366,12 @@ function bot.partyAttack()
     if engine.now() < hold_until then return false end
     local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd)
     if ref == nil then return false end
-    local ok, err = pcall(bot.combat.cast, row and row.reference or ref, "m:" .. monster.id)
-    if not ok then
-        note_send_error("party attack", err)
+    local called, castOk = pcall(bot.combat.cast, row and row.reference or ref, "m:" .. monster.id)
+    if not called then
+        note_send_error("party attack", castOk)
         return false
     end
+    if castOk == false then return false end
     last_send_error = nil
     note_cast(row)
     return true
