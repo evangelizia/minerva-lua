@@ -1540,6 +1540,24 @@
     "sha256": "9bea48273412c6e7f5062dd610a2df89c892263a78be33da5ca42a564de04437"
   },
   {
+    "path": "bots/items/enchanted-nulgath-nation-house.lua",
+    "kind": "bots",
+    "name": "Enchanted Nulgath Nation House",
+    "keywords": [
+      "enchanted nulgath nation house",
+      "ennh",
+      "nulgath nation house",
+      "house",
+      "tercessuinotlim",
+      "pink star diamond",
+      "musgravite",
+      "cemaros amethyst"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0d27f33d9970d047841b58bc641a2457df0ce618cb00447ae931964d2102b026"
+  },
+  {
     "path": "bots/items/golden-blade-of-fate.lua",
     "kind": "bots",
     "name": "Golden Blade of Fate",
