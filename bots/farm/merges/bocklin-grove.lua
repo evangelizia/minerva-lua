@@ -19,7 +19,7 @@
 local IS_MAIN = bot.isMain()
 
 local GroveStory = require("bots.story.lynaria.01-bocklin-grove")
-local ShadowfallRise = require("bots.story.sepulchure-saga.01-shadowfall-rise")
+local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
 
 local SHARD = "Enthralling Gem Shard"
 

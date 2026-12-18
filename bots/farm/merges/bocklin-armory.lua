@@ -21,7 +21,7 @@ local IS_MAIN = bot.isMain()
 
 local CastleStory = require("bots.story.lynaria.02-bocklin-castle")
 local Grove = require("bots.farm.merges.bocklin-grove")
-local ShadowfallRise = require("bots.story.sepulchure-saga.01-shadowfall-rise")
+local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
 
 local ORNAMENT = "Bocklin Ornament"
 

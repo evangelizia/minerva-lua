@@ -21,7 +21,7 @@ local IS_MAIN = bot.isMain()
 local Armory = require("bots.farm.merges.bocklin-armory")
 local Grove = require("bots.farm.merges.bocklin-grove")
 local Lynaria = require("bots.story.lynaria.00-lynaria")
-local ShadowfallRise = require("bots.story.sepulchure-saga.01-shadowfall-rise")
+local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
 
 local SHARD_NEEDS = {
     { item = "Undead's Flag", qty = 9, map = "bocklingrove", monster = "Undead Garde" },

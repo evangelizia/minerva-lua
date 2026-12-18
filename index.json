@@ -595,7 +595,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ee35bfd5876c4a68a2302e3da256edd2568103ec2d365f964504c25e4ec361dc"
+    "sha256": "f2045627bf0919510dee9ed87e542ccb7258f3f45ed9f0891742d29acb3fcdf0"
   },
   {
     "path": "bots/farm/merges/bocklin-grove.lua",
@@ -615,7 +615,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d7a7a12f92e1f80ee1cf4e12b062ff81af18f7c675a865909df9a5c7a6be35f0"
+    "sha256": "89d4346683846761b1f87fa5ae6760a0b63c94d2eaf1663e444de57982bde52f"
   },
   {
     "path": "bots/farm/merges/bocklin-treasury.lua",
@@ -635,7 +635,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9ddc1036227f888062a267cf986105e08e7793cba3e6388e9bf8e1c25112fc94"
+    "sha256": "a79aa394bf55a3645b515816bde746f813d251f7d3a8b805c524706a0eb26643"
   },
   {
     "path": "bots/farm/merges/cragglerock.lua",
@@ -3096,7 +3096,73 @@
     "sha256": "b8056ac13e99177c7782cdbec2cd2b0d955c6a7060407619122c4f70fa044c2c"
   },
   {
-    "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
+    "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",
+    "kind": "bots",
+    "name": "Sepulchure Saga",
+    "keywords": [
+      "story",
+      "sepulchure saga",
+      "sepulchure",
+      "complete",
+      "all",
+      "alden",
+      "lynaria",
+      "scarsgarde",
+      "shadowfall"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bb6cd471fb5116c0ed3067415e67eb41a5f218a86c48546ac268ef88df069342"
+  },
+  {
+    "path": "bots/story/sepulchure-saga/01-alden.lua",
+    "kind": "bots",
+    "name": "Alden",
+    "keywords": [
+      "story",
+      "sepulchure saga",
+      "alden",
+      "scarsgarde",
+      "lynaria choice"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c497948b40c1130a525cce1ffec0bae4d2da23e79d0ee068e80f9e4b4d22ec92"
+  },
+  {
+    "path": "bots/story/sepulchure-saga/02-lynaria.lua",
+    "kind": "bots",
+    "name": "Lynaria (Sepulchure)",
+    "keywords": [
+      "story",
+      "sepulchure saga",
+      "lynaria",
+      "scarsgarde",
+      "alden choice"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "52bbc492e76c9de741b8b3e686834b92e49b8c65da008066c9db9c8364016311"
+  },
+  {
+    "path": "bots/story/sepulchure-saga/03-sepulchures-rise.lua",
+    "kind": "bots",
+    "name": "Sepulchure's Rise",
+    "keywords": [
+      "story",
+      "sepulchure saga",
+      "sepulchures rise",
+      "valley of doom",
+      "ebonslate",
+      "alteon fight",
+      "darkplane"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "85b3b16d25b8fde7ec4f30a76f78c1667d497f6ef2b70cffba3e69c5bae2988e"
+  },
+  {
+    "path": "bots/story/sepulchure-saga/04-shadowfall-rise.lua",
     "kind": "bots",
     "name": "Shadowfall's Rise",
     "keywords": [
