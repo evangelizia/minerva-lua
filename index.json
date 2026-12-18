@@ -256,6 +256,65 @@
     "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
   },
   {
+    "path": "bots/farm/merges/bocklin-armory.lua",
+    "kind": "bots",
+    "name": "Bocklin Armory Merge",
+    "keywords": [
+      "bocklin armory",
+      "bocklincastle",
+      "merge",
+      "valen knightly armor",
+      "golden anjou",
+      "earthvessel",
+      "bocklin ornament",
+      "monster blood",
+      "vaughn crest"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2617800c351428b18251540eb234b5bcb9253b3343714772bf670256d466a98d"
+  },
+  {
+    "path": "bots/farm/merges/bocklin-grove.lua",
+    "kind": "bots",
+    "name": "Bocklin Grove Merge",
+    "keywords": [
+      "bocklin grove",
+      "bocklingrove",
+      "merge",
+      "champion lynaria armor",
+      "chiral valley",
+      "golden anjou",
+      "vaughn crest",
+      "enthralling gem shard",
+      "victorious golden scale",
+      "aquitaine"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4043b6a4b5d148a93d7ddfe353e89466f19586a92034df664da9d0777c7ed866"
+  },
+  {
+    "path": "bots/farm/merges/bocklin-treasury.lua",
+    "kind": "bots",
+    "name": "Bocklin Treasury Merge",
+    "keywords": [
+      "bocklin treasury",
+      "bocklinsanctum",
+      "merge",
+      "alden liberation armor",
+      "alden battle morph",
+      "thronekeeper rune",
+      "scion regalia",
+      "king alteon armor fragment",
+      "vaughn crest",
+      "gold voucher 100k"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "77059b31234832b36a39b6e3092df703ed896d55bb7b930c4cc53e089e7aac10"
+  },
+  {
     "path": "bots/farm/merges/cragglerock.lua",
     "kind": "bots",
     "name": "CraggleRock Merge",
