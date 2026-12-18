@@ -1255,13 +1255,15 @@
       "nation",
       "contract exchange",
       "drudgen the assistant",
+      "voucher item",
+      "voucher of nulgath",
       "void knight sword quest",
       "supplies",
       "swindle's return policy"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ba8ea57017f5d154a89c56f6a48ac9a4134f0b8dc0fd1f3d358eaebae76bc154"
+    "sha256": "9a900f4a841e3ba3641ea157719777a2bab5b573aecd134a4502b3e8883a0ead"
   },
   {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",

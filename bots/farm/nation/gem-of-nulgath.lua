@@ -1,6 +1,7 @@
 --- name: Gem of Nulgath
---- keywords: gem of nulgath, gem, nulgath, nation, contract exchange, drudgen the assistant, void knight sword quest, supplies, swindle's return policy
---- select[Method]: Auto, Contract Exchange, Void Knight Sword Quest, Supplies
+--- keywords: gem of nulgath, gem, nulgath, nation, contract exchange, drudgen the assistant, voucher item, voucher of nulgath, void knight sword quest, supplies, swindle's return policy
+--- select[Method]: Auto, Contract Exchange, Voucher Item, Void Knight Sword Quest, Supplies
+--- select[Essence source]: Dark Makai, Supplies
 --- input[Quantity]: number, 1000
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 
@@ -11,6 +12,12 @@
 -- x1 and a Blade Master Rune from Shadow of Nulgath in tercessuinotlim
 -- per turn-in, Gem x2 chosen. Unidentified 13s are farmed with
 -- bots/farm/nation/unidentified-13.
+-- Voucher Item: Totem of Nulgath (4778, needs Voucher of Nulgath
+-- (non-mem) in the bag to accept; the voucher itself is not spent):
+-- Essence of Nulgath x60 a turn-in, Gem x10 chosen. Essence comes
+-- from Dark Makai in tercessuinotlim or from Supplies. Explicit
+-- method only: Skua keeps it in VoucherItemTotemofNulgath, outside
+-- FarmGemofNulgath.
 -- Void Knight Sword Quest (5659/5662, needs a Ceremonial Void Knight
 -- Sword): one random reward besides the guaranteed Dark Crystal Shard
 -- and Diamond of Nulgath, Gem in the roll. Explicit method only: it
@@ -26,7 +33,8 @@
 -- Assisting Crag and Bamboozle (5817) for Gem x10 a turn-in.
 --
 -- M.farm(quantity, opts) farms up to quantity in the bag; opts takes
--- method and boss with the same values as the selects below.
+-- method, essenceSource and boss with the same values as the selects
+-- below.
 -- Fights with the equipped class, like the other Nation farms.
 
 local IS_MAIN = bot.isMain()
@@ -39,11 +47,16 @@ local Uni13 = require("bots.farm.nation.unidentified-13")
 local GEM = "Gem of Nulgath"
 local GEM_MAX = 1000
 local GEM_PER_CONTRACT = 2
+local GEM_PER_VOUCHER = 10
 local UNI13 = "Unidentified 13"
 local DRUDGEN = "Drudgen the Assistant"
 local RUNE = "Blade Master Rune"
+local ESSENCE = "Essence of Nulgath"
+local ESSENCE_PER_VOUCHER = 60
+local VOUCHER = "Voucher of Nulgath (non-mem)"
 
 local CONTRACT_QUEST = 870
+local VOUCHER_QUEST = 4778
 
 local VK_QUEST = 5659
 local VK_QUEST_MEMBER = 5662
@@ -212,6 +225,50 @@ local function farmContract(target, boss)
     return true
 end
 
+local function ensureVoucher(boss)
+    if ensureInBag(VOUCHER, 1) then return true end
+    print("Gem of Nulgath: farming " .. VOUCHER)
+    local ok, err = Supplies.ensureMaterial(VOUCHER, 1, boss)
+    if not ok then return false, err end
+    return ensureInBag(VOUCHER, 1)
+end
+
+local function ensureEssence(source, boss)
+    if ensureInBag(ESSENCE, ESSENCE_PER_VOUCHER) then return true end
+    if source == "Dark Makai" then
+        return ensureNeed({
+            map = "tercessuinotlim", cell = "m2", pad = "Left",
+            monster = "Dark Makai", item = ESSENCE,
+            qty = ESSENCE_PER_VOUCHER,
+        })
+    end
+    print("Gem of Nulgath: farming " .. ESSENCE_PER_VOUCHER .. " "
+        .. ESSENCE)
+    local ok, err = Supplies.ensureMaterial(ESSENCE, ESSENCE_PER_VOUCHER,
+        boss)
+    if not ok then return false, err end
+    return ensureInBag(ESSENCE, ESSENCE_PER_VOUCHER)
+end
+
+local function farmVoucher(target, essenceSource, boss)
+    local voucherOk, voucherErr = ensureVoucher(boss)
+    if not voucherOk then return false, voucherErr end
+    bot.drop.add(GEM)
+    while bot.inventory.count(GEM) < target do
+        local q, err = acceptQuest(VOUCHER_QUEST)
+        if not q then return false, err end
+        local essenceOk, essenceErr = ensureEssence(essenceSource, boss)
+        if not essenceOk then return false, essenceErr end
+        local turned, turnErr = turnInFor(q, GEM, GEM, GEM_PER_VOUCHER,
+            GEM_MAX)
+        if not turned then return false, turnErr end
+        print("Gem of Nulgath: Voucher Item "
+            .. bot.inventory.count(GEM) .. "/" .. target)
+        bot.wait(250)
+    end
+    return true
+end
+
 local function ownsVoidKnightSword()
     return bot.inventory.owns(VK_SWORD_MEMBER)
         or bot.inventory.owns(VK_SWORD)
@@ -283,9 +340,11 @@ local function autoMethod()
 end
 
 -- Farms Gems up to quantity in the bag (clamped to the 1000 stack).
--- opts.method: Auto, Contract Exchange, Void Knight Sword Quest, or
--- Supplies. opts.boss: a Relic of Chaos boss name, used when spinning
--- Supplies and when farming Unidentified 13s for Contract Exchange.
+-- opts.method: Auto, Contract Exchange, Voucher Item, Void Knight
+-- Sword Quest, or Supplies. opts.boss: a Relic of Chaos boss name,
+-- used when spinning Supplies and when farming Unidentified 13s for
+-- Contract Exchange. opts.essenceSource: Dark Makai or Supplies,
+-- used by Voucher Item.
 function M.farm(quantity, opts)
     opts = opts or {}
     quantity = math.floor(tonumber(quantity) or GEM_MAX)
@@ -295,11 +354,18 @@ function M.farm(quantity, opts)
     local method = opts.method or "Auto"
     if method == "Auto" then method = autoMethod() end
     local boss = opts.boss or "Escherion"
+    local essenceSource = opts.essenceSource or "Dark Makai"
 
     if bot.inventory.count(GEM) >= quantity then return true end
+    if method == "Voucher Item" and essenceSource ~= "Dark Makai"
+        and essenceSource ~= "Supplies" then
+        return false, "unknown Essence source: " .. tostring(essenceSource)
+    end
 
     if method == "Contract Exchange" then
         return farmContract(quantity, boss)
+    elseif method == "Voucher Item" then
+        return farmVoucher(quantity, essenceSource, boss)
     elseif method == "Void Knight Sword Quest" then
         return farmVoidKnight(quantity)
     elseif method == "Supplies" then
@@ -328,6 +394,7 @@ function M.main()
 
     local ok, err = M.farm(quantity, {
         method = method,
+        essenceSource = input("Essence source", "Dark Makai"),
         boss = input("Relic of Chaos boss", "Escherion"),
     })
     if not ok then
