@@ -3724,8 +3724,18 @@ end
 function bot.combat.cast(ref, target)
     if is_host() then
         local ok, err = pcall(engine.call, "cast", "", { ref = ref, target = target })
-        if not ok then note_send_error("cast", err) end
-        return ok, err
+        if ok then return true end
+        note_send_error("cast", err)
+        local errText = tostring(err)
+        if errText:find("monster movie not ready", 1, true)
+            or errText:find("no avatar", 1, true) then
+            -- The client cannot cast at a roster entry whose movie it never
+            -- placed; inject the gar packet directly so server-side combat
+            -- still lands. The fight loop's gcd waits still pace casts.
+            local injected = pcall(engine.cast, ref, target)
+            if injected then return true end
+        end
+        return false, err
     end
     engine.cast(ref, target)
     return true
