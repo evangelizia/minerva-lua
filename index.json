@@ -1581,6 +1581,21 @@
     "sha256": "687be281f95889bb173a55cace344b7fae82d8863e7bd8506b4495c6e97a6285"
   },
   {
+    "path": "bots/story/shadows-of-war/05-blacksea-keep.lua",
+    "kind": "bots",
+    "name": "Blacksea Keep",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "blacksea keep",
+      "bloodbone",
+      "teja"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1b7c1ab1856be54ff0115f0d9fb80e7791d2926a6293806066a48102299549b3"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
