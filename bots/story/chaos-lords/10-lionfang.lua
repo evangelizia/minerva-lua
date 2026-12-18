@@ -32,6 +32,7 @@ local function accept(id)
 end
 
 local function turnIn(q)
+    if not q then return end
     local ok, err = Shared.turnIn(q, { register_rewards = true })
     if not ok then
         error("Lionfang: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)

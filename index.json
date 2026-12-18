@@ -1238,7 +1238,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "508ab845df9a2ff7ba3071435ce520a225b0d60717b268c5c1bb128f6b41c389"
+    "sha256": "3321c8cb41ea3feee9494f1b361bc955735fec7f758dd5d205313b7178e84632"
   },
   {
     "path": "bots/story/chaos-lords/02-vath.lua",
@@ -1253,7 +1253,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9e9fcdf735717a0bfe6d6adcb01dbe3a29d81c9f128b0b090452ee9287248e22"
+    "sha256": "8dab87531d4fa8f78b2f79f70ad9d17bc06ead03b41a546a1b9f01f162e86ca8"
   },
   {
     "path": "bots/story/chaos-lords/03-kitsune.lua",
@@ -1268,7 +1268,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1795cc5f079545532a8bf747d48967682c9f39f4a7728387d6e8be0ff94d2a07"
+    "sha256": "5a1c3f6caf66fe3d4dc117fd54ec07920e0fe9e63ce9449eb61b4b5621e42bd5"
   },
   {
     "path": "bots/story/chaos-lords/04-wolfwing.lua",
@@ -1283,7 +1283,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ec70cb7a364478be36258d43429349eb06d2a98087526d49f9b5789549a2cb16"
+    "sha256": "a42dfc3ccf472651186fc1578ecc37c004a4cc17a18a1f68ed7f6a177fbab2e0"
   },
   {
     "path": "bots/story/chaos-lords/05-kimberly.lua",
@@ -1298,7 +1298,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33403753e36cfe25d553521356d004552d0727cedd55b2b5a432eba1dddbf9f5"
+    "sha256": "548197d3e6fd247ad2ce5fd50d711c68e0ccdcc13a934846b673c6b0ad1cb32c"
   },
   {
     "path": "bots/story/chaos-lords/06-ledgermayne.lua",
@@ -1313,7 +1313,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "54828d32df6e2c2d178ec3ec9491b4505609a324458689901cd602f8aff42a35"
+    "sha256": "0049754626a89f72cede16f2e383a8e4a4f06c3f49d5e3d042308f7525a75297"
   },
   {
     "path": "bots/story/chaos-lords/07-tibicenas.lua",
@@ -1328,7 +1328,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "355ba7df67d9bd3699ddf3d568689e5cf430db4a07f9f03e4523adc28ad57209"
+    "sha256": "b1d81be7ae3dc2abb50f6b6c17b361afefd842d38fcd7113808480fca3aa1fec"
   },
   {
     "path": "bots/story/chaos-lords/08-khasaanda.lua",
@@ -1343,7 +1343,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "662a8f804bffc3bac012de6c7d46771814853c44b94b03a4e479cad29821c0b8"
+    "sha256": "dd9beaaaf1ab87aed06f21bb68e16c42f35848dac292e032771e287b7f8d98fb"
   },
   {
     "path": "bots/story/chaos-lords/09-iadoa.lua",
@@ -1358,7 +1358,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d3877f1ca4bb2fad53cdf942595803f5eb60711d9d1395be754adde47692a490"
+    "sha256": "e6170a1714f16ab39a3c9ba9e6fadc3added6b606318113f1965036918b0776b"
   },
   {
     "path": "bots/story/chaos-lords/10-lionfang.lua",
@@ -1373,7 +1373,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "62bb44b5cccfe062829325067623581de9f9687a6e4baf8004b5152d5f148b29"
+    "sha256": "7e9d7a5e090e555504db9e4880a0ede5dfb12a4ec5e9e48df2487df35c9e122f"
   },
   {
     "path": "bots/story/chaos-lords/11-xiang.lua",
@@ -1389,7 +1389,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8cf4a718c4eb62e31ed0d7f0c2b2ee0279fcff6bcd487932ddca6a9e8fbf4ae6"
+    "sha256": "520636fc715cb04a08a4563de564aeeed482b3056a253cf3f195a984c734725c"
   },
   {
     "path": "bots/story/doomvault/doomvault.lua",

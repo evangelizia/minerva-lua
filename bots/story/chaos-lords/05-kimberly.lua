@@ -24,6 +24,7 @@ local function accept(id)
 end
 
 local function turnIn(q, wait_rewards)
+    if not q then return end
     local ok, err = Shared.turnIn(q,
         { wait_rewards = wait_rewards, register_rewards = true })
     if not ok then

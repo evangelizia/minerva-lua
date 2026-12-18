@@ -33,6 +33,9 @@ local function accept(id)
 end
 
 local function turnIn(q)
+    if not q then
+        error("Xiang: turn-in with no accepted quest", 0)
+    end
     local ok, err = Shared.turnIn(q, { register_rewards = true })
     if not ok then
         error("Xiang: quest " .. q.id .. " turn-in failed: " .. tostring(err), 0)
@@ -133,12 +136,21 @@ local function speakToDage()
         travel("brightfall")
     end
     local q = accept(2918)
+    if not q then
+        -- The overworld map may have completed 2918 itself while fetching
+        -- the item; then there is nothing left to turn in.
+        if completedBefore(2918) then return end
+        error("Xiang: quest 2918 did not accept", 0)
+    end
     turnIn(q)
 end
 
 local function repeatableQuest(id, map, monster, item, rewardName, rewardId)
     if bot.inventory.count(rewardId) >= 1 then return end
     local q = accept(id)
+    if not q then
+        error("Xiang: quest " .. id .. " did not accept", 0)
+    end
     local ok, err = Shared.huntItem(map, {
         monster = monster,
         item = item,
@@ -295,6 +307,9 @@ local function run()
     if not completedBefore(3188) then
         if not completedBefore(3187) then
             local q = accept(3187)
+            if not q then
+                error("Xiang: quest 3187 did not accept", 0)
+            end
             repeatableQuest(3184, "earthstorm", "Shard Spinner",
                 "Reflective Fragment", "Perfect Prism", 20890)
             repeatableQuest(3185, "bloodtuskwar", "Chaotic Horcboar",
@@ -312,6 +327,9 @@ local function run()
 
     if not completedBefore(3188) then
         local q = accept(3188)
+        if not q then
+            error("Xiang: quest 3188 did not accept", 0)
+        end
         local shop = bot.shop(POTION_SHOP, "mirrorportal")
         shop:open()
         if bot.inventory.count(POTION_ITEM) < 1 then

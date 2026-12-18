@@ -23,6 +23,7 @@ function M.waitFor(item, qty, opts)
 end
 
 function M.registerRewards(q)
+    if not q then return end
     local data = q.data()
     local rewards = data and data.reward_items and data.reward_items.itemsS
     for _, reward in ipairs(rewards or {}) do
@@ -62,6 +63,7 @@ end
 
 function M.turnIn(q, opts)
     opts = opts or {}
+    if not q then return false, "no accepted quest to turn in" end
     if opts.register_rewards then M.registerRewards(q) end
     local ok, err = q.turnIn(opts.choice, opts.times)
     if not ok then return false, err end
