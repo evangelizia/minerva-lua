@@ -276,7 +276,7 @@ function M.spinReturnFor(item, qty, boss)
     if not source then
         return false, "unknown Relic of Chaos boss: " .. tostring(boss)
     end
-    local drops = { item }
+    local drops = { item, "Receipt of Swindle" }
     for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
     bot.drop.add(drops)
     while bot.inventory.count(item) < qty do

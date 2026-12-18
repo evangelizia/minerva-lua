@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f1f139b59cf25786f23f1fa7c2354113b6d9352d3854893a6c502ffcdb76e11b"
+    "sha256": "4533d8612bb3a7c5e87a2f740725e986d3b831d3281908c22ec8e80c4a84ee73"
   },
   {
     "path": "bots/class/archpaladin.lua",
@@ -467,7 +467,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a0f177c6dd0285144b33bcd19541b8e86626d9dbe02db69514e54ad3f9161345"
+    "sha256": "a0fcb05320ed43db359bc920f0b98fa3eaa8bddd80a3f3c5c7c7d5d9d6a2329a"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
