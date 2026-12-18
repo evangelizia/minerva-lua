@@ -3,11 +3,12 @@
 
 -- Brightoak rank farm, a port of CoreFarms.BrightoakREP: every turn-in is one
 -- map pickup in Elfhame, so the round walks to the room, collects the puzzle
--- and hands it straight back. The Brightoak saga has to unlock quest 4667
--- first.
+-- and hands it straight back. When quest 4667 is still locked, the Brightoak
+-- saga runs first, through 4666.
 
 local IS_MAIN = bot.isMain()
 local Rep = require("lib.rep")
+local Brightoak = require("bots.story.queen-of-monsters.10-brightoak")
 
 local M = {}
 
@@ -34,9 +35,19 @@ function M.main(rank)
         return false
     end
     if not q.isUnlocked() then
-        print("Brightoak REP: quest 4667 Unlocking the Guardian's Mouth is not unlocked yet;"
-            .. " do the Brightoak saga till Elfhame first, through 4666")
-        return false
+        local ran, runErr = pcall(Brightoak.unlock)
+        if not ran then
+            print("Brightoak REP: Brightoak saga did not finish: "
+                .. tostring(runErr)
+                .. "; finish it till Elfhame, through 4666, then rerun")
+            return false
+        end
+        if not q.isUnlocked() then
+            print("Brightoak REP: quest 4667 Unlocking the Guardian's Mouth is still "
+                .. "not unlocked after the Brightoak saga; finish it till "
+                .. "Elfhame, through 4666, then rerun")
+            return false
+        end
     end
     return Rep.farm({
         name = "Brightoak REP",

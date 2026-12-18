@@ -743,7 +743,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "30d115aef0e979a7dce2dcdda30d97a297ab06adb68cec75239c8685068ad40a"
+    "sha256": "8dd0d9d5f232dad3de4b1b3b6569e104860dbfbe444b32c604f4a269952f31df"
   },
   {
     "path": "bots/rep/carcossa-court.lua",
@@ -2337,6 +2337,27 @@
     "class": [],
     "autoload": [],
     "sha256": "b0f788e1cb0f437571ea068bd50ea81d15f109b6d18fad8a3e6089dcc34b384b"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/10-brightoak.lua",
+    "kind": "bots",
+    "name": "Brightoak",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "brightoak",
+      "bright oak",
+      "elfhame",
+      "rivensylth",
+      "darkheart",
+      "gaiazor",
+      "ravinos",
+      "aven greywhorl",
+      "aelfred"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d98263f7bc10f55bdff8a6793d770a3b8eb341b478bb91b6fd2dd57a5bd40ddd"
   },
   {
     "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
