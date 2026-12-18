@@ -6,12 +6,13 @@
 -- what lets scripts stockpile it across days. Ported from
 -- CoreDailies.EldersBlood in refs/skua-scripts.
 --
--- M.ensure() is exported so consumers that spend Elders' Blood (the
--- Roentgenium farm's quest 5660, Void Crystal B) can call it instead of
--- checking the daily themselves: it answers true when at least 1 is in
--- the bag, running today's daily first when the bag and bank are both
--- empty. When the daily is already done, it answers false with a third
--- value of true, so callers can stop for today instead of failing.
+-- M.ensure(quantity) is exported so consumers that spend Elders' Blood
+-- (the Roentgenium farm's quest 5660, Void Crystal B) can call it
+-- instead of checking the daily themselves: it answers true when at
+-- least quantity (default 1) is in the bag, running today's daily first
+-- when the bag and bank together fall short. When the daily is already
+-- done, it answers false with a third value of true, so callers can
+-- stop for today instead of failing.
 
 local IS_MAIN = bot.isMain()
 
@@ -23,11 +24,14 @@ local QUEST = 802
 
 local dailyRun = false
 
-local function ensureEldersBlood()
-    if Shared.ensureBag(ELDERS_BLOOD, 1) then return true end
+local function ensureEldersBlood(quantity)
+    quantity = math.floor(tonumber(quantity) or 1)
+    if quantity < 1 then quantity = 1 end
+    if Shared.ensureBag(ELDERS_BLOOD, quantity) then return true end
     if dailyRun then
         return false, "no " .. ELDERS_BLOOD .. " left; daily "
-            .. QUEST .. " already ran", true
+            .. QUEST .. " already ran (" .. bot.inventory.count(ELDERS_BLOOD)
+            .. "/" .. quantity .. ")", true
     end
     local q = bot.quest(QUEST)
     local known, why = q.ensureKnown()
@@ -70,9 +74,11 @@ local function ensureEldersBlood()
             .. tostring(turnErr)
     end
     dailyRun = true
-    if bot.inventory.count(ELDERS_BLOOD) < 1 then
-        return false, ELDERS_BLOOD .. " did not arrive after daily "
-            .. QUEST, true
+    if bot.inventory.count(ELDERS_BLOOD) < quantity then
+        return false, ELDERS_BLOOD .. " did not reach " .. quantity
+            .. " after daily " .. QUEST
+            .. " (" .. bot.inventory.count(ELDERS_BLOOD) .. "/" .. quantity
+            .. ")", true
     end
     return true
 end

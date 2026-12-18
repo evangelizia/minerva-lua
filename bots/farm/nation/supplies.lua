@@ -19,6 +19,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 local Relic = require("bots.farm.materials.relic-of-chaos")
+local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
 
 local SUPPLIES_QUEST = 2857
 local RETURN_QUEST = 7551
@@ -292,6 +293,64 @@ function M.spinReturnFor(item, qty, boss)
         bot.wait(250)
     end
     return true
+end
+
+-- Farms a Nation material to qty in the bag, in the order the Skua
+-- Nation farms use: Swindle's Return Policy pays the chosen reward in
+-- bulk, then the New Worlds pet quest when a pet is owned, then
+-- spinning Supplies. Blood Gem of the Archfiend is a Return reward but
+-- not a Supplies reward, so it never falls back to that spin. Exported
+-- for Nation farms that need a material in bulk, like Archfiend's star
+-- costs, the Roentgenium prerequisites and the Void Crystals.
+function M.ensureMaterial(item, qty, boss)
+    qty = math.floor(tonumber(qty) or 1)
+    if qty < 1 then qty = 1 end
+    boss = boss or "Escherion"
+    if Shared.ensureBag(item, qty) then return true end
+
+    local inReturn, inSupplies, cap = false, false, nil
+    for _, name in ipairs(RETURN_CHOICES) do
+        if name == item then inReturn = true end
+    end
+    for _, target in ipairs(SUPPLIES_TARGETS) do
+        if target.name == item then
+            inSupplies = true
+            cap = target.max
+        end
+    end
+    if not cap then
+        for _, target in ipairs(RETURN_TARGETS) do
+            if target.name == item then cap = target.max end
+        end
+    end
+    if not inReturn and not inSupplies then
+        return false, tostring(item)
+            .. " is not a Supplies or Swindle's Return reward"
+    end
+    if cap and qty > cap then qty = cap end
+    if Shared.ensureBag(item, qty) then return true end
+
+    print("Supplies: farming " .. qty .. " " .. item
+        .. " (holding " .. bot.inventory.count(item) .. ")")
+    local ok, err
+    if inReturn then
+        ok, err = M.spinReturnFor(item, qty, boss)
+        if ok then return true end
+        print("Supplies: Swindle's Return could not farm " .. item
+            .. ": " .. tostring(err))
+    end
+    if NWNO.petQuest() then
+        ok, err = NWNO.farm(item, qty)
+        if ok then return true end
+        print("Supplies: New Worlds could not farm " .. item
+            .. ": " .. tostring(err))
+    end
+    if inSupplies then
+        ok, err = M.spinFor(item, qty, boss)
+        if ok then return true end
+    end
+    return false, "could not farm " .. qty .. " " .. item
+        .. ": " .. tostring(err)
 end
 
 function M.main()

@@ -252,7 +252,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f35febb3805a2ade3466eaeaa65efc63ced73f057f156c533478a7534d075815"
+    "sha256": "7487c5e8685e130f918ce76b930ddbd23f3bd14b69c79f72662563c7bca0f9c3"
   },
   {
     "path": "bots/dailies/sparrows-blood.lua",
@@ -691,7 +691,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a0fcb05320ed43db359bc920f0b98fa3eaa8bddd80a3f3c5c7c7d5d9d6a2329a"
+    "sha256": "6e178f75bf758fda77b4c8e25ec20a54608f9acb9111604ec71b6b38d2e59d8b"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
@@ -750,6 +750,25 @@
     "class": [],
     "autoload": [],
     "sha256": "8c45aa59fd57e30001038264066055a54e41a24dc17db2e6147055451b3cb2bf"
+  },
+  {
+    "path": "bots/farm/nation/void-crystals.lua",
+    "kind": "bots",
+    "name": "Void Crystals (VHL)",
+    "keywords": [
+      "void crystal a",
+      "void crystal b",
+      "void crystals",
+      "void highlord",
+      "vhl",
+      "nation",
+      "nulgath",
+      "tercessuinotlim",
+      "roentgenium"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c6eef37b9bc7cb9e3c0e3dede68d3158c585837608fccdb1e6dfd8a531fed55d"
   },
   {
     "path": "bots/farm/seven-circles-war.lua",
