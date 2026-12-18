@@ -89,6 +89,9 @@ function M.completeQuest(id, map, steps, opts)
         end
         return true
     end
+    if not accepted.isAccepted() then
+        return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
+    end
     for _, step in ipairs(steps or {}) do
         if step.collect then
             local collected, err = M.collectMapItems(map, step.collect)
@@ -97,7 +100,8 @@ function M.completeQuest(id, map, steps, opts)
             end
         else
             local need = step.kill or step
-            local ok, err = M.huntItem(map, need, { hunt_first = opts.hunt_first })
+            local ok, err = M.huntItem(map, need,
+                { hunt_first = opts.hunt_first, quest = accepted })
             if not ok then
                 return false, "quest " .. id .. " hunt " .. tostring(need.item)
                     .. " failed: " .. tostring(err)
@@ -193,8 +197,26 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local timeout = opts.timeout
     if timeout == nil then timeout = HUNT_TIMEOUT end
     local started = engine.now()
+    -- Quest hunts: a temp item only drops while its quest is genuinely
+    -- accepted server-side, so a stale accept spins here killing forever.
+    -- Abort after a run of kills with no count increase instead.
+    local stallLimit = opts.quest and (opts.max_stalls or 30) or nil
+    local stalls = 0
+    local lastCount = bot.inventory.count(item)
     while true do
         if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then break end
+        local nowCount = bot.inventory.count(item)
+        if nowCount > lastCount then
+            lastCount = nowCount
+            stalls = 0
+        end
+        if stallLimit and stalls >= stallLimit then
+            bot.checkpoint(nil)
+            return finish(false, "no progress after " .. stalls
+                .. " kills hunting " .. tostring(item)
+                .. " (quest " .. tostring(opts.quest.id)
+                .. " may not be accepted server-side)")
+        end
         local remaining
         if timeout then
             remaining = timeout - (engine.now() - started)
@@ -217,7 +239,11 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         if bot.monster(query) then
             local result = bot.kill(query, { timeout = remaining })
             bot.drop.pickup({ item })
-            if result ~= "killed" then bot.wait(250) end
+            if result == "killed" then
+                stalls = stalls + 1
+            else
+                bot.wait(250)
+            end
         else
             bot.wait(250)
         end
