@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4533d8612bb3a7c5e87a2f740725e986d3b831d3281908c22ec8e80c4a84ee73"
+    "sha256": "a1aa84dd74107fd66fdbefb15b4c8f25755aa7732e8491326b02ae1009d2a481"
   },
   {
     "path": "bots/class/archpaladin.lua",
@@ -2170,6 +2170,26 @@
     "class": [],
     "autoload": [],
     "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
+  },
+  {
+    "path": "bots/story/nation/tercessuinotlim.lua",
+    "kind": "bots",
+    "name": "Tercessuinotlim Unlock",
+    "keywords": [
+      "tercessuinotlim",
+      "unlock",
+      "citadel",
+      "beyond the portal",
+      "contract with the abyss",
+      "death's head",
+      "emporium",
+      "swindle",
+      "nation",
+      "oblivion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e64d09e1714fce5489f888088b7cb58248f4c01cbf02717b96083e1d90dbbfaf"
   },
   {
     "path": "bots/story/queen-of-monsters/01-the-theft-of-light.lua",

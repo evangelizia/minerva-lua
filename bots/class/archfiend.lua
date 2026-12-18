@@ -19,12 +19,12 @@
 -- minus Contract Exchange (quest 870, which needs Drudgen the Assistant and
 -- spends an Unidentified 13 per turn-in).
 --
--- Shop 1951 (Swindle's Ripoff Emporium) needs Contract With the Abyss (9541)
--- completed first, so the 9540/9541 pair is run inline when its chain slot
--- is short. The Pink and Gold Stars merge for Receipts of Swindle (x6 and
--- x16) and an Unmoulded Fiend Essence; receipts and the essence are sold in
--- the same shop (300k gold each and 15M gold), so shortfalls are bought
--- there instead of farmed.
+-- Shop 1951 (Swindle's Ripoff Emporium) sits behind the Tercessuinotlim
+-- unlock (bots/story/nation/tercessuinotlim), which runs here when the
+-- account is locked. The Pink and Gold Stars merge for Receipts of Swindle
+-- (x6 and x16) and an Unmoulded Fiend Essence; receipts and the essence are
+-- sold in the same shop (300k gold each and 15M gold), so shortfalls are
+-- bought there instead of farmed.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass(Solo) for
 -- Dirtlicker (bring a solo-capable class; fights use the equipped class), its
@@ -73,9 +73,6 @@ local FAVOR_QTY = 999
 local TERCESS_SHOP = 1951
 local ABYSSAL_SHOP = 456
 local BLOOD_SHOP = 1206
-
-local EMPORIUM_QUEST = 9540
-local EMPORIUM_QUEST_DONE = 9541
 local RECEIPT = "Receipt of Swindle"
 local RECEIPT_PRICE = 300000
 local ESSENCE = "Unmoulded Fiend Essence"
@@ -85,6 +82,7 @@ local Leveling = require("bots.farm.leveling")
 local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
 local Shared = require("lib.shared")
 local Supplies = require("bots.farm.nation.supplies")
+local Tercessuinotlim = require("bots.story.nation.tercessuinotlim")
 local Totem = require("bots.farm.nation.totem-of-nulgath")
 local Uni13 = require("bots.farm.nation.unidentified-13")
 local VoidAura = require("bots.farm.void-aura")
@@ -171,41 +169,6 @@ local function buyEmporiumItem(item, qty, price)
     if not Shared.waitFor(item, before + shortfall, { timeout = 10000 }) then
         return false, tostring(item) .. " did not arrive after buying it"
     end
-    return true
-end
-
-local function chainCompleted(q)
-    local data = q.data()
-    if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
-end
-
--- Contract With the Abyss (9541) gates the Emporium: Beyond the Portal
--- (9540) first, against Death's Head in the citadel, then 9541 itself.
-local function ensureEmporium()
-    if chainCompleted(bot.quest(EMPORIUM_QUEST_DONE)) then return true end
-    print("ArchFiend: unlocking Swindle's Ripoff Emporium (quests "
-        .. EMPORIUM_QUEST .. "-" .. EMPORIUM_QUEST_DONE .. ")")
-    local ok, err = Shared.completeQuest(EMPORIUM_QUEST, "citadel", {
-        { item = "Death's Head Bested", qty = 1, monster = "Death's Head",
-            cell = "m22", pad = "Left" },
-    }, { wait_chain = true })
-    if not ok then
-        print("ArchFiend: quest " .. EMPORIUM_QUEST .. " failed: " .. tostring(err))
-        return false
-    end
-    ok, err = Shared.completeQuest(EMPORIUM_QUEST_DONE, "tercessuinotlim", {},
-        { wait_chain = true })
-    if not ok then
-        print("ArchFiend: quest " .. EMPORIUM_QUEST_DONE .. " failed: "
-            .. tostring(err))
-        return false
-    end
-    if not chainCompleted(bot.quest(EMPORIUM_QUEST_DONE)) then
-        print("ArchFiend: Emporium did not unlock")
-        return false
-    end
-    print("ArchFiend: Swindle's Ripoff Emporium unlocked")
     return true
 end
 
@@ -310,7 +273,7 @@ function M.abyssalContract()
 
     local ok, err
     if bot.inventory.count(PINK_STAR) < 1 then
-        if not ensureEmporium() then
+        if not Tercessuinotlim.ensureUnlocked() then
             print("ArchFiend: not acquired")
             return false
         end
@@ -356,7 +319,7 @@ function M.abyssalContract()
     end
 
     if bot.inventory.count(GOLD_STAR) < 1 then
-        if not ensureEmporium() then
+        if not Tercessuinotlim.ensureUnlocked() then
             print("ArchFiend: not acquired")
             return false
         end
