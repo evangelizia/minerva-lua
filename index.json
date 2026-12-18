@@ -2150,6 +2150,221 @@
     "sha256": "ee87f0f0aac65ef37576ec70861a58d8a0fe9e16d1037dc36e0e77cc8c81814f"
   },
   {
+    "path": "bots/story/throne-of-darkness/02-bone-towers.lua",
+    "kind": "bots",
+    "name": "Bone Towers",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "bone towers",
+      "towersilver",
+      "towergold",
+      "ramskull"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4b135dbc4286d1eb5f6b71fc3d8a52cf42484b055ab69e2cb9b211c20d3d82cc"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/03-paradox-portal.lua",
+    "kind": "bots",
+    "name": "Paradox Portal",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "paradox portal",
+      "portalmaze",
+      "xeven",
+      "mors temporis"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "41693deedd187e3bd111101b8a50da8e740b6a30780d332ef5cf7efcbb87f155"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/04-deep-portalspace.lua",
+    "kind": "bots",
+    "name": "Deep Portalspace",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "deep portalspace",
+      "tachyon",
+      "svelgr"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "770dc79d26a49ad9dd26b15b12246d0739f3563a935cc662915c125db15702e0"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/05-bacon-cat-fortress.lua",
+    "kind": "bots",
+    "name": "Bacon Cat Fortress",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "bacon cat fortress",
+      "baconcat",
+      "ziri",
+      "kitty boo boo"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "428d06c799f19d16883a0bc8f798c39b8f50a597fddf6617c969dc710f0d0156"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/06-laser-shark-invasion.lua",
+    "kind": "bots",
+    "name": "Laser Shark Invasion",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "laser shark invasion",
+      "baconcatlair",
+      "cyborg shark"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "104a6a4558b3b36809f78aab976b5b42c9a95ba68e2c8b44655cbf7691a0aa4b"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/07-death-pit.lua",
+    "kind": "bots",
+    "name": "Death Pit",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "death pit",
+      "deathpit",
+      "pax",
+      "omar"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "39df05da53af3a4dde85b1c744e389ffd49dd95eecb3399ded714bc3be54f111"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/08-death-pit-pvp.lua",
+    "kind": "bots",
+    "name": "Death Pit PvP",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "death pit pvp",
+      "brawl",
+      "hun'gar tokens"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3758ccd7f594bbd39efba7586016555658c033cc6423e3cc8541c1f715e6f23d"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/09-shifting-pyramid.lua",
+    "kind": "bots",
+    "name": "Shifting Pyramid",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "shifting pyramid",
+      "whitehole",
+      "infinity codex"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0736533a97a8462199b8a692c9d7d695775d15061136b08ae8416c7ff1883468"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/10-fourth-dimensional-pyramid.lua",
+    "kind": "bots",
+    "name": "4th-Dimensional Pyramid",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "fourth dimensional pyramid",
+      "fourdpyramid",
+      "sekt"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6fc3883903f4c4c236c8e80b63dfdfac785f73376bad889173939f7f06d10944"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/11-yasaris.lua",
+    "kind": "bots",
+    "name": "Yasaris",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "yasaris",
+      "serepthys",
+      "ptahmun"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2ce26d1e3fd61092acd74dd3bd71d378ac10a4f60164852488b64b08529bb679"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/12-shatter-glass-maze.lua",
+    "kind": "bots",
+    "name": "Shatterglass Maze",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "shatterglass maze",
+      "hedgemaze",
+      "minotaur"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bd10a21ac6d0852fa09983b4a4a77010806ee8d63ecdd183a3527f09ea7ef26e"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/13-tower-of-mirrors.lua",
+    "kind": "bots",
+    "name": "Tower of Mirrors",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "tower of mirrors",
+      "towerofmirrors",
+      "scarletta",
+      "groglurk"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "994f1d1b7010b25e12b367352a0aa3dfc3e7a1904dc3f590bf935787db1f834c"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/14-antique-shop.lua",
+    "kind": "bots",
+    "name": "Antique Shop",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "antique shop",
+      "cursedshop",
+      "arcane sentinel"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "688beae44adc84045398ae6af3d0567e5911da54979b741a75047316ae3c2996"
+  },
+  {
+    "path": "bots/story/throne-of-darkness/15-mysterious-dungeon.lua",
+    "kind": "bots",
+    "name": "Mysterious Dungeon",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "mysterious dungeon",
+      "skudly",
+      "stranger"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "696d6d6be2cec4c61876c5499d2d1d8649e0244eec2498b18d694e7316923d0b"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
