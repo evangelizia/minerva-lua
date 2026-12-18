@@ -65,7 +65,11 @@ function M.turnIn(q, opts)
     opts = opts or {}
     if not q then return false, "no accepted quest to turn in" end
     if opts.register_rewards then M.registerRewards(q) end
-    local ok, err = q.turnIn(opts.choice, opts.times)
+    -- A quest with choosable rewards cannot turn in without a pick; taking
+    -- the first offered choice keeps generic quest runners moving.
+    local choice = opts.choice
+    if choice == nil then choice = q.rewardChoice() end
+    local ok, err = q.turnIn(choice, opts.times)
     if not ok then return false, err end
     if opts.wait_rewards ~= false then
         local waited, waitErr = M.waitRewards(q, opts)
@@ -111,6 +115,7 @@ function M.completeQuest(id, map, steps, opts)
     local turned, turnErr = M.turnIn(q, {
         wait_rewards = opts.wait_rewards,
         register_rewards = opts.register_rewards,
+        choice = opts.choice,
     })
     if not turned then
         return false, "quest " .. id .. " turn-in failed: " .. tostring(turnErr)
