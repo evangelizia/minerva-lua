@@ -62,11 +62,14 @@ local HADEAN = "Hadean Onyx of Nulgath"
 local EMBLEM_QUEST = 4748
 local ORB_QUEST = 318
 
+-- One turn-in's worth at a time, like Skua's loop: farming mats for
+-- every remaining turn-in up front would delay the first turn-in, and
+-- Essence (a quick Makai hunt) goes first within the turn-in.
 local PER_TURNIN = {
-    { item = GEM, qty = 20, max = 1000 },
-    { item = TAINTED_GEM, qty = 100, max = 1000 },
-    { item = EMBLEM, qty = 20, max = 500 },
-    { item = ESSENCE, qty = 50, max = 100 },
+    { item = ESSENCE, qty = 50 },
+    { item = GEM, qty = 20 },
+    { item = TAINTED_GEM, qty = 100 },
+    { item = EMBLEM, qty = 20 },
     -- Approval and Favor (300 each) are farmed together below.
 }
 
@@ -397,27 +400,23 @@ local function ensureEmblem(qty)
     return true
 end
 
-local function ensureBulkMaterials(remaining, boss, essenceSource)
+local function ensureBulkMaterials(boss, essenceSource)
     for _, need in ipairs(PER_TURNIN) do
-        local qty = need.qty * remaining
-        if qty > need.max then qty = need.max end
         local ok, err
         if need.item == GEM or need.item == TAINTED_GEM then
-            ok, err = ensureMaterial(need.item, qty, boss)
+            ok, err = ensureMaterial(need.item, need.qty, boss)
         elseif need.item == EMBLEM then
-            ok, err = ensureEmblem(qty)
+            ok, err = ensureEmblem(need.qty)
         else
-            ok, err = ensureEssence(qty, boss, essenceSource)
+            ok, err = ensureEssence(need.qty, boss, essenceSource)
         end
         if not ok then return false, err end
     end
-    local favorQty = 300 * remaining
-    if favorQty > 5000 then favorQty = 5000 end
-    return ensureApprovalAndFavor(favorQty)
+    return ensureApprovalAndFavor(300)
 end
 
-local function ensureSingleMaterials(remaining, boss)
-    local ok, err = Uni13.farmUni13(math.min(remaining, 13), { boss = boss })
+local function ensureSingleMaterials(boss)
+    local ok, err = Uni13.farmUni13(1, { boss = boss })
     if not ok then return false, "Unidentified 13 farm failed: "
         .. tostring(err) end
     ok, err = ensureBlackKnightOrb()
@@ -466,8 +465,6 @@ function M.farm(quantity, opts)
     print("Roentgenium of Nulgath: " .. bot.inventory.count(ROENTGENIUM)
         .. "/" .. quantity .. " (" .. essenceSource .. " essence)")
     while bot.inventory.count(ROENTGENIUM) < quantity do
-        local remaining = quantity - bot.inventory.count(ROENTGENIUM)
-
         local bloodOk, bloodErr, capped = EldersBlood.ensure()
         if not bloodOk then
             return false, "out of " .. ELDERS_BLOOD .. " at "
@@ -475,9 +472,9 @@ function M.farm(quantity, opts)
                 .. " (" .. tostring(bloodErr) .. ")", capped
         end
 
-        local ok, err = ensureBulkMaterials(remaining, boss, essenceSource)
+        local ok, err = ensureSingleMaterials(boss)
         if not ok then return false, err end
-        ok, err = ensureSingleMaterials(remaining, boss)
+        ok, err = ensureBulkMaterials(boss, essenceSource)
         if not ok then return false, err end
 
         local q, acceptErr = acceptQuest(QUEST)

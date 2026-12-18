@@ -1200,7 +1200,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ce996dccee12f0231ff4f8ded646b6497017ab82ce21a4efad5c755a7638b1db"
+    "sha256": "1f6190878aa92b80b7a09ad8738799e123e39a5461d9af8482d9ee72b6c7ec35"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
