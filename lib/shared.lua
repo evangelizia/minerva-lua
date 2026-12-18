@@ -158,6 +158,14 @@ function M.completeQuest(id, map, steps, opts)
     return true
 end
 
+-- True when every reporting party member holds the collected counts.
+local function partyCollectDone(items)
+    for _, need in ipairs(items) do
+        if not bot.party.huntDone(need.item, need.qty or 1) then return false end
+    end
+    return true
+end
+
 function M.collectMapItems(map, items, opts)
     opts = opts or {}
     local timeout = opts.timeout or COLLECT_TIMEOUT
@@ -169,6 +177,9 @@ function M.collectMapItems(map, items, opts)
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
     end
+    -- Quest accounts collect the same nodes in parallel while a party
+    -- quest is active; the loop below also waits for their counts.
+    bot.party.collectStart(map, items, nil, pace)
     local function firstMissing()
         for _, need in ipairs(items) do
             if bot.inventory.count(need.item) < need.qty then return need end
@@ -176,23 +187,30 @@ function M.collectMapItems(map, items, opts)
     end
     local started = engine.now()
     local seen = {}
-    while firstMissing() do
+    while firstMissing() or not partyCollectDone(items) do
         if engine.now() - started >= timeout then
             local need = firstMissing()
-            return false, "map item " .. tostring(need.send) .. " ("
-                .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
+            if need then
+                return false, "map item " .. tostring(need.send) .. " ("
+                    .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
+            end
+            return false, "party members did not collect in " .. tostring(map)
         end
-        for _, need in ipairs(items) do
-            local held = bot.inventory.count(need.item)
-            if seen[need.item] == nil then seen[need.item] = held end
-            if held > seen[need.item] then
-                seen[need.item] = held
-                engine.log("collect", tostring(need.item), held .. "/" .. need.qty)
+        if firstMissing() then
+            for _, need in ipairs(items) do
+                local held = bot.inventory.count(need.item)
+                if seen[need.item] == nil then seen[need.item] = held end
+                if held > seen[need.item] then
+                    seen[need.item] = held
+                    engine.log("collect", tostring(need.item), held .. "/" .. need.qty)
+                end
+                if held < need.qty then
+                    engine.send("getMapItem", need.send)
+                    bot.wait(pace)
+                end
             end
-            if held < need.qty then
-                engine.send("getMapItem", need.send)
-                bot.wait(pace)
-            end
+        else
+            bot.wait(100)
         end
     end
     return true
@@ -214,6 +232,7 @@ function M.collectSends(map, sends, items, opts)
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
     end
+    bot.party.collectStart(map, items, sends, pace)
     local function firstMissing()
         for _, need in ipairs(items) do
             if bot.inventory.count(need.item) < (need.qty or 1) then return need end
@@ -221,23 +240,30 @@ function M.collectSends(map, sends, items, opts)
     end
     local started = engine.now()
     local seen = {}
-    while firstMissing() do
+    while firstMissing() or not partyCollectDone(items) do
         if engine.now() - started >= timeout then
             local need = firstMissing()
-            return false, "map items for " .. tostring(need.item) .. " did not arrive in "
-                .. tostring(map)
-        end
-        for _, need in ipairs(items) do
-            local held = bot.inventory.count(need.item)
-            if seen[need.item] == nil then seen[need.item] = held end
-            if held > seen[need.item] then
-                seen[need.item] = held
-                engine.log("collect", tostring(need.item), held .. "/" .. (need.qty or 1))
+            if need then
+                return false, "map items for " .. tostring(need.item) .. " did not arrive in "
+                    .. tostring(map)
             end
+            return false, "party members did not collect in " .. tostring(map)
         end
-        for _, send in ipairs(sends) do
-            engine.send("getMapItem", send)
-            bot.wait(pace)
+        if firstMissing() then
+            for _, need in ipairs(items) do
+                local held = bot.inventory.count(need.item)
+                if seen[need.item] == nil then seen[need.item] = held end
+                if held > seen[need.item] then
+                    seen[need.item] = held
+                    engine.log("collect", tostring(need.item), held .. "/" .. (need.qty or 1))
+                end
+            end
+            for _, send in ipairs(sends) do
+                engine.send("getMapItem", send)
+                bot.wait(pace)
+            end
+        else
+            bot.wait(100)
         end
     end
     return true

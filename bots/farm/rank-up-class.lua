@@ -48,6 +48,9 @@ function M.rankUpClass(name, opts)
         return false
     end
     bot.checkpoint()
+    -- Quest accounts fight alongside while the session is open, so the
+    -- whole party ranks up together instead of only the host.
+    local session = bot.party.fightStart()
     local nextReport = ((bot.player.cp or 0) // 25000 + 1) * 25000
     while (bot.player.cp or 0) < RANK_10_CP do
         local cp = bot.player.cp or 0
@@ -63,6 +66,7 @@ function M.rankUpClass(name, opts)
             { timeout = 120000 })
         if result ~= "killed" then bot.wait(500) end
     end
+    bot.party.fightFinish(session)
     bot.checkpoint(nil)
     print(label .. ": " .. name .. " reached rank 10")
     return true

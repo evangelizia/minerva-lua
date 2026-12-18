@@ -1350,8 +1350,23 @@ local party_quest_accept_refused
 local party_quest_registered
 local party_quest_write_sig
 
+bot.party.quest = { collect_last = 0, collect_at = 0, alignment_last = 0 }
+
 local function party_quest_key(id, member)
     return "party:quest:" .. tostring(id) .. ":" .. tostring(member):lower()
+end
+
+-- Caps a spec's parent chain (nested quests) so the shared value stays
+-- shallow: ancestors past the fourth are dropped, oldest first.
+function bot.party.quest.trim(spec)
+    local chain = {}
+    local node = spec
+    while type(node) == "table" and type(node.parent) == "table" do
+        chain[#chain + 1] = node
+        node = node.parent
+    end
+    if #chain > 4 then chain[5].parent = nil end
+    return spec
 end
 
 local function party_quest_clear(spec)
@@ -1434,6 +1449,7 @@ party_quest_start = function(quest_id)
     local members = party_shared_members()
     if not members then return end
     local current = engine.shared.get(PARTY_QUEST)
+    local parent
     if type(current) == "table" and current.host == engine.player.name then
         if current.quest == quest_id and type(current.id) == "string"
             and (type(current.touched) ~= "number"
@@ -1443,9 +1459,15 @@ party_quest_start = function(quest_id)
             party_quest_host_session = current.id
             return
         end
-        party_quest_clear(current)
+        -- A different quest nests inside the current spec instead of
+        -- replacing it: many scripts run whole quest chains as steps of
+        -- one quest, and turning the inner quest in resumes the outer.
+        parent = current
     end
     party_quest_attempt = party_quest_attempt + 1
+    -- The host's alignment (quest slot 41): wrong-side accounts accept
+    -- the quest but its drops never land, so members sync to it.
+    local alignment = bot.questValue(41)
     local spec = {
         id = tostring(engine.now()) .. "-" .. tostring(party_quest_attempt),
         host = engine.player.name,
@@ -1453,11 +1475,13 @@ party_quest_start = function(quest_id)
         members = members,
         requirements = party_quest_requirements(quest_id),
         touched = engine.now(),
+        alignment = (alignment == 1 or alignment == 2) and alignment or nil,
+        parent = parent,
     }
     party_quest_states = {}
     party_quest_drop_cache = {}
     party_quest_last_touch = engine.now()
-    engine.shared.set(PARTY_QUEST, spec)
+    engine.shared.set(PARTY_QUEST, bot.party.quest.trim(spec))
     party_quest_host_session = spec.id
     engine.log("party quest " .. tostring(quest_id) .. ": sharing with "
         .. table.concat(members, ", "))
@@ -1565,6 +1589,24 @@ bot.party.huntDone = function(drop, qty)
     return bot.party.hunt.done(drop, qty)
 end
 
+-- Publishes a collect plan (map, items or sends, pace) into the active
+-- party quest spec, so quest accounts collect the same map items
+-- alongside the host. Answers whether a spec took the plan.
+bot.party.collectStart = function(map, items, sends, pace)
+    if not is_host() then return false end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name then return false end
+    local collects = { map = map, pace = pace or 1000 }
+    if items then collects.items = items end
+    if sends then collects.sends = sends end
+    spec.collects = collects
+    spec.touched = engine.now()
+    local stored = pcall(engine.shared.set, PARTY_QUEST, bot.party.quest.trim(spec))
+    if not stored then return false end
+    party_quest_host_session = spec.id
+    return true
+end
+
 party_quest_turn_in = function(quest_id, choice_id, times)
     if not is_host() then return nil end
     local spec = party_quest_read()
@@ -1617,10 +1659,17 @@ party_quest_turn_in_done = function(session_id, ok)
     local spec = engine.shared.get(PARTY_QUEST)
     if type(spec) == "table" and spec.id == session_id
         and spec.host == engine.player.name then
+        local parent = spec.parent
         party_quest_clear(spec)
         party_quest_states = {}
         if ok then
             engine.log("party quest " .. tostring(spec.quest) .. ": complete")
+        end
+        if type(parent) == "table" and parent.host == engine.player.name then
+            parent.touched = engine.now()
+            engine.shared.set(PARTY_QUEST, bot.party.quest.trim(parent))
+            party_quest_host_session = parent.id
+            party_quest_last_touch = engine.now()
         end
     end
 end
@@ -1643,6 +1692,50 @@ local function party_quest_alive(spec)
     party_preparing, party_help_phase = false, false
 end
 
+-- Runs one paced collect step for a published plan: travel to the plan's
+-- map when away from it, then send the next missing item's node (or the
+-- next send in rotation for a sends plan).
+function bot.party.quest.collect(spec)
+    local plan = spec.collects
+    if type(plan) ~= "table" or type(plan.map) ~= "string" then return end
+    local function req_qty(need)
+        local want = need.qty or 1
+        for _, req in ipairs(spec.requirements or {}) do
+            if req.item == need.item then
+                want = math.max(want, req.qty or 0)
+            elseif type(need.item) == "string" then
+                local name = engine.inventory.nameOf(req.item)
+                if name and name:lower() == need.item:lower() then
+                    want = math.max(want, req.qty or 0)
+                end
+            end
+        end
+        return want
+    end
+    local missing
+    for _, need in ipairs(plan.items or {}) do
+        if bot.inventory.count(need.item) < req_qty(need) then
+            missing = need
+            break
+        end
+    end
+    if not missing then return end
+    local now = engine.now()
+    if now - bot.party.quest.collect_last < (plan.pace or 1000) then return end
+    if not engine.player.map or engine.player.map:lower() ~= plan.map:lower() then
+        bot.travel(plan.map)
+        bot.party.quest.collect_last = engine.now()
+        return
+    end
+    bot.party.quest.collect_last = now
+    if type(plan.sends) == "table" and #plan.sends > 0 then
+        bot.party.quest.collect_at = (bot.party.quest.collect_at % #plan.sends) + 1
+        engine.send("getMapItem", plan.sends[bot.party.quest.collect_at])
+    elseif missing.send then
+        engine.send("getMapItem", missing.send)
+    end
+end
+
 local function party_quest_member(spec, me)
     if party_quest_seen_id ~= spec.id then
         party_quest_seen_id = spec.id
@@ -1650,6 +1743,8 @@ local function party_quest_member(spec, me)
         party_quest_accept_refused = nil
         party_quest_registered = false
         party_quest_write_sig = nil
+        bot.party.quest.collect_last = 0
+        bot.party.quest.collect_at = 0
     end
     if engine.role() ~= "quest" then
         party_preparing, party_help_phase = false, false
@@ -1686,6 +1781,20 @@ local function party_quest_member(spec, me)
         spec = current
         data = q.data()
     end
+    if type(spec.alignment) == "number" and bot.questValue(41) ~= spec.alignment then
+        local now = engine.now()
+        if now - bot.party.quest.alignment_last >= 5000 then
+            bot.party.quest.alignment_last = now
+            engine.send("updateQuest", 41, spec.alignment)
+            local spent = 0
+            while bot.questValue(41) ~= spec.alignment and spent < 2000 do
+                spent = spent + engine.wait(250)
+                local current = party_quest_alive(spec)
+                if not current then return end
+                spec = current
+            end
+        end
+    end
     local status = q.status()
     local repeatable = data and not data.once and data.field == nil
     if status == "completed" and not repeatable then
@@ -1721,6 +1830,7 @@ local function party_quest_member(spec, me)
         if #drops > 0 then bot.drop.add(drops) end
         party_quest_registered = true
     end
+    bot.party.quest.collect(spec)
     local items, names, sigparts = {}, {}, {}
     local complete = true
     for _, need in ipairs(data.turnin or {}) do
@@ -1924,6 +2034,38 @@ bot.party.hunt.finish = function(session_id)
     end
 end
 
+-- A fight session with no item: quest accounts assemble and fight the
+-- host's target while it is open, for work that pays per kill (class
+-- rank-up) rather than per drop. The session uses the hunt table, so
+-- the usual touch and expiry apply.
+bot.party.fightStart = function()
+    if not is_host() then return nil end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
+    local members = party_shared_members()
+    if not members then return nil end
+    local current = engine.shared.get(bot.party.hunt.KEY)
+    if type(current) == "table" then bot.party.hunt.clear(current) end
+    bot.party.hunt.attempt = bot.party.hunt.attempt + 1
+    local now = engine.now()
+    local spec = {
+        id = tostring(now) .. "-" .. tostring(bot.party.hunt.attempt),
+        host = engine.player.name,
+        work = true,
+        members = members,
+        touched = now,
+    }
+    bot.party.hunt.states = {}
+    bot.party.hunt.last_touch = now
+    bot.party.hunt.host_session = spec.id
+    engine.shared.set(bot.party.hunt.KEY, spec)
+    engine.log("party fight: sharing with " .. table.concat(members, ", "))
+    return spec.id
+end
+
+bot.party.fightFinish = function(session_id)
+    bot.party.hunt.finish(session_id)
+end
+
 bot.party.hunt.done = function(drop, qty)
     if not is_host() then return true end
     local spec = bot.party.hunt.read()
@@ -1963,6 +2105,7 @@ bot.party.hunt.member = function(spec, me)
     if bot.party.hunt.seen_id ~= spec.id then
         bot.party.hunt.seen_id = spec.id
         bot.party.hunt.write_sig = nil
+        bot.party.hunt.registered = false
     end
     if engine.role() ~= "quest" then
         party_preparing, party_help_phase = false, false
@@ -1985,6 +2128,17 @@ bot.party.hunt.member = function(spec, me)
     local current = bot.party.hunt.read()
     if not current or current.id ~= spec.id then return end
     spec = current
+    if spec.work then
+        if bot.party.hunt.write_sig ~= "working" then
+            bot.party.hunt.write_sig = "working"
+            engine.shared.set(bot.party.hunt.key(spec.id, me), { state = "working" })
+        end
+        return
+    end
+    if not bot.party.hunt.registered then
+        bot.drop.add(spec.item)
+        bot.party.hunt.registered = true
+    end
     local count = bot.inventory.count(spec.item)
     local target = tonumber(spec.qty) or 0
     local state = count >= target and "ready" or "working"
