@@ -613,7 +613,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e2209ffafa3a04b7f9c29b7f9b93ac1a4046d8e42ea2426c1d4762db98f6d4b0"
+    "sha256": "209e42cbdb4a41b346a011d27bc92cf67617b95265db1e9ccb949e07be43972e"
   },
   {
     "path": "bots/farm/merges/bocklin-armory.lua",
@@ -726,6 +726,40 @@
     "class": [],
     "autoload": [],
     "sha256": "d62d38dbc1ab27e25ac84ac10c4423d99e56e7bb2672dee580ac9b0b85de5821"
+  },
+  {
+    "path": "bots/farm/merges/crocriver.lua",
+    "kind": "bots",
+    "name": "Crocriver Merge",
+    "keywords": [
+      "crocriver",
+      "merge",
+      "sphinx sentinel",
+      "sobekemsaph",
+      "hieroglyph",
+      "sandsea"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9ad8f513792553d493accb37825ebeb1285c4d975cc85fe03583559f4f153122"
+  },
+  {
+    "path": "bots/farm/merges/doom-legacy.lua",
+    "kind": "bots",
+    "name": "DoomLegacy Merge",
+    "keywords": [
+      "doomlegacy",
+      "doom legacy",
+      "merge",
+      "stonewood",
+      "zealous crown",
+      "shadowscythe",
+      "cryptborg",
+      "doommaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "67f42635717dc69c5bdde683b7fa93f10c17bf7519bb5eb51f8facd47a3965a9"
   },
   {
     "path": "bots/farm/merges/fire-avatar.lua",
@@ -884,6 +918,23 @@
     "class": [],
     "autoload": [],
     "sha256": "0edf0b37455d32c7da1f1d2ab96e01afc923008e29b4ec8d3085a5844af987a3"
+  },
+  {
+    "path": "bots/farm/merges/termina-temple.lua",
+    "kind": "bots",
+    "name": "Termina Temple Merge",
+    "keywords": [
+      "termina temple",
+      "merge",
+      "battle cleric of the dragon",
+      "dragonlord",
+      "termina sigil",
+      "bright aura",
+      "void aura"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d47a92c1c9a580152fb1fbf64e8f3d1ab52ca870af2b438e632bd737e8401f00"
   },
   {
     "path": "bots/farm/merges/thirdspell.lua",

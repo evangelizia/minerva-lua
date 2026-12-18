@@ -23,16 +23,16 @@
 -- tonics brewed by bots/farm/potions).
 --
 -- Not taught yet (the buy stops at these instead of
--- guessing): the 9 remaining sub-merge items (Battle
--- Cleric of the Dragon, Zealous Crown, Divine Guardian
--- Of Aegis, Sphinx Sentinel, Enchanted Martial Artist's
--- Gi, Strong Axe of Golmoth, Enchanted DeathKnight,
--- Celestial Wings of Guiding, Arcangrove Tower House),
--- forwarded to their merge scripts as those land.
--- Resources 1, 3, 5, 6, 8, 9, 10, 12, 15, 17, 18, 19, 20
--- and 21 are fully farmable today; the rest complete as
--- their sub-merges land. Resource 3 needs quest 7768
--- unlocked (Shadows of Chaos story, not ported yet).
+-- guessing): the 6 remaining sub-merge items (Divine
+-- Guardian Of Aegis, Enchanted Martial Artist's Gi,
+-- Strong Axe of Golmoth, Enchanted DeathKnight, Celestial
+-- Wings of Guiding, Arcangrove Tower House), forwarded
+-- to their merge scripts as those land.
+-- Resources 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 17, 18,
+-- 19, 20 and 21 are fully farmable today; the rest
+-- complete as their sub-merges land. Resource 3 needs
+-- quest 7768 unlocked (Shadows of Chaos story, not
+-- ported yet).
 
 local IS_MAIN = bot.isMain()
 
@@ -63,6 +63,9 @@ local Goose = require("bots.farm.merges.goose")
 local BrightForest = require("bots.farm.merges.brightforest")
 local CelestialChallenger = require("bots.farm.merges.celestial-challenger")
 local SpoilsOfLight = require("bots.farm.merges.spoils-of-light")
+local TerminaTemple = require("bots.farm.merges.termina-temple")
+local DoomLegacy = require("bots.farm.merges.doom-legacy")
+local Crocriver = require("bots.farm.merges.crocriver")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -416,6 +419,10 @@ local INGREDIENTS = {
     ["ShadowFlame Empress"] = { kind = "merge", shop = BrightForest },
     ["Blessed Abezeth"] = { kind = "merge", shop = CelestialChallenger },
     ["Inquisitor of the Light"] = { kind = "merge", shop = SpoilsOfLight },
+    ["Battle Cleric of the Dragon"] = { kind = "merge",
+        shop = TerminaTemple },
+    ["Zealous Crown"] = { kind = "merge", shop = DoomLegacy },
+    ["Sphinx Sentinel"] = { kind = "merge", shop = Crocriver },
     ["Lich Emperor's Catalyst"] = { map = "warundead",
         monster = "Lich Emperor" },
     ["Chaos Weaver Cleric's Doctrine"] = { map = "chaosweb",
