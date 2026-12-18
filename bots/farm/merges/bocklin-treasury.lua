@@ -42,19 +42,26 @@ local ORNAMENT_NEEDS = {
 }
 
 -- Ingredient specs by item name, the names a shop row's turn-in carries.
+-- Item ids are the in-game shop rows' turn-in ids (2578): a bag lookup
+-- misses an ingredient that is not held yet, so rows resolve by id first.
 local INGREDIENTS = {
-    ["Thronekeeper's Rune"] = { kind = "quest", member = 10267, nonMember = 10266, needs = {
+    ["Thronekeeper's Rune"] = { kind = "quest", id = 92791, member = 10267, nonMember = 10266, needs = {
         { item = "Black Armorial Fleur", qty = 1, map = "bocklinsanctum", monster = "Thronekeeper" },
     } },
-    ["Champion Lynaria Armor"] = { kind = "merge", shop = Grove },
-    ["Valen's Knightly Armor"] = { kind = "merge", shop = Armory },
-    ["King Alteon's Armor Fragment"] = { kind = "hunt", map = "alteonfight", monster = "King Alteon" },
-    ["Enthralling Gem Shard"] = { kind = "quest", member = 10242, nonMember = 10240, needs = SHARD_NEEDS },
-    ["Bocklin Ornament"] = { kind = "quest", member = 10255, nonMember = 10253, needs = ORNAMENT_NEEDS },
-    ["Scion's Regalia"] = { kind = "hunt", map = "bocklinsanctum", monster = "Tarnished Scion" },
-    ["Vaughn Crest"] = { kind = "hunt", map = "bocklincastle", monster = "Garde Wraith" },
-    ["Gold Voucher 100k"] = { kind = "voucher", size = "100k" },
+    ["Champion Lynaria Armor"] = { kind = "merge", id = 93590, shop = Grove },
+    ["Valen's Knightly Armor"] = { kind = "merge", id = 93591, shop = Armory },
+    ["King Alteon's Armor Fragment"] = { kind = "hunt", id = 93763, map = "alteonfight", monster = "King Alteon" },
+    ["Enthralling Gem Shard"] = { kind = "quest", id = 93612, member = 10242, nonMember = 10240, needs = SHARD_NEEDS },
+    ["Bocklin Ornament"] = { kind = "quest", id = 92886, member = 10255, nonMember = 10253, needs = ORNAMENT_NEEDS },
+    ["Scion's Regalia"] = { kind = "hunt", id = 93762, map = "bocklinsanctum", monster = "Tarnished Scion" },
+    ["Vaughn Crest"] = { kind = "hunt", id = 93644, map = "bocklincastle", monster = "Garde Wraith" },
+    ["Gold Voucher 100k"] = { kind = "voucher", id = 62749, size = "100k" },
 }
+
+local INGREDIENTS_BY_ID = {}
+for name, spec in pairs(INGREDIENTS) do
+    if spec.id then INGREDIENTS_BY_ID[spec.id] = name end
+end
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -224,8 +231,10 @@ local function farmIngredient(item, quant)
 end
 
 local function nameFor(itemId)
+    if INGREDIENTS_BY_ID[itemId] then return INGREDIENTS_BY_ID[itemId] end
     local row = engine.inventory.lookup(itemId, "bag")
-    return (row and row.name) or ("item " .. itemId)
+    return (row and row.name) or engine.inventory.nameOf(itemId)
+        or ("item " .. itemId)
 end
 
 local function farmTurnin(item, qty)

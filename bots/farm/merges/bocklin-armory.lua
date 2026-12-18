@@ -36,32 +36,41 @@ local ORNAMENT_NEEDS = {
 }
 
 -- Ingredient specs by item name, the names a shop row's turn-in carries.
+-- Item ids are the in-game shop rows' turn-in ids (2577): a bag lookup
+-- misses an ingredient that is not held yet, so rows resolve by id first.
 local INGREDIENTS = {
-    [ORNAMENT] = { kind = "quest", member = 10255, nonMember = 10253, needs = ORNAMENT_NEEDS },
-    ["Monster Blood"] = { kind = "hunt", map = "ebondungeon", monster = "Dethrix" },
-    ["Vaughn Crest"] = { kind = "hunt", map = "bocklincastle", monster = "Garde Wraith" },
-    ["Golden Anjou Helm"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Vaughn's Crimson Sash"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Gem of Anjou"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Forbidden EarthVessel Harpoon"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Sword"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Swords"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Dagger"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Daggers"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Rapier"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Rapiers"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden EarthVessel Kris"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Forbidden Dual EarthVessel Kris"] = { kind = "hunt", map = "bocklincastle", monster = "Headless Knight" },
-    ["Gold Voucher 100k"] = { kind = "voucher", size = "100k" },
+    [ORNAMENT] = { kind = "quest", id = 92886, member = 10255, nonMember = 10253, needs = ORNAMENT_NEEDS },
+    ["Monster Blood"] = { kind = "hunt", id = 44209, map = "ebondungeon", monster = "Dethrix" },
+    ["Vaughn Crest"] = { kind = "hunt", id = 93644, map = "bocklincastle", monster = "Garde Wraith" },
+    ["Golden Anjou Helm"] = { kind = "hunt", id = 93618, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Vaughn's Crimson Sash"] = { kind = "hunt", id = 93622, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Gem of Anjou"] = { kind = "hunt", id = 93627, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Forbidden EarthVessel Harpoon"] = { kind = "hunt", id = 93715, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Sword"] = { kind = "hunt", id = 93716, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Swords"] = { kind = "hunt", id = 93717, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Dagger"] = { kind = "hunt", id = 93718, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Daggers"] = { kind = "hunt", id = 93719, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Rapier"] = { kind = "hunt", id = 93720, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Rapiers"] = { kind = "hunt", id = 93721, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden EarthVessel Kris"] = { kind = "hunt", id = 93722, map = "bocklincastle", monster = "Headless Knight" },
+    ["Forbidden Dual EarthVessel Kris"] = { kind = "hunt", id = 93723, map = "bocklincastle", monster = "Headless Knight" },
+    ["Gold Voucher 100k"] = { kind = "voucher", id = 62749, size = "100k" },
 }
 
 -- Pieces the Grove shop merges, forwarded to the Grove merge script.
-for _, name in ipairs({
-    "Chiral Valley Knight", "Chiral Valley Duke", "Chiral Valley Noble",
-    "Antlered Golden Anjou Helm", "Regal Golden Anjou Helm", "Anjou Duke's Helm",
-    "Vaughn's Sash and Aquitaine", "Aquitaine", "Dual Aquitaine",
+for name, id in pairs({
+    ["Chiral Valley Knight"] = 93613, ["Chiral Valley Duke"] = 93614,
+    ["Chiral Valley Noble"] = 93615, ["Antlered Golden Anjou Helm"] = 93616,
+    ["Regal Golden Anjou Helm"] = 93617, ["Anjou Duke's Helm"] = 93621,
+    ["Vaughn's Sash and Aquitaine"] = 93624, Aquitaine = 93625,
+    ["Dual Aquitaine"] = 93626,
 }) do
-    INGREDIENTS[name] = { kind = "merge" }
+    INGREDIENTS[name] = { kind = "merge", id = id }
+end
+
+local INGREDIENTS_BY_ID = {}
+for name, spec in pairs(INGREDIENTS) do
+    if spec.id then INGREDIENTS_BY_ID[spec.id] = name end
 end
 
 local function input(name, fallback)
@@ -234,8 +243,10 @@ local function farmIngredient(item, quant)
 end
 
 local function nameFor(itemId)
+    if INGREDIENTS_BY_ID[itemId] then return INGREDIENTS_BY_ID[itemId] end
     local row = engine.inventory.lookup(itemId, "bag")
-    return (row and row.name) or ("item " .. itemId)
+    return (row and row.name) or engine.inventory.nameOf(itemId)
+        or ("item " .. itemId)
 end
 
 local function farmTurnin(item, qty)

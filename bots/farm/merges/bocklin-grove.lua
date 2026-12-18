@@ -29,26 +29,34 @@ local MAP = "bocklingrove"
 local SHARD = "Enthralling Gem Shard"
 
 -- Ingredient specs by item name, the names a shop row's turn-in carries.
+-- Item ids are the in-game shop rows' turn-in ids (2576): a bag lookup
+-- misses an ingredient that is not held yet, so rows resolve by id first.
 local INGREDIENTS = {
-    [SHARD] = { kind = "quest", member = 10242, nonMember = 10240, needs = {
+    [SHARD] = { kind = "quest", id = 93612, member = 10242, nonMember = 10240, needs = {
         { item = "Undead's Flag", qty = 9, map = "bocklingrove", monster = "Undead Garde" },
         { item = "Wraith's Scream", qty = 6, map = "bocklingrove", monster = "Garde Wraith" },
         { item = "Necromancer's Coin", qty = 1, map = "bocklingrove", monster = "Elder Necromancer" },
     } },
-    ["Victorious' Golden Scale"] = { kind = "hunt", map = "darkplane", monster = "Victorious" },
-    ["Vaughn Crest"] = { kind = "hunt", map = "bocklingrove", monster = "Garde Wraith" },
-    ["Golden Anjou Helm"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Vaughn's Crimson Sash"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Sheathed Aquitaine"] = { kind = "hunt", map = "bocklingrove", monster = "Elder Necromancer" },
-    ["Gold Voucher 100k"] = { kind = "voucher", size = "100k" },
+    ["Victorious' Golden Scale"] = { kind = "hunt", id = 93645, map = "darkplane", monster = "Victorious" },
+    ["Vaughn Crest"] = { kind = "hunt", id = 93644, map = "bocklingrove", monster = "Garde Wraith" },
+    ["Golden Anjou Helm"] = { kind = "hunt", id = 93618, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Vaughn's Crimson Sash"] = { kind = "hunt", id = 93622, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Sheathed Aquitaine"] = { kind = "hunt", id = 93623, map = "bocklingrove", monster = "Elder Necromancer" },
+    ["Gold Voucher 100k"] = { kind = "voucher", id = 62749, size = "100k" },
 }
 
 -- Pieces this shop itself merges, bought first when a row turns one in.
-for _, name in ipairs({
-    "Aquitaine", "Chiral Valley Knight", "Chiral Valley Noble",
-    "Regal Golden Anjou Helm", "Golden Anjou Visor",
+for name, id in pairs({
+    Aquitaine = 93625, ["Chiral Valley Knight"] = 93613,
+    ["Chiral Valley Noble"] = 93615, ["Regal Golden Anjou Helm"] = 93617,
+    ["Golden Anjou Visor"] = 93620,
 }) do
-    INGREDIENTS[name] = { kind = "merge" }
+    INGREDIENTS[name] = { kind = "merge", id = id }
+end
+
+local INGREDIENTS_BY_ID = {}
+for name, spec in pairs(INGREDIENTS) do
+    if spec.id then INGREDIENTS_BY_ID[spec.id] = name end
 end
 
 local function input(name, fallback)
@@ -221,8 +229,10 @@ local function farmIngredient(item, quant)
 end
 
 local function nameFor(itemId)
+    if INGREDIENTS_BY_ID[itemId] then return INGREDIENTS_BY_ID[itemId] end
     local row = engine.inventory.lookup(itemId, "bag")
-    return (row and row.name) or ("item " .. itemId)
+    return (row and row.name) or engine.inventory.nameOf(itemId)
+        or ("item " .. itemId)
 end
 
 local function farmTurnin(item, qty)
