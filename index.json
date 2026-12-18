@@ -233,6 +233,26 @@
     "sha256": "14f7d66d521d78ec55594ec972c92ad16dc92e3956d12a911f16625dc1a6dc88"
   },
   {
+    "path": "bots/class/void-highlord.lua",
+    "kind": "bots",
+    "name": "Void Highlord (Class)",
+    "keywords": [
+      "void highlord",
+      "vhl",
+      "class",
+      "nation",
+      "nulgath",
+      "roentgenium",
+      "void crystal",
+      "void crystal a",
+      "void crystal b",
+      "tercessuinotlim"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "99be3d86e10dd7eafbe98f343bebe683f34ad4be9ac4ca7e6ae264d85aa8b849"
+  },
+  {
     "path": "bots/dailies/elders-blood.lua",
     "kind": "bots",
     "name": "Elders' Blood (Daily)",
