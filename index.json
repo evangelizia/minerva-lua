@@ -1611,6 +1611,21 @@
     "sha256": "de1a2bf74f4af3ecfc09da653801e213514e43ef43d4ea1b314a78a08ac97ecb"
   },
   {
+    "path": "bots/story/shadows-of-war/07-junkheap.lua",
+    "kind": "bots",
+    "name": "Junkheap",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "junkheap",
+      "niknak",
+      "magpie"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a0ae6fe9ddc327c56ded7046a6f7169e2f5eade352885eab16d55687cb2be3f8"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
