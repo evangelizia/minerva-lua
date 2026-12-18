@@ -111,7 +111,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "871228aa8672d014e5927c5e5cc4726d00097759320e6983d6c42b8fbec7b25c"
+    "sha256": "ad423edfc5b3c43618aa7e961f863413ae914014721a339df7c02e292eb3925e"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
@@ -1711,6 +1711,35 @@
     "class": [],
     "autoload": [],
     "sha256": "ff924582602261225483b77ad1d586cfe9bed4836f4a8893220ea0e8c162092e"
+  },
+  {
+    "path": "bots/story/chaos-lords/00-chaos-lords.lua",
+    "kind": "bots",
+    "name": "13 Lords of Chaos",
+    "keywords": [
+      "story",
+      "chaos",
+      "13 lords of chaos",
+      "complete",
+      "all",
+      "prologue",
+      "escherion",
+      "vath",
+      "kitsune",
+      "wolfwing",
+      "kimberly",
+      "ledgermayne",
+      "tibicenas",
+      "khasaanda",
+      "iadoa",
+      "lionfang",
+      "xiang",
+      "alteon",
+      "drakath"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a7b3910e18b733ed6ea017142aa7061a09f83460e74703fe1fc7803336c83f8f"
   },
   {
     "path": "bots/story/chaos-lords/00-prologue.lua",

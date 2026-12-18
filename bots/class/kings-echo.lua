@@ -13,8 +13,9 @@
 -- Reused instead of reimplemented: leveling (bots/farm/leveling), the rep
 -- farms (bots/rep/good, bots/rep/swordhaven), the Treasury merge
 -- (bots/farm/merges/bocklin-treasury), Gold Vouchers for quest 10441
--- (lib/gold-voucher), and the Chaos and Age of Ruin stories chapter by
--- chapter (prologue included). Skua's Complete13LOC(true) extras (the
+-- (lib/gold-voucher), the 13 Lords of Chaos runner
+-- (bots/story/chaos-lords/00-chaos-lords, prologue included), and Age of
+-- Ruin through Cold Thunder. Skua's Complete13LOC(true) extras (the
 -- Khasaanda troll side and the falcontower Extra chain) are not run; the
 -- gates this class needs are the Alteon slot for 10442, Swordhaven rank
 -- 10, and Alden's Liberation Armor as 10441's accept requirement.
@@ -33,6 +34,7 @@ local CLASS_ITEM = 95742
 local MACE_ITEM = 96387
 
 local AgeOfRuin = require("bots.story.age-of-ruin.00-age-of-ruin")
+local ChaosLords = require("bots.story.chaos-lords.00-chaos-lords")
 local Good = require("bots.rep.good")
 local Leveling = require("bots.farm.leveling")
 local ManaCradle = require("bots.story.shadows-of-war.21-mana-cradle")
@@ -41,47 +43,20 @@ local Swordhaven = require("bots.rep.swordhaven")
 local Treasury = require("bots.farm.merges.bocklin-treasury")
 local Voucher = require("lib.gold-voucher")
 
-local CHAOS_CHAPTERS = {
-    { label = "Prologue", module = "bots.story.chaos-lords.00-prologue" },
-    { label = "Escherion", module = "bots.story.chaos-lords.01-escherion" },
-    { label = "Vath", module = "bots.story.chaos-lords.02-vath" },
-    { label = "Kitsune", module = "bots.story.chaos-lords.03-kitsune" },
-    { label = "Wolfwing", module = "bots.story.chaos-lords.04-wolfwing" },
-    { label = "Kimberly", module = "bots.story.chaos-lords.05-kimberly" },
-    { label = "Ledgermayne", module = "bots.story.chaos-lords.06-ledgermayne" },
-    { label = "Tibicenas", module = "bots.story.chaos-lords.07-tibicenas" },
-    { label = "Khasaanda", module = "bots.story.chaos-lords.08-khasaanda" },
-    { label = "Iadoa", module = "bots.story.chaos-lords.09-iadoa" },
-    { label = "Lionfang", module = "bots.story.chaos-lords.10-lionfang" },
-    { label = "Xiang", module = "bots.story.chaos-lords.11-xiang" },
-    { label = "Alteon", module = "bots.story.chaos-lords.12-alteon" },
-    { label = "Drakath", module = "bots.story.chaos-lords.13-drakath" },
-}
-
 local function chainCompleted(q)
     local data = q.data()
     if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
     return bot.questValue(data.slot) >= (data.value or 0)
 end
 
--- Runs one story chapter module; chapter mains raise on failure.
-local function runChapter(label, module)
-    local ok, err = pcall(function() return require(module).main() end)
+-- The saga runner raises on a failed chapter.
+local function complete13LoC()
+    local ok, err = pcall(function() return ChaosLords.main() end)
     if not ok then
-        print("King's Echo: " .. label .. " chapter did not complete: " .. tostring(err))
+        print("King's Echo: 13 Lords of Chaos did not complete: " .. tostring(err))
         return false
     end
-    return true
-end
-
-local function complete13LoC()
-    for _, chapter in ipairs(CHAOS_CHAPTERS) do
-        print("King's Echo: 13 Lords of Chaos chapter " .. chapter.label)
-        if not runChapter(chapter.label, chapter.module) then
-            return false
-        end
-    end
-    return true
+    return err ~= false
 end
 
 -- Runs one quest: accept, then its steps in order (hunts with an optional
