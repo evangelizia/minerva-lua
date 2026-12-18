@@ -1596,6 +1596,21 @@
     "sha256": "1b7c1ab1856be54ff0115f0d9fb80e7791d2926a6293806066a48102299549b3"
   },
   {
+    "path": "bots/story/shadows-of-war/06-junkhoard.lua",
+    "kind": "bots",
+    "name": "Junkhoard",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "junkhoard",
+      "magpie",
+      "chakram"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "de1a2bf74f4af3ecfc09da653801e213514e43ef43d4ea1b314a78a08ac97ecb"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
