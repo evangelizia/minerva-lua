@@ -3177,6 +3177,104 @@
     "sha256": "0a7359d7a9b7cf589eb2cb97df7ecd5a850834960d05df8538ac82436f542db2"
   },
   {
+    "path": "bots/story/shadow-of-doom/00-shadow-of-doom.lua",
+    "kind": "bots",
+    "name": "Shadow of Doom",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "complete",
+      "all",
+      "shadow battleon",
+      "camlan",
+      "lotus tomb",
+      "shadow duat",
+      "hidden duat"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b998af1e0d3e48a26674653fcc71a64862188a1666b42a6efd6db8cb2d35c584"
+  },
+  {
+    "path": "bots/story/shadow-of-doom/01-shadow-battleon.lua",
+    "kind": "bots",
+    "name": "Shadow Battleon",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "shadow battleon",
+      "shadowbattleon",
+      "black friday"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e163dd8efeb17b6d85043a10e63fe7612cd07813708e1b218faec0fd6cab5064"
+  },
+  {
+    "path": "bots/story/shadow-of-doom/02-camlan.lua",
+    "kind": "bots",
+    "name": "Camlan",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "camlan",
+      "camlan forest",
+      "bellona",
+      "sleih"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4f42743bd934a1f48f79a80e90c6deab2ed584ff1912193736e0fb54e7007b10"
+  },
+  {
+    "path": "bots/story/shadow-of-doom/03-lotus-tomb.lua",
+    "kind": "bots",
+    "name": "Lotus Tomb",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "lotus tomb",
+      "lotustomb",
+      "umbral",
+      "apophis"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b75cb2b216135b495c08b767a5512061dec7599ddddb0593545218285fac6567"
+  },
+  {
+    "path": "bots/story/shadow-of-doom/04-shadow-duat.lua",
+    "kind": "bots",
+    "name": "Shadow Duat",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "shadow duat",
+      "shadowduat",
+      "umbral sphinx",
+      "dryden"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d215fb7905ff01ce7c05dd96b10ae9c123eed726725bbf3f4c1e1ca43b2e86a0"
+  },
+  {
+    "path": "bots/story/shadow-of-doom/05-hidden-duat.lua",
+    "kind": "bots",
+    "name": "Hidden Duat",
+    "keywords": [
+      "story",
+      "shadow of doom",
+      "hidden duat",
+      "hiddenduat",
+      "isfet",
+      "neith"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "eeb8b0d9217999082cbdbc51f278b5b88ecebca4292531104c18014e7f817202"
+  },
+  {
     "path": "bots/story/shadows-of-war/00-shadows-of-war.lua",
     "kind": "bots",
     "name": "Shadows of War",
