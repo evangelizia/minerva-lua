@@ -1599,6 +1599,25 @@
     "sha256": "e5ebf4373601562dbcba99f24d8d2f66dca748e4920a22d4ce0dc986f31859ef"
   },
   {
+    "path": "bots/items/sepulchures-original-helm.lua",
+    "kind": "bots",
+    "name": "Sepulchure's Original Helm",
+    "keywords": [
+      "sepulchure's original helm",
+      "sepulchure",
+      "original helm",
+      "helm",
+      "gravelyn",
+      "doomfire token",
+      "royal shadowscythe blade",
+      "lore's champion seal",
+      "sdka gift"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e84264981c92666190360042f4f1cfdcd5f06266cd77a72a083d705260617187"
+  },
+  {
     "path": "bots/join-legion.lua",
     "kind": "bots",
     "name": "Join Legion",
@@ -3081,6 +3100,24 @@
     "class": [],
     "autoload": [],
     "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
+  },
+  {
+    "path": "bots/story/doomwood/aqw-zombies.lua",
+    "kind": "bots",
+    "name": "AQW Zombies",
+    "keywords": [
+      "aqw zombies",
+      "doomwood",
+      "doomhaven",
+      "doomwar",
+      "undead assault",
+      "story",
+      "zombie king alteon",
+      "dark sepulchure"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a57030fda3fb26fe87d27041c7617d731baf3d933e29eeb41073e39060000282"
   },
   {
     "path": "bots/story/doomwood/doomwood-part-3.lua",
