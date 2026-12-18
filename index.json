@@ -96,6 +96,24 @@
     "sha256": "8f8de27ff9031e80eda5311849e9c324b9ad7617cc6b0768d505bf2fd0be38d0"
   },
   {
+    "path": "bots/class/kings-echo.lua",
+    "kind": "bots",
+    "name": "King's Echo Class",
+    "keywords": [
+      "king's echo",
+      "kings echo",
+      "kingsecho",
+      "ke",
+      "class",
+      "alteon",
+      "cold thunder",
+      "termina temple"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "871228aa8672d014e5927c5e5cc4726d00097759320e6983d6c42b8fbec7b25c"
+  },
+  {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
     "kind": "bots",
     "name": "Legion Fealty 1",
@@ -1693,6 +1711,23 @@
     "class": [],
     "autoload": [],
     "sha256": "ff924582602261225483b77ad1d586cfe9bed4836f4a8893220ea0e8c162092e"
+  },
+  {
+    "path": "bots/story/chaos-lords/00-prologue.lua",
+    "kind": "bots",
+    "name": "Chaos Prologue",
+    "keywords": [
+      "story",
+      "chaos",
+      "prologue",
+      "13 lords of chaos",
+      "castle undead",
+      "shadowfall",
+      "chaoscrypt"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "33e2506503fd1f1212dbd72d777ad85fe6a67eff21b24571e1a28bda968f00a2"
   },
   {
     "path": "bots/story/chaos-lords/01-escherion.lua",
