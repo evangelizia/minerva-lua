@@ -911,7 +911,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "08a38c645cfb524e8ba9b741691b64e5af56561443643d0a2e736cb2648116e7"
+    "sha256": "340733bd65cce51b2a4f92a5021a2ff486f23293ea007c10e8d43271c59d35e4"
   },
   {
     "path": "bots/rep/elemental-master.lua",

@@ -20,7 +20,7 @@ local PHASES = {
     } },
     { map = "pines", quests = {
         { id = 320, items = { { "Bear Skin", 5, "Pine Grizzly" } } },
-        { id = 321, items = { { "Red Turtle Shell", 5, "Red Turtle Shell" } } },
+        { id = 321, items = { { "Red Turtle Shell", 5, "Red Shell Turtle" } } },
     } },
 }
 
