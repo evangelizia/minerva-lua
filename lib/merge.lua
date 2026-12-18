@@ -292,6 +292,8 @@ function M.create(spec)
     end
 
     local function farmBuyItem(item, ingredient, quant)
+        withdrawBanked(item)
+        if owned(item) >= quant then return true end
         local shop = bot.shop(ingredient.shopId, ingredient.map)
         local before = bot.inventory.count(item)
         local called, bought, err = pcall(function()
@@ -333,6 +335,7 @@ function M.create(spec)
         elseif kind == "buy" then
             return farmBuyItem(item, ingredient, quant)
         elseif kind == "farm" then
+            withdrawBanked(item)
             return ingredient.farm(item, quant) ~= false
         end
         return farmHuntItem(item, ingredient, quant)

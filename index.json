@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e289ec2b09361e7f5dde884c81babf824c4135a717d8e7e677ed5e4d52b57240"
+    "sha256": "118c83a2e4c55c9ee109f7e726cf3de2a83fe711b8f810c89109ed1bf88ec3be"
   },
   {
     "path": "bots/class/archfiend.lua",
@@ -1297,7 +1297,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0a8e1815ea4e6fc2047b1b87af36696426ba60c93768bad8aced6ccfca6a9cca"
+    "sha256": "45803be9ab3dba6c1ea1683de48dca89de50331fec706c8edffebe602ffe12cc"
   },
   {
     "path": "bots/farm/rank-up-class.lua",

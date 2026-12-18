@@ -211,6 +211,9 @@ function M.brew(name, quant, opts)
 
     prerequisites()
 
+    Shared.withdrawBank(name)
+    if bot.inventory.count(name) >= quant then return true end
+
     if recipe.buyOnly then
         local missing = quant - bot.inventory.count(name)
         local bought, buyErr = bot.shop(2036, SHOP_MAP):buy(name, missing)

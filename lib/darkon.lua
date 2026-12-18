@@ -75,6 +75,9 @@ end
 -- map (default map for needs without one), needs, story,
 -- choice, beforeLoop.
 function M.farmQuest(spec)
+    for _, need in ipairs(spec.items) do
+        Shared.withdrawBank(need.item)
+    end
     if allHave(spec.items) then return true end
     if spec.story then spec.story() end
     if spec.beforeLoop then
@@ -269,6 +272,7 @@ end
 function M.unfinishedMusicalScore(qty)
     qty = qty or 300
     local item = "Unfinished Musical Score"
+    Shared.withdrawBank(item)
     if have(item, qty) then return true end
     TheWorld.main()
     local chained, chainErr = Shared.updateChain(8733)

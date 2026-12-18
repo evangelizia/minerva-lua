@@ -59,6 +59,8 @@ local RESOURCES = {
 
 local function farmResource(name)
     return function()
+        -- Turn-in spends from the bag, so a banked copy moves first.
+        Shared.withdrawBank(name)
         if bot.inventory.owns(name) then return true end
         local ok = ResourceMerge.farmIngredient(name, 1)
         if not ok then
