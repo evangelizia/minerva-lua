@@ -1731,6 +1731,21 @@
     "sha256": "e044068ad8cc4dabd20744a5eece3e13aa37700cfb1e792febea27b31d1f9b1a"
   },
   {
+    "path": "bots/story/shadows-of-war/15-tyndarius.lua",
+    "kind": "bots",
+    "name": "Tyndarius",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "tyndarius",
+      "fire plane",
+      "warfury"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "675464ae8988b1f58a95ad1b9cb30f9defb4728ce1808fe3d8ec12fee95edae4"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
