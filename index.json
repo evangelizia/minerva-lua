@@ -1626,6 +1626,21 @@
     "sha256": "a0ae6fe9ddc327c56ded7046a6f7169e2f5eade352885eab16d55687cb2be3f8"
   },
   {
+    "path": "bots/story/shadows-of-war/08-shadowgrove.lua",
+    "kind": "bots",
+    "name": "Shadowgrove",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "shadowgrove",
+      "arcangrove",
+      "dragonlord"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d77442a52a50c6de2b5ef96ccc7085d106feda9f58627e63b13aa46977f71b5f"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
