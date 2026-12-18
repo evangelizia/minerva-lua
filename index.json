@@ -4515,6 +4515,25 @@
     "sha256": "b21e18531baa8d5e5b2fc77864c7a8738777b619b2eed6de50fecad0ad0182cb"
   },
   {
+    "path": "skills/imperialchunin.json",
+    "kind": "skills",
+    "name": "Imperial Chunin",
+    "keywords": [],
+    "class": [
+      "Imperial Chunin",
+      "Chunin",
+      "Chunin (AC)",
+      "Chunin (Merge)"
+    ],
+    "autoload": [
+      "Imperial Chunin",
+      "Chunin",
+      "Chunin (AC)",
+      "Chunin (Merge)"
+    ],
+    "sha256": "61b28587b7aeaadeb3574f594a90db89222b39852b8d01d671499d7145cc761a"
+  },
+  {
     "path": "skills/kathooladept.json",
     "kind": "skills",
     "name": "Kathool Adept",

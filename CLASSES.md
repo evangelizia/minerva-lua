@@ -15,7 +15,6 @@
 - [ ] ChronoCommander
 - [ ] ChronoCorruptor
 - [ ] Chronomancer Prime
-- [ ] Chunin
 - [ ] Classic Alpha Pirate
 - [ ] Classic Barber
 - [ ] Classic Defender
@@ -76,7 +75,6 @@
 - [ ] Horc Evader
 - [ ] Immortal Chronomancer
 - [ ] Immortal Dark Caster
-- [ ] Imperial Chunin
 - [ ] Infinite Dark Caster
 - [ ] Infinite Legion Dark Caster
 - [ ] Infinity Hero

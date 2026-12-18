@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Imperial Chunin", "Chunin", "Chunin (AC)", "Chunin (Merge)"],
+  "name": "Imperial Chunin",
+  "rules": [
+    {
+      "skill": "Chi Blast",
+      "note": "The nuke: 380% weapon damage to 2 targets that can't miss, stunning them for 2 seconds."
+    },
+    {
+      "skill": "Paralyzing Wind",
+      "note": "200% weapon damage to 2 targets, cutting their hit chance by 50% for 6 seconds."
+    },
+    {
+      "skill": "Spinning Dragon",
+      "note": "Hits 2 targets with a 50% chance to reduce their next hit to 0 damage; the effect lasts 10 seconds."
+    },
+    {
+      "skill": "Tsunami Strike",
+      "when": { "target_aura_missing": "Tsunami Strike" },
+      "note": "150% weapon damage to 2 targets, and Tsunami Strike slows their haste by 50% for 4 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "Chi Strike: strikes 2 targets and can apply Rejuvenation, a heal over time."
+    }
+  ]
+}
