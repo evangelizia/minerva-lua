@@ -901,7 +901,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f222d4728ced41449533ebbbac927c6461d2d1ff26cfd9a21d746a1a4334efdb"
+    "sha256": "ab248683b44b2075b21b77ba03afe31f6b3f9c0d7f6a7465beca253888b605ac"
   },
   {
     "path": "bots/rep/druid-grove.lua",

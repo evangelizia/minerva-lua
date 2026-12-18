@@ -139,22 +139,30 @@ function M.collectMapItems(map, items, opts)
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
     end
-    local spent = 0
-    while true do
-        local missing = false
+    -- A clickable only grants from the cell it sits in, so an item may carry
+    -- cells: each round visits them in turn until the count is met.
+    local function firstMissing()
         for _, need in ipairs(items) do
-            if bot.inventory.count(need.item) < need.qty then
-                missing = true
-                if spent >= timeout then
-                    return false, "map item " .. tostring(need.send) .. " ("
-                        .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
-                end
+            if bot.inventory.count(need.item) < need.qty then return need end
+        end
+    end
+    local started = engine.now()
+    while firstMissing() do
+        if engine.now() - started >= timeout then
+            local need = firstMissing()
+            return false, "map item " .. tostring(need.send) .. " ("
+                .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
+        end
+        for _, need in ipairs(items) do
+            for _, cell in ipairs(need.cells or { false }) do
+                if bot.inventory.count(need.item) >= need.qty then break end
+                if cell and bot.cell() ~= cell then bot.travel(map, cell) end
                 engine.send("getMapItem", need.send)
-                spent = spent + bot.wait(pace)
+                bot.wait(pace)
             end
         end
-        if not missing then return true end
     end
+    return true
 end
 
 function M.huntInCell(map, cell, pad, monster, item, qty, opts)

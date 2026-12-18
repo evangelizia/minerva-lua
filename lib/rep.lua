@@ -15,7 +15,9 @@
 --
 -- for a quest item the room hands over from a map pickup rather than a
 -- monster: `send` is the map item id, `item` the quest item it grants, `qty`
--- how many. A boss a hunt cannot read (invulnerable, or swinging at its own
+-- how many. An item may carry `cells` when its clickables sit in specific
+-- cells of the room, and the plan may carry a `timeout` for a long walk. A
+-- boss a hunt cannot read (invulnerable, or swinging at its own
 -- helpers) is fought by name instead:
 --
 --   kill = { target = "Escherion", rules = "rules.escherion", timeout = 600000 }
@@ -61,7 +63,7 @@ local function collect(phase, entry)
     if not plan then return true end
     local mapname = plan.map or phase.map
     return Shared.collectMapItems(mapname, plan.items,
-        { timeout = COLLECT_TIMEOUT, pace = COLLECT_PACE })
+        { timeout = plan.timeout or COLLECT_TIMEOUT, pace = COLLECT_PACE })
 end
 
 -- Shop items: a crafting quest is paid for with a reagent the room's shop
