@@ -1226,6 +1226,245 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/story/age-of-ruin/01-termina-temple.lua",
+    "kind": "bots",
+    "name": "Termina Temple",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "termina temple",
+      "familiar faces"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bbb0ea7ca8bb12f34dfba4fa25892355a8cdac0b554f80d7c873bd2b24d68ffe"
+  },
+  {
+    "path": "bots/story/age-of-ruin/02-ashray-village.lua",
+    "kind": "bots",
+    "name": "Ashray Village",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "ashray village",
+      "ashray",
+      "seafoam"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a02dfa2676eaf4f289a0320462ad0d673717e9a7b83e6b0024e4c2c76ed29ef2"
+  },
+  {
+    "path": "bots/story/age-of-ruin/03-sunlight-zone.lua",
+    "kind": "bots",
+    "name": "Sunlight Zone",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "sunlight zone",
+      "sunlightzone",
+      "marine snow"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c75a38e5c3289b3adf6a7a45e70d7cf88c3333a738d4c35d0d521cc22a769ceb"
+  },
+  {
+    "path": "bots/story/age-of-ruin/04-twilight-zone.lua",
+    "kind": "bots",
+    "name": "Twilight Zone",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "twilight zone",
+      "twilightzone",
+      "leviathan"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6982469600e25448493165f731df32c551b39c13f44e2758a99da4d874a265d4"
+  },
+  {
+    "path": "bots/story/age-of-ruin/05-yulgar-aria.lua",
+    "kind": "bots",
+    "name": "Yulgar Aria",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "yulgar aria",
+      "twilight zone",
+      "sunlight zone"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "187bca22f9a8d9af845138af458552b3b36996d081eeb67ca69d66f884c4349c"
+  },
+  {
+    "path": "bots/story/age-of-ruin/06-midnight-zone.lua",
+    "kind": "bots",
+    "name": "Midnight Zone",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "midnight zone",
+      "midnightzone",
+      "sparagmos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1cffb60867d5d9683b83174adc23faa626c49045113bb86c76eb2f558e376caf"
+  },
+  {
+    "path": "bots/story/age-of-ruin/07-abyssal-zone.lua",
+    "kind": "bots",
+    "name": "Abyssal Zone",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "abyssal zone",
+      "abyssalzone",
+      "ashray"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "82dd321ba56d9f7bbc15bf3b63c17a4f5d931ff370973bb2a733d06c40c138a5"
+  },
+  {
+    "path": "bots/story/age-of-ruin/08-deep-water.lua",
+    "kind": "bots",
+    "name": "Deep Water",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "deep water",
+      "trench observatory",
+      "lady noelle"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6fbb463503601c909ab0c8cdab6235458a8fa0dd04622cea03d89eabda4b3c67"
+  },
+  {
+    "path": "bots/story/age-of-ruin/09-sea-voice.lua",
+    "kind": "bots",
+    "name": "Sea Voice",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "sea voice",
+      "voice in the sea",
+      "vigil"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "960e93371e9b5f8332421249cb1d0831312a31373f95b68884ba8d8bcd07f9db"
+  },
+  {
+    "path": "bots/story/age-of-ruin/10-balemorale.lua",
+    "kind": "bots",
+    "name": "Balemorale",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "balemorale",
+      "queen victoria",
+      "skye"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "af67adc6dc71835a953391db4cdbda91059cb479c561c1ffec57ecb1012be9e7"
+  },
+  {
+    "path": "bots/story/age-of-ruin/11-castle-eblana.lua",
+    "kind": "bots",
+    "name": "Castle Eblana",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "castle eblana",
+      "castleeblana",
+      "warden indradeep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6ab1cd797bb4311c92c7f444d463f76427250e2903ed2fccc5ba24fb02469bb0"
+  },
+  {
+    "path": "bots/story/age-of-ruin/12-loughshine.lua",
+    "kind": "bots",
+    "name": "Loughshine",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "loughshine",
+      "warden iseul",
+      "cailleach"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4302a638331c99cf850ae36bc5e6079740163f162970262db51aa20f920770c7"
+  },
+  {
+    "path": "bots/story/age-of-ruin/13-naoise-grave.lua",
+    "kind": "bots",
+    "name": "Naoise Grave",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "naoise grave",
+      "naoisegrave",
+      "volgritian"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "39398aa110c20cd380d7736dc6fcba4b241fb6ad069e132a8573c5285ec9389f"
+  },
+  {
+    "path": "bots/story/age-of-ruin/14-lia-tara-hill.lua",
+    "kind": "bots",
+    "name": "Lia Tara Hill",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "lia tara hill",
+      "liatarahill",
+      "warden illaria"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b023586946c013a7056945f0c3b9e6039104dc4041b5425e25b752601f453e9d"
+  },
+  {
+    "path": "bots/story/age-of-ruin/15-castle-gaheris.lua",
+    "kind": "bots",
+    "name": "Castle Gaheris",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "castle gaheris",
+      "castlegaheris",
+      "thundersnow"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e7cfea34618ffce38a0804390d09a90efd5f5841afc4be9302c71f1e0b075dca"
+  },
+  {
+    "path": "bots/story/age-of-ruin/16-cold-thunder.lua",
+    "kind": "bots",
+    "name": "Cold Thunder",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "cold thunder",
+      "rumbling",
+      "storm queen"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "af466c398500e29d6eb8f091d05b0180d01946e454ed37670f79552a6f07dc4e"
+  },
+  {
     "path": "bots/story/chaos-lords/01-escherion.lua",
     "kind": "bots",
     "name": "Escherion",
