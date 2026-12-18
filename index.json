@@ -1763,6 +1763,21 @@
     "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
   },
   {
+    "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
+    "kind": "bots",
+    "name": "Shadowfall's Rise",
+    "keywords": [
+      "story",
+      "sepulchure saga",
+      "shadowfall",
+      "noxus tower",
+      "luma fortress"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0a7359d7a9b7cf589eb2cb97df7ecd5a850834960d05df8538ac82436f542db2"
+  },
+  {
     "path": "bots/story/shadows-of-war/01-shadow-war.lua",
     "kind": "bots",
     "name": "Shadow War",
