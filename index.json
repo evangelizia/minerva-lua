@@ -1671,6 +1671,66 @@
     "sha256": "9b6af6624f1d5ae917faea30698ce946bc7231ffe5d3958ddc0b91e071efe2a6"
   },
   {
+    "path": "bots/story/shadows-of-war/11-shadowsong.lua",
+    "kind": "bots",
+    "name": "Shadowsong",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "shadowsong",
+      "mozard",
+      "oh'garr"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "85afa64a9030b5436a26689057440efe9d7756f86e87874a2d26c56ed6c5a366"
+  },
+  {
+    "path": "bots/story/shadows-of-war/12-dark-ally.lua",
+    "kind": "bots",
+    "name": "Dark Ally",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "dark ally",
+      "dage",
+      "underfiend"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "725b381c1ac0778563cc4cfad19b021821c72e0ba4d586cc8c65caa9b14b53e7"
+  },
+  {
+    "path": "bots/story/shadows-of-war/13-dark-alliance.lua",
+    "kind": "bots",
+    "name": "Dark Alliance",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "dark alliance",
+      "dage",
+      "nulgath"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "626a3467999492733ef532988b9fbe0496b2c3b4588a8452d9d9a420ceea38c6"
+  },
+  {
+    "path": "bots/story/shadows-of-war/14-inner-shadows.lua",
+    "kind": "bots",
+    "name": "Inner Shadows",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "inner shadows",
+      "krahen",
+      "gravelyn"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e044068ad8cc4dabd20744a5eece3e13aa37700cfb1e792febea27b31d1f9b1a"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
