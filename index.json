@@ -388,6 +388,23 @@
     "sha256": "885563ba35accf5224580f16f33f5f95da7cb831ee04810bd62c8dfcb84fb421"
   },
   {
+    "path": "bots/farm/gold-farm.lua",
+    "kind": "bots",
+    "name": "Gold Farm",
+    "keywords": [
+      "gold",
+      "farm",
+      "honor hall",
+      "honorhall",
+      "battlegrounde",
+      "money",
+      "million"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fc1b088f2c819c745a804766ab2b4b19128828be2164225183f418f105c77829"
+  },
+  {
     "path": "bots/farm/legion-token.lua",
     "kind": "bots",
     "name": "Legion Token",
@@ -1560,7 +1577,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a7b198e2370234de26348237e23a75aedbc15a29e212b3cef8a04830d1b88753"
+    "sha256": "dd34bcc104db2bb64445fb7bf8cd7f09fc8df71cc796e8a86983dd5140b0efc6"
   },
   {
     "path": "bots/items/sanctified-light-of-destiny.lua",
@@ -3066,7 +3083,7 @@
     "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
   },
   {
-    "path": "bots/story/doomwood-part-3.lua",
+    "path": "bots/story/doomwood/03-doomwood-part-3.lua",
     "kind": "bots",
     "name": "Doomwood Part 3",
     "keywords": [

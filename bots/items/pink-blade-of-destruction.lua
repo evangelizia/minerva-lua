@@ -3,7 +3,7 @@
 
 -- Pink Blade of Destruction, ported from
 -- Other/Weapons/PinkBladeofDestruction.cs: Doomwood Part 3 first
--- (bots/story/doomwood-part-3), then Forging a Friendship (7650) --
+-- (bots/story/doomwood/03-doomwood-part-3), then Forging a Friendship (7650) --
 -- 50 Fuchsia Dye farmed on Pink-a-licious Prowl (1487, 10 a turn-in),
 -- the mine-crafting unlock (lib/minecrafting) plus 500 Spirit Orbs
 -- on the 2082/2083 turn-ins (Skua's SoulSearching boss loop is not
@@ -18,7 +18,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 
 local Class = require("lib.class")
-local DoomwoodPart3 = require("bots.story.doomwood-part-3")
+local DoomwoodPart3 = require("bots.story.doomwood.03-doomwood-part-3")
 local MineCrafting = require("lib.minecrafting")
 local Shared = require("lib.shared")
 
