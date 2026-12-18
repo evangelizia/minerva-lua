@@ -3556,6 +3556,19 @@
     "sha256": "267073e5cff6683484ba1a54a5ccbe33a8df82070b211e6f63488d95937895b2"
   },
   {
+    "path": "skills/enforcer.json",
+    "kind": "skills",
+    "name": "Enforcer",
+    "keywords": [],
+    "class": [
+      "Enforcer"
+    ],
+    "autoload": [
+      "Enforcer"
+    ],
+    "sha256": "de123274e939ae6820b4c8600b75a1a58df56eecc28d6835629662af9b868a7c"
+  },
+  {
     "path": "skills/eternalinversionist.json",
     "kind": "skills",
     "name": "Eternal Inversionist",
@@ -4025,6 +4038,19 @@
       "Rogue"
     ],
     "sha256": "1a594195b34a9bf4f4eb5cce1aeb82d2ba3b369800a139a4665e0a9cde8340c2"
+  },
+  {
+    "path": "skills/rustbucket.json",
+    "kind": "skills",
+    "name": "Rustbucket",
+    "keywords": [],
+    "class": [
+      "Rustbucket"
+    ],
+    "autoload": [
+      "Rustbucket"
+    ],
+    "sha256": "8e9106507b5463454e7eb0035d32da9f32bf9a9495940cb03471008989e6c139"
   },
   {
     "path": "skills/scarletsorceress.json",

@@ -53,7 +53,6 @@
 - [ ] Elemental Dracomancer
 - [ ] Empyrean Chronomancer
 - [ ] Enchanted Vampire Lord
-- [ ] Enforcer
 - [ ] Eternal Chronomancer
 - [ ] Evolved ClawSuit
 - [ ] Evolved Dark Caster
@@ -126,7 +125,6 @@
 - [ ] Quantum Chronomancer
 - [ ] Renegade
 - [ ] Royal Vampire Lord
-- [ ] Rustbucket
 - [ ] Sakura Cryomancer
 - [ ] Scion of Flames
 - [ ] Sentinel

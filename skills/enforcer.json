@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Enforcer"],
+  "name": "Enforcer",
+  "rules": [
+    {
+      "skill": "Event Horizon",
+      "when": { "hp_below": 0.7 },
+      "note": "Supercharge when hurt: a heal over time plus Event Horizon's damage reduction based on Attack Power, both for 12 seconds."
+    },
+    {
+      "skill": "Plasma Bolt",
+      "when": { "self_aura": "Supercharged" },
+      "note": "Spends the charge: bonus damage while Supercharged, and Flash Bolt lowers the target's hit chance by 20%."
+    },
+    {
+      "skill": "Jackhammer",
+      "note": "Hits 2 targets, can't miss or crit, and Fracture cuts their dodge by 20% for 6 seconds."
+    },
+    {
+      "skill": "Arc Lightning",
+      "note": "Bounces to up to 4 targets, with each bounce dealing increased damage."
+    },
+    {
+      "skill": "Plasma Bolt",
+      "note": "The plain bolt when there is no charge to spend."
+    },
+    { "skill": "aa" }
+  ]
+}

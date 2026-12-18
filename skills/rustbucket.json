@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Rustbucket"],
+  "name": "Rustbucket",
+  "rules": [
+    {
+      "skill": "Event Horizon",
+      "when": { "hp_below": 0.7 },
+      "note": "The ward when hurt: Event Horizon reduces all incoming damage based on Attack Power for 20 seconds."
+    },
+    {
+      "skill": "Plasma Bolt",
+      "when": { "target_aura_missing": "Flash Bolt" },
+      "note": "Physical and magical damage, and Flash Bolt lowers the target's hit chance by 20% for 20 seconds."
+    },
+    {
+      "skill": "Arc Lightning",
+      "note": "Bounces to up to 4 targets, dealing more damage with each bounce."
+    },
+    {
+      "skill": "Jackhammer",
+      "note": "Rapid assault for 225% weapon damage that cannot miss, but also cannot crit."
+    },
+    { "skill": "aa" }
+  ]
+}
