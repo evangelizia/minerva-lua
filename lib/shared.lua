@@ -80,8 +80,11 @@ end
 
 -- Runs one quest from completion check through accept, its hunt/collect
 -- steps, and turn-in. Steps are raw hunt needs or `{ collect = ... }`; a
--- `{ kill = need }` step is accepted too. opts: wait_rewards, register_rewards,
--- hunt_first, wait_chain, chain_timeout.
+-- `{ kill = need }` step is accepted too. Hunts never time out by default
+-- (opts.timeout overrides, false for none): quest drops can be very
+-- low-rate, and a timed-out hunt would abandon the quest mid-way. opts:
+-- wait_rewards, register_rewards, hunt_first, wait_chain, chain_timeout,
+-- choice, timeout.
 function M.completeQuest(id, map, steps, opts)
     opts = opts or {}
     local q = bot.quest(id)
@@ -105,7 +108,8 @@ function M.completeQuest(id, map, steps, opts)
         else
             local need = step.kill or step
             local ok, err = M.huntItem(map, need,
-                { hunt_first = opts.hunt_first, quest = accepted })
+                { hunt_first = opts.hunt_first, quest = accepted,
+                    timeout = opts.timeout or false })
             if not ok then
                 return false, "quest " .. id .. " hunt " .. tostring(need.item)
                     .. " failed: " .. tostring(err)
@@ -204,8 +208,10 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local started = engine.now()
     -- Quest hunts: a temp item only drops while its quest is genuinely
     -- accepted server-side, so a stale accept spins here killing forever.
-    -- Abort after a run of kills with no count increase instead.
-    local stallLimit = opts.quest and (opts.max_stalls or 30) or nil
+    -- Abort after a long run of kills with no count increase instead.
+    -- The limit is generous: real quest drops can be very low-rate, and a
+    -- rerun resumes with whatever temp items already landed.
+    local stallLimit = opts.quest and (opts.max_stalls or 200) or nil
     local stalls = 0
     local lastCount = bot.inventory.count(item)
     while true do
@@ -289,7 +295,7 @@ function M.huntItem(map, need, opts)
     end
     if opts.hunt_first then
         local ok, err = bot.hunt(need.item, need.qty,
-            { map = map, monster = need.monster })
+            { map = map, monster = need.monster, timeout = opts.timeout })
         if ok then return true end
         if not need.monster then return false, err end
         local killed, killErr = M.huntMonster(map, need.monster, need.item,
