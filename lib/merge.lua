@@ -202,6 +202,11 @@ function M.create(spec)
                 bot.drop.add(need.item)
             end
         end
+        -- The reward itself may land on the floor instead of the bag
+        -- (Dark Elf Pearl off 9339 does), so always arm pickup for the
+        -- target item; wait ticks then claim it while the count is
+        -- being waited on.
+        bot.drop.add(item)
         say("farming " .. item .. " to " .. quant .. " (holding " .. have .. ")")
         -- A roll reward pays out only sometimes (Water Elf Pearl rolls
         -- at 25% off 9302): dry turn-ins are expected there, so the
@@ -249,6 +254,7 @@ function M.create(spec)
                     register_rewards = true,
                 })
             else
+                Shared.registerRewards(q)
                 turned, turnErr = q.turnIn()
             end
             if not turned then
@@ -256,6 +262,7 @@ function M.create(spec)
                     .. tostring(turnErr))
                 return false
             end
+            bot.drop.pickup({ item })
             if Shared.waitFor(item, before + 1, { timeout = rewardWaitMs }) then
                 stalls = 0
             else

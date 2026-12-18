@@ -25,11 +25,16 @@ end
 function M.registerRewards(q)
     if not q then return end
     local data = q.data()
-    local rewards = data and data.reward_items and data.reward_items.itemsS
-    for _, reward in ipairs(rewards or {}) do
-        if not reward.coins then
-            if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
-            if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
+    local kinds = data and data.reward_items
+    -- Roll and random rewards can land on the floor like monster drops
+    -- (Dark Elf Pearl off 9339 does), so register those lists too, not
+    -- just the always-given bag rewards.
+    for _, kind in ipairs({ "itemsS", "itemsR", "itemsrand" }) do
+        for _, reward in ipairs((kinds and kinds[kind]) or {}) do
+            if not reward.coins then
+                if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
+                if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
+            end
         end
     end
 end
