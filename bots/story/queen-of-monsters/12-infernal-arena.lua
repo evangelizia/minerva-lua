@@ -1,0 +1,182 @@
+--- name: Infernal Arena
+--- keywords: story, queen of monsters, infernal arena, extra, na'al, naal, infernalarena
+--- select[End at]: Na'al, Deadly Duo
+
+-- Infernal Arena, ported from
+-- QueenofMonsters/Extra/InfernalArena.cs. Quests 9356-9377
+-- (chain slot 519) in the Infernal Arena, a solo-only map:
+-- Celestial Arena runs first, ArchPaladin is equipped if
+-- owned (else the equipped class stands in for Skua's Solo
+-- swap), Void Highlord takes over from 9375 if owned, and
+-- 9376-9377 are hard solo bosses that want potions and a
+-- strong solo class. opts.returnEarly (or the End at select
+-- set to Deadly Duo) stops after 9376, Skua's ReturnEarly
+-- path; the full run ends at Na'al (9377), which gates the
+-- Crowned Skull of Na'al shop row. Skua's AttackWithoutTarget
+-- on 9376 is not ported; the hunt targets the boss by name.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local Shared = require("lib.shared")
+local Class = require("lib.class")
+local CelestialArena = require("bots.story.queen-of-monsters.11-celestial-arena")
+
+local function completedBefore(id)
+    return bot.quest(id).isCompleted()
+end
+
+local function completeQuest(id, map, steps)
+    local ok, err = Shared.completeQuest(id, map, steps, {
+        register_rewards = true,
+        wait_chain = true,
+    })
+    if not ok then error("InfernalArena: " .. tostring(err), 0) end
+end
+
+local function killQuest(id, map, kills)
+    completeQuest(id, map, kills)
+end
+
+local function equipIfAvailable(name, label)
+    if bot.inventory.owns(name) then
+        local ok, err = Class.equipClass(name)
+        if not ok then
+            print("InfernalArena: could not equip " .. label .. ": "
+                .. tostring(err) .. " (continuing with equipped class)")
+        end
+        return ok
+    end
+    print("InfernalArena: " .. label .. " not owned, fighting with the "
+        .. "equipped class (bring a solo-capable class)")
+    return false
+end
+
+local function run(returnEarly)
+    print("InfernalArena: solo-only map; bosses past the Deadly Duo "
+        .. "want potions and a strong solo class")
+
+    if completedBefore(returnEarly and 9376 or 9377) then
+        print("InfernalArena: already complete")
+        return true
+    end
+
+    CelestialArena.main()
+
+    equipIfAvailable("ArchPaladin", "ArchPaladin")
+
+    killQuest(9356, "infernalarena", {
+        { monster = "Infernal Mage", item = "Mage Construct Defeated", qty = 1 },
+    })
+    killQuest(9357, "infernalarena", {
+        { monster = "Infernal Revenger", item = "Revenger Construct Defeated", qty = 1 },
+    })
+    killQuest(9358, "infernalarena", {
+        { monster = "Infernal Harbinger", item = "Harbinger Construct Defeated", qty = 1 },
+    })
+    killQuest(9359, "infernalarena", {
+        { monster = "First Fallen", item = "Fallen Construct Defeated", qty = 1 },
+    })
+    killQuest(9360, "infernalarena", {
+        { monster = "Fallen Warlord", item = "Warlord Construct Defeated", qty = 1 },
+    })
+    killQuest(9361, "infernalarena", {
+        { monster = "Malicious Maw", item = "Maw Construct Defeated", qty = 1 },
+    })
+    killQuest(9362, "infernalarena", {
+        { monster = "Wicked Rotfinger", item = "Rotfinger Construct Defeated", qty = 1 },
+    })
+    killQuest(9363, "infernalarena", {
+        { monster = "Dark Devourax", item = "Devourax Construct Defeated", qty = 1 },
+    })
+    killQuest(9364, "infernalarena", {
+        { monster = "Corrupt Terror", item = "Terror Construct Defeated", qty = 1 },
+    })
+    killQuest(9365, "infernalarena", {
+        { monster = "Infernal Abominator", item = "Abominator Construct Defeated", qty = 1 },
+    })
+    killQuest(9366, "infernalarena", {
+        { monster = "Twisted Harpy", item = "Twisted Construct Defeated", qty = 1 },
+    })
+    killQuest(9367, "infernalarena", {
+        { monster = "Infernal Izotz", item = "Izotz Construct Defeated", qty = 1 },
+    })
+    killQuest(9368, "infernalarena", {
+        { monster = "Infernal Krampus", item = "Krampus Construct Defeated", qty = 1 },
+    })
+    killQuest(9369, "infernalarena", {
+        { monster = "Destructive Defiler", item = "Defiler Construct Defeated", qty = 1 },
+    })
+    killQuest(9370, "infernalarena", {
+        { monster = "Infernal Naga", item = "Naga Construct Defeated", qty = 1 },
+    })
+    killQuest(9371, "infernalarena", {
+        { monster = "Accursed Agape", item = "Agape Construct Defeated", qty = 1 },
+    })
+    killQuest(9372, "infernalarena", {
+        { monster = "Accursed Apephyrx", item = "Apephryx Construct Defeated", qty = 1 },
+    })
+
+    print("InfernalArena: boss Deadly Duo")
+    killQuest(9373, "infernalarena", {
+        { monster = "Deadly Duo", item = "Duo Construct Defeated", qty = 1 },
+    })
+    print("InfernalArena: boss Cervus Malus")
+    killQuest(9374, "infernalarena", {
+        { monster = "Cervus Malus", item = "Cervus Construct Defeated", qty = 1 },
+    })
+
+    local vhl = nil
+    if bot.inventory.owns("Void HighLord (IoDA)") then
+        vhl = "Void HighLord (IoDA)"
+    elseif bot.inventory.owns("Void Highlord") then
+        vhl = "Void Highlord"
+    end
+    if vhl then
+        local ok, err = Class.equipClass(vhl)
+        if not ok then
+            print("InfernalArena: could not equip " .. vhl .. ": "
+                .. tostring(err) .. " (continuing with equipped class)")
+        end
+    else
+        print("InfernalArena: Void Highlord not owned, fighting with the "
+            .. "equipped class (bring a solo-capable class)")
+    end
+
+    print("InfernalArena: boss Key of Sholemoh")
+    killQuest(9375, "infernalarena", {
+        { monster = "Key of Sholemoh", item = "Key Construct Defeated", qty = 1 },
+    })
+    print("InfernalArena: boss Azalith's Scythe")
+    killQuest(9376, "infernalarena", {
+        { monster = "Azalith's Scythe", item = "Scythe Construct Defeated", qty = 1 },
+    })
+
+    if not returnEarly then
+        print("InfernalArena: boss Na'al (a long solo fight; Void "
+            .. "Highlord is confirmed able to do it)")
+        killQuest(9377, "infernalarena", {
+            { monster = "Na'al", item = "Na'al Defeated", qty = 1 },
+        })
+    end
+    print("InfernalArena: complete")
+    return true
+end
+
+-- opts.returnEarly stops after 9376 (Skua's ReturnEarly path);
+-- the entry-script default is the full run to Na'al, or the
+-- End at select set to Deadly Duo.
+function M.main(opts)
+    opts = opts or {}
+    local returnEarly = opts.returnEarly
+    if returnEarly == nil and MINERVA.inputs["End at"] == "Deadly Duo" then
+        returnEarly = true
+    end
+    return run(returnEarly)
+end
+
+if IS_MAIN then
+    M.main()
+end
+
+return M

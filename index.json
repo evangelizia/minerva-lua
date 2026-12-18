@@ -2859,6 +2859,40 @@
     "sha256": "bd7485b918803040e080d9b65627e0c290253b2d4c28da8eb3b3e4e2b3228b83"
   },
   {
+    "path": "bots/story/queen-of-monsters/11-celestial-arena.lua",
+    "kind": "bots",
+    "name": "Celestial Arena",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "celestial arena",
+      "extra",
+      "celestialarenab",
+      "celestialarenac",
+      "celestialarenad"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a5c85c3d38147f391f02166a4ba998cc728cb39afe5d3f8f43b23c71fd0841d0"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/12-infernal-arena.lua",
+    "kind": "bots",
+    "name": "Infernal Arena",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "infernal arena",
+      "extra",
+      "na'al",
+      "naal",
+      "infernalarena"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b8056ac13e99177c7782cdbec2cd2b0d955c6a7060407619122c4f70fa044c2c"
+  },
+  {
     "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
     "kind": "bots",
     "name": "Shadowfall's Rise",
