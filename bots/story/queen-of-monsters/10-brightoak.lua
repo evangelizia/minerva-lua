@@ -14,6 +14,7 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
+local SparrowsBlood = require("bots.dailies.sparrows-blood")
 
 local LABEL = "Brightoak"
 local MAP_ITEM_TIMEOUT = 120000
@@ -24,8 +25,6 @@ local WATER_SHOP = 245
 local WATER_OF_LIFE = 6649
 local POTION = "Restoration of Nature Potion"
 local ELIXIR = "Paddylump's Elixir"
-local SPARROW = "Sparrow's Blood"
-local SPARROW_QUEST = 803
 
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
@@ -192,31 +191,14 @@ local function naturePotion(quant)
     end
 end
 
--- Daily 803, the Sparrow's Blood source quest 4806 needs.
+-- Daily 803, the Sparrow's Blood source quest 4806 needs. The daily
+-- itself lives in bots/dailies/sparrows-blood; this story cannot
+-- continue without the blood, so a capped daily is still an error here.
 local function sparrowsBlood()
-    if bot.inventory.count(SPARROW) >= 1 then return end
-    local q = bot.quest(SPARROW_QUEST)
-    local accepted, err = q.accept()
-    if not accepted then
+    local ok, err = SparrowsBlood.ensure()
+    if not ok then
         error(LABEL .. ": Sparrow's Blood is needed for quest 4806 but "
-            .. "daily 803 did not accept: " .. tostring(err), 0)
-    end
-    bot.drop.add({ SPARROW, "DOOM Dirt", "Snapdrake", "Blood Lily" })
-    for _, hunt in ipairs({
-        { cell = "LeftBack", item = "Blood Lily", qty = 30 },
-        { cell = "RightBack", item = "Snapdrake", qty = 17 },
-        { cell = "Back", item = "DOOM Dirt", qty = 12 },
-    }) do
-        local ok, huntErr = Shared.huntInCell("arcangrove", hunt.cell, "Left",
-            nil, hunt.item, hunt.qty)
-        if not ok then
-            error(LABEL .. ": daily 803 " .. hunt.item .. " hunt failed: "
-                .. tostring(huntErr), 0)
-        end
-    end
-    turnIn(q)
-    if bot.inventory.count(SPARROW) < 1 then
-        error(LABEL .. ": Sparrow's Blood did not arrive after daily 803", 0)
+            .. tostring(err), 0)
     end
 end
 

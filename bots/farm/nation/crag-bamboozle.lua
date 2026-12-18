@@ -12,13 +12,12 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
+local SparrowsBlood = require("bots.dailies.sparrows-blood")
 
 local QUEST = 5817
 local SEAL_QUEST = 4748
-local SPARROW_QUEST = 803
 local CRAG_PET = 4845
 local TENDURRR = "Tendurrr The Assistant"
-local SPARROW = "Sparrow's Blood"
 local APPROVAL = "Nulgath's Approval"
 local FAVOR = "Archfiend's Favor"
 local ESSENCE = "Essence of Nulgath"
@@ -63,14 +62,6 @@ local MEDAL_QUESTS = {
         { item = "Grimlord Vanquished", qty = 1, monster = "Grimlord Boss" },
     } },
 }
-
-local DAILY_HUNTS = {
-    { cell = "LeftBack", item = "Blood Lily", qty = 30 },
-    { cell = "RightBack", item = "Snapdrake", qty = 17 },
-    { cell = "Back", item = "DOOM Dirt", qty = 12 },
-}
-
-local dailyRun = false
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -251,45 +242,6 @@ local function ensureFiendSeal()
     return true
 end
 
-local function getSparrowsBlood()
-    if Shared.ensureBag(SPARROW, 1) then return true end
-    if dailyRun then
-        return false, "no Sparrow's Blood left; daily 803 already ran", true
-    end
-    local q = bot.quest(SPARROW_QUEST)
-    local accepted, err = q.accept()
-    if not accepted then
-        local text = tostring(err):lower()
-        if q.status() == "completed"
-            or text:find("already completed", 1, true)
-            or text:find("today", 1, true)
-            or text:find("tomorrow", 1, true)
-            or text:find("once a day", 1, true)
-            or text:find("daily", 1, true) then
-            return false, "no Sparrow's Blood; daily 803 is not available now", true
-        end
-        return false, "daily 803 did not accept: " .. tostring(err)
-    end
-    bot.drop.add({ SPARROW, "DOOM Dirt", "Snapdrake", "Blood Lily" })
-    for _, hunt in ipairs(DAILY_HUNTS) do
-        local ok, huntErr = Shared.huntInCell("arcangrove", hunt.cell, "Left",
-            nil, hunt.item, hunt.qty)
-        if not ok then
-            return false, "daily 803 " .. hunt.item .. " hunt failed: "
-                .. tostring(huntErr)
-        end
-    end
-    local turned, turnErr = Shared.turnIn(q)
-    if not turned then
-        return false, "daily 803 turn-in failed: " .. tostring(turnErr)
-    end
-    dailyRun = true
-    if bot.inventory.count(SPARROW) < 1 then
-        return false, "Sparrow's Blood did not arrive after daily 803"
-    end
-    return true
-end
-
 local function prepareTurnIn()
     local ok, err = ensureTendurrr()
     if not ok then return false, err end
@@ -357,7 +309,7 @@ function M.main()
         local target = nextReward(targets)
         if not target then break end
 
-        local gotBlood, bloodErr, daily = getSparrowsBlood()
+        local gotBlood, bloodErr, daily = SparrowsBlood.ensure()
         if not gotBlood then
             print("Assisting Crag and Bamboozle: " .. tostring(bloodErr))
             if daily then

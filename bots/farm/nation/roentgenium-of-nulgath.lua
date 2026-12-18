@@ -13,10 +13,11 @@
 -- choice; the other choices (Void Highlord Armor, Helm of the Highlord,
 -- Highlord's Void Wrap) are never picked.
 --
--- Elders' Blood is the gate: daily 802 (Experiment 107) pays 1 per day,
--- so a run with no stock stops after that turn-in instead of failing.
--- M.farm then answers false with a third value of true, and M.main
--- reports the partial progress as a normal stopping point. Skua's
+-- Elders' Blood is the gate: daily 802 (Experiment 107, in
+-- bots/dailies/elders-blood) pays 1 per day, so a run with no stock
+-- stops after that turn-in instead of failing. M.farm then answers
+-- false with a third value of true, and M.main reports the partial
+-- progress as a normal stopping point. Skua's
 -- Sparrow's Blood method (extra Elders' Blood through Assisting Crag
 -- and Bamboozle, which exports no farm to call) and its FarmExtra
 -- stockpile for tomorrow are not ported.
@@ -35,6 +36,7 @@ local Relic = require("bots.farm.materials.relic-of-chaos")
 local Supplies = require("bots.farm.nation.supplies")
 local Tercessuinotlim = require("bots.story.nation.tercessuinotlim")
 local Uni13 = require("bots.farm.nation.unidentified-13")
+local EldersBlood = require("bots.dailies.elders-blood")
 
 local ROENTGENIUM = "Roentgenium of Nulgath"
 local ROENTGENIUM_MAX = 25
@@ -56,7 +58,6 @@ local EMERALD = "Aelita's Emerald"
 local VOUCHER_NONMEM = "Voucher of Nulgath (non-mem)"
 local HADEAN = "Hadean Onyx of Nulgath"
 
-local ELDERS_QUEST = 802
 local EMBLEM_QUEST = 4748
 local ORB_QUEST = 318
 
@@ -102,8 +103,6 @@ local ORB_STEPS = {
     { map = "trunk", monster = "GreenGuard Basilisk",
         item = "Black Knight Arm Piece" },
 }
-
-local eldersDailyRun = false
 
 local function input(name, fallback)
     local value = MINERVA.inputs[name]
@@ -378,63 +377,6 @@ local function ensureEmblem(qty)
     return true
 end
 
--- 1 Elders' Blood from daily 802. Once that daily has run (this session
--- or earlier today), further turn-ins have to wait for fresh stock.
-local function ensureEldersBlood()
-    if Shared.ensureBag(ELDERS_BLOOD, 1) then return true end
-    if eldersDailyRun then
-        return false, "no " .. ELDERS_BLOOD .. " left; daily "
-            .. ELDERS_QUEST .. " already ran", true
-    end
-    local q = bot.quest(ELDERS_QUEST)
-    local known, why = q.ensureKnown()
-    if not known then
-        return false, "quest " .. ELDERS_QUEST .. " did not load: "
-            .. tostring(why)
-    end
-    if q.isCompleted() then
-        eldersDailyRun = true
-        return false, "no " .. ELDERS_BLOOD
-            .. "; daily " .. ELDERS_QUEST .. " is already done today", true
-    end
-    local accepted, err = q.accept()
-    if not accepted then
-        local text = tostring(err):lower()
-        if q.status() == "completed"
-            or text:find("already completed", 1, true)
-            or text:find("today", 1, true)
-            or text:find("tomorrow", 1, true)
-            or text:find("once a day", 1, true)
-            or text:find("daily", 1, true) then
-            eldersDailyRun = true
-            return false, "no " .. ELDERS_BLOOD
-                .. "; daily " .. ELDERS_QUEST .. " is not available now", true
-        end
-        return false, "daily " .. ELDERS_QUEST .. " did not accept: "
-            .. tostring(err)
-    end
-    print("Roentgenium of Nulgath: running daily " .. ELDERS_QUEST
-        .. " for " .. ELDERS_BLOOD)
-    bot.drop.add({ ELDERS_BLOOD, "Slain Gorillaphant" })
-    local ok, huntErr = Shared.huntInCell("arcangrove", "LeftBack", "Left",
-        "Gorillaphant", "Slain Gorillaphant", 50)
-    if not ok then
-        return false, "daily " .. ELDERS_QUEST .. " hunt failed: "
-            .. tostring(huntErr)
-    end
-    local turned, turnErr = Shared.turnIn(q)
-    if not turned then
-        return false, "daily " .. ELDERS_QUEST .. " turn-in failed: "
-            .. tostring(turnErr)
-    end
-    eldersDailyRun = true
-    if bot.inventory.count(ELDERS_BLOOD) < 1 then
-        return false, ELDERS_BLOOD .. " did not arrive after daily "
-            .. ELDERS_QUEST, true
-    end
-    return true
-end
-
 local function ensureBulkMaterials(remaining, boss)
     for _, need in ipairs(PER_TURNIN) do
         local qty = need.qty * remaining
@@ -499,7 +441,7 @@ function M.farm(quantity, opts)
     while bot.inventory.count(ROENTGENIUM) < quantity do
         local remaining = quantity - bot.inventory.count(ROENTGENIUM)
 
-        local bloodOk, bloodErr, capped = ensureEldersBlood()
+        local bloodOk, bloodErr, capped = EldersBlood.ensure()
         if not bloodOk then
             return false, "out of " .. ELDERS_BLOOD .. " at "
                 .. bot.inventory.count(ROENTGENIUM) .. "/" .. quantity

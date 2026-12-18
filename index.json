@@ -233,6 +233,49 @@
     "sha256": "14f7d66d521d78ec55594ec972c92ad16dc92e3956d12a911f16625dc1a6dc88"
   },
   {
+    "path": "bots/dailies/elders-blood.lua",
+    "kind": "bots",
+    "name": "Elders' Blood (Daily)",
+    "keywords": [
+      "elders blood",
+      "elder's blood",
+      "elders' blood",
+      "daily",
+      "experiment 107",
+      "arcangrove",
+      "gorillaphant",
+      "slain gorillaphant",
+      "nation",
+      "nulgath",
+      "roentgenium",
+      "void highlord"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f35febb3805a2ade3466eaeaa65efc63ced73f057f156c533478a7534d075815"
+  },
+  {
+    "path": "bots/dailies/sparrows-blood.lua",
+    "kind": "bots",
+    "name": "Sparrow's Blood (Daily)",
+    "keywords": [
+      "sparrow's blood",
+      "sparrows blood",
+      "sparrow blood",
+      "daily",
+      "experiment 231",
+      "arcangrove",
+      "blood lily",
+      "snapdrake",
+      "doom dirt",
+      "crag and bamboozle",
+      "brightoak"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f99d9913d56180acd4899cd28809515aa641deae020aa010f9410e93d8887e95"
+  },
+  {
     "path": "bots/farm/combat-trophy.lua",
     "kind": "bots",
     "name": "Combat Trophy",
@@ -587,7 +630,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "062f34b76df892b3e99fb01ca6a46d794292d9b16838561f62d9b24afed7c408"
+    "sha256": "099e066f6d81e9c01a54ee18b9d47b5767dc1e802a1891b47842095c2849dd9a"
   },
   {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
@@ -630,7 +673,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "323f6a2d6f72a60225c5705d881981a5eb96a511df4640588f893bb63edddd91"
+    "sha256": "9e95ceea9818f0d7e5535623b433e41e07c40b63c1c760fbdc2b4453e3e26a60"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
@@ -2588,7 +2631,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d98263f7bc10f55bdff8a6793d770a3b8eb341b478bb91b6fd2dd57a5bd40ddd"
+    "sha256": "bd7485b918803040e080d9b65627e0c290253b2d4c28da8eb3b3e4e2b3228b83"
   },
   {
     "path": "bots/story/sepulchure-saga/01-shadowfall-rise.lua",
