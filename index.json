@@ -2318,6 +2318,175 @@
     "sha256": "51e9bacae63bd39bf24bfd0a6cc744ac1eb49e2af2ad873967976ea92c741eff"
   },
   {
+    "path": "bots/story/elegy-of-madness/00-elegy-of-madness.lua",
+    "kind": "bots",
+    "name": "Elegy of Madness",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "astravia",
+      "complete",
+      "all",
+      "eridani"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "dcbfd5c1e1dd603e2fb5685164cf9a0e0a0181899fc279e691dc83e83497549d"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/01-darkon-garden.lua",
+    "kind": "bots",
+    "name": "Darkon's Garden",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "garden",
+      "darkon garden",
+      "bunnies"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "12f6239f52d08f2deb5b499e344e1900ca4585707ab39c838e079ea060322a36"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/02-eridani.lua",
+    "kind": "bots",
+    "name": "Eridani",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "eridani",
+      "astravia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bd65f864a50fe2a31f9feee500936c3048e76884c0d4102b7535923295e8d4cf"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/03-astravia.lua",
+    "kind": "bots",
+    "name": "Astravia",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "astravia",
+      "eridani"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "89e70f9155bcb8443437abeb253a4081c6429f055ec6c918666985c14792cee0"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/04-astravia-castle.lua",
+    "kind": "bots",
+    "name": "Astravia Castle",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "astravia",
+      "castle"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6f6d155b4d3b65d361fdb7be6d8febaf63902358f5c8997c8673cf10cccebaa2"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/05-astravia-judgement.lua",
+    "kind": "bots",
+    "name": "Astravia Judgement",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "astravia",
+      "judgement",
+      "judge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ea7e39e23d26aa73130c85b735722338f138c0168976db460699d36d6433cde9"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/06-eridani-past.lua",
+    "kind": "bots",
+    "name": "Eridani Past",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "eridani",
+      "past"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3df100c13687724b7da2e38d4cf0b500c002b73727c00a544dc126e210f89b24"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/07-astravia-past.lua",
+    "kind": "bots",
+    "name": "Astravia Past",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "astravia",
+      "past"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "aac65761279a145d46344d08ec3c055da76e4c69c98e86a96b0e8bc9da8f8bc6"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/08-first-observatory.lua",
+    "kind": "bots",
+    "name": "First Observatory",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "first observatory",
+      "observatory"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5cb5fb3b5ac19b6e529d332eb1f6897ad9c09079ab6b34a48debb51927e5513a"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/09-genesis-garden.lua",
+    "kind": "bots",
+    "name": "Genesis Garden",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "genesis garden",
+      "garden"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "71a3ce6fb55d26f4b2f738ccfc9608cb855f5e308f4650ad3787e077db4ec78d"
+  },
+  {
+    "path": "bots/story/elegy-of-madness/10-the-world.lua",
+    "kind": "bots",
+    "name": "The World",
+    "keywords": [
+      "story",
+      "elegy of madness",
+      "darkon",
+      "the world",
+      "world"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "94c2acb4ae72aab3faf1d42104a8143dc5bc90a884f90f459cd4cfd36f647a4d"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
