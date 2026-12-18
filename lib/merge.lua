@@ -112,8 +112,14 @@ function M.create(spec)
         local entry = byId[itemId]
         if entry and entry.name then return entry.name end
         local row = engine.inventory.lookup(itemId, "bag")
-        return (row and row.name) or engine.inventory.nameOf(itemId)
-            or ("item " .. itemId)
+        local name = (row and row.name) or engine.inventory.nameOf(itemId)
+        if not name and engine.inventory.catalog then
+            -- The catalog names items the account does not hold yet, which
+            -- a name-keyed spec with no id depends on.
+            local def = engine.inventory.catalog[itemId]
+            name = def and def.name
+        end
+        return name or ("item " .. itemId)
     end
 
     local function displayName(item)

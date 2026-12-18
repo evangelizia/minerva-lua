@@ -310,6 +310,24 @@
     "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
   },
   {
+    "path": "bots/farm/merges/abyssal-zone.lua",
+    "kind": "bots",
+    "name": "Abyssal Zone Merge",
+    "keywords": [
+      "abyssal zone",
+      "abyssalzone",
+      "merge",
+      "ashray elf warden",
+      "undine base scrip",
+      "water elf antler",
+      "waves of tumult",
+      "burial at sea"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "401c8a69a324a131aba917218848eef0f9fe7dd73cdc6c6fcf8d2102cf36ddda"
+  },
+  {
     "path": "bots/farm/merges/bocklin-armory.lua",
     "kind": "bots",
     "name": "Bocklin Armory Merge",
@@ -409,6 +427,61 @@
     "sha256": "e08147f5716b917108b057ae8c553c58eb25cecdf322091cfa922ccbbf992591"
   },
   {
+    "path": "bots/farm/merges/midnight-zone.lua",
+    "kind": "bots",
+    "name": "Midnight Zone Merge",
+    "keywords": [
+      "midnight zone",
+      "midnightzone",
+      "merge",
+      "elven heritage guardian",
+      "undine base scrip",
+      "water elf pearl",
+      "sparagmos andromeda"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ca39150adcead201610a456aeafc13e553263869e21db28ac198ad90b10a0232"
+  },
+  {
+    "path": "bots/farm/merges/seaview-souvenirs.lua",
+    "kind": "bots",
+    "name": "Seaview Souvenirs Merge",
+    "keywords": [
+      "seaview souvenirs",
+      "ashray",
+      "merge",
+      "ashray villager",
+      "treasure chest",
+      "sur-gion token",
+      "kalamari kontamination"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2ffe8df05bdc6f4ca10474dff724ba9936e634e475d242915f4302b9711e3b31"
+  },
+  {
+    "path": "bots/farm/merges/seavoice-merge.lua",
+    "kind": "bots",
+    "name": "SeaVoice Merge",
+    "keywords": [
+      "seavoice merge",
+      "seavoice",
+      "merge",
+      "midnight glaucus sage",
+      "midnight glaucus mystic",
+      "glaucus sage",
+      "bioluminessence",
+      "calamity atlanticus trident",
+      "glaucus mystic",
+      "glaucus companion",
+      "voice in the sea"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d6ebaddb6de8c2f7420d7c820908f99d81810eac4085f34af4c2e9532af04fda"
+  },
+  {
     "path": "bots/farm/merges/seavoice.lua",
     "kind": "bots",
     "name": "SeaVoice Merge Pearls",
@@ -425,6 +498,59 @@
     "class": [],
     "autoload": [],
     "sha256": "064501470a77e6f57aee700231e7f3f56f5f12f03b13c5f4deb24650c1a71057"
+  },
+  {
+    "path": "bots/farm/merges/trench-observe.lua",
+    "kind": "bots",
+    "name": "Trench Observe Merge",
+    "keywords": [
+      "trench observe",
+      "trenchobserve",
+      "merge",
+      "deepwater drow",
+      "undine base scrip",
+      "dark elf pearl",
+      "ashray elf warden",
+      "undine's dredge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e8f07783b121932f977eb6f39220395b65006e939dc97e1995dd4650f246eabd"
+  },
+  {
+    "path": "bots/farm/merges/twilight-zone.lua",
+    "kind": "bots",
+    "name": "Twilight Zone Merge",
+    "keywords": [
+      "twilight zone",
+      "twilightzone",
+      "merge",
+      "evacuation protocol suit",
+      "undine visitor badge",
+      "sundered tentacle",
+      "leviathan scale",
+      "belly-up"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1b17eb6e23f777ab922791e26b1b684883f15ee99fbcdf1f62cb4baa5e8038f1"
+  },
+  {
+    "path": "bots/farm/merges/undine-commissary.lua",
+    "kind": "bots",
+    "name": "Undine Commissary Merge",
+    "keywords": [
+      "undine commissary",
+      "sunlightzone",
+      "merge",
+      "undine defence director",
+      "undine base scrip",
+      "sun zone chit",
+      "suckers for supper"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1281ed5a18a945690c81c53b53e1e983207ada33583f02d164d808e372da5955"
   },
   {
     "path": "bots/farm/nation/crag-bamboozle.lua",
