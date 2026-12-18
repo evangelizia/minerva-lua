@@ -23,13 +23,12 @@
 -- tonics brewed by bots/farm/potions).
 --
 -- Not taught yet (the buy stops at these instead of
--- guessing): the 6 remaining sub-merge items (Divine
--- Guardian Of Aegis, Enchanted Martial Artist's Gi,
--- Strong Axe of Golmoth, Enchanted DeathKnight, Celestial
--- Wings of Guiding, Arcangrove Tower House), forwarded
--- to their merge scripts as those land.
--- Resources 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 17, 18,
--- 19, 20 and 21 are fully farmable today; the rest
+-- guessing): the 3 remaining sub-merge items (Enchanted
+-- DeathKnight, Celestial Wings of Guiding, Arcangrove
+-- Tower House), forwarded to their merge scripts as
+-- those land.
+-- Resources 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 17,
+-- 18, 19, 20 and 21 are fully farmable today; the rest
 -- complete as their sub-merges land. Resource 3 needs
 -- quest 7768 unlocked (Shadows of Chaos story, not
 -- ported yet).
@@ -66,6 +65,9 @@ local SpoilsOfLight = require("bots.farm.merges.spoils-of-light")
 local TerminaTemple = require("bots.farm.merges.termina-temple")
 local DoomLegacy = require("bots.farm.merges.doom-legacy")
 local Crocriver = require("bots.farm.merges.crocriver")
+local SuperSlayin = require("bots.farm.merges.super-slayin")
+local DreampalaceMerge = require("bots.farm.merges.dreampalace")
+local ArchiveOfTime = require("bots.farm.merges.archive-of-time")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -423,6 +425,11 @@ local INGREDIENTS = {
         shop = TerminaTemple },
     ["Zealous Crown"] = { kind = "merge", shop = DoomLegacy },
     ["Sphinx Sentinel"] = { kind = "merge", shop = Crocriver },
+    ["Enchanted Martial Artist's Gi"] = { kind = "merge",
+        shop = SuperSlayin },
+    ["Strong Axe of Golmoth"] = { kind = "merge", shop = DreampalaceMerge },
+    ["Divine Guardian Of Aegis"] = { kind = "merge",
+        shop = ArchiveOfTime },
     ["Lich Emperor's Catalyst"] = { map = "warundead",
         monster = "Lich Emperor" },
     ["Chaos Weaver Cleric's Doctrine"] = { map = "chaosweb",

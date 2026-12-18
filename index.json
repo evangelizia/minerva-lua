@@ -613,7 +613,24 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "209e42cbdb4a41b346a011d27bc92cf67617b95265db1e9ccb949e07be43972e"
+    "sha256": "c36aa0dea067a6fd2d81b842a9be951008492c5e3b0dcc07c1263ebb862b0f3b"
+  },
+  {
+    "path": "bots/farm/merges/archive-of-time.lua",
+    "kind": "bots",
+    "name": "Archive of Time Merge",
+    "keywords": [
+      "archive of time",
+      "merge",
+      "cathedral",
+      "divine guardian of aegis",
+      "aegis",
+      "time key",
+      "data scroll"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "35e2e17091b71590b34a061b52da2c3269414467ce3105c4d22b54f611a71c1d"
   },
   {
     "path": "bots/farm/merges/bocklin-armory.lua",
@@ -760,6 +777,22 @@
     "class": [],
     "autoload": [],
     "sha256": "67f42635717dc69c5bdde683b7fa93f10c17bf7519bb5eb51f8facd47a3965a9"
+  },
+  {
+    "path": "bots/farm/merges/dreampalace.lua",
+    "kind": "bots",
+    "name": "Dreampalace Merge",
+    "keywords": [
+      "dreampalace",
+      "dream palace",
+      "merge",
+      "strong axe of golmoth",
+      "golmoth",
+      "zahad"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d38072408a2d62af4e847c65da5bf40b76c2039959c7bbd968a7820cf5c2f93d"
   },
   {
     "path": "bots/farm/merges/fire-avatar.lua",
@@ -918,6 +951,22 @@
     "class": [],
     "autoload": [],
     "sha256": "0edf0b37455d32c7da1f1d2ab96e01afc923008e29b4ec8d3085a5844af987a3"
+  },
+  {
+    "path": "bots/farm/merges/super-slayin.lua",
+    "kind": "bots",
+    "name": "Super Slayin Merge",
+    "keywords": [
+      "super slayin",
+      "merge",
+      "superslayin",
+      "martial artist",
+      "ryoku",
+      "enchanted martial artist"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "967526f4e0fa6b5d41af2533856a44953a7bcadc66130041637cca1cd4a8b374"
   },
   {
     "path": "bots/farm/merges/termina-temple.lua",
@@ -2722,6 +2771,21 @@
     "class": [],
     "autoload": [],
     "sha256": "51e9bacae63bd39bf24bfd0a6cc744ac1eb49e2af2ad873967976ea92c741eff"
+  },
+  {
+    "path": "bots/story/dreampalace.lua",
+    "kind": "bots",
+    "name": "Dream Palace",
+    "keywords": [
+      "story",
+      "dream palace",
+      "dreampalace",
+      "zahad",
+      "golmoth"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "08608103a12f75fbce1954600a810a265681f54666c5e330bd373648dc52109f"
   },
   {
     "path": "bots/story/elegy-of-madness/00-elegy-of-madness.lua",
