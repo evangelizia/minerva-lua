@@ -42,6 +42,24 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/archfiend.lua",
+    "kind": "bots",
+    "name": "ArchFiend Class",
+    "keywords": [
+      "archfiend",
+      "arch fiend",
+      "class",
+      "nation",
+      "nulgath",
+      "abyssal contract",
+      "void promotion",
+      "tercessuinotlim"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f1f139b59cf25786f23f1fa7c2354113b6d9352d3854893a6c502ffcdb76e11b"
+  },
+  {
     "path": "bots/class/archpaladin.lua",
     "kind": "bots",
     "name": "ArchPaladin Class",
@@ -449,7 +467,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b331f9fd3bbe2e114519f62273aadb050529b2fb2d20a0ca1d12c3df0ac49adb"
+    "sha256": "a0f177c6dd0285144b33bcd19541b8e86626d9dbe02db69514e54ad3f9161345"
   },
   {
     "path": "bots/farm/nation/totem-of-nulgath.lua",

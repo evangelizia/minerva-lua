@@ -259,6 +259,41 @@ function M.spinFor(item, qty, boss)
     return true
 end
 
+-- Spins Swindle's Return Policy (7551) for a chosen reward until the bag
+-- holds qty of it, spinning Supplies (2857) between turn-ins until the five
+-- Unidentified items are in hand. Exported for Nation farms that need a
+-- Return reward in bulk, like Archfiend's Abyssal Star and Blood Star costs.
+function M.spinReturnFor(item, qty, boss)
+    qty = qty or 1
+    local valid = false
+    for _, name in ipairs(RETURN_CHOICES) do
+        if name == item then valid = true end
+    end
+    if not valid then
+        return false, "not a Swindle's Return reward: " .. tostring(item)
+    end
+    local source = type(boss) == "table" and boss or Relic.bosses[boss or "Escherion"]
+    if not source then
+        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+    local drops = { item }
+    for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
+    bot.drop.add(drops)
+    while bot.inventory.count(item) < qty do
+        local ready, readyErr = unisReady(bagCounts())
+        if readyErr then return false, readyErr end
+        local ok, err
+        if ready then
+            ok, err = farmReturnPolicy(item, { { name = item, max = qty } })
+        else
+            ok, err = farmSupplies(source, false)
+        end
+        if not ok then return false, err end
+        bot.wait(250)
+    end
+    return true
+end
+
 function M.main()
     local suppliesChoice = input("Supplies reward", "All")
     local returnChoice = input("Swindle's Return reward", "All")
