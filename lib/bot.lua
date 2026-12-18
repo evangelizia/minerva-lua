@@ -3717,13 +3717,18 @@ function bot.monster(query, cell)
 end
 
 -- Host mode goes through the client so it animates and runs its own
--- cooldowns; headless mode injects the gar packet.
+-- cooldowns; headless mode injects the gar packet. A cast right after a
+-- transfer can refuse while the avatar is still loading (dataLeaf null,
+-- Error #1009 on intState): log it once and answer false so the fight
+-- retries next tick instead of the script dying on the client error.
 function bot.combat.cast(ref, target)
     if is_host() then
-        engine.call("cast", "", { ref = ref, target = target })
-    else
-        engine.cast(ref, target)
+        local ok, err = pcall(engine.call, "cast", "", { ref = ref, target = target })
+        if not ok then note_send_error("cast", err) end
+        return ok
     end
+    engine.cast(ref, target)
+    return true
 end
 
 -- The potion slot. item is an id or a usable item's name; nil uses whatever
