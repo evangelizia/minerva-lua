@@ -1,0 +1,129 @@
+--- name: Citadel Ruins
+--- keywords: story, nation, citadel ruins, citadelruins, polish, grand inquisitor murry, mage's gratitude
+
+-- Citadel Ruins, ported from CitadelRuins.PolishsQuestsCitadelRuins: quests
+-- 6172-6182 in citadelruins, ending with Grand Inquisitor Murry (6181) and
+-- Enn'tröpy (6182, rewards Mage's Gratitude). Skua runs Murry's quests
+-- (144-149, 181, 182) first via MurrysQuests(); here that chain is reused
+-- from tercessuinotlim, so M.main() calls Tercessuinotlim.ensureCitadel()
+-- first. M.polishCitadelRuins() assumes Murry's chain is already done, so
+-- callers like Lord of Order can call ensureCitadel() themselves first.
+--
+-- Not ported from DoAll: Farm.Experience(30) / GoodREP,
+-- PolishsQuestsTercessuinotlim, the Cutie and Casparilla quests, or any
+-- EquipClass/boost handling. Fights use the equipped class.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local Shared = require("lib.shared")
+local Tercessuinotlim = require("bots.story.nation.tercessuinotlim")
+
+local function completedBefore(id)
+    return bot.quest(id).isCompleted()
+end
+
+local function completeQuest(id, map, steps)
+    if completedBefore(id) then return end
+    local ok, err = Shared.completeQuest(id, map, steps, {
+        hunt_first = true,
+        register_rewards = true,
+        wait_chain = true,
+    })
+    if not ok then error("Citadel Ruins: " .. tostring(err), 0) end
+end
+
+local function killQuest(id, map, kills)
+    completeQuest(id, map, kills)
+end
+
+local function mapQuest(id, map, collect)
+    completeQuest(id, map, { { collect = collect } })
+end
+
+function M.polishCitadelRuins()
+    if completedBefore(6182) then
+        print("Citadel Ruins: already complete")
+        return true
+    end
+
+    completeQuest(6172, "citadelruins", {
+        { collect = { { send = 5592, item = "Empty Mana Amplifier", qty = 1 } } },
+        { monster = "Mana Sprites", item = "Siphoned Mana", qty = 8 },
+    })
+
+    mapQuest(6173, "citadelruins", {
+        { send = 5602, item = "Seal Broken", qty = 1 },
+    })
+
+    killQuest(6174, "citadelruins", {
+        { monster = "Inquisitor Hobo", item = "Inquisitor Hobos Defeated", qty = 8 },
+        { monster = "Inquisitor Hobo", item = "Inquisitors' Manifesto", qty = 5 },
+    })
+
+    completeQuest(6175, "citadelruins", {
+        { collect = { { send = 5593, item = "Area Explored", qty = 5 } } },
+        { monster = "Inquisitor Hobo", item = "Clue Found", qty = 1 },
+    })
+
+    completeQuest(6176, "citadelruins", {
+        { monster = "Inquisitor Heavy", item = "Heavies Beat Down", qty = 2 },
+        { monster = "Inquisitor Heavy", item = "Citadel Key", qty = 1 },
+        { collect = { { send = 5603, item = "Door Unlocked", qty = 1 } } },
+    })
+
+    -- Skua name and monster; the wiki lists it as "Inquisitor Defeated".
+    completeQuest(6177, "citadelruins", {
+        { collect = {
+            { send = 5594, item = "Lab 1 Searched", qty = 1 },
+            { send = 5595, item = "Lab 2 Searched", qty = 1 },
+            { send = 5596, item = "Lab 3 Searched", qty = 1 },
+        } },
+        { monster = "Inquisitor Hobo", item = "Inquisitors Defeated", qty = 6 },
+    })
+
+    completeQuest(6178, "citadelruins", {
+        { collect = { { send = 5597, item = "Seal Broken", qty = 1 } } },
+        { monster = "Mana Sprites", item = "Siphoned Mana", qty = 8 },
+    })
+
+    mapQuest(6179, "citadelruins", {
+        { send = 5598, item = "Apparatus Inspected", qty = 1 },
+    })
+
+    completeQuest(6180, "citadelruins", {
+        { collect = {
+            { send = 5599, item = "Biotic Link Matrix", qty = 1 },
+            { send = 5600, item = "Ultrasonic Levitator", qty = 1 },
+            { send = 5601, item = "Electromagnetic Clamp", qty = 1 },
+        } },
+        { monster = "Inquisitor Hobo", item = "Missing Parts", qty = 6 },
+    })
+
+    killQuest(6181, "citadelruins", {
+        { monster = "Grand Inquisitor Murry", item = "Grand Inquisitor Murry Defeated", qty = 1 },
+    })
+
+    killQuest(6182, "citadelruins", {
+        { monster = "Enn'tröpy", item = "Enn'tröpy Defeated", qty = 1 },
+    })
+
+    -- Mage's Gratitude stays in the bag (no ToBank): Lord of Order quest
+    -- 7156 consumes it from the bag.
+    print("Citadel Ruins: complete")
+    return true
+end
+
+function M.main()
+    if not Tercessuinotlim.ensureCitadel() then
+        error("Citadel Ruins: Murry quest chain did not complete", 0)
+    end
+    M.polishCitadelRuins()
+    return true
+end
+
+if IS_MAIN then
+    M.main()
+end
+
+return M

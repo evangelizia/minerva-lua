@@ -198,6 +198,24 @@
     "sha256": "24131a632c91c6b59b90e01418f96d0c26685750de75928e73d813a769d586f8"
   },
   {
+    "path": "bots/class/lord-of-order.lua",
+    "kind": "bots",
+    "name": "Lord of Order Class",
+    "keywords": [
+      "lord of order",
+      "loo",
+      "class",
+      "daily",
+      "mirror realm",
+      "xing",
+      "xang",
+      "kitsune"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "25348851b7d51eebb32fb87a71c243be16b65ee620dfa3f02702dc525bb38017"
+  },
+  {
     "path": "bots/farm/combat-trophy.lua",
     "kind": "bots",
     "name": "Combat Trophy",
@@ -984,6 +1002,22 @@
     "class": [],
     "autoload": [],
     "sha256": "3d31239bc16e32e848fec181631a78d22dae8ec70fbf5c4bf955e362852e86a5"
+  },
+  {
+    "path": "bots/rep/fishing.lua",
+    "kind": "bots",
+    "name": "Fishing REP",
+    "keywords": [
+      "fishing",
+      "rep",
+      "reputation",
+      "rank",
+      "dynamite",
+      "greenguardwest"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ccff37f872d24b9d1feaa5b4fd84b16423ae7f6726c0b2a25ca16d6b209f8c94"
   },
   {
     "path": "bots/rep/glacera.lua",
@@ -2005,6 +2039,23 @@
     "sha256": "9475f2109ed410036b96bd018140cbc567044af7248d40d475b2cf24a57e7e0c"
   },
   {
+    "path": "bots/story/dragonfable-origins.lua",
+    "kind": "bots",
+    "name": "DragonFable Origins",
+    "keywords": [
+      "story",
+      "dragonfable",
+      "dragon fable origins",
+      "firewar",
+      "northmountain",
+      "charredplains",
+      "drakonnan"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "51e9bacae63bd39bf24bfd0a6cc744ac1eb49e2af2ad873967976ea92c741eff"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
@@ -2170,6 +2221,23 @@
     "class": [],
     "autoload": [],
     "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
+  },
+  {
+    "path": "bots/story/nation/citadel-ruins.lua",
+    "kind": "bots",
+    "name": "Citadel Ruins",
+    "keywords": [
+      "story",
+      "nation",
+      "citadel ruins",
+      "citadelruins",
+      "polish",
+      "grand inquisitor murry",
+      "mage's gratitude"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "15abf9064c36cf34adbc86fe61dc42d53971d226033b5dea724f07308edafa60"
   },
   {
     "path": "bots/story/nation/tercessuinotlim.lua",
