@@ -271,13 +271,24 @@ function M.create(spec)
     end
 
     local function farmVoucherItem(item, ingredient, quant)
-        local ok, err = Voucher.buy(ingredient.size, quant)
-        if not ok then
-            say("could not buy " .. item .. ": " .. tostring(err))
-            return false
-        end
+        -- A merge spends from the bag and house, so banked vouchers move
+        -- first: a held banked stack may already cover the row with no
+        -- buying at all. Buys can also land back in the bank, so withdraw
+        -- again after buying.
         withdrawBanked(item)
-        return owned(item) >= quant
+        if owned(item) < quant then
+            local ok, err = Voucher.buy(ingredient.size, quant)
+            if not ok then
+                say("could not buy " .. item .. ": " .. tostring(err))
+                return false
+            end
+            withdrawBanked(item)
+        end
+        if owned(item) >= quant then return true end
+        say("holding " .. owned(item) .. " " .. item .. " in bag/house ("
+            .. bot.inventory.count(item, "bank") .. " in bank) after buying, need "
+            .. quant)
+        return false
     end
 
     local function farmBuyItem(item, ingredient, quant)

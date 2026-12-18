@@ -33,6 +33,9 @@ local CHUNK = 10
 function M.owned(size)
     local voucher = VOUCHERS[tostring(size)]
     if not voucher then return 0 end
+    -- The bank counts for nothing until it is loaded; without this a
+    -- banked stack reads as zero held and the caller buys past it.
+    bot.inventory.ensureBank()
     return bot.inventory.count(voucher.name)
         + bot.inventory.count(voucher.name, "bank")
 end
