@@ -198,6 +198,51 @@ function M.collectMapItems(map, items, opts)
     return true
 end
 
+-- Collects quest items from several map nodes whose send ids are not
+-- known to pair one-to-one with the items (Skua's GetMapItems sends a
+-- whole list until the requirements land): every send fires each round
+-- until every item in `items` ({ item, qty }) is held. Answers true, or
+-- false and why.
+function M.collectSends(map, sends, items, opts)
+    opts = opts or {}
+    local timeout = opts.timeout or 120000
+    local pace = opts.pace or COLLECT_PACE
+    local arrived, joinErr = bot.travel(map)
+    if arrived == false then
+        return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
+    end
+    if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
+        return false, "could not join " .. tostring(map)
+    end
+    local function firstMissing()
+        for _, need in ipairs(items) do
+            if bot.inventory.count(need.item) < (need.qty or 1) then return need end
+        end
+    end
+    local started = engine.now()
+    local seen = {}
+    while firstMissing() do
+        if engine.now() - started >= timeout then
+            local need = firstMissing()
+            return false, "map items for " .. tostring(need.item) .. " did not arrive in "
+                .. tostring(map)
+        end
+        for _, need in ipairs(items) do
+            local held = bot.inventory.count(need.item)
+            if seen[need.item] == nil then seen[need.item] = held end
+            if held > seen[need.item] then
+                seen[need.item] = held
+                engine.log("collect", tostring(need.item), held .. "/" .. (need.qty or 1))
+            end
+        end
+        for _, send in ipairs(sends) do
+            engine.send("getMapItem", send)
+            bot.wait(pace)
+        end
+    end
+    return true
+end
+
 function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     opts = opts or {}
     qty = qty or 1

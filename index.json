@@ -1373,6 +1373,56 @@
     "sha256": "2319286538b6806b091b72e76c0160aa3b58c6908e5c34e1ca068600a1957b11"
   },
   {
+    "path": "bots/items/golden-blade-of-fate.lua",
+    "kind": "bots",
+    "name": "Golden Blade of Fate",
+    "keywords": [
+      "golden blade of fate",
+      "gbof",
+      "blade",
+      "weapon",
+      "item",
+      "mysterious stranger"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "98a9971a12b754705fdc144707f4eef49fece88c59f241dd2e1500b3182dbac3"
+  },
+  {
+    "path": "bots/items/mysterious-egg.lua",
+    "kind": "bots",
+    "name": "Mysterious Egg",
+    "keywords": [
+      "mysterious egg",
+      "egg",
+      "manticore cub",
+      "7 deadly dragons",
+      "heptagonal chest",
+      "item"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1bd911d5cd2c51a23bc6cb8a94bc84a3d689d856afb71938e35dbf3061029899"
+  },
+  {
+    "path": "bots/items/pink-blade-of-destruction.lua",
+    "kind": "bots",
+    "name": "Pink Blade of Destruction",
+    "keywords": [
+      "pink blade of destruction",
+      "pbod",
+      "blade",
+      "weapon",
+      "item",
+      "forging a friendship",
+      "fuchsia dye",
+      "zealous badge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5b68e49f0e5d5631b6185e1fab7541680430cb2dd46a954bbac931bf6dea0326"
+  },
+  {
     "path": "bots/join-legion.lua",
     "kind": "bots",
     "name": "Join Legion",
@@ -2536,6 +2586,22 @@
     "sha256": "ff924582602261225483b77ad1d586cfe9bed4836f4a8893220ea0e8c162092e"
   },
   {
+    "path": "bots/story/borgars.lua",
+    "kind": "bots",
+    "name": "Borgars Story",
+    "keywords": [
+      "borgars",
+      "borgar",
+      "story",
+      "yulgar",
+      "burglinster",
+      "slice of cake"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8bd8116b31948b1f55a30ee9c9933295fc278431c1f4e9ba9344cce775161947"
+  },
+  {
     "path": "bots/story/chaos-lords/00-chaos-lords.lua",
     "kind": "bots",
     "name": "13 Lords of Chaos",
@@ -2779,6 +2845,22 @@
     "sha256": "09d4a26cd2c31d0fee39f8bc96b8aa2086f77831ad5492262c98dc5f19588cca"
   },
   {
+    "path": "bots/story/collector.lua",
+    "kind": "bots",
+    "name": "Collector Story",
+    "keywords": [
+      "collector",
+      "terrarium",
+      "summer 2015",
+      "story",
+      "dustbunny",
+      "catapult"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cdbc7e43d5a080406bc83f2bc3ca60c7c7291b078af0c01c634fc4c8d21d726a"
+  },
+  {
     "path": "bots/story/cruxship.lua",
     "kind": "bots",
     "name": "Crux Ship",
@@ -2823,6 +2905,25 @@
     "class": [],
     "autoload": [],
     "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
+  },
+  {
+    "path": "bots/story/doomwood-part-3.lua",
+    "kind": "bots",
+    "name": "Doomwood Part 3",
+    "keywords": [
+      "doomwood part 3",
+      "doomwood",
+      "thorngarde",
+      "stonewood",
+      "techdungeon",
+      "stonewooddeep",
+      "techfortress",
+      "story",
+      "blinding light of destiny"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cc5df84640ec55554668b477ba3a988f9420806b4a2f06c4c36a0fb1cb19ca79"
   },
   {
     "path": "bots/story/dragonfable-origins.lua",
