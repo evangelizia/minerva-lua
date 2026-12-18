@@ -1,11 +1,14 @@
 --- name: Legion Token
 --- keywords: legion, token, dage, undead legion, paragon
+--- select[Method]: Auto, Bright Paragon, Arcane Paragon, Spring Cleaning, Festive Paragon, Paragon Pet, Mounted Paragon, Thanatos Paragon, Ascended Paragon, Dreadnaught Paragon, Holiday Paragon, Hardcore Paragon, UW3017, Infernal Betrayal, Legion Castle, First Class Entertainment, Dreadrock
 
 -- Legion Token farm: a port of CoreLegion.FarmLegionToken from the Skua
--- scripts. main() runs the cascade in Skua's order -- each method gates on
--- its pet, then loops its registered quest(s): hunt the turn-in items,
--- turn in for Legion Tokens -- until the bag holds quant tokens (default
--- 40000). Every method also works on its own through the module table.
+-- scripts. The Method select picks one method to run; Auto runs the cascade
+-- in Skua's order. Each method gates on its pet, then loops its registered
+-- quest(s): hunt the turn-in items, turn in for Legion Tokens -- until the
+-- bag holds quant tokens (default 40000). Every method also works on its
+-- own through the module table, and main(quant, opts) takes opts.method
+-- with the same values as the select.
 --
 -- The script fights with whatever class you have equipped; Skua's
 -- per-method Farm/Solo class swaps are not ported.
@@ -24,6 +27,12 @@ local Shared = require("lib.shared")
 
 local function tokens()
     return bot.inventory.count(TOKEN)
+end
+
+local function input(name, fallback)
+    local value = MINERVA.inputs[name]
+    if value == nil or value == "" then return fallback end
+    return tostring(value)
 end
 
 -- Quests
@@ -422,6 +431,32 @@ end
 
 -- Entry
 
+local METHODS = {
+    { "Bright Paragon", M.brightParagon },
+    { "Arcane Paragon", M.arcaneParagon },
+    { "Spring Cleaning", M.shogunParagon },
+    { "Festive Paragon", M.festiveParagon },
+    { "Paragon Pet", M.paragonPet },
+    { "Mounted Paragon", M.mountedParagon },
+    { "Thanatos Paragon", M.thanatosParagon },
+    { "Ascended Paragon", M.ascendedParagon },
+    { "Dreadnaught Paragon", M.dreadnaughtParagon },
+    { "Holiday Paragon", M.holidayParagon },
+    { "Hardcore Paragon", M.hardcoreParagon },
+    { "UW3017", M.uw3017 },
+    { "Infernal Betrayal", M.infernalBetrayal },
+    { "Legion Castle", M.legionCastle },
+    { "First Class Entertainment", M.firstClassEntertainment },
+    { "Dreadrock", M.dreadrock },
+}
+
+local function methodByName(name)
+    for _, entry in ipairs(METHODS) do
+        if entry[1] == name then return entry[2] end
+    end
+    return nil
+end
+
 local function main(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
@@ -446,15 +481,20 @@ local function main(quant, opts)
         print("Legion Token: join the Legion first (see above), then run this again")
         return false
     end
-    local methods = {
-        M.brightParagon, M.arcaneParagon, M.shogunParagon, M.festiveParagon,
-        M.paragonPet, M.mountedParagon, M.thanatosParagon, M.ascendedParagon,
-        M.dreadnaughtParagon, M.holidayParagon, M.hardcoreParagon, M.uw3017,
-        M.infernalBetrayal, M.legionCastle, M.firstClassEntertainment, M.dreadrock,
-    }
-    for _, method in ipairs(methods) do
-        bot.wait(0)
-        if method(quant, opts) then break end
+    local methodName = opts.method or input("Method", "Auto")
+    if methodName == "Auto" then
+        for _, entry in ipairs(METHODS) do
+            bot.wait(0)
+            if entry[2](quant, opts) then break end
+        end
+    else
+        local method = methodByName(methodName)
+        if not method then
+            print("Legion Token: unknown Method: " .. tostring(methodName))
+            return false
+        end
+        print("Legion Token: " .. methodName .. " method selected")
+        method(quant, opts)
     end
     local done = tokens() >= quant
     print("Legion Token: " .. tokens() .. "/" .. quant .. (done and " reached" or " not reached"))

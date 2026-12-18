@@ -189,7 +189,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0331007a301fa00d13223ebd2611e0e9711e2858400f253a3badcc238bedd549"
+    "sha256": "5c2db10a29f418a4a89d8c9ef640f7b5f8b0bd82b5c3927c5fb04a42931fd444"
   },
   {
     "path": "bots/farm/leveling.lua",
