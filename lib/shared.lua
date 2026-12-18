@@ -487,6 +487,42 @@ function M.buyAndWait(shopId, map, item, qty)
     return true
 end
 
+-- Repeats one quest cycle (accept, harvest, turn in) until the
+-- reward reaches quant in the bag. harvest answers ok, err, capped;
+-- choice is the turn-in reward pick (name or id), nil for the
+-- quest's first offered choice.
+function M.cycleQuest(questId, reward, quant, choice, harvest)
+    local q = bot.quest(questId)
+    local known, why = q.ensureKnown()
+    if not known then
+        return false, "quest " .. questId .. " did not load: "
+            .. tostring(why)
+    end
+    while bot.inventory.count(reward) < quant do
+        local accepted, acceptErr = M.acceptQuest(questId)
+        if not accepted then
+            return false, "quest " .. questId .. " did not accept: "
+                .. tostring(acceptErr)
+        end
+        q = accepted
+        local ok, err, capped = harvest()
+        if not ok then return false, err, capped end
+        local before = bot.inventory.count(reward)
+        local turned, turnErr = M.turnIn(q, {
+            choice = choice, register_rewards = true,
+        })
+        if not turned then
+            return false, "quest " .. questId .. " turn-in failed: "
+                .. tostring(turnErr)
+        end
+        if not M.waitFor(reward, before + 1, { timeout = 5000 }) then
+            return false, tostring(reward) .. " did not arrive after quest "
+                .. questId .. " turn-in"
+        end
+    end
+    return true
+end
+
 function M.buyIfMissing(shopId, map, item, opts)
     opts = opts or {}
     if bot.inventory.owns(item) then return true end

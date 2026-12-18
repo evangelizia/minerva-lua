@@ -1,13 +1,16 @@
 -- minecrafting.lua: the mine-crafting unlock (quests 2066-2084) and
--- the Mine Crafting daily (quest 2091), ported from
--- CoreBLOD.UnlockMineCrafting and CoreDailies.MineCrafting.
+-- the Mine Crafting (2091) and Hard Core Metals (2098) dailies,
+-- ported from CoreBLOD.UnlockMineCrafting and CoreDailies.
 --
 --   local MineCrafting = require("lib.minecrafting")
 --   MineCrafting.unlock()             -- true, or false and why
 --   MineCrafting.farmSpiritOrbs(qty)  -- via the 2082/2083 turn-ins
---   MineCrafting.ensure(metal, qty)   -- the daily; false with a third
---                                     -- value of true when the daily
---                                     -- is spent for today
+--   MineCrafting.ensure(metal, qty)   -- Mine Crafting daily; false
+--                                     -- with a third value of true
+--                                     -- when the daily is spent today
+--   MineCrafting.ensureHardCore(metal, qty)
+--                                   -- Hard Core Metals (members,
+--                                   -- quest 2090 unlocked first)
 --
 -- The unlock buys the Blinding Light of Destiny Handle and the
 -- Bonegrinder Medal from the DoomWood shop (276), runs Essential
@@ -149,8 +152,8 @@ function M.unlock()
     return true
 end
 
-local function capped(metal, qty)
-    return false, "Mine Crafting daily " .. DAILY_QUEST
+local function capped(questId, label, metal, qty)
+    return false, label .. " daily " .. questId
         .. " is already done today (" .. bot.inventory.count(metal)
         .. "/" .. qty .. " " .. tostring(metal) .. ")", true
 end
@@ -165,31 +168,28 @@ local function dailySpent(q, err)
         or text:find("daily", 1, true) ~= nil
 end
 
--- CoreDailies.MineCrafting for one metal: turn the daily in until
--- qty is held (bag, bank first) or the day's turn-in is spent.
-function M.ensure(metal, qty)
-    qty = qty or 1
-    if Shared.ensureBag(metal, qty) then return true end
-
-    local unlocked, unlockErr = M.unlock()
-    if not unlocked then return false, unlockErr end
-
-    local q = bot.quest(DAILY_QUEST)
+-- The shared stalagbite daily loop (2091 Mine Crafting and 2098
+-- Hard Core Metals are the same shape in Skua): turn in 30 Raw Ore
+-- for one chosen metal until qty is held or the day is spent.
+local function runDaily(questId, label, metal, qty)
+    local q = bot.quest(questId)
     local known, why = q.ensureKnown()
     if not known then
-        return false, "quest " .. DAILY_QUEST .. " did not load: "
+        return false, "quest " .. questId .. " did not load: "
             .. tostring(why)
     end
 
     while bot.inventory.count(metal) < qty do
-        if q.isCompleted() then return capped(metal, qty) end
+        if q.isCompleted() then return capped(questId, label, metal, qty) end
         local accepted, acceptErr = q.accept()
         if not accepted then
-            if dailySpent(q, acceptErr) then return capped(metal, qty) end
-            return false, "Mine Crafting daily did not accept: "
+            if dailySpent(q, acceptErr) then
+                return capped(questId, label, metal, qty)
+            end
+            return false, label .. " daily did not accept: "
                 .. tostring(acceptErr)
         end
-        print("MineCrafting: running daily " .. DAILY_QUEST
+        print("MineCrafting: running daily " .. questId
             .. " for " .. tostring(metal)
             .. " (" .. bot.inventory.count(metal) .. "/" .. qty .. ")")
 
@@ -213,7 +213,7 @@ function M.ensure(metal, qty)
         local before = bot.inventory.count(metal)
         local turned, turnErr = Shared.turnIn(q, { choice = metal })
         if not turned then
-            return false, "Mine Crafting turn-in failed: "
+            return false, label .. " turn-in failed: "
                 .. tostring(turnErr)
         end
         if not Shared.waitFor(metal, before + 1, { timeout = 5000 }) then
@@ -224,6 +224,36 @@ function M.ensure(metal, qty)
             .. bot.inventory.count(metal) .. "/" .. qty)
     end
     return true
+end
+
+-- CoreDailies.MineCrafting for one metal: turn the daily in until
+-- qty is held (bag, bank first) or the day's turn-in is spent.
+function M.ensure(metal, qty)
+    qty = qty or 1
+    if Shared.ensureBag(metal, qty) then return true end
+
+    local unlocked, unlockErr = M.unlock()
+    if not unlocked then return false, unlockErr end
+
+    return runDaily(DAILY_QUEST, "Mine Crafting", metal, qty)
+end
+
+local HARD_CORE_QUEST = 2098
+local HARD_CORE_UNLOCK_QUEST = 2090
+
+-- CoreDailies.HardCoreMetals for one metal: members only, and the
+-- quest 2090 unlock first. Same capped stop as Mine Crafting.
+function M.ensureHardCore(metal, qty)
+    qty = qty or 1
+    if Shared.ensureBag(metal, qty) then return true end
+    if not engine.player.upgraded then
+        return false, "Hard Core Metals is members only"
+    end
+    if not Shared.chainCompleted(bot.quest(HARD_CORE_UNLOCK_QUEST)) then
+        return false, "Hard Core Metals needs quest "
+            .. HARD_CORE_UNLOCK_QUEST .. " completed first"
+    end
+    return runDaily(HARD_CORE_QUEST, "Hard Core Metals", metal, qty)
 end
 
 M.farm = M.ensure

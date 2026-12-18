@@ -328,6 +328,31 @@
     "sha256": "7487c5e8685e130f918ce76b930ddbd23f3bd14b69c79f72662563c7bca0f9c3"
   },
   {
+    "path": "bots/dailies/hard-core-metals.lua",
+    "kind": "bots",
+    "name": "Hard Core Metals (Daily)",
+    "keywords": [
+      "hard core metals",
+      "hardcore metals",
+      "daily",
+      "arsenic",
+      "chromium",
+      "rhodium",
+      "beryllium",
+      "palladium",
+      "thorium",
+      "mercury",
+      "metal",
+      "raw ore",
+      "stalagbite",
+      "balboa",
+      "member"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7d563eb0514627acf6cbcd0e2c8ac7e8428e19bd77f7b279eaa85a88c70d6afc"
+  },
+  {
     "path": "bots/dailies/mine-crafting.lua",
     "kind": "bots",
     "name": "Mine Crafting (Daily)",
@@ -1491,7 +1516,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3e8579b28fdcc7e030ae1350b1fd7d46f0620c69523d9e159d11952efd95a86c"
+    "sha256": "9bea48273412c6e7f5062dd610a2df89c892263a78be33da5ca42a564de04437"
   },
   {
     "path": "bots/items/golden-blade-of-fate.lua",
@@ -1597,6 +1622,24 @@
     "class": [],
     "autoload": [],
     "sha256": "e5ebf4373601562dbcba99f24d8d2f66dca748e4920a22d4ce0dc986f31859ef"
+  },
+  {
+    "path": "bots/items/sepulchures-doomknight-armor.lua",
+    "kind": "bots",
+    "name": "Sepulchure's DoomKnight Armor",
+    "keywords": [
+      "sepulchure's doomknight armor",
+      "sdka",
+      "doomknight armor",
+      "doomknight",
+      "dark spirit orb",
+      "hard core metals",
+      "doom merge",
+      "pinpoint"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e39ed913e10a8c2387f6a9e2a92e8ea1a203744d7fbc3e2ffb544b8cffda4b25"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",

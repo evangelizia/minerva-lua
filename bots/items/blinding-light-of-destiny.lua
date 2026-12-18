@@ -183,38 +183,8 @@ local function lightMerge(item, qty)
     return Shared.buyAndWait(LIGHT_SHOP, LIGHT_MAP, item, qty)
 end
 
--- Repeats one quest cycle (accept, harvest, turn in) until the
--- reward reaches quant in the bag. harvest answers ok, err, capped.
 local function cycleQuest(questId, reward, quant, choice, harvest)
-    local q = bot.quest(questId)
-    local known, why = q.ensureKnown()
-    if not known then
-        return false, "quest " .. questId .. " did not load: "
-            .. tostring(why)
-    end
-    while not have(reward, quant) do
-        local accepted, acceptErr = Shared.acceptQuest(questId)
-        if not accepted then
-            return false, "quest " .. questId .. " did not accept: "
-                .. tostring(acceptErr)
-        end
-        q = accepted
-        local ok, err, capped = harvest()
-        if not ok then return false, err, capped end
-        local before = bot.inventory.count(reward)
-        local turned, turnErr = Shared.turnIn(q, {
-            choice = choice, register_rewards = true,
-        })
-        if not turned then
-            return false, "quest " .. questId .. " turn-in failed: "
-                .. tostring(turnErr)
-        end
-        if not Shared.waitFor(reward, before + 1, { timeout = 5000 }) then
-            return false, tostring(reward) .. " did not arrive after quest "
-                .. questId .. " turn-in"
-        end
-    end
-    return true
+    return Shared.cycleQuest(questId, reward, quant, choice, harvest)
 end
 
 -- Finding Fragments (quests 2174-2179): 10 fragments a turn-in,
