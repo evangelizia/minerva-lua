@@ -229,7 +229,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5c528d2531cb0fa3107c3915638a6b4bd0dac93a3071c92e1844a997cbe85d53"
+    "sha256": "86507a14404490d2dba0b4c29b0ab322dc116fd296298a72fd8875beb08cd5fa"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -1264,7 +1264,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1f6190878aa92b80b7a09ad8738799e123e39a5461d9af8482d9ee72b6c7ec35"
+    "sha256": "60dafc4c1a22bbd388acad93fefe28367edb9bdbe67daac395f81910d872aca1"
   },
   {
     "path": "bots/farm/nation/supplies.lua",

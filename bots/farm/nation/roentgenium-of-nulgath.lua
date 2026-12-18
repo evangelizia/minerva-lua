@@ -353,7 +353,7 @@ end
 -- Emblem of Nulgath (4748) needs the Nation Round 4 Medal chain first,
 -- the way Assisting Crag and Bamboozle's Fiend Seal farm does.
 local function ensureNationRound4()
-    if Shared.ensureBag(MEDALS[4], 1) then return true end
+    if bot.inventory.owns(MEDALS[4]) then return true end
     for index, medal in ipairs(MEDALS) do
         if Shared.ensureBag(medal, 1) then
             -- already held

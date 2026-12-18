@@ -170,7 +170,7 @@ local function dageFavor(quant)
 end
 
 local function legionRound4Medal()
-    if Shared.ensureBag(ROUND4, 1) then return true end
+    if bot.inventory.owns(ROUND4) then return true end
     print("Legion Fealty 3: acquiring the Legion Round 4 Medal")
     bot.drop.add(MEDALS)
     local owned = 0
