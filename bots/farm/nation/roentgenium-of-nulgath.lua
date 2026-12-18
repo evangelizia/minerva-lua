@@ -1,6 +1,7 @@
 --- name: Roentgenium of Nulgath
 --- keywords: roentgenium of nulgath, roentgenium, roent, nation, nulgath, void highlord, vhl, void highlord's challenge, tercessuinotlim, elders blood
 --- input[Quantity]: number, 25
+--- select[Essence source]: Dark Makai, Supplies
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 
 -- Roentgenium of Nulgath from Void HighLord's Challenge (5660), ported
@@ -181,18 +182,37 @@ local function ensureMaterial(item, qty, boss)
         .. ": " .. tostring(err)
 end
 
-local function ensureEssence(qty, boss)
+local function ensureEssence(qty, boss, essenceSource)
     if Shared.ensureBag(ESSENCE, qty) then return true end
-    print("Roentgenium of Nulgath: hunting " .. qty .. " " .. ESSENCE
-        .. " (holding " .. bot.inventory.count(ESSENCE) .. ")")
-    local ok, err = huntTo("tercessuinotlim", "Dark Makai", ESSENCE, qty,
-        "m2", "Left")
-    if ok then return true end
-    print("Roentgenium of Nulgath: Dark Makai hunt could not farm "
-        .. ESSENCE .. ": " .. tostring(err))
-    ok, err = Supplies.spinFor(ESSENCE, qty, boss)
-    if not ok then return false, err end
-    return Shared.ensureBag(ESSENCE, qty)
+    local function huntMakais()
+        print("Roentgenium of Nulgath: hunting " .. qty .. " " .. ESSENCE
+            .. " from Dark Makai (holding "
+            .. bot.inventory.count(ESSENCE) .. ")")
+        return huntTo("tercessuinotlim", "Dark Makai", ESSENCE, qty,
+            "m2", "Left")
+    end
+    local function spinSupplies()
+        print("Roentgenium of Nulgath: spinning Supplies for " .. qty
+            .. " " .. ESSENCE .. " (holding "
+            .. bot.inventory.count(ESSENCE) .. ")")
+        return Supplies.spinFor(ESSENCE, qty, boss)
+    end
+    -- Dark Makai first is the default (defeating Makais in
+    -- Tercessuinotlim); Supplies spins first when chosen. Either way
+    -- the other method backs up a failed first try.
+    local methods = essenceSource == "Supplies"
+        and { { spinSupplies, "Supplies spin" },
+            { huntMakais, "Dark Makai hunt" } }
+        or { { huntMakais, "Dark Makai hunt" },
+            { spinSupplies, "Supplies spin" } }
+    local ok, err
+    for _, method in ipairs(methods) do
+        ok, err = method[1]()
+        if ok then return Shared.ensureBag(ESSENCE, qty) end
+        print("Roentgenium of Nulgath: " .. method[2]
+            .. " could not farm " .. ESSENCE .. ": " .. tostring(err))
+    end
+    return false, err
 end
 
 local function ensureApprovalAndFavor(qty)
@@ -377,7 +397,7 @@ local function ensureEmblem(qty)
     return true
 end
 
-local function ensureBulkMaterials(remaining, boss)
+local function ensureBulkMaterials(remaining, boss, essenceSource)
     for _, need in ipairs(PER_TURNIN) do
         local qty = need.qty * remaining
         if qty > need.max then qty = need.max end
@@ -387,7 +407,7 @@ local function ensureBulkMaterials(remaining, boss)
         elseif need.item == EMBLEM then
             ok, err = ensureEmblem(qty)
         else
-            ok, err = ensureEssence(qty, boss)
+            ok, err = ensureEssence(qty, boss, essenceSource)
         end
         if not ok then return false, err end
     end
@@ -413,6 +433,9 @@ end
 
 -- Farms Roentgeniums up to quantity in the bag (clamped to the 25 stack).
 -- opts.boss is a Relic of Chaos boss name, used when spinning Supplies.
+-- opts.essenceSource is "Dark Makai" (defeat Makais in Tercessuinotlim,
+-- the default) or "Supplies" (spin the wheel first); either way the
+-- other method backs up a failed first try.
 -- When Elders' Blood runs out, answers false, a reason, and true; the
 -- turn-ins already banked stay banked for tomorrow's run.
 function M.farm(quantity, opts)
@@ -423,6 +446,10 @@ function M.farm(quantity, opts)
     local boss = opts.boss or "Escherion"
     if not Relic.bosses[boss] then
         return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+    local essenceSource = opts.essenceSource or "Dark Makai"
+    if essenceSource ~= "Dark Makai" and essenceSource ~= "Supplies" then
+        return false, "unknown Essence source: " .. tostring(essenceSource)
     end
 
     Shared.ensureBag(ROENTGENIUM, quantity)
@@ -437,7 +464,7 @@ function M.farm(quantity, opts)
     end
 
     print("Roentgenium of Nulgath: " .. bot.inventory.count(ROENTGENIUM)
-        .. "/" .. quantity)
+        .. "/" .. quantity .. " (" .. essenceSource .. " essence)")
     while bot.inventory.count(ROENTGENIUM) < quantity do
         local remaining = quantity - bot.inventory.count(ROENTGENIUM)
 
@@ -448,7 +475,7 @@ function M.farm(quantity, opts)
                 .. " (" .. tostring(bloodErr) .. ")", capped
         end
 
-        local ok, err = ensureBulkMaterials(remaining, boss)
+        local ok, err = ensureBulkMaterials(remaining, boss, essenceSource)
         if not ok then return false, err end
         ok, err = ensureSingleMaterials(remaining, boss)
         if not ok then return false, err end
@@ -482,6 +509,7 @@ function M.main()
 
     local ok, err, capped = M.farm(quantity, {
         boss = input("Relic of Chaos boss", "Escherion"),
+        essenceSource = input("Essence source", "Dark Makai"),
     })
     if not ok then
         print("Roentgenium of Nulgath: " .. tostring(err))
