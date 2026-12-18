@@ -1069,7 +1069,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d6ebaddb6de8c2f7420d7c820908f99d81810eac4085f34af4c2e9532af04fda"
+    "sha256": "868db11a4d13dfbae92148dc7fd431b2c2a047e13b52101d4ece4ffc912c550b"
   },
   {
     "path": "bots/farm/merges/seavoice.lua",

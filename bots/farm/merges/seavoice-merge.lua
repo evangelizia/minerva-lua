@@ -11,7 +11,10 @@
 -- and the Voice in the Sea drops: Bioluminessence through Dry Spell (9349,
 -- ten Algal Bloom per turn-in) and the Calamity Trident, Glaucus Mystic and
 -- Glaucus Companion drops off the boss, fought with Vigil ready the way
--- the Sea Voice story fights it (rules.seavoice, party.vigil). A cost the
+-- the Sea Voice story fights it (rules.seavoice, party.vigil), plus the
+-- Gold Voucher 25k every Glaucus row turns in (bought with held gold).
+-- Glaucus Mystic is keyed by its item id (79153): a never-held turn-in
+-- the catalog cannot name would otherwise stop the buy as unknown. A cost the
 -- script has not been taught stops the buy instead of guessing. The shop
 -- sits past the Voice in the Sea gate, so the Age of Ruin story has to be
 -- unlocked first. Fights with the equipped class.
@@ -61,7 +64,7 @@ local function farmVoiceDrop(item, quant)
         cell = "r2", pad = "Left", monster = "Voice in the Sea",
         item = isBio and "Algal Bloom" or item,
         qty = isBio and quant * 10 or quant,
-    }, { timeout = false })
+    }, { timeout = false, quest = q })
     if not ok then
         print("SeaVoice Merge: hunt for " .. item .. " failed: " .. tostring(huntErr))
         return false
@@ -113,8 +116,9 @@ local M = require("lib.merge").create({
             { item = "Tarnished Icicle", qty = 8, map = "twilightzone", monster = "Ice Guardian" },
         } },
         [79181] = { item = "Bioluminessence", kind = "farm", farm = farmVoiceDrop },
+        [79153] = { item = "Glaucus Mystic", kind = "farm", farm = farmVoiceDrop },
+        [57304] = { item = "Gold Voucher 25k", kind = "voucher", size = "25k" },
         ["Calamity Atlanticus Trident"] = { kind = "farm", farm = farmVoiceDrop },
-        ["Glaucus Mystic"] = { kind = "farm", farm = farmVoiceDrop },
         ["Glaucus Companion"] = { kind = "farm", farm = farmVoiceDrop },
     },
 })
