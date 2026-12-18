@@ -192,6 +192,26 @@
     "sha256": "0331007a301fa00d13223ebd2611e0e9711e2858400f253a3badcc238bedd549"
   },
   {
+    "path": "bots/farm/leveling.lua",
+    "kind": "bots",
+    "name": "Leveling 1-100",
+    "keywords": [
+      "leveling",
+      "levelling",
+      "level",
+      "xp",
+      "exp",
+      "experience",
+      "farm",
+      "icestormarena",
+      "battlegrounde",
+      "undead giant"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a93ea65b6ac897fd55e45b6cfff8f00ebb200f2a92a96c01e16234a06f6b89c3"
+  },
+  {
     "path": "bots/farm/lichwar.lua",
     "kind": "bots",
     "name": "Lich War XP + Gold",
