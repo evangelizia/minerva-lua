@@ -1538,6 +1538,20 @@
     "sha256": "e7bb6c29869381cf1868d62d4c29221e572a89fe7e360a12d468a0ff2b4fba49"
   },
   {
+    "path": "bots/story/shadows-of-war/02-shadowlord-keep.lua",
+    "kind": "bots",
+    "name": "Shadowlord Keep",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "shadowlord keep",
+      "shadowflame"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0158b58a620964d69acb295fd04c6c35a6056bf960a439c0585d02ee1c5564d9"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
