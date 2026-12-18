@@ -200,13 +200,18 @@ local function slotPotion()
     local started = engine.now()
     local result
     while engine.now() - started < 5000 do
+        local slotted = engine.inventory.potion
+        if slotted and slotted.name == POTION_NAME then
+            -- Already slotted: calling potion() here would use it before
+            -- the fight and leave the slot empty for the warning.
+            engine.log("Xiang: " .. POTION_NAME .. " was already slotted")
+            bot.wait(5200)
+            return
+        end
         local ok, value = pcall(bot.combat.potion, POTION_NAME)
         result = ok and value or tostring(value)
         if result == "wait" then
             bot.wait(5200)
-            return
-        elseif result == "sent" then
-            engine.log("Xiang: " .. POTION_NAME .. " was already slotted")
             return
         elseif result == "cooldown" then
             return
