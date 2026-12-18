@@ -1453,6 +1453,30 @@
     "sha256": "2319286538b6806b091b72e76c0160aa3b58c6908e5c34e1ca068600a1957b11"
   },
   {
+    "path": "bots/items/blinding-light-of-destiny.lua",
+    "kind": "bots",
+    "name": "Blinding Light of Destiny",
+    "keywords": [
+      "blinding light of destiny",
+      "blod",
+      "blinding",
+      "light",
+      "destiny",
+      "spirit orb",
+      "loyal spirit orb",
+      "bright aura",
+      "brilliant aura",
+      "blinding aura",
+      "weapon kit",
+      "finding fragments",
+      "soul searching",
+      "mine crafting"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3e8579b28fdcc7e030ae1350b1fd7d46f0620c69523d9e159d11952efd95a86c"
+  },
+  {
     "path": "bots/items/golden-blade-of-fate.lua",
     "kind": "bots",
     "name": "Golden Blade of Fate",
@@ -1518,7 +1542,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fa7eecda89c10f12cd128a7eb370f3f9694dfc2147a72e405f6bfe5c4c5379d7"
+    "sha256": "76e2a294e4e2928451d2b0989e0b66e5a882b82dd079f2d11a5f9751decd2160"
   },
   {
     "path": "bots/items/pink-blade-of-destruction.lua",
@@ -1537,6 +1561,25 @@
     "class": [],
     "autoload": [],
     "sha256": "a7b198e2370234de26348237e23a75aedbc15a29e212b3cef8a04830d1b88753"
+  },
+  {
+    "path": "bots/items/sanctified-light-of-destiny.lua",
+    "kind": "bots",
+    "name": "Sanctified Light of Destiny",
+    "keywords": [
+      "sanctified light of destiny",
+      "slod",
+      "blod",
+      "blinding",
+      "light",
+      "destiny",
+      "platinum",
+      "gold",
+      "refined metal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e5ebf4373601562dbcba99f24d8d2f66dca748e4920a22d4ce0dc986f31859ef"
   },
   {
     "path": "bots/join-legion.lua",

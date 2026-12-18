@@ -455,6 +455,38 @@ function M.ensureBag(item, qty, opts)
         .. " in the bag after withdrawing " .. tostring(moved)
 end
 
+-- Buys a merge-shop row and waits until it lands in the bag. Merge
+-- turn-ins count from the bag and house, not the bank, so banked
+-- turn-ins are drawn into the bag first (read from the row at
+-- runtime). Answers true, or false and why.
+function M.buyAndWait(shopId, map, item, qty)
+    qty = qty or 1
+    local shop = bot.shop(shopId, map)
+    local opened = pcall(function() shop:open() end)
+    if opened then
+        local rowOk, row = pcall(function() return shop:row(item) end)
+        if rowOk and row and row.turnin then
+            local stack = row.qty and row.qty > 0 and row.qty or 1
+            local merges = math.ceil(qty / stack)
+            for _, need in ipairs(row.turnin) do
+                M.ensureBag(need.item_id, need.qty * merges)
+            end
+        end
+    end
+    local before = bot.inventory.count(item)
+    local called, bought, err = pcall(function()
+        return shop:buy(item, qty)
+    end)
+    if not called then
+        return false, "shop " .. shopId .. " failed: " .. tostring(bought)
+    end
+    if not bought then return false, tostring(err) end
+    if not M.waitFor(item, before + qty, { timeout = 5000 }) then
+        return false, tostring(item) .. " did not arrive after buying it"
+    end
+    return true
+end
+
 function M.buyIfMissing(shopId, map, item, opts)
     opts = opts or {}
     if bot.inventory.owns(item) then return true end
