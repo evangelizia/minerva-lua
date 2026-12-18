@@ -1263,7 +1263,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9a900f4a841e3ba3641ea157719777a2bab5b573aecd134a4502b3e8883a0ead"
+    "sha256": "caf81ca09882defa327bdbf488f06c0c81e1e5052898061343aaccd519eef4d7"
   },
   {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
@@ -2707,7 +2707,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "af466c398500e29d6eb8f091d05b0180d01946e454ed37670f79552a6f07dc4e"
+    "sha256": "377caa3585dfd9972910b36e6cd95a807870f5214221e5bbe197d2f2070102fb"
   },
   {
     "path": "bots/story/age-of-ruin/17-thelima-city.lua",
@@ -3070,7 +3070,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "520636fc715cb04a08a4563de564aeeed482b3056a253cf3f195a984c734725c"
+    "sha256": "5f164ac3fb48b05feee946c73c86c8b565a064fcc8c83bb5171978086763fb1f"
   },
   {
     "path": "bots/story/chaos-lords/12-alteon.lua",

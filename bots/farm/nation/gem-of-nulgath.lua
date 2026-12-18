@@ -23,7 +23,8 @@
 -- and Diamond of Nulgath, Gem in the roll. Explicit method only: it
 -- pays Gem slowly at random, where Auto's Supplies path pays chosen
 -- Gem x8 through Swindle's Return Policy (7551).
--- Auto: Contract Exchange when Drudgen is owned, else Supplies
+-- Auto: Contract Exchange when Drudgen is in the bag, bank or
+-- equipped, else Supplies
 -- (Supplies.ensureMaterial: Return Policy, then the New Worlds pet
 -- quest, then spinning Supplies 2857).
 --
@@ -198,7 +199,13 @@ end
 local function farmContract(target, boss)
     local petOk, petErr = ensureInBag(DRUDGEN, 1)
     if not petOk then
-        return false, "Drudgen the Assistant required: " .. tostring(petErr)
+        local hint = ""
+        if bot.inventory.count(DRUDGEN, "house") > 0 then
+            hint = " (in house storage; move Drudgen the Assistant"
+                .. " to your bag or bank)"
+        end
+        return false, "Drudgen the Assistant required: "
+            .. tostring(petErr) .. hint
     end
     bot.drop.add(GEM)
     while bot.inventory.count(GEM) < target do
@@ -334,8 +341,18 @@ local function farmVoidKnight(quantity)
     return true
 end
 
+-- Contract Exchange needs the pet in the bag. A copy in house storage
+-- counts as owned but cannot be drawn into the bag, so Auto only
+-- picks Contract Exchange when the pet is in the bag, bank or equipped.
+local function drudgenUsable()
+    bot.inventory.ensureBank()
+    return bot.inventory.count(DRUDGEN) > 0
+        or bot.inventory.count(DRUDGEN, "bank") > 0
+        or bot.inventory.count(DRUDGEN, "equipped") > 0
+end
+
 local function autoMethod()
-    if bot.inventory.owns(DRUDGEN) then return "Contract Exchange" end
+    if drudgenUsable() then return "Contract Exchange" end
     return "Supplies"
 end
 
