@@ -145,6 +145,7 @@ function M.collectMapItems(map, items, opts)
         end
     end
     local started = engine.now()
+    local seen = {}
     while firstMissing() do
         if engine.now() - started >= timeout then
             local need = firstMissing()
@@ -152,7 +153,13 @@ function M.collectMapItems(map, items, opts)
                 .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
         end
         for _, need in ipairs(items) do
-            if bot.inventory.count(need.item) < need.qty then
+            local held = bot.inventory.count(need.item)
+            if seen[need.item] == nil then seen[need.item] = held end
+            if held > seen[need.item] then
+                seen[need.item] = held
+                engine.log("collect", tostring(need.item), held .. "/" .. need.qty)
+            end
+            if held < need.qty then
                 engine.send("getMapItem", need.send)
                 bot.wait(pace)
             end

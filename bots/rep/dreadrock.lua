@@ -30,6 +30,11 @@ local PHASES = {
 }
 
 function M.main(rank)
+    local gate = bot.quest(4072)
+    if not gate.isAccepted() and not gate.isCompleted() then
+        print("Dreadrock REP: quest 4072 (A Jarring Discovery) is not accepted or completed;"
+            .. " the farm accepts it when unlocked, but Barber's Scissors may not appear until it is")
+    end
     return Rep.farm({
         name = "Dreadrock REP",
         faction = "Dreadrock",
