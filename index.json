@@ -1485,6 +1485,42 @@
     "sha256": "1bd911d5cd2c51a23bc6cb8a94bc84a3d689d856afb71938e35dbf3061029899"
   },
   {
+    "path": "bots/items/necrotic-blade-of-doom.lua",
+    "kind": "bots",
+    "name": "Necrotic Blade of Doom",
+    "keywords": [
+      "necrotic blade of doom",
+      "nbod",
+      "nsod",
+      "necrotic",
+      "blade",
+      "doom",
+      "void essentia",
+      "flibbitiestgibbet",
+      "shadowfall"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f52be308fc0652ab9750753c6751310a54473b5efc2dc466d2f2f64b08550147"
+  },
+  {
+    "path": "bots/items/necrotic-sword-of-doom.lua",
+    "kind": "bots",
+    "name": "Necrotic Sword of Doom",
+    "keywords": [
+      "necrotic sword of doom",
+      "nsod",
+      "necrotic",
+      "sword",
+      "doom",
+      "shadowfall",
+      "void aura"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fa7eecda89c10f12cd128a7eb370f3f9694dfc2147a72e405f6bfe5c4c5379d7"
+  },
+  {
     "path": "bots/items/pink-blade-of-destruction.lua",
     "kind": "bots",
     "name": "Pink Blade of Destruction",
