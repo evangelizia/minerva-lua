@@ -139,8 +139,6 @@ function M.collectMapItems(map, items, opts)
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
     end
-    -- A clickable only grants from the cell it sits in, so an item may carry
-    -- cells: each round visits them in turn until the count is met.
     local function firstMissing()
         for _, need in ipairs(items) do
             if bot.inventory.count(need.item) < need.qty then return need end
@@ -154,9 +152,7 @@ function M.collectMapItems(map, items, opts)
                 .. tostring(need.item) .. ") did not arrive in " .. tostring(map)
         end
         for _, need in ipairs(items) do
-            for _, cell in ipairs(need.cells or { false }) do
-                if bot.inventory.count(need.item) >= need.qty then break end
-                if cell and bot.cell() ~= cell then bot.travel(map, cell) end
+            if bot.inventory.count(need.item) < need.qty then
                 engine.send("getMapItem", need.send)
                 bot.wait(pace)
             end

@@ -15,8 +15,7 @@
 --
 -- for a quest item the room hands over from a map pickup rather than a
 -- monster: `send` is the map item id, `item` the quest item it grants, `qty`
--- how many. An item may carry `cells` when its clickables sit in specific
--- cells of the room, and the plan may carry a `timeout` for a long walk. A
+-- how many. The plan may carry a `timeout` for a long collect.
 -- boss a hunt cannot read (invulnerable, or swinging at its own
 -- helpers) is fought by name instead:
 --
