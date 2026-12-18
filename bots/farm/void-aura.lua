@@ -53,6 +53,12 @@ local function evilRanked()
 end
 
 local function hunt(label, item, qty, req)
+    local have = bot.inventory.count(item)
+    if have >= qty then
+        print("Void Aura (" .. label .. "): already holding " .. have .. "/" .. qty
+            .. " " .. tostring(item) .. ", skipping")
+        return true
+    end
     local ok, err = Shared.huntWithCheckpoint({
         item = item,
         qty = qty,

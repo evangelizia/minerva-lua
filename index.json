@@ -451,7 +451,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "967e8a949e13eb749ed9d80132b668f095d73dc9ec87141e1f5490036fa22652"
+    "sha256": "fb38ab96bcbdcb9eb3e457932dbf4c6958a405363cf3d055614d917174bfca10"
   },
   {
     "path": "bots/items/blade-of-awe.lua",

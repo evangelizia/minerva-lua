@@ -1547,9 +1547,12 @@ party_quest_hunt_done = function(drop, target)
                     else
                         pending = true
                     end
-                else
-                    pending = true
                 end
+                -- No record: the member is not reporting through the party
+                -- loop (its own script is running, or it never started), so
+                -- waiting on it would stall the host's hunt indefinitely.
+                -- A reporting member still holds the hunt until its count
+                -- reaches the target, as above.
             end
         end
     end
