@@ -146,7 +146,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "24af16f48366b97632f70368c78f41d96eabbf26f33366e64612c67c500ab9a1"
+    "sha256": "4f82711c2eb0a96903be6fc23427dccfb35b48ab7d9ad78c68c4214bffc75c51"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",

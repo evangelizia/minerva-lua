@@ -4,9 +4,8 @@
 -- King's Echo class unlock, ported from Other/Classes/KingsEcho.cs (GetKE).
 -- Level 80, the 13 Lords of Chaos, Good and Swordhaven rank 10, then
 -- Alden's Liberation Armor through the Bocklin Treasury merge. For Echo of
--- the King (10439) it runs Shadows of War through Mana Cradle, then Age of
--- Ruin through Cold Thunder (9851), farms the crown, sword and reforged
--- armor the chain accepts
+-- the King (10439) it runs Age of Ruin through Cold Thunder (9851), farms
+-- the crown, sword and reforged armor the chain accepts
 -- with (quests 10440-10442), buys Alden's Mace, turns in Familial Blessing
 -- (10438) and the chain quest, then buys the class (item 95742) from shop
 -- 2630 in terminatemple.
@@ -38,7 +37,6 @@ local AgeOfRuin = require("bots.story.age-of-ruin.00-age-of-ruin")
 local ChaosLords = require("bots.story.chaos-lords.00-chaos-lords")
 local Good = require("bots.rep.good")
 local Leveling = require("bots.farm.leveling")
-local ShadowsOfWar = require("bots.story.shadows-of-war.00-shadows-of-war")
 local Shared = require("lib.shared")
 local Swordhaven = require("bots.rep.swordhaven")
 local Treasury = require("bots.farm.merges.bocklin-treasury")
@@ -202,16 +200,11 @@ local function ensureReforgedArmor()
 end
 
 local function throughColdThunder()
-    -- Skua runs Mana Cradle through its chapter chain (each chapter calls
-    -- the previous one first, so 9116 only unlocks once ShadowFlame and
-    -- earlier chapters advance its slot); the saga runner does the same.
-    local ok, err = pcall(function() return ShadowsOfWar.main() end)
-    if not ok then
-        print("King's Echo: Shadows of War through Mana Cradle did not complete: "
-            .. tostring(err))
-        return false
-    end
-    ok, err = pcall(function() return AgeOfRuin.main({ through = 16 }) end)
+    -- No Shadows of War prerequisite: Familiar Faces (9213) is slot 508
+    -- value 1 with no accept requirements, the Age of Ruin chain advances
+    -- on its own slots, and Sea Voice preps Vigil from shop 2320 itself.
+    -- Skua's TerminaTemple Mana Cradle call is saga-order baggage here.
+    local ok, err = pcall(function() return AgeOfRuin.main({ through = 16 }) end)
     if not ok then
         print("King's Echo: Age of Ruin through Cold Thunder did not complete: "
             .. tostring(err))
