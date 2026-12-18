@@ -23,16 +23,17 @@
 -- tonics brewed by bots/farm/potions).
 --
 -- Not taught yet (the buy stops at these instead of
--- guessing): the 16 sub-merge items (Battle Cleric of the
--- Dragon, Queen's Sage Scythe, ShadowFlame Empress, Zealous
--- Crown, Blessed Abezeth, Inquisitor of the Light, Divine
--- Guardian Of Aegis, Sphinx Sentinel, Enchanted Martial
--- Artist's Gi, Strong Axe of Golmoth, Enchanted DeathKnight,
--- Celestial Wings of Guiding, Arcangrove Tower House,
--- Celestial Khopesh, Armor of the Sun, Enchanted Lance of
--- Doom Reborn).
--- Resources 1, 6, 8, 9, 10, 12, 15, 17 and 21 are fully
--- farmable today; the rest complete as their sub-merges land.
+-- guessing): the 13 remaining sub-merge items (Battle
+-- Cleric of the Dragon, Queen's Sage Scythe, ShadowFlame
+-- Empress, Zealous Crown, Blessed Abezeth, Inquisitor of
+-- the Light, Divine Guardian Of Aegis, Sphinx Sentinel,
+-- Enchanted Martial Artist's Gi, Strong Axe of Golmoth,
+-- Enchanted DeathKnight, Celestial Wings of Guiding,
+-- Arcangrove Tower House), forwarded to their merge
+-- scripts as those land.
+-- Resources 1, 6, 8, 9, 10, 12, 15, 17, 18, 19, 20 and 21
+-- are fully farmable today; the rest complete as their
+-- sub-merges land.
 
 local IS_MAIN = bot.isMain()
 
@@ -56,6 +57,9 @@ local AncientRemnant = require("bots.farm.materials.ancient-remnant")
 local MourningFlower = require("bots.farm.materials.mourning-flower")
 local UnfinishedMusicalScore = require("bots.farm.materials.unfinished-musical-score")
 local Potions = require("bots.farm.potions")
+local MoonlightKhopesh = require("bots.farm.merges.moonlight-khopesh")
+local Thirdspell = require("bots.farm.merges.thirdspell")
+local ShadowMerge = require("bots.farm.merges.shadow")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -401,6 +405,10 @@ local INGREDIENTS = {
     ["Crowned Skull of Na'al"] = { kind = "farm", farm = crownedSkull },
     ["Judgment Tonic"] = { kind = "farm", farm = Potions.brew },
     ["Fortitude Tonic"] = { kind = "farm", farm = Potions.brew },
+    ["Celestial Khopesh"] = { kind = "merge", shop = MoonlightKhopesh },
+    ["Armor of the Sun"] = { kind = "merge", shop = Thirdspell },
+    ["Enchanted Lance of Doom Reborn"] = { kind = "merge",
+        shop = ShadowMerge },
     ["Lich Emperor's Catalyst"] = { map = "warundead",
         monster = "Lich Emperor" },
     ["Chaos Weaver Cleric's Doctrine"] = { map = "chaosweb",

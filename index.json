@@ -613,7 +613,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "452bfdb3842762267f10097f37069fc614255b34e07e7f4cc141f6eb9402c53b"
+    "sha256": "c40753511b590391f09514f102f379896bc68a828724143c75c77abb9cd6361e"
   },
   {
     "path": "bots/farm/merges/bocklin-armory.lua",
@@ -732,6 +732,24 @@
     "sha256": "ca39150adcead201610a456aeafc13e553263869e21db28ac198ad90b10a0232"
   },
   {
+    "path": "bots/farm/merges/moonlight-khopesh.lua",
+    "kind": "bots",
+    "name": "Moonlight Khopesh Merge",
+    "keywords": [
+      "moonlight khopesh",
+      "khopesh",
+      "merge",
+      "mogloween",
+      "celestial khopesh",
+      "khonsu seal",
+      "lunar",
+      "stellar"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8e24ddbcd64502cc1e616339dafbddd85ffd44ab0cffbaac01ee65f2f897ab8f"
+  },
+  {
     "path": "bots/farm/merges/seaview-souvenirs.lua",
     "kind": "bots",
     "name": "Seaview Souvenirs Merge",
@@ -786,6 +804,39 @@
     "class": [],
     "autoload": [],
     "sha256": "064501470a77e6f57aee700231e7f3f56f5f12f03b13c5f4deb24650c1a71057"
+  },
+  {
+    "path": "bots/farm/merges/shadow.lua",
+    "kind": "bots",
+    "name": "Shadow Merge",
+    "keywords": [
+      "shadow merge",
+      "shadow",
+      "merge",
+      "shadowbattleon",
+      "doomknight",
+      "lance of doom reborn",
+      "forbidden doom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "df77f1d967ffb78967fafb40b9dabc45b158941e031b4ce8919854b5991e5696"
+  },
+  {
+    "path": "bots/farm/merges/thirdspell.lua",
+    "kind": "bots",
+    "name": "Thirdspell Merge",
+    "keywords": [
+      "thirdspell",
+      "merge",
+      "armor of the sun",
+      "sun flare",
+      "fiery flame",
+      "solar entity"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8a81633384b2ad3d6d66c8192fccef2391571c842adc1f6bc5c0eeb3dbdda02f"
   },
   {
     "path": "bots/farm/merges/trench-observe.lua",
@@ -2494,6 +2545,21 @@
     "class": [],
     "autoload": [],
     "sha256": "09d4a26cd2c31d0fee39f8bc96b8aa2086f77831ad5492262c98dc5f19588cca"
+  },
+  {
+    "path": "bots/story/cruxship.lua",
+    "kind": "bots",
+    "name": "Crux Ship",
+    "keywords": [
+      "story",
+      "crux ship",
+      "cruxship",
+      "apephryx",
+      "mogloween"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a718579225a222fe1cd8d6c74b8e2f4747781c2177e0ce3df24adc43f7173d55"
   },
   {
     "path": "bots/story/doomvault/doomvault.lua",
