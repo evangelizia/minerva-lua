@@ -1,7 +1,5 @@
 --- name: Kathool Adept Class
 --- keywords: kathool adept, class, callofkathool, bottom feeder, adeptus kathooli, somnia, fishing
---- input[Solo Class]: string,
---- input[Farm Class]: string,
 
 -- Kathool Adept class unlock, ported from Other/Classes/KathoolAdept.cs.
 -- Requires level 80 and the Voice in the Sea saga (Age of Ruin through
@@ -20,10 +18,9 @@
 -- them in.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass(Solo/
--- Farm) configured slots, boosts and GearStore/enhance handling, and the
--- final RankUpClass. Set the Solo/Farm Class inputs to equip a named
--- class for those hunts; left blank, the equipped class fights, so bring
--- a solo-capable class for Mad Morsel and Kathool.
+-- Farm) swaps, boosts and GearStore/enhance handling, and the final
+-- RankUpClass. Fights use the equipped class, so bring a solo-capable
+-- class for Mad Morsel and Kathool.
 
 local IS_MAIN = bot.isMain()
 
@@ -60,13 +57,6 @@ local REQUIRED_ARMORS = {
     "Elven Heritage Guardian",
 }
 
-local function input(name, fallback)
-    local inputs = (MINERVA and MINERVA.inputs) or {}
-    local value = inputs[name]
-    if value == nil or value == "" then return fallback end
-    return value
-end
-
 local function inBag(item, qty)
     return bot.inventory.count(item) >= (qty or 1)
 end
@@ -77,14 +67,6 @@ local function ensureInBag(item)
     if inBag(item) then return true end
     Shared.withdrawBank(item)
     return inBag(item)
-end
-
-local function equipRole(inputName)
-    local name = input(inputName, "")
-    if name == "" then return true end
-    local ok, err = Class.equipClass(name)
-    if not ok then print("Kathool Adept: " .. tostring(err)) end
-    return ok
 end
 
 local function buyArmor(name, merge)
@@ -128,7 +110,6 @@ local function farmRequiredArmors()
         end
     end
     if not ensureInBag("Kathool Acolyte") then
-        if not equipRole("Solo Class") then return false end
         local ok, err = Shared.huntMonster("deepchaos", "Kathool",
             "Kathool Acolyte", 1, { timeout = false })
         if not ok then
@@ -180,7 +161,6 @@ local function bottomFeeder()
         return false
     end
     local ok, err = Class.runQuest(10918, {
-        { run = function() return equipRole("Farm Class") end },
         { map = "callofkathool", monster = "Kathool Kultist",
             item = "Kultist's Morsel", qty = 75 },
         { run = function()
@@ -259,7 +239,6 @@ function M.main()
         return notAcquired()
     end
     if not runLockedQuest(10920, {
-        { run = function() return equipRole("Solo Class") end },
         { map = "callofkathool", monster = "Mad Morsel",
             item = "Kathool's Morsel Consumed", qty = 1 },
     }, { choice = CLASS_ITEM }) then
