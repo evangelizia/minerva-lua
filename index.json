@@ -2136,6 +2136,20 @@
     "sha256": "bf999d8d259a351b49f18a8e7c718b2d59bc5dd58caca1444720cb9e22f8f38a"
   },
   {
+    "path": "bots/story/throne-of-darkness/01-castle-of-bones.lua",
+    "kind": "bots",
+    "name": "Castle of Bones",
+    "keywords": [
+      "story",
+      "throne of darkness",
+      "castle of bones",
+      "vaden"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ee87f0f0aac65ef37576ec70861a58d8a0fe9e16d1037dc36e0e77cc8c81814f"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
