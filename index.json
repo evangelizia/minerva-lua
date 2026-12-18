@@ -1746,6 +1746,51 @@
     "sha256": "b8c1af697d549325dcc2736224c04a891138a9440efa3b56ff80896c8cf60be3"
   },
   {
+    "path": "bots/story/lynaria/01-bocklin-grove.lua",
+    "kind": "bots",
+    "name": "Bocklin Grove",
+    "keywords": [
+      "story",
+      "lynaria",
+      "bocklin grove",
+      "bocklingrove",
+      "victoria alteon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "aa41d77bd301a5bdcbe2e2162c3ae3827423764ccbcb4e11a3e8a8f64c119de3"
+  },
+  {
+    "path": "bots/story/lynaria/02-bocklin-castle.lua",
+    "kind": "bots",
+    "name": "Bocklin Castle",
+    "keywords": [
+      "story",
+      "lynaria",
+      "bocklin castle",
+      "bocklincastle",
+      "headless knight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cf1f7fd8d18fee3e6feedf50eb465c3cc27fb5ad57bbbcc2b310337e8fe6c90f"
+  },
+  {
+    "path": "bots/story/lynaria/03-bocklin-sanctum.lua",
+    "kind": "bots",
+    "name": "Bocklin Sanctum",
+    "keywords": [
+      "story",
+      "lynaria",
+      "bocklin sanctum",
+      "bocklinsanctum",
+      "thronekeeper"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "52ed3080702f70912dba05866af4d7ee4a0909890d978237eeaa8b25a57463e9"
+  },
+  {
     "path": "bots/story/nation/bamboozle.lua",
     "kind": "bots",
     "name": "Bamboozle",
