@@ -288,7 +288,7 @@ function M.main()
             if not stop(runQuest(id, {
                 { map = "ultradrakath", monster = "Champion of Chaos",
                     item = "Champion of Chaos Confronted", qty = 1 },
-            }, { choice = CLASS, keep = CLASS })) then
+            }, { choice = CLASS_ITEM, keep = CLASS })) then
                 return false
             end
             local spent = 0
@@ -304,6 +304,10 @@ function M.main()
                 .. " chain; the next quest unlocks after the daily reset.")
             return true
         end
+    end
+    if not bot.inventory.owns(CLASS_ITEM) then
+        return stop(false, "7165 is complete but the class (50741) is not owned; "
+            .. "it was not picked at the 7165 turn-in")
     end
     print("Lord of Order: acquired")
     return true

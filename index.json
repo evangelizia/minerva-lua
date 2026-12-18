@@ -230,7 +230,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "14f7d66d521d78ec55594ec972c92ad16dc92e3956d12a911f16625dc1a6dc88"
+    "sha256": "8430f90bcd5f57c07b36cb5bf42650935bb6a17f70a0f08999f4eb837f13144c"
   },
   {
     "path": "bots/class/void-highlord.lua",
