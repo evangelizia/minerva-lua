@@ -80,7 +80,7 @@ local function mapItemQuest(id, map, sends, hunts)
     local q = accept(id)
     if not q then return end
     for _, need in ipairs(hunts or {}) do
-        local ok, err = Shared.huntItem(map, need)
+        local ok, err = Shared.huntItem(map, need, { quest = q })
         if not ok then
             error("DeepWater: quest " .. id .. " hunt " .. tostring(need.item)
                 .. " failed: " .. tostring(err), 0)
@@ -103,7 +103,7 @@ local function run()
     end
 
     mapItemQuest(9329, "trenchobserve", { 11975 }, {
-        { monster = "Venerated Wraith", item = "Wraith ID Card", qty = 8 },
+        { monster = "Venerated Wraith", item = "Wraith I.D Card", qty = 8 },
     })
     mapItemQuest(9330, "trenchobserve", { 11976 }, {
         { monster = "Seabase Turret", item = "Turret Screws", qty = 8 },

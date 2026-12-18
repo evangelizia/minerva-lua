@@ -213,7 +213,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "25348851b7d51eebb32fb87a71c243be16b65ee620dfa3f02702dc525bb38017"
+    "sha256": "ca32155bdd2c9118d3fa260b5419336f965cb5d10dbbc7844939302893929919"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -1017,7 +1017,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ccff37f872d24b9d1feaa5b4fd84b16423ae7f6726c0b2a25ca16d6b209f8c94"
+    "sha256": "59e6ecbf6dd5ab26bd9b7d544b4a1d6e27e2028fc43a5befcaa7560c54665331"
   },
   {
     "path": "bots/rep/glacera.lua",
@@ -1507,7 +1507,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6fbb463503601c909ab0c8cdab6235458a8fa0dd04622cea03d89eabda4b3c67"
+    "sha256": "be27f116c88b82e0ee96ca03b6f34fcbc17d5ebd21b64e76223167ea8d99de86"
   },
   {
     "path": "bots/story/age-of-ruin/09-sea-voice.lua",
