@@ -1746,6 +1746,21 @@
     "sha256": "675464ae8988b1f58a95ad1b9cb30f9defb4728ce1808fe3d8ec12fee95edae4"
   },
   {
+    "path": "bots/story/shadows-of-war/16-ruined-crown.lua",
+    "kind": "bots",
+    "name": "Ruined Crown",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "ruined crown",
+      "warlic",
+      "cemaros"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "031f54d0dd5b139b2afcaf712c7be8d4ec5b7cd32bbf14ad690be768db172c05"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
