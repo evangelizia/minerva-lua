@@ -33,7 +33,9 @@
 --           registerDrops = "all" (item + needs) or "item",
 --           turnin = "best" (largest-stack reward choice, rewards
 --           registered), huntStyle = "checkpoint" (drop-table hunts
---           instead of Shared.huntItem)
+--           instead of Shared.huntItem), maxStalls (dry turn-ins in a
+--           row before stopping; roll rewards default to 40, guaranteed
+--           rewards to 3)
 --   hunt    huntMonster(map, monster) to a count; cell/pad pin the cell
 --   merge   buy through a merge shop: shop = <module with buy> for another
 --           shop, omitted merges through this shop's own row
@@ -127,6 +129,11 @@ function M.create(spec)
         return item
     end
 
+    local function rowMatches(row, item)
+        if type(item) == "number" then return row.item_id == item end
+        return row.name ~= nil and nameKey(row.name) == nameKey(item)
+    end
+
     -- Some hunts expect a chain slot moved forward first (Skua's
     -- UpdateQuest). Only move it forward.
     local function updateChain(questId)
@@ -196,6 +203,25 @@ function M.create(spec)
             end
         end
         say("farming " .. item .. " to " .. quant .. " (holding " .. have .. ")")
+        -- A roll reward pays out only sometimes (Water Elf Pearl rolls
+        -- at 25% off 9302): dry turn-ins are expected there, so the
+        -- no-arrival stop needs a long streak. A guaranteed reward
+        -- (itemsS, or the picked itemsC under turnin = "best") keeps
+        -- the short stop. ingredient.maxStalls overrides either.
+        local stallLimit = ingredient.maxStalls or 3
+        if not ingredient.maxStalls then
+            local rewards = q.data() and q.data().reward_items
+            local guaranteed = false
+            for _, row in ipairs((rewards and rewards.itemsS) or {}) do
+                if rowMatches(row, item) then guaranteed = true end
+            end
+            if not guaranteed and ingredient.turnin == "best" then
+                for _, row in ipairs((rewards and rewards.itemsC) or {}) do
+                    if rowMatches(row, item) then guaranteed = true end
+                end
+            end
+            if not guaranteed then stallLimit = 40 end
+        end
         local stalls = 0
         while owned(item) < quant do
             local accepted, acceptErr = q.accept()
@@ -231,7 +257,7 @@ function M.create(spec)
                 stalls = 0
             else
                 stalls = stalls + 1
-                if stalls >= 3 then
+                if stalls >= stallLimit then
                     say(item .. " did not arrive after turn-in, stopping at "
                         .. owned(item) .. "/" .. quant)
                     return false
