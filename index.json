@@ -1521,6 +1521,26 @@
     "sha256": "fb38ab96bcbdcb9eb3e457932dbf4c6958a405363cf3d055614d917174bfca10"
   },
   {
+    "path": "bots/items/awe-gears.lua",
+    "kind": "bots",
+    "name": "Awe Gears",
+    "keywords": [
+      "awe gears",
+      "gear of awe",
+      "armor of awe",
+      "helm of awe",
+      "cape of awe",
+      "awe",
+      "relic",
+      "shard",
+      "fragment",
+      "museum"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e07883e22d76e5a34fbbd66de25fff8acdec8015eb0417ded32b7930839761ce"
+  },
+  {
     "path": "bots/items/blade-of-awe.lua",
     "kind": "bots",
     "name": "Blade of Awe",
