@@ -561,6 +561,24 @@
     "sha256": "5ab9170ead410837d2cb55bcace4dcec3b1e702b5e73613d09729350051b4176"
   },
   {
+    "path": "bots/farm/merges/3little-wolves.lua",
+    "kind": "bots",
+    "name": "3 Little Wolves Merge",
+    "keywords": [
+      "3 little wolves",
+      "merge",
+      "buyhouse",
+      "arcangrove tower house",
+      "building material",
+      "foundation material",
+      "decor material",
+      "blueprint"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e4ad98ba147cceba31da5ca7afc8f444d52122571672a5e3061f8a445dd662c4"
+  },
+  {
     "path": "bots/farm/merges/abyssal-zone.lua",
     "kind": "bots",
     "name": "Abyssal Zone Merge",
@@ -613,7 +631,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c36aa0dea067a6fd2d81b842a9be951008492c5e3b0dcc07c1263ebb862b0f3b"
+    "sha256": "bb9fda9275f78d049d6f732604ec6e92165137855bc7a7e693e08005e2d9a011"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -692,6 +710,23 @@
     "sha256": "a79aa394bf55a3645b515816bde746f813d251f7d3a8b805c524706a0eb26643"
   },
   {
+    "path": "bots/farm/merges/bonecastle.lua",
+    "kind": "bots",
+    "name": "Bonecastle Merge",
+    "keywords": [
+      "bonecastle",
+      "bone castle",
+      "merge",
+      "enchanted deathknight",
+      "deathknight lord",
+      "shadow skull",
+      "vaden"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8bdbb9b686e95ed9d2427d6c60b01f3e69301d3fe28295686281183cd936e2ae"
+  },
+  {
     "path": "bots/farm/merges/brightforest.lua",
     "kind": "bots",
     "name": "BrightForest Merge",
@@ -721,6 +756,22 @@
     "class": [],
     "autoload": [],
     "sha256": "5d47931354bdfb8ffee22df7a323783f26ec24825dfaf7637c0ab2c6d44e3978"
+  },
+  {
+    "path": "bots/farm/merges/celestial-realm.lua",
+    "kind": "bots",
+    "name": "Celestial Realm Merge",
+    "keywords": [
+      "celestial realm",
+      "merge",
+      "celestialrealm",
+      "celestial wings of guiding",
+      "infernal token",
+      "uncorrupt spear feather"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "111d4c65f0b0808563d1798a8a76baf24c822f65d3c86cef4187dded1b91fefb"
   },
   {
     "path": "bots/farm/merges/cragglerock.lua",

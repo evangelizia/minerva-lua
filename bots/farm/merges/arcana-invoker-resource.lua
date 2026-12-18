@@ -22,16 +22,12 @@
 -- Stone and Fiendish Remains, and the Judgment/Fortitude
 -- tonics brewed by bots/farm/potions).
 --
--- Not taught yet (the buy stops at these instead of
--- guessing): the 3 remaining sub-merge items (Enchanted
--- DeathKnight, Celestial Wings of Guiding, Arcangrove
--- Tower House), forwarded to their merge scripts as
--- those land.
--- Resources 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 17,
--- 18, 19, 20 and 21 are fully farmable today; the rest
--- complete as their sub-merges land. Resource 3 needs
--- quest 7768 unlocked (Shadows of Chaos story, not
--- ported yet).
+-- All 16 sub-merges are taught and forwarded above.
+-- Resources 1-21 are farmable today, with two caveats:
+-- resource 3 needs quest 7768 unlocked (Shadows of
+-- Chaos story, not ported yet), and Termina Temple's
+-- Bright Aura row is untaught (BLoD farm not ported;
+-- the Battle Cleric row does not need it).
 
 local IS_MAIN = bot.isMain()
 
@@ -68,6 +64,9 @@ local Crocriver = require("bots.farm.merges.crocriver")
 local SuperSlayin = require("bots.farm.merges.super-slayin")
 local DreampalaceMerge = require("bots.farm.merges.dreampalace")
 local ArchiveOfTime = require("bots.farm.merges.archive-of-time")
+local Bonecastle = require("bots.farm.merges.bonecastle")
+local CelestialRealm = require("bots.farm.merges.celestial-realm")
+local LittleWolves = require("bots.farm.merges.3little-wolves")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -430,6 +429,11 @@ local INGREDIENTS = {
     ["Strong Axe of Golmoth"] = { kind = "merge", shop = DreampalaceMerge },
     ["Divine Guardian Of Aegis"] = { kind = "merge",
         shop = ArchiveOfTime },
+    ["Enchanted DeathKnight"] = { kind = "merge", shop = Bonecastle },
+    ["Celestial Wings of Guiding"] = { kind = "merge",
+        shop = CelestialRealm },
+    ["Arcangrove Tower House"] = { kind = "merge",
+        shop = LittleWolves },
     ["Lich Emperor's Catalyst"] = { map = "warundead",
         monster = "Lich Emperor" },
     ["Chaos Weaver Cleric's Doctrine"] = { map = "chaosweb",
