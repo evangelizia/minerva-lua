@@ -1524,6 +1524,20 @@
     "sha256": "a0eb55a6f17dd622cb925d3a3b15d945f24b393f7f874f981e99c0227eeea11a"
   },
   {
+    "path": "bots/story/shadows-of-war/01-shadow-war.lua",
+    "kind": "bots",
+    "name": "Shadow War",
+    "keywords": [
+      "story",
+      "shadows of war",
+      "shadowwar",
+      "shadowflame"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e7bb6c29869381cf1868d62d4c29221e572a89fe7e360a12d468a0ff2b4fba49"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
