@@ -1245,6 +1245,25 @@
     "sha256": "099e066f6d81e9c01a54ee18b9d47b5767dc1e802a1891b47842095c2849dd9a"
   },
   {
+    "path": "bots/farm/nation/gem-of-nulgath.lua",
+    "kind": "bots",
+    "name": "Gem of Nulgath",
+    "keywords": [
+      "gem of nulgath",
+      "gem",
+      "nulgath",
+      "nation",
+      "contract exchange",
+      "drudgen the assistant",
+      "void knight sword quest",
+      "supplies",
+      "swindle's return policy"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ba8ea57017f5d154a89c56f6a48ac9a4134f0b8dc0fd1f3d358eaebae76bc154"
+  },
+  {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
     "kind": "bots",
     "name": "New Worlds, New Opportunities",
