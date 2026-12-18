@@ -208,20 +208,23 @@ function M.create(spec)
         -- no-arrival stop needs a long streak. A guaranteed reward
         -- (itemsS, or the picked itemsC under turnin = "best") keeps
         -- the short stop. ingredient.maxStalls overrides either.
-        local stallLimit = ingredient.maxStalls or 3
-        if not ingredient.maxStalls then
-            local rewards = q.data() and q.data().reward_items
-            local guaranteed = false
-            for _, row in ipairs((rewards and rewards.itemsS) or {}) do
+        local rewards = q.data() and q.data().reward_items
+        local guaranteed = false
+        for _, row in ipairs((rewards and rewards.itemsS) or {}) do
+            if rowMatches(row, item) then guaranteed = true end
+        end
+        if not guaranteed and ingredient.turnin == "best" then
+            for _, row in ipairs((rewards and rewards.itemsC) or {}) do
                 if rowMatches(row, item) then guaranteed = true end
             end
-            if not guaranteed and ingredient.turnin == "best" then
-                for _, row in ipairs((rewards and rewards.itemsC) or {}) do
-                    if rowMatches(row, item) then guaranteed = true end
-                end
-            end
-            if not guaranteed then stallLimit = 40 end
         end
+        local stallLimit = ingredient.maxStalls
+            or (guaranteed and 3 or 40)
+        -- A roll reward lands with the turn-in reply or not at all, so
+        -- the arrival wait only needs to cover that reply settling;
+        -- polling the full timeout on every dry turn-in would idle
+        -- most of a roll farm away.
+        local rewardWaitMs = guaranteed and 5000 or 1000
         local stalls = 0
         while owned(item) < quant do
             local accepted, acceptErr = q.accept()
@@ -253,7 +256,7 @@ function M.create(spec)
                     .. tostring(turnErr))
                 return false
             end
-            if Shared.waitFor(item, before + 1, { timeout = 5000 }) then
+            if Shared.waitFor(item, before + 1, { timeout = rewardWaitMs }) then
                 stalls = 0
             else
                 stalls = stalls + 1
