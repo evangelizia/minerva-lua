@@ -1246,6 +1246,22 @@
     "sha256": "10b04ee3713d5f0a2c31650735ffa4eea9d9723dbfd676c5ff0d0375f66c261f"
   },
   {
+    "path": "bots/story/age-of-ruin/00-age-of-ruin.lua",
+    "kind": "bots",
+    "name": "Age of Ruin",
+    "keywords": [
+      "story",
+      "age of ruin",
+      "complete",
+      "full story",
+      "cold thunder",
+      "king's echo"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "11b3cc572686441372d76916d2c88fb887dd0f040507981d3b59d0a3aae47e84"
+  },
+  {
     "path": "bots/story/age-of-ruin/01-termina-temple.lua",
     "kind": "bots",
     "name": "Termina Temple",
