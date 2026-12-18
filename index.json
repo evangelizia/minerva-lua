@@ -1577,7 +1577,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "dd34bcc104db2bb64445fb7bf8cd7f09fc8df71cc796e8a86983dd5140b0efc6"
+    "sha256": "7085381d6d1c293c386b61a8595b8e058d4435c0b8ce292983374439f7f5a4ca"
   },
   {
     "path": "bots/items/sanctified-light-of-destiny.lua",
@@ -3083,7 +3083,7 @@
     "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
   },
   {
-    "path": "bots/story/doomwood/03-doomwood-part-3.lua",
+    "path": "bots/story/doomwood/doomwood-part-3.lua",
     "kind": "bots",
     "name": "Doomwood Part 3",
     "keywords": [
