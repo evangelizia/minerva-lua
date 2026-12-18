@@ -267,6 +267,25 @@
     "sha256": "8430f90bcd5f57c07b36cb5bf42650935bb6a17f70a0f08999f4eb837f13144c"
   },
   {
+    "path": "bots/class/necromancer.lua",
+    "kind": "bots",
+    "name": "Necromancer Class",
+    "keywords": [
+      "necromancer",
+      "class",
+      "doomwood",
+      "nue necronomicon",
+      "creature shard",
+      "creature creation",
+      "chopping maul",
+      "lightguard",
+      "necro tower"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e1fcae81e39ee8ce1fe612fbc2fbb5b5d05b7190b399db297b0d742658d74754"
+  },
+  {
     "path": "bots/class/void-highlord.lua",
     "kind": "bots",
     "name": "Void Highlord Class",
