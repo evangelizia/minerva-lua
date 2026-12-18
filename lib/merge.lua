@@ -1,0 +1,516 @@
+-- merge.lua: generic merge-shop runner, the Lua shape of Skua's
+-- StartBuyAllMerge. A merge script supplies the shop and the ingredient
+-- specs it has been taught; the runner reads each row's turn-in from the
+-- shop at runtime, farms every cost, and buys the row. A cost with no
+-- taught spec (and no row of its own in the shop) stops the buy instead
+-- of guessing.
+--
+--   local M = require("lib.merge").create({
+--       label = "Example Merge", shop = 1819, map = "cragglerock",
+--       defaultItem = "SkinWalker Warrior",
+--       prerequisites = function(item) ... return true end, -- optional
+--       ingredients = {
+--           [52567] = { item = "Empowered Voidstone", kind = "quest",
+--               quest = 7277, needs = { ... } },
+--           ["Vaughn Crest"] = { kind = "hunt", id = 93644,
+--               map = "bocklingrove", monster = "Garde Wraith" },
+--       },
+--   })
+--   M.buy(item, qty, opts)  -- item name or id; opts.matsOnly farms the
+--                           -- turn-ins without buying the row, opts.reserve
+--                           -- {[item_id or name] = qty} holds items back
+--                           -- from being spent, opts.coins allows AC rows
+--   M.main(item, qty, opts) -- reads Item/Quantity inputs when not given
+--   M.farmIngredient(name_or_id, quant)
+--
+-- Ingredients are keyed by item id or by name (a name-keyed spec may also
+-- carry id =). Kinds:
+--   quest   farm through a trade quest: quest id, or member/nonMember for
+--           member-split quests; needs = hunt needs like Shared.huntItem's;
+--           optional updateQuest (chain slot to advance first),
+--           lockedHint (when set, a locked quest stops with this suffix,
+--           e.g. "complete the Bocklin Grove story first"),
+--           registerDrops = "all" (item + needs) or "item",
+--           turnin = "best" (largest-stack reward choice, rewards
+--           registered), huntStyle = "checkpoint" (drop-table hunts
+--           instead of Shared.huntItem)
+--   hunt    huntMonster(map, monster) to a count; cell/pad pin the cell
+--   merge   buy through a merge shop: shop = <module with buy> for another
+--           shop, omitted merges through this shop's own row
+--   voucher buy a Gold Voucher size with held gold (size = "100k")
+--   buy     buy outright from another shop: shopId, map, and id when the
+--           name alone would pick the wrong row
+--   farm    farm = function(item, quant) returning true/false: anything else
+-- A spec may also be such a function directly.
+--
+-- A turn-in with no spec still resolves through this shop: a row with no
+-- turn-ins of its own is bought outright, a row with turn-ins is merged
+-- first. Quantities scale by the row's stack: buying qty of a row that
+-- grants qty per merge needs qty/stack merges worth of each cost.
+
+local Shared = require("lib.shared")
+local Voucher = require("lib.gold-voucher")
+
+local M = {}
+
+local MAX_DEPTH = 15
+
+local function nameKey(text)
+    return tostring(text or ""):lower()
+end
+
+local function input(name, fallback)
+    local inputs = (MINERVA and MINERVA.inputs) or {}
+    local value = inputs[name]
+    if value == nil or value == "" then return fallback end
+    return value
+end
+
+function M.create(spec)
+    assert(spec.shop and spec.map, "lib.merge: spec needs shop and map")
+    local label = spec.label or "Merge"
+
+    local function say(text)
+        print(label .. ": " .. text)
+    end
+
+    -- Ingredient entries indexed both ways. A turn-in row carries only the
+    -- item id, and a bag lookup misses an ingredient that is not held yet,
+    -- so rows resolve by id first.
+    local byId, byName = {}, {}
+    for key, ingredient in pairs(spec.ingredients or {}) do
+        if type(ingredient) == "function" then
+            ingredient = { kind = "farm", farm = ingredient }
+        end
+        local entry = {
+            spec = ingredient,
+            name = ingredient.item or (type(key) == "string" and key or nil),
+        }
+        if type(key) == "number" then byId[key] = entry end
+        if entry.name then byName[nameKey(entry.name)] = entry end
+        local id = ingredient.id or (type(key) == "number" and key or nil)
+        if id and not byId[id] then byId[id] = entry end
+    end
+
+    local mod = {}
+
+    -- A merge spends from the bag and then the house, and the bank does not
+    -- count, so banked ingredients are pulled into the bag before counting.
+    local function owned(item)
+        return bot.inventory.count(item) + bot.inventory.count(item, "house")
+    end
+
+    local function withdrawBanked(item)
+        bot.inventory.ensureBank()
+        local stored = bot.inventory.count(item, "bank")
+        if stored == 0 then return end
+        say("withdrawing " .. stored .. " " .. item .. " from the bank")
+        Shared.withdrawBank(item)
+    end
+
+    local function nameFor(itemId)
+        local entry = byId[itemId]
+        if entry and entry.name then return entry.name end
+        local row = engine.inventory.lookup(itemId, "bag")
+        return (row and row.name) or engine.inventory.nameOf(itemId)
+            or ("item " .. itemId)
+    end
+
+    local function displayName(item)
+        if type(item) == "number" then return nameFor(item) end
+        return item
+    end
+
+    -- Some hunts expect a chain slot moved forward first (Skua's
+    -- UpdateQuest). Only move it forward.
+    local function updateChain(questId)
+        local q = bot.quest(questId)
+        local known, why = q.ensureKnown()
+        if not known then
+            say("quest " .. questId .. " did not load: " .. tostring(why))
+            return false
+        end
+        local data = q.data()
+        if not data or not data.slot or not data.value then
+            say("quest " .. questId .. " has no chain slot")
+            return false
+        end
+        if bot.questValue(data.slot) >= data.value then return true end
+        engine.send("updateQuest", data.slot, data.value)
+        if not q.waitChain(3000) then
+            say("quest " .. questId .. " chain value did not update")
+        end
+        return true
+    end
+
+    -- The reward choices carry the same item at several quantities; take the
+    -- largest stack on offer.
+    local function bestChoice(q, item)
+        local data = q.data()
+        local choices = data and data.reward_items and data.reward_items.itemsC or {}
+        local bestId, bestQty
+        for _, row in ipairs(choices) do
+            if row.name and nameKey(row.name) == nameKey(item)
+                and (bestQty == nil or (row.qty or 1) > bestQty) then
+                bestId, bestQty = row.item_id, row.qty or 1
+            end
+        end
+        return bestId
+    end
+
+    local function huntNeed(need, ingredient)
+        if need.cell then
+            return Shared.huntInCell(need.map, need.cell, need.pad or "Left",
+                need.monster, need.item, need.qty, { timeout = need.timeout })
+        end
+        if ingredient.huntStyle == "checkpoint" then
+            return Shared.huntWithCheckpoint({
+                map = need.map, monster = need.monster,
+                item = need.item, qty = need.qty,
+            }, { timeout = false })
+        end
+        return Shared.huntItem(need.map, need, { timeout = false })
+    end
+
+    local function farmQuestItem(item, ingredient, quant)
+        withdrawBanked(item)
+        local have = owned(item)
+        if have >= quant then
+            say("already holding " .. have .. " " .. item
+                .. " (target " .. quant .. ")")
+            return true
+        end
+        local questId = ingredient.quest
+            or (engine.player.upgraded and ingredient.member
+                or ingredient.nonMember)
+        local q = bot.quest(questId)
+        local known, err = q.ensureKnown()
+        if not known then
+            say("quest " .. questId .. " did not load: " .. tostring(err))
+            return false
+        end
+        if ingredient.lockedHint and not q.isUnlocked() then
+            say("quest " .. questId .. " (" .. tostring(q.data().name)
+                .. ") is locked; " .. ingredient.lockedHint)
+            return false
+        end
+        if ingredient.updateQuest then updateChain(ingredient.updateQuest) end
+        if ingredient.registerDrops == "all" or ingredient.registerDrops == "item" then
+            bot.drop.add(item)
+        end
+        if ingredient.registerDrops == "all" then
+            for _, need in ipairs(ingredient.needs or {}) do
+                bot.drop.add(need.item)
+            end
+        end
+        say("farming " .. item .. " to " .. quant .. " (holding " .. have .. ")")
+        local stalls = 0
+        while owned(item) < quant do
+            local accepted, acceptErr = q.accept()
+            if not accepted then
+                say("quest " .. questId .. " did not accept: "
+                    .. tostring(acceptErr))
+                return false
+            end
+            for _, need in ipairs(ingredient.needs or {}) do
+                local ok, huntErr = huntNeed(need, ingredient)
+                if not ok then
+                    say("hunt for " .. need.item .. " failed: "
+                        .. tostring(huntErr))
+                    return false
+                end
+            end
+            local before = bot.inventory.count(item)
+            local turned, turnErr
+            if ingredient.turnin == "best" then
+                turned, turnErr = Shared.turnIn(q, {
+                    choice = bestChoice(q, item),
+                    register_rewards = true,
+                })
+            else
+                turned, turnErr = q.turnIn()
+            end
+            if not turned then
+                say("quest " .. questId .. " turn-in failed: "
+                    .. tostring(turnErr))
+                return false
+            end
+            if Shared.waitFor(item, before + 1, { timeout = 5000 }) then
+                stalls = 0
+            else
+                stalls = stalls + 1
+                if stalls >= 3 then
+                    say(item .. " did not arrive after turn-in, stopping at "
+                        .. owned(item) .. "/" .. quant)
+                    return false
+                end
+            end
+            say(item .. " " .. owned(item) .. "/" .. quant)
+        end
+        say(item .. " " .. owned(item) .. "/" .. quant .. " reached")
+        return true
+    end
+
+    local function farmHuntItem(item, ingredient, quant)
+        withdrawBanked(item)
+        local have = owned(item)
+        if have >= quant then
+            say("already holding " .. have .. " " .. item
+                .. " (target " .. quant .. ")")
+            return true
+        end
+        bot.drop.add(item)
+        say("farming " .. item .. " to " .. quant .. " (holding " .. have .. ")")
+        local ok, err
+        if ingredient.cell then
+            ok, err = Shared.huntInCell(ingredient.map, ingredient.cell,
+                ingredient.pad or "Left", ingredient.monster, item, quant,
+                { timeout = false })
+        else
+            ok, err = Shared.huntMonster(ingredient.map, ingredient.monster,
+                item, quant, { timeout = false })
+        end
+        if not ok then
+            say("hunt for " .. item .. " failed: " .. tostring(err))
+            return false
+        end
+        say(item .. " " .. owned(item) .. "/" .. quant .. " reached")
+        return true
+    end
+
+    local function farmVoucherItem(item, ingredient, quant)
+        local ok, err = Voucher.buy(ingredient.size, quant)
+        if not ok then
+            say("could not buy " .. item .. ": " .. tostring(err))
+            return false
+        end
+        withdrawBanked(item)
+        return owned(item) >= quant
+    end
+
+    local function farmBuyItem(item, ingredient, quant)
+        local shop = bot.shop(ingredient.shopId, ingredient.map)
+        local before = bot.inventory.count(item)
+        local called, bought, err = pcall(function()
+            if ingredient.id then
+                return shop:buyId(ingredient.id, quant)
+            end
+            return shop:buy(item, quant)
+        end)
+        if not called then
+            say("could not buy " .. item .. ": shop " .. ingredient.shopId
+                .. " failed: " .. tostring(bought))
+            return false
+        end
+        if not bought then
+            say("could not buy " .. item .. ": " .. tostring(err))
+            return false
+        end
+        if not Shared.waitFor(item, before + quant, { timeout = 10000 }) then
+            say(item .. " did not arrive after buying it")
+            return false
+        end
+        return true
+    end
+
+    local buyInternal -- forward declaration: merge ingredients recurse here
+
+    local function farmIngredientEntry(entry, item, quant, opts, depth)
+        local ingredient = entry.spec
+        local kind = ingredient.kind
+        if kind == "quest" then
+            return farmQuestItem(item, ingredient, quant)
+        elseif kind == "merge" then
+            if ingredient.shop then
+                return ingredient.shop.buy(item, quant) ~= false
+            end
+            return buyInternal(item, quant, opts, depth + 1)
+        elseif kind == "voucher" then
+            return farmVoucherItem(item, ingredient, quant)
+        elseif kind == "buy" then
+            return farmBuyItem(item, ingredient, quant)
+        elseif kind == "farm" then
+            return ingredient.farm(item, quant) ~= false
+        end
+        return farmHuntItem(item, ingredient, quant)
+    end
+
+    local function reserveQty(opts, itemId, itemName)
+        local reserve = opts and opts.reserve
+        if not reserve then return 0 end
+        return reserve[itemId] or reserve[itemName]
+            or reserve[nameKey(itemName)] or 0
+    end
+
+    local function subOpts(opts)
+        -- A nested merge is a material of the outer buy, so matsOnly does
+        -- not carry into it; reserve and coins do.
+        return { reserve = opts and opts.reserve, coins = opts and opts.coins }
+    end
+
+    local function rowById(shop, itemId)
+        local info = shop:info()
+        if not info then return nil end
+        for _, row in ipairs(info.items or {}) do
+            if row.item_id == itemId then return row end
+        end
+        return nil
+    end
+
+    local function leafBuy(row, quant, opts)
+        local shop = bot.shop(spec.shop, spec.map)
+        local before = bot.inventory.count(row.item_id)
+        local called, bought, err = pcall(function()
+            return shop:buyId(row.item_id, quant, { coins = opts and opts.coins })
+        end)
+        if not called then
+            say("could not buy " .. row.name .. ": shop " .. spec.shop
+                .. " failed: " .. tostring(bought))
+            return false
+        end
+        if not bought then
+            say("could not buy " .. row.name .. ": " .. tostring(err))
+            return false
+        end
+        if not Shared.waitFor(row.item_id, before + quant, { timeout = 10000 }) then
+            say(row.name .. " did not arrive after buying it")
+            return false
+        end
+        return true
+    end
+
+    local function farmTurnin(item, qty, opts, depth)
+        local display = displayName(item)
+        local shop = bot.shop(spec.shop, spec.map)
+        local called, row = pcall(function()
+            shop:open()
+            if type(item) == "number" then
+                return rowById(shop, item) or shop:row(display)
+            end
+            return shop:row(item)
+        end)
+        if not called then
+            say("shop " .. spec.shop .. " failed: " .. tostring(row))
+            return false
+        end
+        if not row then
+            say("no item " .. display .. " in shop " .. spec.shop)
+            return false
+        end
+        local stack = row.qty and row.qty > 0 and row.qty or 1
+        local merges = math.ceil(qty / stack)
+        for _, need in ipairs(row.turnin or {}) do
+            local name = nameFor(need.item_id)
+            local want = (need.qty or 1) * merges
+                + reserveQty(opts, need.item_id, name)
+            local entry = byId[need.item_id] or byName[nameKey(name)]
+            local ok
+            if entry then
+                ok = farmIngredientEntry(entry, entry.name or name, want,
+                    subOpts(opts), depth)
+            else
+                local needRow = rowById(shop, need.item_id)
+                if needRow and #(needRow.turnin or {}) == 0 then
+                    ok = leafBuy(needRow, want, opts)
+                elseif needRow then
+                    ok = buyInternal(name, want, subOpts(opts), depth + 1)
+                else
+                    say("don't know how to farm " .. name .. " needed for "
+                        .. display .. "; stopping")
+                    return false
+                end
+            end
+            if not ok then
+                say("could not farm " .. name .. " for " .. display)
+                return false
+            end
+        end
+        return true
+    end
+
+    buyInternal = function(item, qty, opts, depth)
+        opts = opts or {}
+        depth = depth or 0
+        qty = math.floor(qty or 1)
+        if qty < 1 then qty = 1 end
+        local display = displayName(item)
+        if depth > MAX_DEPTH then
+            say("max merge depth reached at " .. display)
+            return false
+        end
+        if qty == 1 and bot.inventory.owns(item) then
+            say("already owned: " .. display)
+            return true
+        end
+        if spec.prerequisites and not spec.prerequisites(display) then
+            say("not bought: " .. display)
+            return false
+        end
+        if not farmTurnin(item, qty, opts, depth) then
+            say("not bought: " .. display)
+            return false
+        end
+        if opts.matsOnly and depth == 0 then
+            say("materials farmed for " .. display .. " (not bought)")
+            return true
+        end
+        local before = bot.inventory.count(item)
+        local called, bought, err = pcall(function()
+            local shop = bot.shop(spec.shop, spec.map)
+            if type(item) == "number" then
+                return shop:buyId(item, qty, { coins = opts.coins })
+            end
+            return shop:buy(item, qty, { coins = opts.coins })
+        end)
+        if not called then
+            say("shop " .. spec.shop .. " failed: " .. tostring(bought))
+            return false
+        end
+        if not bought then
+            say("could not merge " .. display .. ": " .. tostring(err))
+            return false
+        end
+        if not Shared.waitFor(item, before + qty, { timeout = 10000 }) then
+            say(display .. " did not arrive after merging it")
+            return false
+        end
+        say("bought " .. display)
+        return true
+    end
+
+    function mod.buy(item, qty, opts)
+        return buyInternal(item, qty, opts, 0)
+    end
+
+    function mod.farmIngredient(nameOrId, quant)
+        local entry
+        if type(nameOrId) == "number" then
+            entry = byId[nameOrId]
+        elseif type(nameOrId) == "string" and byId[tonumber(nameOrId)] then
+            entry = byId[tonumber(nameOrId)]
+        else
+            entry = byName[nameKey(nameOrId)]
+        end
+        if not entry then return false end
+        local item = entry.name
+        if not item and type(nameOrId) == "string" then item = nameOrId end
+        if not item then item = nameFor(nameOrId) end
+        return farmIngredientEntry(entry, item, quant or 1, {}, 0)
+    end
+
+    function mod.main(item, qty, opts)
+        item = item or tostring(input("Item", spec.defaultItem))
+        if qty == nil then
+            qty = math.floor(tonumber(input("Quantity", 1)) or 1)
+        end
+        say("buying " .. item .. " x" .. qty)
+        local ok = mod.buy(item, qty, opts)
+        say(ok and "done" or "not bought")
+        return ok
+    end
+
+    mod.spec = spec
+    return mod
+end
+
+return M

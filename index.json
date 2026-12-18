@@ -326,7 +326,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cf55dc28317ac7af13c374801df69681e35c617792381cd480db8682da13435a"
+    "sha256": "ee35bfd5876c4a68a2302e3da256edd2568103ec2d365f964504c25e4ec361dc"
   },
   {
     "path": "bots/farm/merges/bocklin-grove.lua",
@@ -346,7 +346,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "db721d1746c607247938784f4d96ea7a6ba0c6768c515a0dd1944834a949345e"
+    "sha256": "d7a7a12f92e1f80ee1cf4e12b062ff81af18f7c675a865909df9a5c7a6be35f0"
   },
   {
     "path": "bots/farm/merges/bocklin-treasury.lua",
@@ -366,7 +366,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "60695dd07ef3da753357619bc7c1a6533afe887993cb4542a8bcece7182f3487"
+    "sha256": "9ddc1036227f888062a267cf986105e08e7793cba3e6388e9bf8e1c25112fc94"
   },
   {
     "path": "bots/farm/merges/cragglerock.lua",
@@ -388,7 +388,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "926bb0cbc4afbf0a36f7a72ff83f2a717f3d3d78aee35dca831b37fe72dad3eb"
+    "sha256": "d62d38dbc1ab27e25ac84ac10c4423d99e56e7bb2672dee580ac9b0b85de5821"
   },
   {
     "path": "bots/farm/merges/fire-avatar.lua",
@@ -406,7 +406,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0176df10b1f2712193cbc868374b554372d3f922fd914b6bef5a8f6ed671541b"
+    "sha256": "e08147f5716b917108b057ae8c553c58eb25cecdf322091cfa922ccbbf992591"
   },
   {
     "path": "bots/farm/merges/seavoice.lua",
