@@ -2900,10 +2900,11 @@ local function sweep(want)
 end
 
 local function drop_match(item)
-    for _, filter in ipairs(drop_filters) do
-        if filter_match(filter, item) then return true end
-    end
-    return false
+    -- O(1) aggregate sets, not a scan of every filter ever registered: the
+    -- wait wrapper sweeps on every tick inside one instruction-budget
+    -- slice, and filters × floor drops grows past the budget on long runs.
+    return drop_ids[item.item_id] ~= nil
+        or drop_names[(item.name or ""):lower()] ~= nil
 end
 
 local function register_drop(list)
