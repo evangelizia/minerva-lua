@@ -4291,6 +4291,11 @@ function bot.combat.fight(target, rotation, opts)
                     and (errText:find("monster movie not ready", 1, true)
                         or errText:find("no avatar", 1, true)) then
                     failed_casts[monster.id] = true
+                    -- The next monster has its own respawn counter; without
+                    -- resetting the baseline it reads as "the fought
+                    -- instance died" and this fight ends having cast nothing.
+                    spawns = nil
+                    seen = false
                     bot.target = nil
                     engine.wait(opts.tick)
                 else
