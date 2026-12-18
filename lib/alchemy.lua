@@ -1,0 +1,79 @@
+-- alchemy.lua: shared alchemy-table helpers, the Lua shape
+-- of CoreFarms.AlchemyPacket. One mix is three packets the
+-- engine does not model (alchStart, alchDone, alchError)
+-- sent on room 1 by engine.send's crafting rule; answers
+-- come back through bot.packet(). A mix takes sixteen
+-- seconds, consumes one of each reagent and one Dragon
+-- Runestone, and yields one item.
+--
+--   local Alchemy = require("lib.alchemy")
+--   Alchemy.mix(reagent1Id, reagent2Id, rune, trait) -- true or false, why
+--   Alchemy.ensureRunestones(quant)                  -- buy missing runestones
+--   Alchemy.RUNE = { JERA = 1, FEHU = 3, GEBO = 4 }
+--   Alchemy.TRAIT = { DAM = 0, END = 8, WIS = 13, ... } -- CoreFarms values
+--
+-- bots/rep/alchemy.lua keeps its own copy of the mix for the
+-- rep farm; this module is the generic one potion brewing
+-- (bots/farm/potions.lua) drives.
+
+local Shared = require("lib.shared")
+local Voucher = require("lib.gold-voucher")
+
+local M = {}
+
+M.RUNESTONE = 7132
+
+M.RUNE = { DRAGON = 0, JERA = 1, URUZ = 2, FEHU = 3, GEBO = 4 }
+
+M.TRAIT = {
+    DAM = 0, APW = 1, LUC = 2, INT = 3, SPW = 4, HOU = 5, HRE = 6,
+    MRE = 7, END = 8, EVA = 9, STR = 10, CRI = 11, DEX = 12, WIS = 13,
+    HEA = 14,
+}
+
+local MIX_MS = 16000
+local ANSWER_MS = 10000
+
+-- Buys Dragon Runestones (Gold Voucher 100k at the Alchemy
+-- Academy, shop 395) until at least quant are held.
+function M.ensureRunestones(quant)
+    local missing = quant - bot.inventory.count(M.RUNESTONE)
+    if missing <= 0 then return true end
+    local ok, err = Voucher.buy("100k", missing)
+    if not ok then return false, err end
+    local bought, buyErr = bot.shop(395, "alchemyacademy")
+        :buy("Dragon Runestone", missing)
+    if not bought then
+        return false, "could not buy Dragon Runestone: " .. tostring(buyErr)
+    end
+    if Shared.waitFor(M.RUNESTONE, quant, { timeout = 10000 }) then
+        return true
+    end
+    return false, "Dragon Runestone did not arrive after buying"
+end
+
+-- One mix at the alchemy table. The caller stands in
+-- alchemy with both reagents and a runestone held.
+function M.mix(reagent1Id, reagent2Id, rune, trait)
+    local after = bot.packetSeq()
+    engine.send("crafting", "alchStart", reagent1Id, reagent2Id, rune, 1, trait)
+    local started, startErr = bot.packet("alchStart", ANSWER_MS, after)
+    if not started then return false, startErr end
+    if started.ok ~= 1 then
+        return false, "the table refused the mix: " .. tostring(started.msg)
+    end
+    local spent = 0
+    while spent < MIX_MS do
+        spent = spent + bot.wait(500)
+        local failed = bot.packet("alchError", 0, after)
+        if failed then return false, "alchemy error: " .. tostring(failed.msg) end
+    end
+    after = bot.packetSeq()
+    engine.send("crafting", "alchDone")
+    local done, doneErr = bot.packet("alchDone", ANSWER_MS, after)
+    if not done then return false, doneErr end
+    if done.ok ~= 1 then return false, "the mix was refused: " .. tostring(done.msg) end
+    return true
+end
+
+return M

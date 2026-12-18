@@ -18,8 +18,9 @@
 -- the ten Darkon materials through bots/farm/materials, and
 -- the custom loops (Staff of Inversion, Racing Trophy,
 -- Ouroboros Scale, Second Chance Coin, Blessed Coffee Cup,
--- Dragon Runestone, Sun Zone Chit, and the quest-loop
--- Earth Stone and Fiendish Remains).
+-- Dragon Runestone, Sun Zone Chit, the quest-loop Earth
+-- Stone and Fiendish Remains, and the Judgment/Fortitude
+-- tonics brewed by bots/farm/potions).
 --
 -- Not taught yet (the buy stops at these instead of
 -- guessing): the 16 sub-merge items (Battle Cleric of the
@@ -29,8 +30,7 @@
 -- Artist's Gi, Strong Axe of Golmoth, Enchanted DeathKnight,
 -- Celestial Wings of Guiding, Arcangrove Tower House,
 -- Celestial Khopesh, Armor of the Sun, Enchanted Lance of
--- Doom Reborn) and the two alchemy tonics (Judgment Tonic,
--- Fortitude Tonic), whose potion brewing is not ported.
+-- Doom Reborn).
 -- Resources 1, 6, 8, 9, 10, 12, 15, 17 and 21 are fully
 -- farmable today; the rest complete as their sub-merges land.
 
@@ -55,6 +55,7 @@ local SukisPrestige = require("bots.farm.materials.sukis-prestige")
 local AncientRemnant = require("bots.farm.materials.ancient-remnant")
 local MourningFlower = require("bots.farm.materials.mourning-flower")
 local UnfinishedMusicalScore = require("bots.farm.materials.unfinished-musical-score")
+local Potions = require("bots.farm.potions")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -398,6 +399,8 @@ local INGREDIENTS = {
         farm = huntMapIdFarm("firstobservatory", 13) },
     ["King Klunk's Crown"] = { map = "evilwarnul", monster = "Laken" },
     ["Crowned Skull of Na'al"] = { kind = "farm", farm = crownedSkull },
+    ["Judgment Tonic"] = { kind = "farm", farm = Potions.brew },
+    ["Fortitude Tonic"] = { kind = "farm", farm = Potions.brew },
     ["Lich Emperor's Catalyst"] = { map = "warundead",
         monster = "Lich Emperor" },
     ["Chaos Weaver Cleric's Doctrine"] = { map = "chaosweb",
