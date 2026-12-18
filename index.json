@@ -235,7 +235,7 @@
   {
     "path": "bots/class/void-highlord.lua",
     "kind": "bots",
-    "name": "Void Highlord (Class)",
+    "name": "Void Highlord Class",
     "keywords": [
       "void highlord",
       "vhl",
@@ -250,7 +250,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c3ed12012c9ac3f23d91750845c0c9869a3c10a6241def592cc03f0abde34df5"
+    "sha256": "4032a6fa200ba6e0d2e1127d2c1f5ea2a3a37cb85971e175201dc5a060c2578a"
   },
   {
     "path": "bots/dailies/elders-blood.lua",

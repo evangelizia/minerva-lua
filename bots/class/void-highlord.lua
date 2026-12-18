@@ -1,4 +1,4 @@
---- name: Void Highlord (Class)
+--- name: Void Highlord Class
 --- keywords: void highlord, vhl, class, nation, nulgath, roentgenium, void crystal, void crystal a, void crystal b, tercessuinotlim
 --- select[Rank up to 10]: Yes, No
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
