@@ -42,6 +42,24 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/arcana-invoker.lua",
+    "kind": "bots",
+    "name": "Arcana Invoker Class",
+    "keywords": [
+      "arcana invoker",
+      "class",
+      "arcana",
+      "invoker",
+      "darkon",
+      "astravia",
+      "garden",
+      "elegy of madness"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e289ec2b09361e7f5dde884c81babf824c4135a717d8e7e677ed5e4d52b57240"
+  },
+  {
     "path": "bots/class/archfiend.lua",
     "kind": "bots",
     "name": "ArchFiend Class",
