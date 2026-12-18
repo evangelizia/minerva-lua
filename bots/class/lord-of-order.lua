@@ -300,7 +300,7 @@ local QUESTS = {
             item = "Law of Nature", qty = 1 },
         { map = "deepchaos", monster = "Kathool",
             item = "Law of Time", qty = 1 },
-        { map = "necrocavern", monster = "ShadowStone Support",
+        { map = "necrocavern", monster = "Shadowstone Support",
             item = "Law of Gravity", qty = 1 },
         { map = "blackholesun", monster = "Reflecteract",
             item = "Law of Relativity", qty = 1 },

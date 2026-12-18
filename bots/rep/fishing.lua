@@ -35,7 +35,10 @@ end
 local function restock()
     if bot.inventory.count(DYNAMITE) >= RESTOCK_QTY then return true end
     -- Favor for Faith (1682) is the quest Skua registers while farming
-    -- dynamite; take it when it is still open so its drops can land.
+    -- dynamite; take it when it is still open so its drops can land. The
+    -- wiki documents dynamite only as that quest's x2 reward (the Dynamite
+    -- Shop sells no consumable), so this Slime hunt rests on Skua's
+    -- registered-quest drop; a first live run confirms the pickup.
     Shared.acceptQuest(1682, { skip_once = true })
     local ok, err = Shared.huntItem("greenguardwest", {
         item = DYNAMITE, qty = RESTOCK_QTY, monster = "Slime",
