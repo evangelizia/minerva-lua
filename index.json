@@ -96,6 +96,22 @@
     "sha256": "ada51d30b0f2961db8605b300ae58161fb670bee76f5582f02ed4c6bdf0ff763"
   },
   {
+    "path": "bots/class/dragon-of-time.lua",
+    "kind": "bots",
+    "name": "Dragon of Time Class",
+    "keywords": [
+      "dragon of time",
+      "dot",
+      "class",
+      "timeinn",
+      "inn at the edge of time",
+      "dragon of time armor"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "87262392483b8d5615b64e8e0905364829f15704cf44e929ae8e2405313d18e5"
+  },
+  {
     "path": "bots/class/dragonslayer-general.lua",
     "kind": "bots",
     "name": "Dragonslayer General Class",
