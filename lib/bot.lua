@@ -615,17 +615,34 @@ function bot.move(cell, pad, timeout)
     if pad == nil then
         pad = ok and resolved or ""
     end
-    if is_host() then
-        host_cell_at = nil
-        engine.call("call", "world.moveToCell", { cell, pad })
-    else
-        engine.send("moveToCell", cell, pad)
+    -- A cutscene cell can leave the avatar object null while the client
+    -- settles, and world.moveToCell then throws (#1009) instead of moving.
+    -- Wait the cutscene out, guard the call, and retry it in the wait loop
+    -- below instead of letting the error kill the run.
+    local function try_move()
+        if is_host() then
+            pause_for_cutscene()
+            host_cell_at = nil
+            host_call("world.moveToCell", { cell, pad })
+        else
+            engine.send("moveToCell", cell, pad)
+        end
     end
+    try_move()
     local spent = 0
     timeout = timeout or 5000
+    local retry_in = 500
     while bot.cell() ~= cell do
         if spent >= timeout then return false end
-        spent = spent + engine.wait(100)
+        local stepped = engine.wait(100)
+        spent = spent + stepped
+        if is_host() then
+            retry_in = retry_in - stepped
+            if retry_in <= 0 then
+                try_move()
+                retry_in = 500
+            end
+        end
     end
     return true
 end
@@ -882,7 +899,11 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     if wait > 0 then engine.wait(wait) end
     last_join = engine.now()
     if is_host() then
-        engine.call("call", "world.gotoTown", { area, cell, pad })
+        -- Same cutscene hazard as bot.move: guard the call so a null
+        -- avatar mid-cutscene cannot kill the run; the wait below then
+        -- simply times out and the caller retries the travel.
+        pause_for_cutscene()
+        host_call("world.gotoTown", { area, cell, pad })
     else
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end

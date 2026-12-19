@@ -90,7 +90,11 @@ local function farmResource(resource)
         local ok = ResourceMerge.buy(resource.name, 1)
         if not ok then
             return false, "could not farm " .. resource.name
-                .. " (see Arcana Invoker Resource Merge log)"
+                .. " (bag id=" .. bot.inventory.count(resource.id)
+                .. " bank id=" .. bot.inventory.count(resource.id, "bank")
+                .. " house id=" .. bot.inventory.count(resource.id, "house")
+                .. " bag name=" .. bot.inventory.count(resource.name)
+                .. "; see Arcana Invoker Resource Merge log)"
         end
         return true
     end
