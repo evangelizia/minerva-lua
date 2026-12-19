@@ -553,7 +553,11 @@ function M.create(spec)
         else
             entry = byName[nameKey(nameOrId)]
         end
-        if not entry then return false end
+        if not entry then
+            say("don't know how to farm " .. tostring(nameOrId)
+                .. "; stopping")
+            return false
+        end
         local item = entry.name
         if not item and type(nameOrId) == "string" then item = nameOrId end
         if not item then item = nameFor(nameOrId) end
