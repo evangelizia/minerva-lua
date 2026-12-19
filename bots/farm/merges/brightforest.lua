@@ -8,8 +8,8 @@
 -- from the shop row at runtime through lib.merge. ShadowFlame
 -- Armor Scrap turns in quest 7768 (7 scraps per turn-in;
 -- the informed items off Shadowflame Scout and ShadowFlame
--- Dragon). Skua runs the Shadows of Chaos storyline first;
--- that story is not ported yet, so the scrap farm depends
+-- Dragon). Skua runs the Shadows of Chaos storyline first
+-- (bots/story/shadows-of-chaos); the scrap farm itself depends
 -- on quest 7768 already being unlocked in game and says so
 -- when it is not.
 

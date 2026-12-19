@@ -809,7 +809,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bb9fda9275f78d049d6f732604ec6e92165137855bc7a7e693e08005e2d9a011"
+    "sha256": "1f973d833ee782173ee4a189535fd2ba443590eda41c6cc9e4ff9b94b1cf03d0"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -917,7 +917,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b03c260726397f4c962b29e5e34ca573e3e5ada68dea3f54dd112df276cf880e"
+    "sha256": "2cd3452e14e95dfdf872765f334f560c31a83aaf8359f4ee0e03a0ad22530b2f"
   },
   {
     "path": "bots/farm/merges/celestial-challenger.lua",
@@ -4136,6 +4136,193 @@
     "class": [],
     "autoload": [],
     "sha256": "eeb8b0d9217999082cbdbc51f278b5b88ecebca4292531104c18014e7f817202"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/00-shadows-of-chaos.lua",
+    "kind": "bots",
+    "name": "Shadows of Chaos",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "shadow of chaos",
+      "complete",
+      "all",
+      "dual plane",
+      "chaos amulet",
+      "laguna beach",
+      "laguna",
+      "shadowoff",
+      "brightshadow",
+      "bright shadow",
+      "brightchaos",
+      "bright chaos",
+      "brightforest",
+      "bright forest",
+      "brightforestpast",
+      "bright forest past",
+      "brightforestextra",
+      "xiang",
+      "goldun",
+      "gravelyn",
+      "blight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c984b12a6002162899527719cf0d4a4d4df3d42919008c82ba495406edeae889"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/01-dual-plane.lua",
+    "kind": "bots",
+    "name": "Dual Plane",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "dual plane",
+      "dualplane",
+      "chaos duality",
+      "xiang"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "68cb67634b40b34f87ad9c238272ab830b7edbd6226c0e86f93be7334c5abe12"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/02-chaos-amulet.lua",
+    "kind": "bots",
+    "name": "Chaos Amulet",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "chaos amulet",
+      "goldun",
+      "shadow medal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "43949f03b1cb88c43943427b864adfd7a0d7c46e689b413a2104770064ec8091"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/03-laguna-beach.lua",
+    "kind": "bots",
+    "name": "Laguna Beach",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "laguna beach",
+      "lagunabeach",
+      "heart of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "37e949ff7ebd422d62f6f389b4e997be2e5ab5ef4fb582f0aaf33182351e9fc6"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/04-laguna.lua",
+    "kind": "bots",
+    "name": "Laguna",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "laguna",
+      "captain laguna",
+      "writhing chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "37017be5fa524fa3f4a64ac03f91c73915010caf732f5d28721febc37fff66cf"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/05-shadow-off.lua",
+    "kind": "bots",
+    "name": "ShadowOff",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "shadowoff",
+      "shadow off",
+      "shadowflame militia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d1f6dc324082c12d7ac4dd51f15bdfaf103f71ab66e80e80dae2d6f9f36f2acd"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/06-bright-shadow.lua",
+    "kind": "bots",
+    "name": "BrightShadow",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "brightshadow",
+      "bright shadow",
+      "gravelyn the good"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e8114ec37d553f59caf7b34733315af7334ceef53998be28e5c6224c41d60987"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/07-bright-chaos.lua",
+    "kind": "bots",
+    "name": "BrightChaos",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "brightchaos",
+      "bright chaos",
+      "blight",
+      "shadowbeast",
+      "hidden monster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "95492cbb7dd3e0cce07b1799daf38fe7985e43c4ef8abffb25c6c2d6f3ecd648"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/08-bright-forest.lua",
+    "kind": "bots",
+    "name": "BrightForest",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "brightforest",
+      "bright forest",
+      "shadowflame dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f03baa347518139f18b1234bdf1fdc187a38be327e955c654f1a3910e034c837"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/09-bright-forest-past.lua",
+    "kind": "bots",
+    "name": "BrightForestPast",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "brightforestpast",
+      "bright forest past",
+      "time wraith",
+      "twisted treeant"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6e6d98187f57da45f857d18e703278cf4f349620bdb79e3e1ff0886ebfa28bc5"
+  },
+  {
+    "path": "bots/story/shadows-of-chaos/10-bright-forest-extra.lua",
+    "kind": "bots",
+    "name": "BrightForestExtra",
+    "keywords": [
+      "story",
+      "shadows of chaos",
+      "brightforestextra",
+      "bright forest extra",
+      "shadowflame dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c9c811071f60bd10db5e1e0a9d2f5c765835fabc998fd76f138f7a91f53c8afd"
   },
   {
     "path": "bots/story/shadows-of-war/00-shadows-of-war.lua",
