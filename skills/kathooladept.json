@@ -14,17 +14,17 @@
     },
     {
       "skill": "Frenzied Feast",
-      "when": { "self_aura_stacks": { "Feeding": 5 } },
-      "note": "Spends 5 Feeding stacks: +100% crit damage and Tentacle Slam damage for 5 seconds, and Nightmare Gaze applies an extra Madness stack. Below 5 stacks the same cast applies Bottom Feeder instead, cutting crit damage by 200% for 3 seconds, so it waits."
+      "when": { "self_aura_stacks": { "Feeding": 10 } },
+      "note": "Only spends Feeding at the full 10 stacks: +100% crit damage and Tentacle Slam damage for 5 seconds, and Nightmare Gaze applies an extra Madness stack. Spending earlier would strip the HoT, damage resistance and Writhe that keep you alive; below 5 the cast also applies Bottom Feeder instead."
+    },
+    {
+      "skill": "Tentacle Slam",
+      "note": "The survival stacker, kept on cooldown: Feeding is a heal over time with 5% damage resistance per stack, and at 5+ stacks Writhe adds 25% physical and magical resistance and healing power."
     },
     {
       "skill": "Tidal",
       "when": { "target_aura_missing": "Red Tide" },
       "note": "Critical wave that applies Red Tide: 10% less damage resistance plus 1% per Madness stack on the target."
-    },
-    {
-      "skill": "Tentacle Slam",
-      "note": "The stack builder: applies Feeding (resistance per stack, Writhe at 5+) every cast."
     },
     {
       "skill": "Tidal",
