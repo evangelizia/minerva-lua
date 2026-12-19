@@ -34,6 +34,8 @@
 -- `minRank` marks a phase the account can take only from that faction rank
 -- up (a quest that needs a reputation rank to accept): below it the phase
 -- down is farmed instead, and the gated phase opens as soon as the rank does.
+-- `maxRank` is the mirror: the phase is only picked while the faction rank
+-- is below it, so an early phase hands over to the next one at that rank.
 
 -- A map pickup is answered in about a second; this is the patience for one
 -- item before the room is called broken.
@@ -244,6 +246,8 @@ function M.farm(opts)
                 and (not candidate.member or upgraded)
                 and (not candidate.minRank
                     or bot.faction(faction).rank >= candidate.minRank)
+                and (not candidate.maxRank
+                    or bot.faction(faction).rank < candidate.maxRank)
                 and unlocked(entries(candidate)[1].id) then
                 phase = candidate
                 break

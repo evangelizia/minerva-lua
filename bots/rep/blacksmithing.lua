@@ -4,10 +4,11 @@
 
 -- Blacksmithing rank farm, a port of CoreFarms.BlacksmithingREP.
 -- Non-Gold (the default) farms the phases below through
--- lib.rep: the last phase in the list is the one farmed, so the
--- lost socks of Greenguard are the default and the monster parts
--- of quest 8736 are the faster route -- put that phase last to
--- use it, since it grinds 75 hydra scales a turn-in.
+-- lib.rep, Skua's handover: the lost socks of Greenguard
+-- (quest 2777) until rank 4, then the monster parts of quest
+-- 8736, which pay far more rep a turn-in -- the socks phase is
+-- listed last with maxRank 4 so it is picked only below rank 4
+-- and the hydra phase takes over from there.
 --
 -- Gold turns in quest 8737 (Intrepid Investing) once per 500k
 -- Gold Voucher bought at the Alchemy Academy (1,000 rep each),
@@ -30,7 +31,7 @@ local PHASES = {
             { "Monster Trophy", 15, "Dread Klunk", "towerofdoom" },
         } },
     } },
-    { map = "greenguardeast", quests = {
+    { map = "greenguardeast", maxRank = 4, quests = {
         { id = 2777, items = {
             { "Furry Lost Sock", 2, "Wolf", "greenguardeast" },
             { "Slimy Lost Sock", 5, "Slime", "greenguardwest" },
