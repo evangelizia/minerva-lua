@@ -89,7 +89,7 @@ function M.turnIn(q, opts)
     -- A quest with choosable rewards cannot turn in without a pick; taking
     -- the first offered choice keeps generic quest runners moving.
     local choice = opts.choice
-    if choice == nil then choice = q.rewardChoice() end
+    if choice == nil and q.rewardChoice then choice = q.rewardChoice() end
     local ok, err = q.turnIn(choice, opts.times)
     if not ok then return false, err end
     if opts.wait_rewards ~= false then
@@ -147,7 +147,7 @@ function M.completeQuest(id, map, steps, opts)
         end
         return true
     end
-    if not accepted.isAccepted() then
+    if accepted.isAccepted and not accepted.isAccepted() then
         return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
     end
     for _, step in ipairs(steps or {}) do
@@ -368,7 +368,8 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         -- it in itself), the item can never land, so stop instead of
         -- grinding the respawn: callers that sent a quest check whether
         -- it completed, and plain hunts report the loss as this failure.
-        if opts.quest and not opts.quest.isAccepted() then
+        if opts.quest and opts.quest.isAccepted
+            and not opts.quest.isAccepted() then
             bot.checkpoint(nil)
             return finish(false, "quest " .. tostring(opts.quest.id)
                 .. " is no longer accepted, so " .. tostring(item)
