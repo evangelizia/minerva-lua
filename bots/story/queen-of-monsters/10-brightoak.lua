@@ -242,6 +242,31 @@ local function aelfred()
     })
 end
 
+-- Omnomnoms (820) is a daily that pays Paddylump's Elixir; draw a banked
+-- one into the bag first. A cached completed status on a daily survives
+-- the reset in a long-running session, so let the server's accept answer
+-- decide whether today's reward is still available.
+local function ensureElixir()
+    Shared.ensureBag(ELIXIR, 1)
+    if bot.inventory.count(ELIXIR) >= 1 then return end
+    local q = bot.quest(820)
+    local accepted, err = q.accept()
+    if not accepted then
+        error(LABEL .. ": Paddylump's Elixir is needed for quest 4662 and "
+            .. "daily quest 820 did not accept: " .. tostring(err), 0)
+    end
+    local ok, doneErr = Shared.completeQuest(820, "cloister", {
+        { monster = "Acornent", item = "Wiggly Worm", qty = 15 },
+        { monster = "Karasu", item = "MegaMite", qty = 10 },
+    }, { register_rewards = true })
+    if not ok then
+        error(LABEL .. ": daily quest 820 failed: " .. tostring(doneErr), 0)
+    end
+    if not Shared.waitFor(ELIXIR, 1, { timeout = 10000 }) then
+        error(LABEL .. ": Paddylump's Elixir did not arrive after daily quest 820", 0)
+    end
+end
+
 local function avenGreywhorl(repFarm)
     if completedBefore(4668) then return end
 
@@ -267,14 +292,9 @@ local function avenGreywhorl(repFarm)
     end
 
     if not completedBefore(4662) then
+        ensureElixir()
         local q = accept(4662)
         if q then
-            if bot.inventory.count(ELIXIR) < 1 then
-                completeQuest(820, "cloister", {
-                    { monster = "Acornent", item = "Wiggly Worm", qty = 15 },
-                    { monster = "Karasu", item = "MegaMite", qty = 10 },
-                })
-            end
             huntStep("elfhame", "Ruin Dweller", "Ruin Dweller Defeated", 12)
             turnIn(q)
         end
@@ -479,7 +499,6 @@ local function ravinosPart3()
 end
 
 local function dailyQuest(id, map, steps)
-    if completedBefore(id) then return end
     local q = Shared.acceptQuest(id, { skip_once = true })
     if not q then
         print(LABEL .. ": daily quest " .. id .. " is not available now, skipping")

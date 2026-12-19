@@ -163,7 +163,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "87262392483b8d5615b64e8e0905364829f15704cf44e929ae8e2405313d18e5"
+    "sha256": "163e24f728ab1b2d184535e66dcb5a0bf039d9e10ff15172bec4622bec004f05"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -1572,7 +1572,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "dbf181fe7ceeef87e73475a12f99e2a791c09aebad60216c4774884d611e380f"
+    "sha256": "e27ed744f531d2dae4a97abac7187eb0f7edb7f9e27bba0265640bb2247bb4ea"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
@@ -4570,7 +4570,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bd7485b918803040e080d9b65627e0c290253b2d4c28da8eb3b3e4e2b3228b83"
+    "sha256": "e40717531356b8f9e22d98f5faab612ff12bf2cf0f75c3b960ba2b8328b4b530"
   },
   {
     "path": "bots/story/queen-of-monsters/11-celestial-arena.lua",
