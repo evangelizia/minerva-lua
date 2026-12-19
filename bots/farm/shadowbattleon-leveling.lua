@@ -5,9 +5,9 @@
 -- ShadowBattleon leveling, ported from Army/Farm/ArmyLeveling.cs:
 -- pull the whole Enter cell in shadowbattleon and kill everything
 -- until the target level (Skua farms r11; this port farms the
--- entry cell, where the medal drops land too). The prerequisite
--- quests (9422-9425) run through the Shadow Battleon story
--- chapter when they are not done yet. Skua's army sync files and
+-- entry cell, where the medal drops land too). No prerequisite
+-- story is needed: unlike r11, the Enter cell is not gated.
+-- Skua's army sync files and
 -- the whitemap rejoin that picks a shared room are replaced by
 -- the Lua party flow: follower and quest accounts mirror the
 -- host into Enter and fight alongside while the fight session is
@@ -27,13 +27,11 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
-local ShadowBattleon = require("bots.story.shadow-of-doom.01-shadow-battleon")
 
 local MAX_LEVEL = 100
 local MAP = "shadowbattleon"
 local CELL = "Enter"
 local PAD = "Spawn"
-local PREREQ_FINAL = 9425
 local KILL_TIMEOUT = 120000
 
 local aggroAt = 0
@@ -76,19 +74,6 @@ local function input(name, fallback)
     return tostring(value)
 end
 
-local function prereqs()
-    if Shared.chainCompleted(bot.quest(PREREQ_FINAL)) then return true end
-    print("ShadowBattleonLeveling: running prerequisite quests 9422-9425")
-    local called, result, err = pcall(ShadowBattleon.main)
-    if not called then
-        return false, "prerequisite quests: " .. tostring(result)
-    end
-    if result == false then
-        return false, "prerequisite quests: " .. tostring(err)
-    end
-    return true
-end
-
 local function aggroAll()
     local now = engine.now()
     if now - aggroAt < 1500 then return end
@@ -106,11 +91,6 @@ function M.farm(targetLevel)
         print("ShadowBattleonLeveling: already level " .. playerLevel()
             .. " (target " .. target .. ")")
         return true
-    end
-    local ok, err = prereqs()
-    if not ok then
-        print("ShadowBattleonLeveling: " .. tostring(err))
-        return false
     end
     bot.drop.add("A Whisper")
     registeredQuests()
