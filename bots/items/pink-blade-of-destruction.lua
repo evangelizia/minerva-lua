@@ -99,8 +99,13 @@ function M.main()
         return false
     end
     if not bot.inventory.owns(BLADE) then
-        if not Shared.waitFor(BLADE, 1, { timeout = 5000 }) then
-            print("PinkBladeOfDestruction: the blade did not arrive after the turn-in")
+        -- The blade lands on the floor, not straight in the bag:
+        -- claim it explicitly and give the pickup time to land.
+        bot.drop.pickup({ BLADE })
+        if not Shared.waitFor(BLADE, 1, { timeout = 30000 }) then
+            print("PinkBladeOfDestruction: the blade did not arrive after the turn-in "
+                .. "(check bag space -- it may be on the floor where you "
+                .. "turned in; free a slot, pick it up, and rerun)")
             return false
         end
     end
