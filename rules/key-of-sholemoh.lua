@@ -2,9 +2,8 @@
 -- seconds, and every 18 seconds Hyper Beam Charge warns "Prepare for
 -- your undoing!" then lands 3,000 true damage 4 seconds later. True
 -- damage ignores defense, so the fight is attrition: top up on the
--- charge warning so the beam lands on a fuller pool, and sip the
--- slotted potion whenever HP falls under 35% between beams (the
--- 60 second cooldown keeps most attempts honest). Published with
+-- charge warning so the beam lands on a fuller pool. Reaction only,
+-- never an outright sip on fight entry. Published with
 -- bot.combat.rules before the Infernal Arena hunt.
 
 local last_potion_attempt = 0
@@ -36,13 +35,6 @@ local function hurt(fraction)
     return hp_max > 0 and hp < hp_max * fraction
 end
 
-local function poll()
-    if hurt(0.35) then
-        drink()
-    end
-    return false
-end
-
 return {
     reactions = {
         {
@@ -52,11 +44,6 @@ return {
                     drink()
                 end
             end,
-        },
-    },
-    blockers = {
-        {
-            when = poll,
         },
     },
 }
