@@ -460,6 +460,12 @@ function M.monsterCell(monster)
 end
 
 function M.huntMonster(map, monster, item, qty, opts)
+    -- Already holding the drop: skip the trip entirely, the way
+    -- huntInCell answers its own count check before travelling.
+    if bot.inventory.count(item) >= (qty or 1)
+        and bot.party.huntDone(item, qty or 1) then
+        return true
+    end
     local arrived = bot.travel(map)
     if arrived == false then
         return false, "could not join " .. tostring(map)
