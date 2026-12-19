@@ -7,11 +7,15 @@
 -- type (Malevolence magic, Battle physical, Divine healing), and
 -- Potent Honor is +75% all damage for 35s via a Gold Voucher 500k
 -- merge at Gebo (shop 395, the Dragon Runestone pattern). Stocking
--- Honor is best-effort; tonic/elixir buying is skipped on purpose
--- because their Gebo rows vary (gold/reagent/voucher recipes) and a
--- cheapest-row buy could spend the wrong turn-ins blindly.
+-- Honor is best-effort. Missing class buffs are brewed through
+-- bots/farm/potions in Buy mode (reagents bought at the Alchemy
+-- Academy, runestones via vouchers) when Alchemy/Good rep is already
+-- 10, so the phase never burns its timeout on rep farming; the
+-- brewable Potent elixir variants stand in for the plain ones, whose
+-- Gebo rows vary too much to buy blindly.
 
 local Voucher = require("lib.gold-voucher")
+local Potions = require("bots.farm.potions")
 
 local HEALTH_ID = 1749
 local HEALTH_SHOP = 1100
@@ -23,16 +27,16 @@ local GEBO_SHOP = 395
 local GEBO_MAP = "alchemyacademy"
 
 local CLASS_BUFFS = {
-    archpaladin = { "Sage Tonic", "Malevolence Elixir" },
-    stonecrusher = { "Sage Tonic", "Malevolence Elixir" },
-    lordooforder = { "Fate Tonic", "Malevolence Elixir" },
-    voidhighlord = { "Mastery Tonic", "Battle Elixir" },
-    navalcommander = { "Mastery Tonic", "Battle Elixir" },
-    legionpaladin = { "Battle Elixir" },
-    legionrevenant = { "Might Tonic", "Battle Elixir" },
-    kingsecho = { "Sage Tonic", "Malevolence Elixir" },
+    archpaladin = { "Sage Tonic", "Potent Malevolence Elixir" },
+    stonecrusher = { "Sage Tonic", "Potent Malevolence Elixir" },
+    lordooforder = { "Fate Tonic", "Potent Malevolence Elixir" },
+    voidhighlord = { "Potent Battle Elixir" },
+    navalcommander = { "Potent Battle Elixir" },
+    legionpaladin = { "Potent Battle Elixir" },
+    legionrevenant = { "Might Tonic", "Potent Battle Elixir" },
+    kingsecho = { "Sage Tonic", "Potent Malevolence Elixir" },
 }
-local DEFAULT_BUFFS = { "Malevolence Elixir" }
+local DEFAULT_BUFFS = { "Potent Malevolence Elixir" }
 local SCROLL = "Scroll of Enrage"
 local SCROLL_STOCK = 5
 
@@ -111,11 +115,33 @@ local function drinkSlotted()
     return result
 end
 
+-- Brewing inside the phase must not trigger potions.lua's rep farming
+-- (Alchemy/Good to 10), which can blow the phase timeout on a fresh
+-- account; brew only when the ranks are already there.
+local function repReady()
+    local alchemy = bot.faction("Alchemy")
+    local good = bot.faction("Good")
+    return alchemy and (alchemy.rank or 0) >= 10
+        and good and (good.rank or 0) >= 10
+end
+
 local function drinkBuff(name)
     if bot.inventory.count(name) < 1 then
-        print("Champion Drakath prep: " .. name
-            .. " not held, skipping (stock it at Gebo, Alchemy Academy)")
-        return
+        if not repReady() then
+            print("Champion Drakath prep: " .. name
+                .. " not held and Alchemy/Good rep below 10,"
+                .. " skipping brew (stock it at Gebo, Alchemy Academy)")
+            return
+        end
+        local callOk, brewed, brewErr = pcall(function()
+            return Potions.brew(name, 1, { buyReagents = true })
+        end)
+        if not (callOk and brewed) then
+            print("Champion Drakath prep: brewing " .. name
+                .. " failed (" .. tostring(brewErr or brewed)
+                .. "), skipping buff")
+            return
+        end
     end
     slotOnly(name)
     local result = drinkSlotted()
