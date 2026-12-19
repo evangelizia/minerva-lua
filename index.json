@@ -416,6 +416,25 @@
     "sha256": "4032a6fa200ba6e0d2e1127d2c1f5ea2a3a37cb85971e175201dc5a060c2578a"
   },
   {
+    "path": "bots/class/yami-no-ronin.lua",
+    "kind": "bots",
+    "name": "Yami no Ronin Class",
+    "keywords": [
+      "yami no ronin",
+      "ynr",
+      "class",
+      "yokai sword scroll",
+      "blademaster sword scroll",
+      "folded steel",
+      "shadow katana blade",
+      "meditation",
+      "legion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3408b5e2929c775ced08ba02a8f47cacac87d70ad0f1702eac28f3d0000be8c1"
+  },
+  {
     "path": "bots/dailies/elders-blood.lua",
     "kind": "bots",
     "name": "Elders' Blood (Daily)",
