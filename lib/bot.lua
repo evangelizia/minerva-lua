@@ -4502,7 +4502,16 @@ function bot.combat.fight(target, rotation, opts)
             else
                 -- Names and slots resolve to the action ref the client sends.
                 local action = row and row.reference or ref
-                local castOk, castErr = bot.combat.cast(action, "m:" .. monster.id)
+                -- Untargeted casts (opts.untargeted) send no target, the
+                -- way Skua's AttackWithoutTarget does: the game picks a
+                -- target in range itself, which is how dodge-immune
+                -- bosses like Azalith's Scythe can be hit at all.
+                local castOk, castErr
+                if opts.untargeted then
+                    castOk, castErr = bot.combat.cast(action, nil)
+                else
+                    castOk, castErr = bot.combat.cast(action, "m:" .. monster.id)
+                end
                 local errText = tostring(castErr)
                 if castOk == false and castErr ~= nil
                     and (errText:find("monster movie not ready", 1, true)

@@ -38,6 +38,27 @@ local function killQuest(id, map, kills)
     completeQuest(id, map, kills)
 end
 
+local function accept(id)
+    local q, err = Shared.acceptQuest(id, { skip_once = true })
+    if not q and err then
+        error("InfernalArena: quest " .. id .. " did not accept: "
+            .. tostring(err), 0)
+    end
+    return q
+end
+
+local function turnIn(q)
+    if not q then
+        error("InfernalArena: turn-in with no accepted quest", 0)
+    end
+    local ok, err = Shared.turnIn(q, { register_rewards = true })
+    if not ok then
+        error("InfernalArena: quest " .. q.id .. " turn-in failed: "
+            .. tostring(err), 0)
+    end
+    q.waitChain()
+end
+
 local HEAL_POTION_ID = 1749
 local HEAL_POTION_SHOP = 1100
 local HEAL_POTION_MAP = "embersea"
@@ -186,9 +207,23 @@ local function run(returnEarly)
     })
     print("InfernalArena: boss Azalith's Scythe")
     bot.combat.rules("Azalith's Scythe", "rules.azaliths-scythe")
-    killQuest(9376, "infernalarena", {
-        { monster = "Azalith's Scythe", item = "Scythe Construct Defeated", qty = 1 },
-    })
+    -- 100% dodge on the wiki: targeted casts never land, so this hunt
+    -- casts untargeted like Skua's AttackWithoutTarget for 9376.
+    if not completedBefore(9376) then
+        local q = accept(9376)
+        if q then
+            local ok, err = Shared.huntItem("infernalarena", {
+                monster = "Azalith's Scythe",
+                item = "Scythe Construct Defeated", qty = 1,
+            }, { quest = q, timeout = false, untargeted = true })
+            if not ok then
+                error("InfernalArena: quest 9376 hunt"
+                    .. " Scythe Construct Defeated failed: "
+                    .. tostring(err), 0)
+            end
+            turnIn(q)
+        end
+    end
 
     if not returnEarly then
         print("InfernalArena: boss Na'al (a long solo fight; Void "

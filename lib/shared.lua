@@ -408,7 +408,9 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
             bot.checkpoint()
         end
         if bot.monster(query) then
-            local result = bot.kill(query, { timeout = remaining })
+            local result = bot.kill(query, {
+                timeout = remaining, untargeted = opts.untargeted,
+            })
             bot.drop.pickup({ item })
             if result == "killed" then
                 stalls = stalls + 1
