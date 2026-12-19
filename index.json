@@ -1810,7 +1810,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1bd911d5cd2c51a23bc6cb8a94bc84a3d689d856afb71938e35dbf3061029899"
+    "sha256": "cf8a1aff64ce772647cab8a54f018336c50ad5ef1162d66080906316aa5ab087"
   },
   {
     "path": "bots/items/necrotic-blade-of-doom.lua",
@@ -4162,6 +4162,140 @@
     "class": [],
     "autoload": [],
     "sha256": "0a7359d7a9b7cf589eb2cb97df7ecd5a850834960d05df8538ac82436f542db2"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/00-seven-deadly-dragons.lua",
+    "kind": "bots",
+    "name": "Seven Deadly Dragons",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "7dd",
+      "complete",
+      "all",
+      "gluttony",
+      "pride",
+      "greed",
+      "sloth",
+      "lust",
+      "envy",
+      "wrath",
+      "dragoncrown",
+      "maloth",
+      "dragonbone",
+      "hazmat suit"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6fc571d89beecd9b07f305ee02844931efaa1fe79e7d04fab25695745b88cb18"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/01-gluttony.lua",
+    "kind": "bots",
+    "name": "Gluttony",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "gluttony",
+      "glutus",
+      "fire dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bad1fa07c54e0cba9c00c079183b4deccd7100f982df4f362c55c37acacdaebc"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/02-pride.lua",
+    "kind": "bots",
+    "name": "Pride",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "pride",
+      "valsarian",
+      "energy dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3922c4a7af224d0cdd3fee0f1a6d89a6ed8c52f8275163022dcad293759c52b7"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/03-greed.lua",
+    "kind": "bots",
+    "name": "Greed",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "greed",
+      "goregold",
+      "ice dragon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c466502182c6639434ed972119a750624b2a52a33ee5716a9c8716729b3bb77f"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/04-sloth.lua",
+    "kind": "bots",
+    "name": "Sloth",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "sloth",
+      "phlegnn",
+      "hazmat suit",
+      "quarantine"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "417c423593e3d179090fb5e7fd894ddd13acd74b5b2f4ea1a2d68c03e19e5103"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/05-lust.lua",
+    "kind": "bots",
+    "name": "Lust",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "lust",
+      "lascivia",
+      "killek"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "241ac4565ad21418219cd8803b70a52de6f9de6479accfa0d529e6a4d41a6722"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/06-envy.lua",
+    "kind": "bots",
+    "name": "Envy",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "envy",
+      "dragoncrown",
+      "maloth",
+      "argo"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "30bb53ee5bba1537defe550d09aca91b953338cd3bb613a7e9096140cc93d02d"
+  },
+  {
+    "path": "bots/story/seven-deadly-dragons/07-wrath.lua",
+    "kind": "bots",
+    "name": "Wrath",
+    "keywords": [
+      "story",
+      "seven deadly dragons",
+      "wrath",
+      "gorgorath",
+      "dragonbone",
+      "dracolich"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c65926273e96a587b886b8b53ca3eece8e616d5150bebfd4b9f5b5fb68a82bd9"
   },
   {
     "path": "bots/story/shadow-of-doom/00-shadow-of-doom.lua",

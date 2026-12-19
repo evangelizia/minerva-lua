@@ -26,7 +26,9 @@ local function suitHeld()
         or bot.inventory.count(SUIT_TEMP, "equipped") >= 1
 end
 
-local function ensureHazmat()
+-- Exported for the Sloth chapter of Seven Deadly Dragons, which
+-- needs the same suit for the quarantine gate.
+function M.ensureHazmatSuit()
     if suitHeld() then
         return true
     end
@@ -47,7 +49,7 @@ end
 
 local function ensureSlothKey()
     if bot.inventory.count("Key of Sloth") >= 1 then return true end
-    local ok, err = ensureHazmat()
+    local ok, err = M.ensureHazmatSuit()
     if not ok then return false, err end
     return Shared.huntItem("sloth", {
         monster = "Phlegnn", item = "Key of Sloth", qty = 1,
