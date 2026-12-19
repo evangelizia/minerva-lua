@@ -3958,6 +3958,18 @@ function bot.combat.potion(item)
     return engine.potion(item)
 end
 
+-- Casts a skill named or referenced the way rotations name them,
+-- resolving the name to its action ref first. For rules polls that
+-- cast on their own schedule (a tank's Focus/taunt skill), where the
+-- rotation's picker is not the thing choosing.
+function bot.combat.castNamed(name, target)
+    local row = bot.skill(name):info()
+    if not row or not row.reference then
+        return false, "no such skill: " .. tostring(name)
+    end
+    return bot.combat.cast(row.reference, target)
+end
+
 function bot.combat.attack(monster)
     if type(monster) ~= "table" or not monster.id then
         monster = bot.monster(monster)
@@ -4077,6 +4089,37 @@ function bot.combat.register(class, rotation)
     rotations[class_key(class)] = rotation
 end
 
+-- Deterministic role election from the party snapshot: the first
+-- class in priority order that anyone is wearing wins (host before
+-- headless on ties, then name). Every account computes the same
+-- winner from the same snapshot, so duties need no shared-state
+-- writes. Rows without a class (older builds) never win.
+function bot.party.elect(classes)
+    local best, bestRank, bestHost = nil, nil, false
+    for _, account in ipairs(engine.party()) do
+        if account.class then
+            local rank = nil
+            for i, wanted in ipairs(classes or {}) do
+                if class_key(account.class) == class_key(wanted) then
+                    rank = i
+                    break
+                end
+            end
+            if rank then
+                local isHost = account.mode == "host"
+                if not best or rank < bestRank
+                    or (rank == bestRank and isHost and not bestHost)
+                    or (rank == bestRank and isHost == bestHost
+                        and tostring(account.name or "")
+                            < tostring(best.name or "")) then
+                    best, bestRank, bestHost = account, rank, isHost
+                end
+            end
+        end
+    end
+    return best
+end
+
 -- Loads a rotation module and registers it under the class it declares:
 -- return { class = "ArchPaladin", rotation = {...} }
 function bot.combat.load(path)
@@ -4194,6 +4237,13 @@ local function focused_on_me()
         if ent ~= nil and tonumber(entry) == ent then return true end
     end
     return false
+end
+
+-- Whether the current target is aimed at this account. Exported for
+-- rules polls and blockers that only the focused account should
+-- answer (a tank re-taunting, a barrier timed to the hit that lands).
+function bot.targetingMe()
+    return focused_on_me()
 end
 
 local function condition(when)
