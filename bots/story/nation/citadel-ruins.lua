@@ -41,15 +41,67 @@ local function mapQuest(id, map, collect)
     completeQuest(id, map, { { collect = collect } })
 end
 
-function M.polishCitadelRuins()
-    if completedBefore(6182) then
-        print("Citadel Ruins: already complete")
-        return true
+-- Runs 6182 directly instead of through completeQuest: the quest reads
+-- completed once its chain slot reaches 19, so the generic runner skips
+-- it, and a Mage's Gratitude lost on the floor at the first turn-in is
+-- only recoverable by refarming Enn'tropy (6182 is repeatable).
+local function farmEnntropy()
+    local q, acceptErr = Shared.acceptQuest(6182)
+    if not q then
+        error("Citadel Ruins: quest 6182 did not accept: "
+            .. tostring(acceptErr), 0)
+    end
+    if not q.isAccepted() then
+        error("Citadel Ruins: quest 6182 accept did not stick"
+            .. " (not accepted server-side)", 0)
+    end
+    local hunted, huntErr = Shared.huntItem("citadelruins", {
+        monster = "Enn'tröpy", item = "Enn'tröpy Defeated", qty = 1,
+    }, { quest = q, timeout = false })
+    if not hunted then
+        -- A cutscene can finish the quest mid-hunt; the pickup check
+        -- below reports it if the reward still did not arrive.
+        if not (q.isCompleted() or Shared.chainCompleted(q)) then
+            error("Citadel Ruins: quest 6182 hunt failed: "
+                .. tostring(huntErr), 0)
+        end
+    else
+        local turned, turnErr = Shared.turnIn(q, { register_rewards = true })
+        if not turned and not q.isCompleted()
+            and not Shared.chainCompleted(q) then
+            error("Citadel Ruins: quest 6182 turn-in failed: "
+                .. tostring(turnErr), 0)
+        end
     end
 
+    -- The turn-in can leave Mage's Gratitude on the floor; claim it now
+    -- rather than letting Lord of Order find it missing from the bag.
+    if bot.inventory.count("Mage's Gratitude") < 1 then
+        bot.drop.pickup({ "Mage's Gratitude" })
+        if not Shared.waitFor("Mage's Gratitude", 1, { timeout = 10000 }) then
+            error("Citadel Ruins: Mage's Gratitude did not reach the bag"
+                .. " after quest 6182 (floor drop not picked up;"
+                .. " check bag space)", 0)
+        end
+    end
+end
+
+function M.polishCitadelRuins()
     -- Mage's Gratitude lands on the floor at the 6182 turn-in, so register
     -- it for pickup from the start, like Skua's AddDrop there.
     bot.drop.add("Mage's Gratitude")
+
+    if completedBefore(6182) then
+        if Shared.ensureBag("Mage's Gratitude", 1) then
+            print("Citadel Ruins: already complete")
+            return true
+        end
+        print("Citadel Ruins: quest 6182 complete but Mage's Gratitude"
+            .. " is missing; refarming Enn'tropy")
+        farmEnntropy()
+        print("Citadel Ruins: complete")
+        return true
+    end
 
     completeQuest(6172, "citadelruins", {
         { collect = { { send = 5592, item = "Empty Mana Amplifier", qty = 1 } } },
@@ -108,20 +160,7 @@ function M.polishCitadelRuins()
         { monster = "Grand Inquisitor Murry", item = "Grand Inquisitor Murry Defeated", qty = 1 },
     })
 
-    killQuest(6182, "citadelruins", {
-        { monster = "Enn'tröpy", item = "Enn'tröpy Defeated", qty = 1 },
-    })
-
-    -- The turn-in can leave Mage's Gratitude on the floor; claim it now
-    -- rather than letting Lord of Order find it missing from the bag.
-    if bot.inventory.count("Mage's Gratitude") < 1 then
-        bot.drop.pickup({ "Mage's Gratitude" })
-        if not Shared.waitFor("Mage's Gratitude", 1, { timeout = 10000 }) then
-            error("Citadel Ruins: Mage's Gratitude did not reach the bag"
-                .. " after quest 6182 (floor drop not picked up;"
-                .. " check bag space)", 0)
-        end
-    end
+    farmEnntropy()
 
     -- Mage's Gratitude stays in the bag (no ToBank): Lord of Order quest
     -- 7156 consumes it from the bag.
