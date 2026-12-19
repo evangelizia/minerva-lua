@@ -180,6 +180,7 @@ local function run(returnEarly)
     end
 
     print("InfernalArena: boss Key of Sholemoh")
+    bot.combat.rules("Key of Sholemoh", "rules.key-of-sholemoh")
     killQuest(9375, "infernalarena", {
         { monster = "Key of Sholemoh", item = "Key Construct Defeated", qty = 1 },
     })
