@@ -159,6 +159,23 @@ local function reward_choice(quest_id, choice)
         end
         return -1
     end
+    -- A pick naming a reward granted without a pick (itemsS, itemsR or
+    -- itemsrand -- Termina Sigil off quest 9215, say) still has to send a
+    -- real choice alongside it: the first choice goes out with the
+    -- turn-in, the same fallback q.rewardChoice(prefer) makes.
+    local function nonchoice_match()
+        local kinds = data and data.reward_items or {}
+        for _, kind in ipairs({ "itemsS", "itemsR", "itemsrand" }) do
+            for _, row in ipairs(kinds[kind] or {}) do
+                if row.item_id == choice
+                    or (type(choice) == "string" and row.name
+                        and row.name:lower() == choice:lower()) then
+                    return true
+                end
+            end
+        end
+        return false
+    end
     local names = {}
     for _, row in ipairs(choices) do names[#names + 1] = row.name end
     if choice == nil then
@@ -171,6 +188,7 @@ local function reward_choice(quest_id, choice)
         for _, row in ipairs(choices) do
             if row.item_id == choice then return choice end
         end
+        if nonchoice_match() then return choices[1].item_id end
         return nil, "not a reward of this quest: " .. tostring(choice)
     end
     local wanted = tostring(choice):lower()
@@ -179,7 +197,10 @@ local function reward_choice(quest_id, choice)
         if (row.name or ""):lower() == wanted then hits[#hits + 1] = row.item_id end
     end
     if #hits == 1 then return hits[1] end
-    if #hits == 0 then return nil, "no such reward: " .. tostring(choice) end
+    if #hits == 0 then
+        if nonchoice_match() then return choices[1].item_id end
+        return nil, "no such reward: " .. tostring(choice)
+    end
     return nil, "more than one reward is named " .. tostring(choice)
 end
 
