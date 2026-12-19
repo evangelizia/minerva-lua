@@ -52,6 +52,56 @@ local function equipIfAvailable(name, label)
     return false
 end
 
+local HEAL_POTION_ID = 1749
+local HEAL_POTION_SHOP = 1100
+local HEAL_POTION_MAP = "embersea"
+
+-- Cervus Malus rules drink the slotted potion after Contrarium, so make
+-- sure the slot holds a healing potion before that fight: buy from the
+-- embersea potion shop when the bag has none, then slot one. Slotting
+-- locks the client for five seconds, waited out here first, like Cold
+-- Thunder's slotPotion.
+local function prepHealingPotion()
+    local slotted = engine.inventory.potion
+    if slotted and (slotted.item_id == HEAL_POTION_ID
+        or slotted.name == "Health Potion") then
+        return
+    end
+    if bot.inventory.count(HEAL_POTION_ID) < 1 then
+        local bought, buyErr = bot.shop(HEAL_POTION_SHOP, HEAL_POTION_MAP)
+            :buyId(HEAL_POTION_ID, 25)
+        if not bought then
+            print("InfernalArena: could not buy Health Potion: "
+                .. tostring(buyErr) .. " (continuing with slotted potion)")
+            return
+        end
+        local spent = 0
+        while bot.inventory.count(HEAL_POTION_ID) < 1 and spent < 10000 do
+            spent = spent + bot.wait(250)
+        end
+    end
+    local started = engine.now()
+    while engine.now() - started < 5000 do
+        slotted = engine.inventory.potion
+        if slotted and (slotted.item_id == HEAL_POTION_ID
+            or slotted.name == "Health Potion") then
+            bot.wait(5200)
+            return
+        end
+        local ok, value = pcall(bot.combat.potion, HEAL_POTION_ID)
+        local result = ok and value or tostring(value)
+        if result == "wait" then
+            bot.wait(5200)
+            return
+        elseif result == "cooldown" then
+            return
+        end
+        bot.wait(200)
+    end
+    print("InfernalArena: could not slot Health Potion"
+        .. " (continuing with slotted potion)")
+end
+
 local function run(returnEarly)
     print("InfernalArena: solo-only map; bosses past the Deadly Duo "
         .. "want potions and a strong solo class")
@@ -122,6 +172,7 @@ local function run(returnEarly)
         { monster = "Deadly Duo", item = "Duo Construct Defeated", qty = 1 },
     })
     print("InfernalArena: boss Cervus Malus")
+    prepHealingPotion()
     bot.combat.rules("Cervus Malus", "rules.cervus-malus")
     killQuest(9374, "infernalarena", {
         { monster = "Cervus Malus", item = "Cervus Construct Defeated", qty = 1 },
