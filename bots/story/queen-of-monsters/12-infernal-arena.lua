@@ -228,6 +228,7 @@ local function run(returnEarly)
     if not returnEarly then
         print("InfernalArena: boss Na'al (a long solo fight; Void "
             .. "Highlord is confirmed able to do it)")
+        bot.combat.rules("Na'al", "rules.naal")
         killQuest(9377, "infernalarena", {
             { monster = "Na'al", item = "Na'al Defeated", qty = 1 },
         })
