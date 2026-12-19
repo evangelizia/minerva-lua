@@ -357,6 +357,21 @@
     "sha256": "8430f90bcd5f57c07b36cb5bf42650935bb6a17f70a0f08999f4eb837f13144c"
   },
   {
+    "path": "bots/class/master-ranger.lua",
+    "kind": "bots",
+    "name": "Master Ranger Class",
+    "keywords": [
+      "master ranger",
+      "ranger",
+      "class",
+      "sandsea rep",
+      "oasis"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "057b93713ece990f724c81319d897f10026dfb855d096082df9d40f72b89f5fc"
+  },
+  {
     "path": "bots/class/necromancer.lua",
     "kind": "bots",
     "name": "Necromancer Class",
@@ -391,6 +406,20 @@
     "class": [],
     "autoload": [],
     "sha256": "3606003f3bbc6db113019a01cf1c7583b52f658939cefcb60d88b0404fb1145e"
+  },
+  {
+    "path": "bots/class/shaman.lua",
+    "kind": "bots",
+    "name": "Shaman Class",
+    "keywords": [
+      "shaman",
+      "class",
+      "arcangrove rep",
+      "color custom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2a91f796248284bf7575dc23f43a9a8588e004b7f3da47c8e576f2bbea58568a"
   },
   {
     "path": "bots/class/stone-crusher.lua",
