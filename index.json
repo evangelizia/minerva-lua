@@ -489,7 +489,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2be5b26f448fb0055a45cebb543150eca605bd0125fd4c4c88d753b721734e4b"
+    "sha256": "a6a923660e74954f0a5f3b6bf2e7d780c825687238d823c25573c126c7112ab1"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -1662,7 +1662,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e07883e22d76e5a34fbbd66de25fff8acdec8015eb0417ded32b7930839761ce"
+    "sha256": "c551e75727aa47f4ea0604d7f9c8fcdc039e8d4e437c9b1da34b13b9a203a03a"
   },
   {
     "path": "bots/items/blade-of-awe.lua",

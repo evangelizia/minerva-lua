@@ -19,6 +19,10 @@
 -- (bots/farm/rank-up-class), then hunt Ethereal Essence in
 -- towerofdoom10. The class is an accept requirement, so the Lua
 -- order buys and ranks it before accepting (Skua accepts first).
+-- Absolution (8743) and Vainglory (8744) follow: Slimed Sigils
+-- and the Ascended pair from therift, then the five Awe relics
+-- through bots/items/awe-gears (M.getPauldronRelic carries the
+-- member shortcut Vainglory uses too).
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Praxis (Yami no Ronin helpers,
@@ -28,8 +32,8 @@
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline), and the cape chain after Forge
--- Cape (Awe relics are already exported by bots/items/awe-gears).
+-- (Prime Fiend Shard storyline), and the cape chain after
+-- Vainglory (Head of the Legion Beast, Third Spell, 7DD Sloth).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -49,6 +53,8 @@ local Class = require("lib.class")
 local Shared = require("lib.shared")
 local Leveling = require("bots.farm.leveling")
 local BlacksmithingRep = require("bots.rep.blacksmithing")
+local GoodRep = require("bots.rep.good")
+local AweGears = require("bots.items.awe-gears")
 local RankUp = require("bots.farm.rank-up-class")
 local EscherionChapter = require("bots.story.chaos-lords.01-escherion")
 local KitsuneChapter = require("bots.story.chaos-lords.03-kitsune")
@@ -74,6 +80,15 @@ local function blacksmithing(rank)
     print(LABEL .. ": farming Blacksmithing reputation to rank " .. rank)
     if not BlacksmithingRep.main(rank) then
         print(LABEL .. ": Blacksmithing rank " .. rank .. " not reached")
+        return false
+    end
+    return true
+end
+
+local function goodRep(rank)
+    print(LABEL .. ": farming Good reputation to rank " .. rank)
+    if not GoodRep.main(rank) then
+        print(LABEL .. ": Good rank " .. rank .. " not reached")
         return false
     end
     return true
@@ -461,6 +476,74 @@ function M.pneuma()
     return true
 end
 
+function M.absolution()
+    if completedBefore(8743) then
+        print(LABEL .. ": Absolution already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Absolution")
+    if not experience(90) then return false end
+    if not goodRep(10) then return false end
+    if not blacksmithing(9) then return false end
+    local updated, updateErr = Shared.updateChain(5807)
+    if not updated then
+        print(LABEL .. ": quest 5807 chain did not update: " .. tostring(updateErr))
+        return false
+    end
+    -- Owned Ascended pieces count against the 150 Slimed Sigils.
+    local slimeQty = 150
+    if bot.inventory.owns("Ascended Paladin") then slimeQty = slimeQty - 100 end
+    if bot.inventory.owns("Ascended Paladin Sword") then slimeQty = slimeQty - 50 end
+    local steps = {}
+    if slimeQty > 0 then
+        steps[#steps + 1] = { map = "charredpath", cell = "r5", pad = "Left",
+            monster = "Plague Spreader", item = "Slimed Sigil", qty = slimeQty }
+    end
+    steps[#steps + 1] = { run = function()
+        return buyItem(1399, "therift", "Ascended Paladin", 1)
+    end }
+    steps[#steps + 1] = { run = function()
+        return buyItem(1399, "therift", "Ascended Paladin Sword", 1)
+    end }
+    local ok = runQuest(8743, steps)
+    if ok then print(LABEL .. ": Enhancement Unlocked: Absolution") end
+    return ok
+end
+
+function M.vainglory()
+    if completedBefore(8744) then
+        print(LABEL .. ": Vainglory already unlocked")
+        return true
+    end
+    if not M.absolution() then return false end
+    print(LABEL .. ": unlocking Enhancement: Vainglory")
+    if not blacksmithing(9) then return false end
+    local ok = runQuest(8744, {
+        { run = function() return AweGears.getPauldronRelic() end },
+        { run = function()
+            return AweGears.getAweRelic({ piece = "Breastplate", quest = 4163,
+                fragments = 10, shards = 10, map = "aqlesson", monster = "Carnax" })
+        end },
+        { run = function()
+            return AweGears.getAweRelic({ piece = "Vambrace", quest = 4166,
+                fragments = 15, shards = 15, map = "bloodtitan",
+                monster = "Ultra Blood Titan" })
+        end },
+        { run = function()
+            return AweGears.getAweRelic({ piece = "Gauntlet", quest = 4169,
+                fragments = 25, shards = 5, map = "alteonbattle",
+                monster = "ULTRA Alteon" })
+        end },
+        { run = function()
+            return AweGears.getAweRelic({ piece = "Greaves", quest = 4172,
+                fragments = 10, shards = 15, map = "bosschallenge",
+                monster = "Mutated Void Dragon" })
+        end },
+    })
+    if ok then print(LABEL .. ": Enhancement Unlocked: Vainglory") end
+    return ok
+end
+
 local NOT_PORTED = {
     ["Praxis"] = true,
     ["Hero's Valiance"] = true,
@@ -469,8 +552,6 @@ local NOT_PORTED = {
     ["Elysium"] = true,
     ["Dauntless"] = true,
     ["Ravenous"] = true,
-    ["Absolution"] = true,
-    ["Vainglory"] = true,
     ["Avarice"] = true,
     ["Penitence"] = true,
     ["Lament"] = true,
@@ -514,9 +595,15 @@ function M.main()
     if cape == "All" or cape == "Forge Cape Enhancement" then
         ok = M.forgeCapeEnhancement() and ok
         if cape == "All" then
+            ok = M.absolution() and ok
+            ok = M.vainglory() and ok
             print(LABEL .. ": the other cape enhancements are not ported yet")
             ok = false
         end
+    elseif cape == "Absolution" then
+        ok = M.absolution() and ok
+    elseif cape == "Vainglory" then
+        ok = M.vainglory() and ok
     elseif NOT_PORTED[cape] then
         ok = notPorted(cape) and ok
     end

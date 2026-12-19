@@ -176,8 +176,9 @@ local function relicStep(spec)
 end
 
 -- The member Pauldron shortcut from ArmorOfAwe.cs; every other
--- account takes the generic relic path.
-local function getPauldronRelic()
+-- account takes the generic relic path. Exported for Vainglory,
+-- which needs the Pauldron Relic the same way.
+function M.getPauldronRelic()
     if bot.inventory.owns("Pauldron Relic") then
         print("Awe Gears: Pauldron Relic already owned")
         return true
@@ -216,7 +217,7 @@ function M.getArmor()
         return true
     end
     local steps = {
-        { "Pauldron Relic", getPauldronRelic },
+        { "Pauldron Relic", M.getPauldronRelic },
         { "Breastplate Relic", relicStep({ piece = "Breastplate",
             quest = 4163, fragments = 10, shards = 10,
             map = "aqlesson", monster = "Carnax" }) },
