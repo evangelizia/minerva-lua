@@ -5,14 +5,17 @@
   "name": "Kathool Adept",
   "rules": [
     {
-      "skill": "Frenzied Feast",
-      "when": { "self_aura_stacks": { "Feeding": 5 } },
-      "note": "Spends 5 Feeding stacks: double crit damage and Tentacle Slam damage for 5 seconds, and Nightmare Gaze applies an extra Madness stack. Below 5 stacks the same cast would only halve your crit damage, so it waits."
+      "skill": "a4",
+      "when": [
+        { "target_aura_stacks": { "Madness": 5 } },
+        { "skill_affordable": "a4" }
+      ],
+      "note": "Call of Kathool! first, by action ref so the exact name spelling cannot miss: unavoidable critical damage whose rider grows with Madness, at 5 stacks resistances drop 25%, at 20 outgoing damage and haste halve, at 50 a DoT plus 100% less hit chance."
     },
     {
-      "skill": "Call of Kathool!",
-      "when": { "target_aura_stacks": { "Madness": 5 }, "skill_affordable": "Call of Kathool!" },
-      "note": "Unavoidable critical damage whose rider grows with Madness: at 5 stacks resistances drop 25%, at 20 outgoing damage and haste halve, at 50 a DoT plus 100% less hit chance."
+      "skill": "Frenzied Feast",
+      "when": { "self_aura_stacks": { "Feeding": 5 } },
+      "note": "Spends 5 Feeding stacks: +100% crit damage and Tentacle Slam damage for 5 seconds, and Nightmare Gaze applies an extra Madness stack. Below 5 stacks the same cast applies Bottom Feeder instead, cutting crit damage by 200% for 3 seconds, so it waits."
     },
     {
       "skill": "Tidal",
@@ -26,6 +29,11 @@
     {
       "skill": "Tidal",
       "note": "Fallback wave damage once the first cast is spent or the aura name differs."
+    },
+    {
+      "skill": "a4",
+      "when": { "target_aura_stacks": { "Madness": 5 } },
+      "note": "Call of Kathool! again as the late fallback: the runner's own mana and cooldown checks decide, so an affordable cast here beats idling on the filler."
     },
     {
       "skill": "aa",
