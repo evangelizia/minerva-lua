@@ -150,11 +150,15 @@ local function turnInFor(q, choice, item, gain, cap)
     local before = bot.inventory.count(item)
     local turned, err = Shared.turnIn(q, {
         choice = choice,
+        register_rewards = true,
         wait_rewards = false,
     })
     if not turned then
         return false, "quest " .. q.id .. " turn-in failed: " .. tostring(err)
     end
+    -- The reward may have landed on the floor; claim it now rather than
+    -- letting the wait below race the next pickup sweep.
+    bot.drop.pickup({ item })
     local expected = before + gain
     if cap and expected > cap then expected = cap end
     if not Shared.waitFor(item, expected, { timeout = 10000 }) then
@@ -348,7 +352,10 @@ local function runMedalQuest(step)
                 .. " hunt failed: " .. tostring(huntErr)
         end
     end
-    return Shared.turnIn(q)
+    -- Medal rewards land on the floor (the Round 1 Medal popup in
+    -- shadowblast), so register them for pickup or the wait in
+    -- ensureNationRound4 never sees the medal in the bag.
+    return Shared.turnIn(q, { register_rewards = true })
 end
 
 -- Emblem of Nulgath (4748) needs the Nation Round 4 Medal chain first,
@@ -366,6 +373,8 @@ local function ensureNationRound4()
             print("Roentgenium of Nulgath: acquiring " .. medal)
             local ok, err = runMedalQuest(MEDAL_QUESTS[index])
             if not ok then return false, err end
+            bot.drop.pickup({ medal })
+            Shared.waitFor(medal, 1, { timeout = 5000 })
             if not Shared.ensureBag(medal, 1) then
                 return false, medal .. " did not arrive"
             end

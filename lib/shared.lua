@@ -85,7 +85,10 @@ end
 function M.turnIn(q, opts)
     opts = opts or {}
     if not q then return false, "no accepted quest to turn in" end
-    if opts.register_rewards then M.registerRewards(q) end
+    -- Rewards can land on the floor instead of the bag (Nation Round
+    -- medals off the ShadowBlast quests do), so registering rewards for
+    -- pickup is the default; register_rewards = false opts out.
+    if opts.register_rewards ~= false then M.registerRewards(q) end
     -- A quest with choosable rewards cannot turn in without a pick; taking
     -- the first offered choice keeps generic quest runners moving.
     local choice = opts.choice
