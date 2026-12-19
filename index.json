@@ -2099,6 +2099,22 @@
     "sha256": "e84264981c92666190360042f4f1cfdcd5f06266cd77a72a083d705260617187"
   },
   {
+    "path": "bots/items/soulforge-hammer.lua",
+    "kind": "bots",
+    "name": "Soulforge Hammer",
+    "keywords": [
+      "soulforge hammer",
+      "soul forge",
+      "soulforge",
+      "legion",
+      "obsidian rock",
+      "undead legion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "14507359168ec6b186c0409569e2f08ad4c5efe021d5ee5d1cf8d23dc4ab17be"
+  },
+  {
     "path": "bots/join-legion.lua",
     "kind": "bots",
     "name": "Join Legion",
