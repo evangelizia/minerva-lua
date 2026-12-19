@@ -2936,6 +2936,9 @@ end
 -- The client's own gap between bank sends.
 local BANK_COOLDOWN = 150
 local BANK_LOAD_POLLS = 300
+-- False until a load lands, then { name, native }: who the snapshot was
+-- loaded for, and whether the engine itself marked it loaded. ensureBank
+-- uses both to tell a new login apart from a bank emptied by withdrawals.
 local bank_loaded = false
 
 -- Resolves an id, an item row, or a name against one list: exact first, then
@@ -2950,21 +2953,45 @@ end
 -- modes: the server enforces what the client's bank window checks, and the
 -- reply is what moves the stack.
 function bot.inventory.bankLoad()
-    engine.send("loadBank", "All")
+    -- Host mode asks the client for its HTTP bank (Game.getBank, the fetch
+    -- its bank window uses) and the engine snapshots that answer; headless
+    -- accounts have no client, so they ask over the socket as before.
+    local seq = engine.inventory.bank_seq or 0
+    local was_loaded = engine.inventory.bank_loaded == true
+    local asked = false
+    if is_host() then
+        asked = host_call("getBank")
+    end
+    if not asked then
+        engine.send("loadBank", "All")
+    end
     engine.wait(BANK_COOLDOWN)
-    -- The reply lands async and callers read bank counts right after this,
-    -- so wait for the rows to arrive instead of trusting the fixed gap
-    -- (a genuinely empty bank just runs out the polls, once per run).
-    -- The loaded flag is only set after the wait: marking it first
-    -- made a slow reply leave the bank looking empty all session.
+    -- The answer lands async and callers read bank counts right after this,
+    -- so wait for it instead of trusting the fixed gap. A refresh is only
+    -- done when the snapshot sequence moves; on a first load, rows that
+    -- already landed count too. Engines without the snapshot fields keep
+    -- the old rows-only wait and mark-loaded behavior.
     local polls = 0
-    while next(engine.inventory.bank or {}) == nil
-        and polls < BANK_LOAD_POLLS do
+    while polls < BANK_LOAD_POLLS do
+        if engine.inventory.bank_loaded == nil then
+            if next(engine.inventory.bank or {}) ~= nil then break end
+        elseif (engine.inventory.bank_seq or 0) ~= seq
+            or (not was_loaded and next(engine.inventory.bank or {}) ~= nil) then
+            break
+        end
         polls = polls + 1
         engine.wait(10)
     end
-    bank_loaded = true
-    return true
+    if engine.inventory.bank_loaded == nil
+        or (engine.inventory.bank_seq or 0) ~= seq
+        or (not was_loaded and next(engine.inventory.bank or {}) ~= nil) then
+        bank_loaded = {
+            name = engine.player.name,
+            native = engine.inventory.bank_loaded == true,
+        }
+        return true
+    end
+    return false, "bank load timed out"
 end
 
 -- The whole stack leaves the bag or the house.
@@ -2981,6 +3008,7 @@ function bot.inventory.bankDeposit(item)
 end
 
 function bot.inventory.bankWithdraw(item)
+    bot.inventory.ensureBank()
     local id, entry = listed_item("bank", item)
     if not entry then return false, "not in the bank: " .. tostring(item) end
     if not entry.char_item_id then return false, "no CharItemID for " .. tostring(item) end
@@ -2991,6 +3019,7 @@ end
 
 -- The carried stack and the bank stack trade places.
 function bot.inventory.bankSwap(inv_item, bank_item)
+    bot.inventory.ensureBank()
     local inv_id, inv_entry = listed_item("bag", inv_item)
     if not inv_entry then
         inv_id, inv_entry = listed_item("house", inv_item)
@@ -3035,9 +3064,20 @@ function bot.inventory.counts(items, opts)
     return engine.inventory.counts(items, scope, temp_only)
 end
 
--- The bank is loaded at most once per script VM.
+-- The bank is loaded at most once per script VM, until the engine drops
+-- the snapshot (a new login clears it) or a load times out. A snapshot the
+-- engine already has, however it arrived, counts as loaded here too.
 function bot.inventory.ensureBank()
-    if bank_loaded then return true end
+    if engine.inventory.bank_loaded then
+        bank_loaded = { name = engine.player.name, native = true }
+        return true
+    end
+    if bank_loaded then
+        local stale = engine.player.name ~= bank_loaded.name
+            or (bank_loaded.native and engine.inventory.bank_loaded == false)
+        if not stale then return true end
+        bank_loaded = false
+    end
     return bot.inventory.bankLoad()
 end
 
