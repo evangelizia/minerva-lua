@@ -4799,6 +4799,23 @@
     "sha256": "bf999d8d259a351b49f18a8e7c718b2d59bc5dd58caca1444720cb9e22f8f38a"
   },
   {
+    "path": "bots/story/third-spell.lua",
+    "kind": "bots",
+    "name": "Third Spell",
+    "keywords": [
+      "story",
+      "third spell",
+      "thirdspell",
+      "heart of the sun",
+      "mana token",
+      "sun token",
+      "solar incarnation"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "09aaf75ff7937f31929374caf023e3cddd051db5855f21ec1bf07cdd26885819"
+  },
+  {
     "path": "bots/story/throne-of-darkness/01-castle-of-bones.lua",
     "kind": "bots",
     "name": "Castle of Bones",
