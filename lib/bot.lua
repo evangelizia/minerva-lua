@@ -1065,13 +1065,15 @@ end
 local follower = {
     gap = 40,
     start = 64,
-    repath = 32,
+    repath = 48,
+    repath_ms = 400,
     retry_ms = 500,
-    tick_ms = 100,
     settle_ms = 500,
     entry_hold_ms = 3000,
+    fps = 24,
     index = 1,
     next_at = 0,
+    last_send_at = 0,
     retry_at = 0,
 }
 
@@ -1083,10 +1085,81 @@ end
 function follower.reset_pos()
     follower.pos_x = nil
     follower.pos_y = nil
+    follower.seg_from_x = nil
+    follower.seg_from_y = nil
+    follower.seg_to_x = nil
+    follower.seg_to_y = nil
+    follower.seg_start_at = nil
+    follower.seg_dur_ms = nil
     follower.seen_px = nil
     follower.seen_py = nil
     follower.pos_cell = nil
     follower.pos_area = nil
+end
+
+function follower.pos(raw_x, raw_y, cell, area, now)
+    if follower.pos_cell ~= cell or follower.pos_area ~= area
+        or raw_x ~= follower.seen_px or raw_y ~= follower.seen_py then
+        follower.reset_pos()
+        return raw_x, raw_y
+    end
+    if follower.seg_from_x ~= nil and follower.seg_dur_ms ~= nil and follower.seg_dur_ms > 0 then
+        local t = (now - follower.seg_start_at) / follower.seg_dur_ms
+        if t < 0 then t = 0 elseif t > 1 then t = 1 end
+        return math.floor(follower.seg_from_x + (follower.seg_to_x - follower.seg_from_x) * t + 0.5),
+            math.floor(follower.seg_from_y + (follower.seg_to_y - follower.seg_from_y) * t + 0.5)
+    end
+    if follower.pos_x ~= nil and follower.pos_y ~= nil then
+        return follower.pos_x, follower.pos_y
+    end
+    return raw_x, raw_y
+end
+
+-- Reduces a corner path to the straight-line waypoints to send via mv,
+-- trimming the end `gap` pixels short of the host. Sending one mv per
+-- straight segment lets the client animate smoothly and avoids AQW's
+-- server-side mv burst drop (5 packets then silent drops).
+function follower.waypoints(path, px, py, hx, hy)
+    local points = {}
+    local last_x, last_y = px, py
+    for _, point in ipairs(path) do
+        if type(point) == "table" and type(point.x) == "number" and type(point.y) == "number" then
+            local x = math.floor(point.x + 0.5)
+            local y = math.floor(point.y + 0.5)
+            local dx, dy = x - last_x, y - last_y
+            if math.sqrt(dx * dx + dy * dy) > 4 then
+                points[#points + 1] = { x = x, y = y }
+                last_x, last_y = x, y
+            end
+        end
+    end
+    while #points > 0 do
+        local last = points[#points]
+        local prev_x, prev_y = px, py
+        if #points > 1 then
+            prev_x, prev_y = points[#points - 1].x, points[#points - 1].y
+        end
+        local to_host = math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2)
+        if to_host >= follower.gap then break end
+        local need = follower.gap - to_host
+        local seg_dx, seg_dy = last.x - prev_x, last.y - prev_y
+        local seg_len = math.sqrt(seg_dx * seg_dx + seg_dy * seg_dy)
+        if seg_len <= need then
+            points[#points] = nil
+        else
+            local keep = (seg_len - need) / seg_len
+            local stop_x = math.floor(prev_x + seg_dx * keep + 0.5)
+            local stop_y = math.floor(prev_y + seg_dy * keep + 0.5)
+            local dist_start = math.sqrt((stop_x - prev_x) ^ 2 + (stop_y - prev_y) ^ 2)
+            if dist_start <= 4 then
+                points[#points] = nil
+            else
+                last.x, last.y = stop_x, stop_y
+            end
+            break
+        end
+    end
+    return points
 end
 
 function follower.step(host)
@@ -1100,18 +1173,8 @@ function follower.step(host)
         follower.reset_pos()
         return false
     end
-    local px, py = raw_x, raw_y
-    if follower.pos_cell == cell and follower.pos_area == area
-        and raw_x == follower.seen_px and raw_y == follower.seen_py
-        and follower.pos_x ~= nil and follower.pos_y ~= nil then
-        -- Headless mv sends go straight to the socket without echoing back
-        -- into GameState, so track the last step sent until the engine
-        -- reports a newer position.
-        px, py = follower.pos_x, follower.pos_y
-    elseif follower.pos_cell ~= cell or follower.pos_area ~= area
-        or raw_x ~= follower.seen_px or raw_y ~= follower.seen_py then
-        follower.reset_pos()
-    end
+    local now = engine.now()
+    local px, py = follower.pos(raw_x, raw_y, cell, area, now)
     if follower.path and (follower.cell ~= cell or follower.area ~= area) then
         follower.clear()
     end
@@ -1120,17 +1183,20 @@ function follower.step(host)
         follower.clear()
         return false
     end
-    local now = engine.now()
-    if now < follower.next_at then return false end
-    if follower.path then
-        local moved = math.abs(hx - follower.host_x) > follower.repath
-            or math.abs(hy - follower.host_y) > follower.repath
-        if moved or follower.index > #follower.path then
-            follower.clear()
-        end
+    local host_moved = follower.host_x ~= nil and (
+        math.abs(hx - follower.host_x) > follower.repath
+        or math.abs(hy - follower.host_y) > follower.repath
+    )
+    if follower.path and host_moved and now - follower.last_send_at >= follower.repath_ms then
+        follower.clear()
+    elseif follower.path and now < follower.next_at then
+        return false
+    elseif follower.path and follower.index > #follower.path then
+        follower.clear()
     end
     if not follower.path then
         if distance <= follower.start or now < follower.retry_at then return false end
+        if now - follower.last_send_at < follower.repath_ms then return false end
         local path = walking.path(hx, hy, true)
         local stale_start = (px ~= raw_x or py ~= raw_y)
             and path and path[1]
@@ -1138,20 +1204,12 @@ function follower.step(host)
         if stale_start then
             path = { { x = hx, y = hy } }
         end
-        local steps = path and walking.steps(path, px, py) or {}
-        while #steps > 0 do
-            local last = steps[#steps]
-            if math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2) <= follower.gap then
-                steps[#steps] = nil
-            else
-                break
-            end
-        end
-        if #steps == 0 then
+        local waypoints = path and follower.waypoints(path, px, py, hx, hy) or {}
+        if #waypoints == 0 then
             follower.retry_at = now + follower.retry_ms
             return false
         end
-        follower.path = steps
+        follower.path = waypoints
         follower.index = 1
         follower.host_x = hx
         follower.host_y = hy
@@ -1160,15 +1218,26 @@ function follower.step(host)
     end
     local step = follower.path[follower.index]
     follower.index = follower.index + 1
-    engine.send("mv", step.x, step.y, walking.speed())
+    local speed = walking.speed()
+    local seg_dx, seg_dy = step.x - px, step.y - py
+    local seg_dist = math.sqrt(seg_dx * seg_dx + seg_dy * seg_dy)
+    local dur_ms = math.max(100, math.ceil((seg_dist / (speed * follower.fps)) * 1000))
+    engine.send("mv", step.x, step.y, speed)
     follower.seen_px = raw_x
     follower.seen_py = raw_y
     follower.pos_x = step.x
     follower.pos_y = step.y
+    follower.seg_from_x = px
+    follower.seg_from_y = py
+    follower.seg_to_x = step.x
+    follower.seg_to_y = step.y
+    follower.seg_start_at = now
+    follower.seg_dur_ms = dur_ms
     follower.pos_cell = cell
     follower.pos_area = area
     follower.step_at = now
-    follower.next_at = now + follower.tick_ms
+    follower.last_send_at = now
+    follower.next_at = now + dur_ms
     return true
 end
 
@@ -1255,8 +1324,16 @@ function bot.follow()
         and engine.player.cell ~= host.cell
     local was_walking = (need_map or need_cell)
         and (follower.path ~= nil
+            or (follower.next_at ~= nil and engine.now() < follower.next_at)
             or (follower.step_at ~= nil
                 and engine.now() - follower.step_at <= follower.settle_ms))
+    local stop_x, stop_y
+    if was_walking then
+        local player = engine.player
+        if player.x ~= nil and player.y ~= nil then
+            stop_x, stop_y = follower.pos(player.x, player.y, player.cell, player.area, engine.now())
+        end
+    end
     if role ~= "follow" or arriving or need_map or need_cell then
         follower.clear()
         if need_map or need_cell then follower.reset_pos() end
@@ -1272,9 +1349,8 @@ function bot.follow()
             if was_walking then
                 -- Stop at the current position so the walk's updates settle
                 -- before the cell change.
-                local player = engine.player
-                if player.x ~= nil and player.y ~= nil then
-                    engine.send("mv", player.x, player.y, walking.speed())
+                if stop_x ~= nil and stop_y ~= nil then
+                    engine.send("mv", stop_x, stop_y, walking.speed())
                 end
                 engine.wait(follower.settle_ms)
             end
