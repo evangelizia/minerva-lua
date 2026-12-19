@@ -1110,7 +1110,7 @@ function follower.clear_target()
     follower.fidget_at = nil
 end
 
-function follower.reset_pos()
+function follower.clear_interp()
     follower.pos_x = nil
     follower.pos_y = nil
     follower.seg_from_x = nil
@@ -1123,6 +1123,10 @@ function follower.reset_pos()
     follower.seen_py = nil
     follower.pos_cell = nil
     follower.pos_area = nil
+end
+
+function follower.reset_pos()
+    follower.clear_interp()
     follower.clear_target()
 end
 
@@ -1190,7 +1194,10 @@ end
 function follower.pos(raw_x, raw_y, cell, area, now)
     if follower.pos_cell ~= cell or follower.pos_area ~= area
         or raw_x ~= follower.seen_px or raw_y ~= follower.seen_py then
-        follower.reset_pos()
+        -- Keep the chosen ring target when the engine reports a fresher
+        -- position (e.g. from uotls or pad resolution); only drop local
+        -- interpolation so the follower parks once it arrives.
+        follower.clear_interp()
         return raw_x, raw_y
     end
     if follower.seg_from_x ~= nil and follower.seg_dur_ms ~= nil and follower.seg_dur_ms > 0 then
