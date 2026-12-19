@@ -57,7 +57,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "118c83a2e4c55c9ee109f7e726cf3de2a83fe711b8f810c89109ed1bf88ec3be"
+    "sha256": "35b3438631e27746869ddcc0c4ca5e40d35ec54efc91054babb950f4593ad4ff"
   },
   {
     "path": "bots/class/archfiend.lua",
@@ -1739,6 +1739,25 @@
     "class": [],
     "autoload": [],
     "sha256": "d90bf0e572757a649c5d95786f40fc8426c941ad7a5834cf49b91803601e8794"
+  },
+  {
+    "path": "bots/items/dragonblade-of-nulgath.lua",
+    "kind": "bots",
+    "name": "DragonBlade of Nulgath",
+    "keywords": [
+      "dragonblade of nulgath",
+      "dbon",
+      "ebony dragonblade",
+      "nulgath",
+      "behemoth blade",
+      "twisted items",
+      "dragonfire",
+      "crimson plate",
+      "nation"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "532b72e2eecad6521b30a9d97d1eeb3b954fe4f459f8a9ff0ab1321c3d1dc7dc"
   },
   {
     "path": "bots/items/enchanted-nulgath-nation-house.lua",
@@ -3664,7 +3683,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "aac65761279a145d46344d08ec3c055da76e4c69c98e86a96b0e8bc9da8f8bc6"
+    "sha256": "adb16bdfe86447c7dc0643dc30ca9a1e67fa564b607f208c84f4bc4ad73b96ed"
   },
   {
     "path": "bots/story/elegy-of-madness/08-first-observatory.lua",
@@ -3679,7 +3698,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5cb5fb3b5ac19b6e529d332eb1f6897ad9c09079ab6b34a48debb51927e5513a"
+    "sha256": "4d1283124dd5ddc14515d2be406ac95d86484b0dc4435ed6dce3cfb31e8df306"
   },
   {
     "path": "bots/story/elegy-of-madness/09-genesis-garden.lua",
@@ -3908,7 +3927,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "15abf9064c36cf34adbc86fe61dc42d53971d226033b5dea724f07308edafa60"
+    "sha256": "5fbc7ca220452dbc93037fe6dc95d1c9821ac78dc3f9fdf248de85d24f2b2858"
   },
   {
     "path": "bots/story/nation/tercessuinotlim.lua",
@@ -3928,7 +3947,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5098658e02e876b39f1a9e336f88f3ce8a10dfd9185b38684fc72f9df544de8a"
+    "sha256": "22dbef09cb0cbcfcfd9aa37d57b66a9b09442bdb7a26086d4caf6101d84c028a"
   },
   {
     "path": "bots/story/nation/void-refuge.lua",
@@ -4412,7 +4431,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4f42743bd934a1f48f79a80e90c6deab2ed584ff1912193736e0fb54e7007b10"
+    "sha256": "56a09919486097ae87980deb6fc01582b1f6874bb56a49b1cefc891ba65678ef"
   },
   {
     "path": "bots/story/shadow-of-doom/03-lotus-tomb.lua",
