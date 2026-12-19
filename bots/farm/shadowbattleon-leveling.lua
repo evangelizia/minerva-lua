@@ -13,10 +13,12 @@
 -- open, the way bots/farm/rank-up-class runs. AggroMonsters is
 -- the host client's COMBAT-tab setting in Skua; here the loop
 -- calls the client's aggroAllMon on the host (the lib/gbot
--- shortcut) and just kills cell targets headless. Skua's
--- RegisterQuests(9421, 9422, 9426) paid incidental drops only
--- (the Whisper farm registers 9421/9422 itself) and is not
--- ported. Fights use the equipped class, as Skua disables class
+-- shortcut) and just kills cell targets headless. The first
+-- three quests (9421, 9422, 9423) stay accepted during the farm
+-- and turn in whenever their incidental r11 drops fill them,
+-- the way Skua's RegisterQuests paid drops out; 9423 only opens
+-- once a medal turn-in advances their shared chain slot.
+-- Fights use the equipped class, as Skua disables class
 -- swaps for this farm; bringing an AoE-capable class is on the
 -- player.
 
@@ -34,6 +36,25 @@ local PREREQ_FINAL = 9425
 local KILL_TIMEOUT = 120000
 
 local aggroAt = 0
+
+local REGISTERED = { 9421, 9422, 9423 }
+
+-- Keep the first three quests accepted and turn each in as soon
+-- as its incidental drops fill it (the medal quests also spend
+-- the A Whisper their turn-in pays back). Re-accepts after a
+-- turn-in; a quest still gated by the chain slot is skipped
+-- until a medal turn-in opens it.
+local function registeredQuests()
+    for _, id in ipairs(REGISTERED) do
+        local q = bot.quest(id)
+        if q.isAccepted() and q.isReady() then
+            Shared.turnIn(q, { register_rewards = true })
+        end
+        if not q.isAccepted() then
+            Shared.acceptQuest(id)
+        end
+    end
+end
 
 local function playerLevel()
     return tonumber(bot.player.level) or 0
@@ -81,6 +102,8 @@ function M.farm(targetLevel)
         print("ShadowBattleonLeveling: " .. tostring(err))
         return false
     end
+    bot.drop.add("A Whisper")
+    registeredQuests()
     print("ShadowBattleonLeveling: farming to level " .. target
         .. " (currently " .. playerLevel() .. ") in " .. MAP .. " " .. CELL)
     local session = bot.party.fightStart()
@@ -99,6 +122,7 @@ function M.farm(targetLevel)
         aggroAll()
         local result = bot.kill(function() return true end,
             { timeout = KILL_TIMEOUT })
+        registeredQuests()
         if result ~= "killed" then bot.wait(500) end
     end
     bot.party.fightFinish(session)
