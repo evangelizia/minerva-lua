@@ -69,7 +69,7 @@ function M.runQuest(id, steps, opts)
     end
     if opts.afterTurnIn then opts.afterTurnIn(q, choice) end
     local data = q.data()
-    if opts.waitChain ~= false and data and data.slot and data.slot > 0
+    if opts.waitChain ~= false and data and data.slot and data.slot >= 0
         and not Shared.chainCompleted(q) then
         if not q.waitChain() then
             return false, "quest " .. id .. " did not advance its chain slot"
@@ -82,11 +82,17 @@ end
 -- first) and waits until it is the worn class.
 function M.equipClass(name)
     if nameKey(bot.player.class) == nameKey(name) then return true end
-    if bot.inventory.count(name) == 0 and bot.inventory.count(name, "bank") > 0 then
-        Shared.withdrawBank(name)
+    if bot.inventory.count(name) == 0 then
+        bot.inventory.ensureBank()
+        if bot.inventory.count(name, "bank") > 0 then
+            Shared.withdrawBank(name)
+        end
     end
-    local called, err = pcall(bot.inventory.equip, name)
+    local called, ok, err = pcall(bot.inventory.equip, name)
     if not called then
+        return false, "could not equip " .. name .. ": " .. tostring(ok)
+    end
+    if ok == false then
         return false, "could not equip " .. name .. ": " .. tostring(err)
     end
     local spent = 0

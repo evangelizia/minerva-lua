@@ -13,6 +13,7 @@
 local HEALTH_ID = 1749
 local HONOR = "Potent Honor Potion"
 local last_potion_attempt = 0
+local last_named_potion_attempt = 0
 local honor_drunk = false
 
 local function drink()
@@ -40,8 +41,8 @@ end
 -- lockdown the swap itself starts.
 local function drinkItem(name)
     local now = engine.now()
-    if now - last_potion_attempt < 1500 then return end
-    last_potion_attempt = now
+    if now - last_named_potion_attempt < 1500 then return end
+    last_named_potion_attempt = now
     local result
     local deadline = now + 8000
     while true do

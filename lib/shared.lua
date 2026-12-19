@@ -472,6 +472,9 @@ function M.huntMonster(map, monster, item, qty, opts)
     if arrived == false then
         return false, "could not join " .. tostring(map)
     end
+    if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
+        return false, "could not join " .. tostring(map)
+    end
     local cell = M.monsterCell(monster)
     if not cell then
         return false, "no placement for " .. tostring(monster)

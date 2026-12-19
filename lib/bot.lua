@@ -1178,7 +1178,7 @@ function bot.follow()
         follower.clear()
         return false
     end
-    local need_map = engine.player.area ~= host.area
+    local need_map = not sameMap(engine.player.area, host.area)
     -- The entry cell is where a join and a revival land, not a place to drag
     -- the party to: mirroring it would pull every follower out of the fight
     -- the host is about to walk back to.
@@ -1211,7 +1211,8 @@ function bot.follow()
             end
             if need_map then
                 -- Join the host's exact instance, private suffix included.
-                join_area(host.area, host.map or host.area, follow_note)
+                local host_map = host.map or host.area:match("^(.-)-%d+$") or host.area
+                join_area(host.area, host_map, follow_note)
                 wait_map_entered()
             end
             if role == "follow" and not arriving then
@@ -1380,15 +1381,16 @@ end
 local function party_assemble()
     local host = host_row()
     if not host or not host.online or not host.area then return false end
-    if engine.player.area ~= host.area then
-        join_area(host.area, host.map or host.area, follow_note)
+    if not sameMap(engine.player.area, host.area) then
+        local host_map = host.map or host.area:match("^(.-)-%d+$") or host.area
+        join_area(host.area, host_map, follow_note)
         wait_map_entered()
-        if engine.player.area ~= host.area then return false end
+        if not sameMap(engine.player.area, host.area) then return false end
     end
     if host.cell and engine.player.cell ~= host.cell then
         enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
     end
-    return engine.player.area == host.area
+    return sameMap(engine.player.area, host.area)
         and (host.cell == nil or engine.player.cell == host.cell)
 end
 
@@ -1581,6 +1583,10 @@ local function party_quest_requirement_for_drop(spec, drop)
         for _, need in ipairs(requirements) do
             if need.item == id then return need end
         end
+    end
+    if type(drop) == "table" then
+        drop = drop.item_id or drop.name
+        if drop == nil then return nil end
     end
     if type(drop) == "number" then return for_id(drop) end
     local cache_key = spec.id .. ":" .. tostring(drop):lower()
@@ -1908,7 +1914,7 @@ local function party_quest_member(spec, me)
         items[key] = count
         if name then names[key] = name end
         sigparts[#sigparts + 1] = key .. ":" .. count .. ":" .. tostring(name or "")
-        if count < need.qty then complete = false end
+        if count < need.qty * (spec.turnin_times or 1) then complete = false end
     end
     local choices = data.reward_items and data.reward_items.itemsC
     local has_choice = choices and #choices > 0
@@ -2725,13 +2731,18 @@ party_shop.member = function(spec, me)
         return
     end
     party_preparing = true
-    if not engine.player.online or party_shop.local_final then return end
+    if not engine.player.online then return end
+    if party_shop.local_final then
+        party_preparing = false
+        return
+    end
     if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
 
     local shop = bot.shop(spec.shop, spec.map)
     local opened, err = pcall(shop.open, shop)
     if not opened then
         party_shop.local_final = "error"
+        party_preparing = false
         party_shop.write(spec, me, "error", "shop open failed: " .. tostring(err))
         return
     end
@@ -2751,6 +2762,7 @@ party_shop.member = function(spec, me)
     end
     if not row then
         party_shop.local_final = "error"
+        party_preparing = false
         party_shop.write(spec, me, "error",
             info and ("no shop row " .. tostring(spec.shop_item_id))
                 or "shop did not load")
@@ -2758,6 +2770,7 @@ party_shop.member = function(spec, me)
     end
     if row.kind == "Class" and bot.inventory.owns(row.item_id) then
         party_shop.local_final = "helper"
+        party_preparing = false
         party_shop.write(spec, me, "helper", "already owned")
         return
     end
@@ -2765,25 +2778,31 @@ party_shop.member = function(spec, me)
     local problem = buy_problem(shop, row, spec.qty, opts)
     if problem then
         party_shop.local_final = "helper"
+        party_preparing = false
         party_shop.write(spec, me, "helper", problem)
         return
     end
-    local before = bot.inventory.count(row.item_id)
+    local function held_item(id)
+        return bot.inventory.count(id) + bot.inventory.count(id, "house")
+    end
+    local before = held_item(row.item_id)
     local ok, buy_err = send_buy_row(shop, row, { row }, spec.qty)
     if not ok then
         party_shop.local_final = "error"
+        party_preparing = false
         party_shop.write(spec, me, "error", buy_err or "purchase failed")
         return
     end
     local want = before + spec.qty
     local spent = 0
-    while bot.inventory.count(row.item_id) < want do
+    while held_item(row.item_id) < want do
         if not party_shop.alive(spec) then
             party_preparing = false
             return
         end
         if spent >= party_shop.BUY_TIMEOUT then
             party_shop.local_final = "error"
+            party_preparing = false
             party_shop.write(spec, me, "error", "purchase did not arrive")
             return
         end

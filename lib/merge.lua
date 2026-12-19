@@ -331,16 +331,18 @@ function M.create(spec)
         return false
     end
 
-    local function farmBuyItem(item, ingredient, quant)
+    local function farmBuyItem(item, ingredient, quant, opts)
         withdrawBanked(item)
-        if owned(item) >= quant then return true end
+        local missing = quant - owned(item)
+        if missing <= 0 then return true end
         local shop = bot.shop(ingredient.shopId, ingredient.map)
         local before = bot.inventory.count(item)
+        local buyOpts = { coins = opts and opts.coins }
         local called, bought, err = pcall(function()
             if ingredient.id then
-                return shop:buyId(ingredient.id, quant)
+                return shop:buyId(ingredient.id, missing, buyOpts)
             end
-            return shop:buy(item, quant)
+            return shop:buy(item, missing, buyOpts)
         end)
         if not called then
             say("could not buy " .. item .. ": shop " .. ingredient.shopId
@@ -351,7 +353,7 @@ function M.create(spec)
             say("could not buy " .. item .. ": " .. tostring(err))
             return false
         end
-        if not Shared.waitFor(item, before + quant, { timeout = 10000 }) then
+        if not Shared.waitFor(item, before + missing, { timeout = 10000 }) then
             say(item .. " did not arrive after buying it")
             return false
         end
@@ -367,13 +369,13 @@ function M.create(spec)
             return farmQuestItem(item, ingredient, quant)
         elseif kind == "merge" then
             if ingredient.shop then
-                return ingredient.shop.buy(item, quant) ~= false
+                return ingredient.shop.buy(item, quant, opts) ~= false
             end
             return buyInternal(item, quant, opts, depth + 1)
         elseif kind == "voucher" then
             return farmVoucherItem(item, ingredient, quant)
         elseif kind == "buy" then
-            return farmBuyItem(item, ingredient, quant)
+            return farmBuyItem(item, ingredient, quant, opts)
         elseif kind == "farm" then
             withdrawBanked(item)
             return ingredient.farm(item, quant) ~= false
@@ -404,10 +406,13 @@ function M.create(spec)
     end
 
     local function leafBuy(row, quant, opts)
+        withdrawBanked(row.item_id)
+        local missing = quant - owned(row.item_id)
+        if missing <= 0 then return true end
         local shop = bot.shop(spec.shop, spec.map)
         local before = bot.inventory.count(row.item_id)
         local called, bought, err = pcall(function()
-            return shop:buyId(row.item_id, quant, { coins = opts and opts.coins })
+            return shop:buyId(row.item_id, missing, { coins = opts and opts.coins })
         end)
         if not called then
             say("could not buy " .. row.name .. ": shop " .. spec.shop
@@ -418,7 +423,7 @@ function M.create(spec)
             say("could not buy " .. row.name .. ": " .. tostring(err))
             return false
         end
-        if not Shared.waitFor(row.item_id, before + quant, { timeout = 10000 }) then
+        if not Shared.waitFor(row.item_id, before + missing, { timeout = 10000 }) then
             say(row.name .. " did not arrive after buying it")
             return false
         end
@@ -452,7 +457,7 @@ function M.create(spec)
         local ordered = {}
         for pass = 1, 2 do
             for _, need in ipairs(row.turnin or {}) do
-                local entry = byId[need.item_id]
+                local entry = byId[need.item_id] or byName[nameKey(nameFor(need.item_id))]
                 local isMerge
                 if entry then
                     isMerge = entry.spec.kind == "merge"

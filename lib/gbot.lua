@@ -318,7 +318,7 @@ local function choiceFrom(raw)
     local text = tostring(raw):gsub("^%s+", ""):gsub("%s+$", "")
     if text == "" then return nil end
     local picked = tonumber(text)
-    if picked == nil or picked == 0 then return nil end
+    if picked == nil or picked <= 0 then return nil end
     return picked
 end
 
