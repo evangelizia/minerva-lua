@@ -146,6 +146,13 @@ function M.completeQuest(id, map, steps, opts)
                 { hunt_first = opts.hunt_first, quest = accepted,
                     timeout = opts.timeout or false })
             if not ok then
+                -- A cutscene or dialogue can finish the quest mid-hunt
+                -- (the Citadel bosses do this): the temp item stops
+                -- dropping once the quest is gone, so the hunt aborts,
+                -- but the quest is done and needs no turn-in here.
+                if q.isCompleted() or M.chainCompleted(q) then
+                    return true
+                end
                 return false, "quest " .. id .. " hunt " .. tostring(need.item)
                     .. " failed: " .. tostring(err)
             end
@@ -157,6 +164,13 @@ function M.completeQuest(id, map, steps, opts)
         choice = opts.choice,
     })
     if not turned then
+        -- The turn-in itself landed but a reward never showed in the bag
+        -- (a full bag keeps equipment rewards out): when the quest reads
+        -- completed anyway, the step is done and the reward wait is the
+        -- only thing that failed.
+        if q.isCompleted() or M.chainCompleted(q) then
+            return true
+        end
         return false, "quest " .. id .. " turn-in failed: " .. tostring(turnErr)
     end
     if opts.wait_chain then q.waitChain(opts.chain_timeout) end
@@ -333,6 +347,18 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local lastCount = bot.inventory.count(item)
     while true do
         if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then break end
+        -- A temp item only drops while its quest is accepted. When the
+        -- quest goes away mid-hunt (a boss cutscene or dialogue can turn
+        -- it in itself), the item can never land, so stop instead of
+        -- grinding the respawn: callers that sent a quest check whether
+        -- it completed, and plain hunts report the loss as this failure.
+        if opts.quest and not opts.quest.isAccepted() then
+            bot.checkpoint(nil)
+            return finish(false, "quest " .. tostring(opts.quest.id)
+                .. " is no longer accepted, so " .. tostring(item)
+                .. " cannot drop (it may have completed through a"
+                .. " cutscene or dialogue)")
+        end
         local nowCount = bot.inventory.count(item)
         if nowCount > lastCount then
             lastCount = nowCount
