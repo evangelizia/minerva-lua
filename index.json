@@ -1749,6 +1749,24 @@
     "sha256": "ea8622efa47f3ff39917c59535771efa61112a0c21141a8c8d4fe713b6776cd9"
   },
   {
+    "path": "bots/farm/shadowbattleon-leveling.lua",
+    "kind": "bots",
+    "name": "ShadowBattleon Leveling",
+    "keywords": [
+      "shadowbattleon leveling",
+      "shadow battleon",
+      "leveling",
+      "level",
+      "xp",
+      "exp",
+      "army",
+      "r11"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "717fb914f0f249240c6ec49e5b0368ce0eb2d962e55c4665556cda9f7b9dbc8a"
+  },
+  {
     "path": "bots/farm/void-aura.lua",
     "kind": "bots",
     "name": "Smart Void Auras",
