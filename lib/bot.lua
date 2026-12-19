@@ -140,7 +140,20 @@ local function reward_choice(quest_id, choice)
     local data = engine.quests()[quest_id]
     local choices = data and data.reward_items and data.reward_items.itemsC or nil
     if not choices or #choices == 0 then
-        if choice ~= nil then return nil, "this quest has no reward to choose" end
+        if choice ~= nil then
+            -- A choice naming an always-given (itemsS) reward needs
+            -- no pick: the server grants it either way.
+            local always = data and data.reward_items
+                and data.reward_items.itemsS or {}
+            for _, row in ipairs(always) do
+                if row.item_id == choice
+                    or (type(choice) == "string" and row.name
+                        and row.name:lower() == choice:lower()) then
+                    return -1
+                end
+            end
+            return nil, "this quest has no reward to choose"
+        end
         return -1
     end
     local names = {}

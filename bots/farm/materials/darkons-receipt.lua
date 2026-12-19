@@ -5,8 +5,9 @@
 -- Darkon's Receipt, ported from Darkon/Materials/DarkonsReceipts.cs
 -- (CoreDarkon.FarmReceipt, the First Errand). Quest 7324 turns
 -- 22 Bananas from arcangrove into one receipt per round; the
--- reward pick is the receipt itself, not the debris. Exported
--- as a module (M.farm) for the Arcana Invoker resource merge.
+-- receipt is an always-given reward, so no choice is passed.
+-- Exported as a module (M.farm) for the Arcana Invoker resource
+-- merge.
 
 local IS_MAIN = bot.isMain()
 

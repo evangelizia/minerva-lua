@@ -138,9 +138,10 @@ end
 function M.farmReceipt(qty)
     -- Skua presells held bananas (item 52924) before the loop:
     -- a full banana stack can break the errand turn-in.
+    -- The receipt is an always-given reward (no choice to pick);
+    -- passing it as an explicit choice fails the turn-in.
     local ok, err = farm("Darkon's Receipt", 7324, "Darkon's Receipt", qty or 222, {
         map = "arcangrove",
-        choice = "Darkon's Receipt",
         beforeLoop = function()
             if bot.inventory.count(52924) > 0 then
                 print("Darkon: preselling held bananas before the First Errand")
