@@ -15,6 +15,21 @@
     "sha256": "5c88ba95bd8c0f7bb089180ee8ab2485d6f3995b1cc5bab99b0364f56be46d20"
   },
   {
+    "path": "bots/bosses/champion-drakath.lua",
+    "kind": "bots",
+    "name": "Champion Drakath",
+    "keywords": [
+      "boss",
+      "champion drakath",
+      "drakath",
+      "chaos avenger",
+      "champion of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a1f6a23d407d88e28666aec379a1cd18c4b9c7f79e760bc5c61c6b00f3c7f565"
+  },
+  {
     "path": "bots/bosses/escherion.lua",
     "kind": "bots",
     "name": "Escherion",
@@ -4224,7 +4239,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b28191f8dc2219e8654f35fbde1a6535ca5b718215edc34b77c5ed6204c9110d"
+    "sha256": "6f4f660c200e9d5fb99a532f7aca3c25ae5f6657a702219bda1a594a7c0c0ab6"
   },
   {
     "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",
