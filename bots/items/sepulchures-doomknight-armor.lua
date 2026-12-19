@@ -88,6 +88,10 @@ local function runSteps(steps)
 end
 
 local function huntStep(step)
+    print("SepulchuresDoomKnightArmor: hunting " .. tostring(step.item)
+        .. " x" .. (step.qty or 1) .. " in " .. tostring(step.map)
+        .. (step.cell and (" " .. step.cell) or "")
+        .. " (" .. bot.inventory.count(step.item) .. "/" .. (step.qty or 1) .. ")")
     if step.cell then
         local ok, err = Shared.huntInCell(step.map, step.cell,
             step.pad or "Left", step.monster, step.item, step.qty or 1,
@@ -560,6 +564,9 @@ function pinpointPieces(questId, items, quants)
             function()
                 local q = bot.quest(questId)
                 local target = bot.inventory.count("DoomKnight Armor Piece") + 10
+                print("SepulchuresDoomKnightArmor: pinpoint " .. questId
+                    .. ": hunting DoomKnight Armor Piece in lycan r4 ("
+                    .. (target - 10) .. "/" .. target .. ")")
                 local hunted, huntErr = Shared.huntInCell("lycan", "r4",
                     "Left", nil, "DoomKnight Armor Piece", target,
                     { timeout = false, quest = q })

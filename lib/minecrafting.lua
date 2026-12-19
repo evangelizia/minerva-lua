@@ -180,7 +180,10 @@ local function runDaily(questId, label, metal, qty)
     end
 
     while bot.inventory.count(metal) < qty do
-        if q.isCompleted() then return capped(questId, label, metal, qty) end
+        -- No up-front isCompleted check: a daily's cached completed
+        -- status survives the reset in a long-lived session (it only
+        -- refreshes on a fresh getQuests), so the server's accept
+        -- answer is what decides whether today is spent.
         local accepted, acceptErr = q.accept()
         if not accepted then
             if dailySpent(q, acceptErr) then

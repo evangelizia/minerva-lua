@@ -844,7 +844,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1f973d833ee782173ee4a189535fd2ba443590eda41c6cc9e4ff9b94b1cf03d0"
+    "sha256": "d26f2062d8ee1273e5c8cc9b2e7e8d04205906b260d766b053acdfed1617e50e"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -1920,7 +1920,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e39ed913e10a8c2387f6a9e2a92e8ea1a203744d7fbc3e2ffb544b8cffda4b25"
+    "sha256": "33889ba903995192e9095b6e3c559c716a6a670730a1550ea8ce652f5e5cb69e"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",
@@ -4166,7 +4166,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b8056ac13e99177c7782cdbec2cd2b0d955c6a7060407619122c4f70fa044c2c"
+    "sha256": "6b697448bd17123eceddd15048cd3a5ebcc17af2681635834f3c1e9180cc19c6"
   },
   {
     "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",
