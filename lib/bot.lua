@@ -1063,10 +1063,16 @@ local function follow_note(message)
 end
 
 local follower = {
-    gap = 40,
-    start = 64,
+    ring_min = 42,
+    ring_max = 72,
+    min_sep = 36,
+    arrive = 12,
     repath = 48,
     repath_ms = 400,
+    react_min_ms = 150,
+    react_max_ms = 420,
+    fidget_min_ms = 15000,
+    fidget_max_ms = 30000,
     retry_ms = 500,
     settle_ms = 500,
     entry_hold_ms = 3000,
@@ -1077,9 +1083,31 @@ local follower = {
     retry_at = 0,
 }
 
+function follower.scale()
+    if type(engine.cellScale) ~= "function" then return 1.0 end
+    local ok, scale = pcall(engine.cellScale)
+    if ok and type(scale) == "number" and scale > 0 then
+        if scale < 0.4 then return 0.4 end
+        if scale > 2.5 then return 2.5 end
+        return scale
+    end
+    return 1.0
+end
+
 function follower.clear()
     follower.path = nil
     follower.index = 1
+end
+
+function follower.clear_target()
+    follower.target_x = nil
+    follower.target_y = nil
+    follower.target_host_x = nil
+    follower.target_host_y = nil
+    follower.target_cell = nil
+    follower.target_area = nil
+    follower.react_at = nil
+    follower.fidget_at = nil
 end
 
 function follower.reset_pos()
@@ -1095,6 +1123,68 @@ function follower.reset_pos()
     follower.seen_py = nil
     follower.pos_cell = nil
     follower.pos_area = nil
+    follower.clear_target()
+end
+
+function follower.slot()
+    local me = tostring(engine.player.name or ""):lower()
+    local names = {}
+    for _, account in ipairs(engine.party()) do
+        if account.online and account.role == "follow" and account.name then
+            names[#names + 1] = tostring(account.name):lower()
+        end
+    end
+    table.sort(names)
+    for index, name in ipairs(names) do
+        if name == me then return index, #names end
+    end
+    return 1, math.max(1, #names)
+end
+
+-- Picks a randomized non-overlapping spot inside this follower's personal
+-- ring sector around the host, scaled by the cell's avatar scale.
+function follower.pick_target(host, scale)
+    local ring_min = follower.ring_min * scale
+    local ring_max = follower.ring_max * scale
+    local min_sep = follower.min_sep * scale
+    local me = tostring(engine.player.name or ""):lower()
+    local others = {}
+    for _, account in ipairs(engine.party()) do
+        if account.online and account.name and tostring(account.name):lower() ~= me
+            and account.cell == host.cell and sameMap(account.area, host.area)
+            and account.x ~= nil and account.y ~= nil then
+            others[#others + 1] = {
+                x = account.x,
+                y = account.y,
+                is_host = account.mode == "host",
+            }
+        end
+    end
+    local slot, total = follower.slot()
+    local base_angle = ((slot - 1) / total) * (math.pi * 2)
+    local spread = total > 1 and (math.pi / total * 0.55) or math.pi
+    local best_x, best_y, best_clearance = nil, nil, -1
+    for _ = 1, 8 do
+        local angle = base_angle + (math.random() * 2 - 1) * spread
+        local radius = ring_min + math.random() * (ring_max - ring_min)
+        local cx = math.max(20, math.min(940, math.floor(host.x + math.cos(angle) * radius + 0.5)))
+        local cy = math.max(20, math.min(530, math.floor(host.y + math.sin(angle) * radius + 0.5)))
+        local clearance = math.huge
+        local ok = true
+        for _, other in ipairs(others) do
+            local dist = math.sqrt((cx - other.x) ^ 2 + (cy - other.y) ^ 2)
+            local need = other.is_host and (ring_min * 0.85) or min_sep
+            if dist < clearance then clearance = dist end
+            if dist < need then ok = false end
+        end
+        if ok then return cx, cy end
+        if clearance > best_clearance then
+            best_x, best_y, best_clearance = cx, cy, clearance
+        end
+    end
+    if best_x then return best_x, best_y end
+    return math.floor(host.x + math.cos(base_angle) * ring_min + 0.5),
+        math.floor(host.y + math.sin(base_angle) * ring_min + 0.5)
 end
 
 function follower.pos(raw_x, raw_y, cell, area, now)
@@ -1115,11 +1205,10 @@ function follower.pos(raw_x, raw_y, cell, area, now)
     return raw_x, raw_y
 end
 
--- Reduces a corner path to the straight-line waypoints to send via mv,
--- trimming the end `gap` pixels short of the host. Sending one mv per
--- straight segment lets the client animate smoothly and avoids AQW's
--- server-side mv burst drop (5 packets then silent drops).
-function follower.waypoints(path, px, py, hx, hy)
+-- Reduces a corner path to the straight-line waypoints to send via mv.
+-- Sending one mv per straight segment lets the client animate smoothly
+-- and avoids AQW's server-side mv burst drop (5 packets then silent drops).
+function follower.waypoints(path, px, py)
     local points = {}
     local last_x, last_y = px, py
     for _, point in ipairs(path) do
@@ -1131,32 +1220,6 @@ function follower.waypoints(path, px, py, hx, hy)
                 points[#points + 1] = { x = x, y = y }
                 last_x, last_y = x, y
             end
-        end
-    end
-    while #points > 0 do
-        local last = points[#points]
-        local prev_x, prev_y = px, py
-        if #points > 1 then
-            prev_x, prev_y = points[#points - 1].x, points[#points - 1].y
-        end
-        local to_host = math.sqrt((hx - last.x) ^ 2 + (hy - last.y) ^ 2)
-        if to_host >= follower.gap then break end
-        local need = follower.gap - to_host
-        local seg_dx, seg_dy = last.x - prev_x, last.y - prev_y
-        local seg_len = math.sqrt(seg_dx * seg_dx + seg_dy * seg_dy)
-        if seg_len <= need then
-            points[#points] = nil
-        else
-            local keep = (seg_len - need) / seg_len
-            local stop_x = math.floor(prev_x + seg_dx * keep + 0.5)
-            local stop_y = math.floor(prev_y + seg_dy * keep + 0.5)
-            local dist_start = math.sqrt((stop_x - prev_x) ^ 2 + (stop_y - prev_y) ^ 2)
-            if dist_start <= 4 then
-                points[#points] = nil
-            else
-                last.x, last.y = stop_x, stop_y
-            end
-            break
         end
     end
     return points
@@ -1174,38 +1237,74 @@ function follower.step(host)
         return false
     end
     local now = engine.now()
+    local scale = follower.scale()
     local px, py = follower.pos(raw_x, raw_y, cell, area, now)
     if follower.path and (follower.cell ~= cell or follower.area ~= area) then
         follower.clear()
     end
-    local distance = math.sqrt((hx - px) ^ 2 + (hy - py) ^ 2)
-    if distance <= follower.gap then
+    if follower.target_cell ~= cell or follower.target_area ~= area then
         follower.clear()
-        return false
+        follower.clear_target()
     end
-    local host_moved = follower.host_x ~= nil and (
-        math.abs(hx - follower.host_x) > follower.repath
-        or math.abs(hy - follower.host_y) > follower.repath
+    local repath = follower.repath * scale
+    local host_moved = follower.target_host_x ~= nil and (
+        math.abs(hx - follower.target_host_x) > repath
+        or math.abs(hy - follower.target_host_y) > repath
     )
-    if follower.path and host_moved and now - follower.last_send_at >= follower.repath_ms then
+    if host_moved then
+        if follower.react_at == nil then
+            follower.react_at = now + math.random(follower.react_min_ms, follower.react_max_ms)
+            follower.fidget_at = nil
+            return false
+        end
+        if now < follower.react_at then return false end
+        if follower.path and now - follower.last_send_at < follower.repath_ms then
+            return false
+        end
         follower.clear()
+        follower.clear_target()
     elseif follower.path and now < follower.next_at then
         return false
     elseif follower.path and follower.index > #follower.path then
         follower.clear()
     end
+    local arrive = math.max(8, follower.arrive * scale)
     if not follower.path then
-        if distance <= follower.start or now < follower.retry_at then return false end
+        if follower.target_x ~= nil and follower.target_y ~= nil then
+            local to_target = math.sqrt((follower.target_x - px) ^ 2 + (follower.target_y - py) ^ 2)
+            if to_target <= arrive then
+                if follower.fidget_at == nil then
+                    follower.fidget_at = now + math.random(follower.fidget_min_ms, follower.fidget_max_ms)
+                    return false
+                end
+                if now < follower.fidget_at then return false end
+                follower.clear_target()
+            end
+        end
+        if now < follower.retry_at then return false end
         if now - follower.last_send_at < follower.repath_ms then return false end
-        local path = walking.path(hx, hy, true)
+        local tx, ty = follower.target_x, follower.target_y
+        if tx == nil or ty == nil then
+            tx, ty = follower.pick_target(host, scale)
+            follower.target_x = tx
+            follower.target_y = ty
+            follower.target_host_x = hx
+            follower.target_host_y = hy
+            follower.target_cell = cell
+            follower.target_area = area
+            follower.react_at = nil
+            follower.fidget_at = nil
+        end
+        local path = walking.path(tx, ty, true)
         local stale_start = (px ~= raw_x or py ~= raw_y)
             and path and path[1]
             and math.sqrt((path[1].x - px) ^ 2 + (path[1].y - py) ^ 2) > walking.step * 2
         if stale_start then
-            path = { { x = hx, y = hy } }
+            path = { { x = tx, y = ty } }
         end
-        local waypoints = path and follower.waypoints(path, px, py, hx, hy) or {}
+        local waypoints = path and follower.waypoints(path, px, py) or {}
         if #waypoints == 0 then
+            follower.clear_target()
             follower.retry_at = now + follower.retry_ms
             return false
         end
