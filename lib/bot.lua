@@ -141,15 +141,18 @@ local function reward_choice(quest_id, choice)
     local choices = data and data.reward_items and data.reward_items.itemsC or nil
     if not choices or #choices == 0 then
         if choice ~= nil then
-            -- A choice naming an always-given (itemsS) reward needs
-            -- no pick: the server grants it either way.
-            local always = data and data.reward_items
-                and data.reward_items.itemsS or {}
-            for _, row in ipairs(always) do
-                if row.item_id == choice
-                    or (type(choice) == "string" and row.name
-                        and row.name:lower() == choice:lower()) then
-                    return -1
+            -- A choice naming a reward the server grants without a
+            -- pick (itemsS, itemsR or itemsrand) needs no pick
+            -- either: it grants it either way. Quests 2082/2083
+            -- hand out Spirit Orbs that way (one of x5/x10/x15/x20).
+            local kinds = data and data.reward_items or {}
+            for _, kind in ipairs({ "itemsS", "itemsR", "itemsrand" }) do
+                for _, row in ipairs(kinds[kind] or {}) do
+                    if row.item_id == choice
+                        or (type(choice) == "string" and row.name
+                            and row.name:lower() == choice:lower()) then
+                        return -1
+                    end
                 end
             end
             return nil, "this quest has no reward to choose"
@@ -471,9 +474,10 @@ function bot.quest(id)
     end
 
     -- The reward a turn-in picks, by its item id. With no preference the first
-    -- choice wins; a preference matching a guaranteed reward still picks a
-    -- choice when the quest has choices. Returns nil and a reason when a
-    -- preference matches neither.
+    -- choice wins; a preference matching a reward that needs no pick
+    -- (itemsS, itemsR or itemsrand) still picks a choice when the quest
+    -- has choices. Returns nil and a reason when a preference matches
+    -- neither.
     function q.rewardChoice(prefer)
         local data = q.data()
         local rewards = data and data.reward_items or {}
@@ -490,9 +494,11 @@ function bot.quest(id)
         if prefer ~= nil then
             local hit = match(choices)
             if hit then return hit.item_id end
-            if match(rewards.itemsS or {}) then
-                if #choices > 0 then return choices[1].item_id end
-                return nil
+            for _, kind in ipairs({ "itemsS", "itemsR", "itemsrand" }) do
+                if match(rewards[kind] or {}) then
+                    if #choices > 0 then return choices[1].item_id end
+                    return nil
+                end
             end
             if #choices > 0 then
                 return nil, tostring(prefer) .. " is not a reward choice of quest "

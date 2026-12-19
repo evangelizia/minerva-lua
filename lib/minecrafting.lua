@@ -14,11 +14,13 @@
 --
 -- The unlock buys the Blinding Light of Destiny Handle and the
 -- Bonegrinder Medal from the DoomWood shop (276), runs Essential
--- Essences (2082) and Bust some Dust (2083) choosing Spirit Orb,
--- then A Loyal Follower (2084) with 100 Spirit Orbs and a Celestial
--- Compass. Spirit Orbs come from repeated 2082/2083 turn-ins in
--- battleunderb instead of Skua's SoulSearching boss loop, the way
--- the ArchPaladin and Pink Blade ports farmed them.
+-- Essences (2082) and Bust some Dust (2083), whose Spirit Orb
+-- reward (one of x5/x10/x15/x20) is granted at random, so there
+-- is no reward choice to pick, then A Loyal Follower (2084) with
+-- 100 Spirit Orbs and a Celestial Compass. Spirit Orbs come from
+-- repeated 2082/2083 turn-ins in battleunderb instead of Skua's
+-- SoulSearching boss loop, the way the ArchPaladin and Pink Blade
+-- ports farmed them.
 --
 -- The daily turns in 30 Raw Ore for one chosen metal (Barium pays
 -- one per turn-in, cross-checked on the wiki's Barium page; the Axe
@@ -99,8 +101,8 @@ function M.farmSpiritOrbs(qty)
                 { timeout = false, quest = q })
             if not ok then return false, err end
             local before = bot.inventory.count(SPIRIT_ORB)
+            -- No choice: 2082/2083 grant Spirit Orbs at random.
             local turned, turnErr = Shared.turnIn(q, {
-                choice = q.rewardChoice(SPIRIT_ORB),
                 register_rewards = true,
                 wait_rewards = false,
             })
@@ -140,11 +142,11 @@ function M.unlock()
         { id = 2082, steps = {
             { map = "battleunderb", monster = "Skeleton Warrior",
                 item = "Undead Essence", qty = 25 },
-        }, opts = { choice = SPIRIT_ORB } },
+        } },
         { id = 2083, steps = {
             { map = "battleunderb", monster = "Skeleton Warrior",
                 item = "Bone Dust", qty = 40 },
-        }, opts = { choice = SPIRIT_ORB } },
+        } },
         { id = 2084, steps = {
             { run = function() return M.farmSpiritOrbs(UNLOCK_ORBS) end },
             { map = "timevoid", monster = "Ephemerite",

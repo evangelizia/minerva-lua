@@ -108,7 +108,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "521aa29205a7cc9740a75f77fe802d91b8f09045ca0dac74797282f1eaaf5e3f"
+    "sha256": "35679c92a412e07a800a5b1c973f376615f6ac18e5252a9212931e2466128da8"
   },
   {
     "path": "bots/class/blaze-binder.lua",

@@ -170,8 +170,8 @@ end
 -- CoreBLOD.UnlockMineCrafting lives in lib/minecrafting now.
 local function unlockMineCrafting()
     local ok, err = MineCrafting.unlock()
-    if not ok then print("ArchPaladin: " .. tostring(err)) end
-    return ok
+    if not ok then return false, err end
+    return true
 end
 
 local function farmUndeadEnergy()
