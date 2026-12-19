@@ -3819,6 +3819,112 @@
     "sha256": "c9b862e14d493dae8e60151373e74c5351eb7a56a43fde76e99485ac0d8cb414"
   },
   {
+    "path": "bots/story/glacera/00-glacera.lua",
+    "kind": "bots",
+    "name": "Glacera",
+    "keywords": [
+      "story",
+      "glacera",
+      "complete",
+      "all",
+      "frozen tower",
+      "frozen ruins",
+      "northstar",
+      "icewind pass",
+      "ice dungeon",
+      "karok",
+      "cryomancer"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "24254c83d8f47b47511326bbd411dcbc67f4631e2778c479c8035dfafeaad928"
+  },
+  {
+    "path": "bots/story/glacera/01-frozen-tower.lua",
+    "kind": "bots",
+    "name": "Frozen Tower",
+    "keywords": [
+      "frozen tower",
+      "glacera",
+      "story",
+      "frozentower",
+      "syrrus",
+      "starstone",
+      "cryomancer"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "94dfab94f581876100834eaba8c650a6d679eedad6e8c80bb77aa383723770d1"
+  },
+  {
+    "path": "bots/story/glacera/02-frozen-ruins.lua",
+    "kind": "bots",
+    "name": "Frozen Ruins",
+    "keywords": [
+      "frozen ruins",
+      "glacera",
+      "story",
+      "frozenruins",
+      "scythe of vengeance",
+      "frostspawn general"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "165702cde4befecf624629b7e8ca5bd091c2a49a7971dfa2d02281979cf32f80"
+  },
+  {
+    "path": "bots/story/glacera/03-northstar.lua",
+    "kind": "bots",
+    "name": "Northstar",
+    "keywords": [
+      "northstar",
+      "glacera",
+      "story",
+      "karok the fallen",
+      "syrrus spirit",
+      "queens gift"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "644e5af27881fda1585330789d3973759a4b74a0ea0c2335505a6b31d4ca5283"
+  },
+  {
+    "path": "bots/story/glacera/04-icewind-pass.lua",
+    "kind": "bots",
+    "name": "Icewind Pass",
+    "keywords": [
+      "icewind pass",
+      "icewindpass",
+      "glacera",
+      "story",
+      "icewind war",
+      "karok",
+      "soricomorpha",
+      "frostspawn medal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ef2ed7fb2139686c1367b72b69e906bcd4f2b51fb307a2a34276e8f6e77ed447"
+  },
+  {
+    "path": "bots/story/glacera/05-ice-dungeon.lua",
+    "kind": "bots",
+    "name": "Ice Dungeon",
+    "keywords": [
+      "ice dungeon",
+      "icedungeon",
+      "glacera",
+      "story",
+      "glace",
+      "abel",
+      "kyanos",
+      "icy token"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9c7f87e2aa56641958320d174a409c2c413cf3ce62109a2bb8dfa8221ade2742"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
