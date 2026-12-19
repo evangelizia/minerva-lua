@@ -41,8 +41,23 @@ local function completeStep(id, map, steps)
         print("Tercessuinotlim: quest " .. id .. " is already completed")
         return true
     end
-    local ok, err = Shared.completeQuest(id, map, steps, { wait_chain = true })
-    if not ok then return false, err end
+    local ok, err = Shared.completeQuest(id, map, steps, {
+        wait_chain = true, register_rewards = true,
+    })
+    if not ok then
+        -- A turn-in the server accepted still advances the chain slot even
+        -- when its reward never lands in the bag (a full bag keeps an
+        -- equipment reward like quest 149's Wizard's Staff out). The slot
+        -- is the completion that matters here, so count the step done and
+        -- carry on down the chain instead of stopping the whole unlock.
+        if chainCompleted(bot.quest(id)) then
+            print("Tercessuinotlim: quest " .. id
+                .. " reward did not arrive (" .. tostring(err)
+                .. "), but its chain slot advanced; continuing")
+            return true
+        end
+        return false, err
+    end
     if not chainCompleted(bot.quest(id)) then
         return false, "quest " .. id .. " did not advance its chain slot"
     end
