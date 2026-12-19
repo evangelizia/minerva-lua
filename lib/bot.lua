@@ -1069,6 +1069,7 @@ local follower = {
     retry_ms = 500,
     tick_ms = 100,
     settle_ms = 500,
+    entry_hold_ms = 3000,
     index = 1,
     next_at = 0,
     retry_at = 0,
@@ -1079,15 +1080,37 @@ function follower.clear()
     follower.index = 1
 end
 
+function follower.reset_pos()
+    follower.pos_x = nil
+    follower.pos_y = nil
+    follower.seen_px = nil
+    follower.seen_py = nil
+    follower.pos_cell = nil
+    follower.pos_area = nil
+end
+
 function follower.step(host)
     local player = engine.player
-    local px, py = player.x, player.y
+    local raw_x, raw_y = player.x, player.y
     local hx, hy = host.x, host.y
     local cell, area = player.cell, player.area
-    if px == nil or py == nil or hx == nil or hy == nil
+    if raw_x == nil or raw_y == nil or hx == nil or hy == nil
         or cell == nil or cell ~= host.cell then
         follower.clear()
+        follower.reset_pos()
         return false
+    end
+    local px, py = raw_x, raw_y
+    if follower.pos_cell == cell and follower.pos_area == area
+        and raw_x == follower.seen_px and raw_y == follower.seen_py
+        and follower.pos_x ~= nil and follower.pos_y ~= nil then
+        -- Headless mv sends go straight to the socket without echoing back
+        -- into GameState, so track the last step sent until the engine
+        -- reports a newer position.
+        px, py = follower.pos_x, follower.pos_y
+    elseif follower.pos_cell ~= cell or follower.pos_area ~= area
+        or raw_x ~= follower.seen_px or raw_y ~= follower.seen_py then
+        follower.reset_pos()
     end
     if follower.path and (follower.cell ~= cell or follower.area ~= area) then
         follower.clear()
@@ -1109,6 +1132,12 @@ function follower.step(host)
     if not follower.path then
         if distance <= follower.start or now < follower.retry_at then return false end
         local path = walking.path(hx, hy, true)
+        local stale_start = (px ~= raw_x or py ~= raw_y)
+            and path and path[1]
+            and math.sqrt((path[1].x - px) ^ 2 + (path[1].y - py) ^ 2) > walking.step * 2
+        if stale_start then
+            path = { { x = hx, y = hy } }
+        end
         local steps = path and walking.steps(path, px, py) or {}
         while #steps > 0 do
             local last = steps[#steps]
@@ -1132,6 +1161,12 @@ function follower.step(host)
     local step = follower.path[follower.index]
     follower.index = follower.index + 1
     engine.send("mv", step.x, step.y, walking.speed())
+    follower.seen_px = raw_x
+    follower.seen_py = raw_y
+    follower.pos_x = step.x
+    follower.pos_y = step.y
+    follower.pos_cell = cell
+    follower.pos_area = area
     follower.step_at = now
     follower.next_at = now + follower.tick_ms
     return true
@@ -1179,10 +1214,43 @@ function bot.follow()
         return false
     end
     local need_map = not sameMap(engine.player.area, host.area)
-    -- The entry cell is where a join and a revival land, not a place to drag
-    -- the party to: mirroring it would pull every follower out of the fight
-    -- the host is about to walk back to.
-    local arriving = sameMap(host.cell, ENTRY_CELL)
+    -- The entry cell is where a join and a revival land, so hold briefly
+    -- while the host is dead or just spawned there instead of pulling
+    -- followers out of a fight the host is about to walk back to. Once the
+    -- host enters from a side pad, moves in Enter, or stays past the hold,
+    -- follow normally.
+    local on_entry = sameMap(host.cell, ENTRY_CELL)
+    local arriving = false
+    if on_entry then
+        local now = engine.now()
+        local host_key = tostring(host.area) .. ":" .. tostring(host.pad or "")
+        local host_dead = host.hp ~= nil and host.hp <= 0
+        local from_spawn = host.pad == nil or sameMap(host.pad, ENTRY_PAD)
+        if follower.entry_key ~= host_key then
+            follower.entry_key = host_key
+            follower.entry_at = now
+            follower.entry_x = host.x
+            follower.entry_y = host.y
+        elseif host_dead then
+            follower.entry_at = now
+            follower.entry_x = host.x
+            follower.entry_y = host.y
+        elseif follower.entry_x == nil and host.x ~= nil then
+            follower.entry_x = host.x
+            follower.entry_y = host.y
+        end
+        local host_moved = host.x ~= nil and host.y ~= nil
+            and follower.entry_x ~= nil and follower.entry_y ~= nil
+            and (math.abs(host.x - follower.entry_x) > 8
+                or math.abs(host.y - follower.entry_y) > 8)
+        arriving = host_dead or (from_spawn and not host_moved
+            and (now - follower.entry_at) < follower.entry_hold_ms)
+    else
+        follower.entry_key = nil
+        follower.entry_at = nil
+        follower.entry_x = nil
+        follower.entry_y = nil
+    end
     local need_cell = role == "follow" and host.cell ~= nil and not arriving
         and engine.player.cell ~= host.cell
     local was_walking = (need_map or need_cell)
@@ -1191,6 +1259,7 @@ function bot.follow()
                 and engine.now() - follower.step_at <= follower.settle_ms))
     if role ~= "follow" or arriving or need_map or need_cell then
         follower.clear()
+        if need_map or need_cell then follower.reset_pos() end
     end
     if need_map or need_cell then
         local target = tostring(host.area) .. " " .. tostring(host.cell)
