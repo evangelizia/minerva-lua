@@ -2418,15 +2418,28 @@ function Shop:open()
         bot.travel(locations[1])
     end
     if self:info() then return true end
-    local wait = SHOP_COOLDOWN - (engine.now() - last_shop_open)
-    if wait > 0 then engine.wait(wait) end
-    last_shop_open = engine.now()
-    if is_host() then
-        engine.call("shop", "", { op = "open", id = self.id })
-    else
-        engine.send("loadShop", self.id)
+    -- One send is not enough: the client's own loadShop cooldown (3 s) can
+    -- silently drop a request made inside its window, and the server can
+    -- answer a request sent right after a transfer with a slow-down
+    -- refusal. Resend on the cooldown until the reply lands.
+    local deadline = engine.now() + 15000
+    local sent = false
+    while not self:info() do
+        if engine.now() - last_shop_open >= SHOP_COOLDOWN then
+            last_shop_open = engine.now()
+            if sent then
+                engine.log("shop " .. self.id .. ": load not answered, retrying")
+            end
+            sent = true
+            if is_host() then
+                engine.call("shop", "", { op = "open", id = self.id })
+            else
+                engine.send("loadShop", self.id)
+            end
+        end
+        if engine.now() >= deadline then break end
+        engine.wait(250)
     end
-    engine.waitUntil(function() return self:info() ~= nil end, 15000)
     assert(self:info(), "shop " .. self.id .. " did not load")
     return true
 end
