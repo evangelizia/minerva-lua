@@ -35,6 +35,7 @@ local function run()
 
     killQuest(9422, "shadowbattleon", {
         { monster = "Doomed Beast", item = "Mega Shadow Hunt Medal", qty = 3 },
+        { monster = "Doomed Beast", item = "A Whisper", qty = 1 },
     })
     killQuest(9423, "shadowbattleon", {
         { monster = "Doomed Beast", item = "Infested Flesh", qty = 6 },
