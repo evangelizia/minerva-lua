@@ -122,6 +122,7 @@ local function run(returnEarly)
         { monster = "Deadly Duo", item = "Duo Construct Defeated", qty = 1 },
     })
     print("InfernalArena: boss Cervus Malus")
+    bot.combat.rules("Cervus Malus", "rules.cervus-malus")
     killQuest(9374, "infernalarena", {
         { monster = "Cervus Malus", item = "Cervus Construct Defeated", qty = 1 },
     })
