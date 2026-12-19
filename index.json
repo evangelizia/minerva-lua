@@ -1639,6 +1639,43 @@
     "sha256": "9bea48273412c6e7f5062dd610a2df89c892263a78be33da5ca42a564de04437"
   },
   {
+    "path": "bots/items/burning-blade-of-abezeth.lua",
+    "kind": "bots",
+    "name": "Burning Blade Of Abezeth",
+    "keywords": [
+      "burning blade of abezeth",
+      "bboa",
+      "blade",
+      "weapon",
+      "item",
+      "lightcaster",
+      "celestial champion",
+      "celestial arena",
+      "champion sash",
+      "aranx"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5844d19fbecda47015a723bfd0a8c4548017115fa1ec835be89afaa0eb6c6f42"
+  },
+  {
+    "path": "bots/items/burning-blade.lua",
+    "kind": "bots",
+    "name": "Burning Blade",
+    "keywords": [
+      "burning blade",
+      "blade",
+      "weapon",
+      "item",
+      "lightcaster",
+      "diabolical warlord",
+      "lostruinswar"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d90bf0e572757a649c5d95786f40fc8426c941ad7a5834cf49b91803601e8794"
+  },
+  {
     "path": "bots/items/enchanted-nulgath-nation-house.lua",
     "kind": "bots",
     "name": "Enchanted Nulgath Nation House",
