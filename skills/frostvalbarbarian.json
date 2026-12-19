@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Frostval Barbarian"],
+  "name": "Frostval Barbarian",
+  "rules": [
+    {
+      "skill": "Enrage",
+      "when": { "self_aura_missing": "Enrage" },
+      "note": "250% unavoidable hit and +50% outgoing damage for 5 seconds; reapply as it expires."
+    },
+    {
+      "skill": "Silver Thaw/Maw/Jaw",
+      "when": { "self_aura_missing": "Silver Thaw" },
+      "note": "Mana back with cheaper casts and party crit chance/damage for 10 seconds."
+    },
+    {
+      "skill": "Winter's Depress",
+      "note": "75% unavoidable hit applying -20% haste to the target, stacking to 4."
+    },
+    {
+      "skill": "Frostval Gifts",
+      "when": { "hp_below": 0.7 },
+      "note": "Heal over time for the party; Frozen Beard resistance instead while Enraged."
+    },
+    {
+      "skill": "aa",
+      "note": "Barbaric Strike: poleaxe auto attack filling cooldowns."
+    }
+  ]
+}

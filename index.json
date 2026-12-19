@@ -219,6 +219,25 @@
     "sha256": "c9614422d85edc49d17fc27051c4d2cb32e0838e78e8f87bfbbdd7a57678c3ac"
   },
   {
+    "path": "bots/class/frostval-barbarian.lua",
+    "kind": "bots",
+    "name": "Frostval Barbarian Class",
+    "keywords": [
+      "frostval barbarian",
+      "frost barbarian",
+      "frostvalbarbarian",
+      "class",
+      "frostvale",
+      "glacera",
+      "northstar",
+      "crypto token",
+      "infernal ice heart"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "93fdd74dd9cfb9f52f07db928bfd66e501d2fa7f2c4cdccf913b7a5a8afd6e83"
+  },
+  {
     "path": "bots/class/kathool-adept.lua",
     "kind": "bots",
     "name": "Kathool Adept Class",
@@ -450,6 +469,24 @@
     "class": [],
     "autoload": [],
     "sha256": "501c043d06af84ef05fecc79d7011a5813e68506cfd6424838e2618a579d26cb"
+  },
+  {
+    "path": "bots/dailies/crypto-token.lua",
+    "kind": "bots",
+    "name": "Crypto Token (Daily)",
+    "keywords": [
+      "crypto token",
+      "odd's 'n' ends",
+      "curio",
+      "boxes",
+      "sneevil",
+      "metal ore",
+      "infernal ice heart",
+      "frostval barbarian"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6e78b9bcd486ff71470e292d0421a6e28b7de05ed8aa7cef61ed6666680cbba1"
   },
   {
     "path": "bots/dailies/elders-blood.lua",
@@ -788,7 +825,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9cc50ab7c4588baa93b28769dae997e24f63d64f157f8055aca411a41e17e562"
+    "sha256": "e03635a20d255eab71750984338f97b96c00e3d5fb961c0aab50186908eae884"
   },
   {
     "path": "bots/farm/materials/las-gratitude.lua",
@@ -1407,7 +1444,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4cb491b9f3969c4ef585b36e818c61979398b153b2fe1ca0b28a946b85e30bad"
+    "sha256": "7569960add58569144cddca83d1c19b0e3e7d6b786c69e183b7fbc4200562b5c"
   },
   {
     "path": "bots/farm/merges/thirdspell.lua",
@@ -1818,7 +1855,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "717fb914f0f249240c6ec49e5b0368ce0eb2d962e55c4665556cda9f7b9dbc8a"
+    "sha256": "f2ea6c304b20edb7918243e55af767699f8673eeef17c8508a2c72951111251e"
   },
   {
     "path": "bots/farm/void-aura.lua",
@@ -4674,7 +4711,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ee1ce41ae5dba0edf45978278e677b67b9d41a7b3e3e78c9e9f334a69d86ccb0"
+    "sha256": "4975856c34e7a58695febf1ee0d5cab4bad8a4959622fcd3651f54abe926d720"
   },
   {
     "path": "bots/story/queen-of-monsters/11-celestial-arena.lua",
@@ -4957,7 +4994,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e163dd8efeb17b6d85043a10e63fe7612cd07813708e1b218faec0fd6cab5064"
+    "sha256": "d8124792d184d1f0b9c14b867458d2fa927446d70fa36eadc722c224a6e36bb1"
   },
   {
     "path": "bots/story/shadow-of-doom/02-camlan.lua",
@@ -6615,6 +6652,19 @@
       "Exalted Soul Cleaver"
     ],
     "sha256": "db68557217931157ebf6997a4948850e99ed18789c6033e9e6c64552d815810b"
+  },
+  {
+    "path": "skills/frostvalbarbarian.json",
+    "kind": "skills",
+    "name": "Frostval Barbarian",
+    "keywords": [],
+    "class": [
+      "Frostval Barbarian"
+    ],
+    "autoload": [
+      "Frostval Barbarian"
+    ],
+    "sha256": "9c9f0e89aad9a4b09d04b483b69beff6e306dc8d7a5b892a69627d557adb6545"
   },
   {
     "path": "skills/glaceranwarlord.json",
