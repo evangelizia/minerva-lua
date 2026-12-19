@@ -637,7 +637,7 @@ end
 
 local function join_ready_in()
     if is_host() then
-        local lock = engine.call("get", "world.lock.tfer")
+        local lock = host_get("world.lock.tfer")
         if lock then
             return math.max(0, (lock.cd or 0) - (engine.now() - (lock.ts or 0)))
         end
@@ -799,7 +799,7 @@ function bot.walk(x, y, timeout)
     end
     if arrived() then return true end
     if is_host() then
-        engine.call("call", "world.walkToPoint", { x, y })
+        host_call("world.walkToPoint", { x, y })
     else
         local startX, startY = engine.player.x, engine.player.y
         if startX == nil or startY == nil then return false end
@@ -951,8 +951,8 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     else
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
-    engine.waitUntil(function() return bot.cell() == cell end, 10000)
-    return bot.cell() == cell
+    local arrived = pcall(engine.waitUntil, function() return bot.cell() == cell end, 10000)
+    return arrived and bot.cell() == cell
 end
 
 -- Travels to one exact area, room suffix included, whatever the private
@@ -1516,18 +1516,20 @@ party_quest_start = function(quest_id)
     local current = engine.shared.get(PARTY_QUEST)
     local parent
     if type(current) == "table" and current.host == engine.player.name then
-        if current.quest == quest_id and type(current.id) == "string"
-            and (type(current.touched) ~= "number"
-                or engine.now() - current.touched <= PARTY_QUEST_EXPIRE_MS) then
-            current.touched = engine.now()
-            engine.shared.set(PARTY_QUEST, current)
-            party_quest_host_session = current.id
-            return
+        local fresh = type(current.touched) ~= "number"
+            or engine.now() - current.touched <= PARTY_QUEST_EXPIRE_MS
+        if fresh then
+            if current.quest == quest_id and type(current.id) == "string" then
+                current.touched = engine.now()
+                engine.shared.set(PARTY_QUEST, current)
+                party_quest_host_session = current.id
+                return
+            end
+            -- A different quest nests inside the current spec instead of
+            -- replacing it: many scripts run whole quest chains as steps of
+            -- one quest, and turning the inner quest in resumes the outer.
+            parent = current
         end
-        -- A different quest nests inside the current spec instead of
-        -- replacing it: many scripts run whole quest chains as steps of
-        -- one quest, and turning the inner quest in resumes the outer.
-        parent = current
     end
     party_quest_attempt = party_quest_attempt + 1
     -- The host's alignment (quest slot 41): wrong-side accounts accept
@@ -1788,7 +1790,7 @@ function bot.party.quest.collect(spec)
     local now = engine.now()
     if now - bot.party.quest.collect_last < (plan.pace or 1000) then return end
     if not engine.player.map or engine.player.map:lower() ~= plan.map:lower() then
-        bot.travel(plan.map)
+        pcall(bot.travel, plan.map)
         bot.party.quest.collect_last = engine.now()
         return
     end
@@ -1826,7 +1828,7 @@ local function party_quest_member(spec, me)
     party_preparing, party_help_phase = true, true
     if not engine.player.online then return end
     if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
-    party_assemble()
+    if not pcall(party_assemble) then return end
     local current = party_quest_alive(spec)
     if not current then return end
     spec = current
@@ -2189,7 +2191,7 @@ bot.party.hunt.member = function(spec, me)
     party_preparing, party_help_phase = true, true
     if not engine.player.online then return end
     if engine.player.hp ~= nil and engine.player.hp <= 0 then return end
-    party_assemble()
+    if not pcall(party_assemble) then return end
     local current = bot.party.hunt.read()
     if not current or current.id ~= spec.id then return end
     spec = current
@@ -2270,7 +2272,10 @@ function bot.party.tick()
     end
     party_preparing = true
     if party_help_phase and engine.player.online then
-        party_assemble()
+        if not pcall(party_assemble) then
+            party_preparing = false
+            return
+        end
         local current = engine.shared.get(PARTY_PHASE)
         if type(current) ~= "table" or current.id ~= spec.id then
             party_preparing = false
@@ -2598,7 +2603,10 @@ end
 
 party_shop.clear = function(spec)
     if type(spec) ~= "table" then return end
-    engine.shared.set(party_shop.KEY, nil)
+    local current = engine.shared.get(party_shop.KEY)
+    if type(current) == "table" and current.id == spec.id then
+        engine.shared.set(party_shop.KEY, nil)
+    end
     for _, member in ipairs(spec.members or {}) do
         engine.shared.set(party_shop.key(spec.id, member), nil)
     end
@@ -3159,12 +3167,15 @@ local function claim(item)
     if is_host() then
         -- The drop clip's own send (DFrame2MC.yClick), so the client keeps
         -- its floor and bag in sync with the reply.
-        local room = engine.call("get", "world.curRoom")
-        engine.call(
-            "call",
-            "world.rootClass.sfc.sendXtMessage",
-            { "zm", "getDrop", { item.item_id }, "str", room }
-        )
+        local ok_room, room = pcall(engine.call, "get", "world.curRoom")
+        if ok_room and room ~= nil then
+            pcall(
+                engine.call,
+                "call",
+                "world.rootClass.sfc.sendXtMessage",
+                { "zm", "getDrop", { item.item_id }, "str", room }
+            )
+        end
     else
         engine.send("getDrop", item.item_id)
     end
@@ -3175,7 +3186,7 @@ local function reject(item)
     if is_host() then
         -- The panel's own decline, so its list and the classic frames forget
         -- the item the way a click on the decline button does.
-        engine.call("rejectDrop", "", { item = item.item_id })
+        pcall(engine.call, "rejectDrop", "", { item = item.item_id })
     end
     -- Both modes forget it engine-side, so no later sweep claims it.
     engine.rejectDrop(item.item_id)
@@ -3707,32 +3718,38 @@ function bot.hunt(drop, qty, opts)
             -- The scan aborted on a room change; the next pass rescans.
         else
             local spot = bot.monsterDrops.where(drop)
-            local usable = spot.cell ~= nil
-            if usable and opts.monster then
-                usable = false
-                for _, candidate in ipairs(spot.monsters) do
-                    if candidate.name:lower() == tostring(opts.monster):lower() then
-                        usable = true
+            local chosen = nil
+            for _, entry in ipairs(spot.cells or {}) do
+                if not unreachable[entry.cell] then
+                    if not opts.monster then
+                        chosen = entry
                         break
                     end
+                    for _, candidate in ipairs(entry.monsters) do
+                        if candidate.name:lower() == tostring(opts.monster):lower() then
+                            chosen = entry
+                            break
+                        end
+                    end
+                    if chosen then break end
                 end
             end
-            if usable then
+            if chosen then
                 acted = true
                 local map = opts.map or engine.player.map
-                local stuck = map ~= nil and bot.cell() ~= spot.cell
-                    and bot.travel(map, spot.cell) == false
+                local stuck = map ~= nil and bot.cell() ~= chosen.cell
+                    and bot.travel(map, chosen.cell) == false
                 if stuck then
                     -- A cell the walk and the transfer both refuse: stop
                     -- ranking it so the search moves on instead of retrying.
-                    unreachable[spot.cell] = true
+                    unreachable[chosen.cell] = true
                     engine.wait(250)
                 else
                     local target_name = nil
-                    for _, candidate in ipairs(spot.monsters) do
+                    for _, candidate in ipairs(chosen.monsters) do
                         if not opts.monster
                             or candidate.name:lower() == tostring(opts.monster):lower() then
-                            if bot.monster(candidate.name, spot.cell) then
+                            if bot.monster(candidate.name, chosen.cell) then
                                 target_name = candidate.name
                                 break
                             end
@@ -4598,7 +4615,7 @@ function bot.combat.fight(target, rotation, opts)
             end
         end
         local spent = engine.now() - started
-        if spent >= opts.timeout then
+        if opts.timeout and spent >= opts.timeout then
             return "timeout"
         end
         -- Rules registered for this monster apply unless the caller brought its

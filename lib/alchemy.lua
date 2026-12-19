@@ -41,6 +41,11 @@ function M.ensureRunestones(quant)
     if missing <= 0 then return true end
     local ok, err = Voucher.buy("100k", missing)
     if not ok then return false, err end
+    if bot.inventory.count("Gold Voucher 100k") < missing
+        and bot.inventory.count("Gold Voucher 100k", "bank") > 0 then
+        local pulled, pullErr = Shared.withdrawBank("Gold Voucher 100k")
+        if not pulled then return false, pullErr end
+    end
     local bought, buyErr = bot.shop(395, "alchemyacademy")
         :buy("Dragon Runestone", missing)
     if not bought then

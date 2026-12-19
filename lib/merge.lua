@@ -479,7 +479,7 @@ function M.create(spec)
                 if needRow and #(needRow.turnin or {}) == 0 then
                     ok = leafBuy(needRow, want, opts)
                 elseif needRow then
-                    ok = buyInternal(name, want, subOpts(opts), depth + 1)
+                    ok = buyInternal(needRow.item_id, want, subOpts(opts), depth + 1)
                 else
                     say("don't know how to farm " .. name .. " needed for "
                         .. display .. "; stopping")
@@ -505,6 +505,7 @@ function M.create(spec)
             return false
         end
         if qty == 1 and bot.inventory.owns(item) then
+            if depth > 0 then withdrawBanked(item) end
             say("already owned: " .. display)
             return true
         end

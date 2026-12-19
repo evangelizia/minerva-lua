@@ -105,17 +105,20 @@ local function tauntDuty()
     if now - last_scroll_use < SCROLL_CD_MS then return end
     local slotted = engine.inventory.potion
     if slotted and slotted.name == SCROLL then
-        if scroll_slotted_at and now - scroll_slotted_at >= 5000 then
+        if not scroll_slotted_at then
+            scroll_slotted_at = now
+        elseif now - scroll_slotted_at >= 5000 then
             local ok, value = pcall(bot.combat.potion)
             local result = ok and value or tostring(value)
             if result == "sent" then
                 last_scroll_use = now
                 scroll_slotted_at = nil
-                bot.combat.potion(HEALTH_ID)
+                pcall(bot.combat.potion, HEALTH_ID)
             end
         end
     else
-        if bot.combat.potion(SCROLL) == "wait" then
+        local ok, value = pcall(bot.combat.potion, SCROLL)
+        if ok and value == "wait" then
             scroll_slotted_at = now
         end
     end

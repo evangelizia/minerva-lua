@@ -111,11 +111,14 @@ function M.darkOrbs(quant)
                     .. tostring(turnErr)
             end
         end
+        local boughtDso = false
         if have(DARK_ENERGY, 5000) and not have(DSO, quant) then
             local bought, buyErr = Shared.buyAndWait(DOOM_SHOP, DOOM_MAP, DSO, 100)
             if not bought then return false, buyErr end
+            boughtDso = true
         end
-        if bot.inventory.count(DSO) + bot.inventory.count(DARK_ENERGY) <= before
+        if not boughtDso
+            and bot.inventory.count(DSO) + bot.inventory.count(DARK_ENERGY) <= before
             and not have(DSO, quant) then
             return false, "Dark Spirit Orbs (2065) made no progress at "
                 .. bot.inventory.count(DSO) .. "/" .. quant

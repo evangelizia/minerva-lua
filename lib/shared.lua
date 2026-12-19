@@ -33,10 +33,8 @@ function M.registerRewards(q)
     -- on the floor, and the chosen one is picked up when it does.
     for _, kind in ipairs({ "itemsS", "itemsC", "itemsR", "itemsrand" }) do
         for _, reward in ipairs((kinds and kinds[kind]) or {}) do
-            if not reward.coins then
-                if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
-                if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
-            end
+            if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
+            if reward.name and reward.name ~= "" then bot.drop.add(reward.name) end
         end
     end
 end
@@ -48,8 +46,7 @@ function M.waitRewards(q, opts)
     local rewards = kinds and kinds.itemsS
     for _, reward in ipairs(rewards or {}) do
         local id = reward.item_id
-        if id and id > 0 and not reward.coins
-            and not M.waitFor(id, reward.qty or 1, opts) then
+        if id and id > 0 and not M.waitFor(id, reward.qty or 1, opts) then
             return false, "quest " .. tostring(q.id) .. " reward "
                 .. tostring(reward.name or id) .. " did not arrive"
         end
@@ -59,7 +56,7 @@ function M.waitRewards(q, opts)
     local picked = q.rewardChoice and q.rewardChoice(opts.choice) or nil
     if picked ~= nil then
         for _, reward in ipairs((kinds and kinds.itemsC) or {}) do
-            if reward.item_id == picked and not reward.coins
+            if reward.item_id == picked
                 and not M.waitFor(picked, reward.qty or 1, opts) then
                 return false, "quest " .. tostring(q.id) .. " reward "
                     .. tostring(reward.name or picked) .. " did not arrive"
@@ -239,7 +236,7 @@ function M.collectMapItems(map, items, opts)
     bot.party.collectStart(map, items, nil, pace)
     local function firstMissing()
         for _, need in ipairs(items) do
-            if bot.inventory.count(need.item) < need.qty then return need end
+            if bot.inventory.count(need.item) < (need.qty or 1) then return need end
         end
     end
     local started = engine.now()
@@ -255,13 +252,14 @@ function M.collectMapItems(map, items, opts)
         end
         if firstMissing() then
             for _, need in ipairs(items) do
+                local want = need.qty or 1
                 local held = bot.inventory.count(need.item)
                 if seen[need.item] == nil then seen[need.item] = held end
                 if held > seen[need.item] then
                     seen[need.item] = held
-                    engine.log("collect", tostring(need.item), held .. "/" .. need.qty)
+                    engine.log("collect", tostring(need.item), held .. "/" .. want)
                 end
-                if held < need.qty then
+                if held < want then
                     engine.send("getMapItem", need.send)
                     bot.wait(pace)
                 end
@@ -448,6 +446,10 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
 end
 
 function M.monsterCell(monster)
+    if type(monster) == "number" then
+        local row = engine.placements()[monster]
+        return row and row.cell
+    end
     local wanted = name_key(monster)
     local rows = {}
     for id, row in pairs(engine.placements()) do

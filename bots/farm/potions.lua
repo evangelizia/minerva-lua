@@ -176,7 +176,7 @@ end
 
 local function reagentId(name, src)
     if src.id then return src.id end
-    local row = bot.inventory.lookup(name, "bag")
+    local row = engine.inventory.lookup(name, "bag")
     return row and row.item_id
 end
 

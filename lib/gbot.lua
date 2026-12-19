@@ -54,7 +54,7 @@ local function value(raw, missing)
     local text = tostring(raw)
     local hit = text:find("%[.-%]")
     if not hit then return text end
-    if text:sub(hit, hit + 11) == "[Class Item" then return text end
+    if text:sub(hit, hit + 10) == "[Class Item" then return text end
     local key = text:gsub("[%[%]']", "")
     local found = vars[key]
     if found == nil then return missing end
@@ -155,7 +155,7 @@ end
 local function restNow(full)
     if policy and policy.exitCombatBeforeRest then leaveCombat() end
     if bot.isHost() then
-        engine.call("call", "world.rest", {})
+        pcall(engine.call, "call", "world.rest", {})
     else
         engine.send("restRequest", "")
         engine.send("emotea", "rest")
@@ -169,7 +169,7 @@ local function restNow(full)
         end
         pause(500)
         if bot.isHost() then
-            engine.call("call", "world.rest", {})
+            pcall(engine.call, "call", "world.rest", {})
         else
             engine.send("restRequest", "")
         end
@@ -370,6 +370,12 @@ local function skillRow(slotText, skillField)
     end
     local slot = tonumber(slotText)
     if slot then
+        if slot == 0 then
+            for _, row in ipairs(rows) do
+                if (row.auto or row.reference == "aa") and not row.passive then return row end
+            end
+            return nil
+        end
         local ref = "a" .. slot
         for _, row in ipairs(rows) do
             if row.reference == ref and not row.passive then return row end
@@ -1119,11 +1125,11 @@ stmt("CmdHealthGreaterThan", function(step, pc) return guardStatement((player().
 stmt("CmdHealthLessThan", function(step, pc) return guardStatement((player().hp or 0) < num(step.Value1, 0), pc) end)
 stmt("CmdHealthPercentageGreaterThan", function(step, pc)
     local me = player()
-    return guardStatement(me.hp_max and me.hp_max > 0 and me.hp / me.hp_max * 100 > num(step.Value1, 0), pc)
+    return guardStatement(me.hp and me.hp_max and me.hp_max > 0 and me.hp / me.hp_max * 100 > num(step.Value1, 0), pc)
 end)
 stmt("CmdHealthPercentageLessThan", function(step, pc)
     local me = player()
-    return guardStatement(me.hp_max and me.hp_max > 0 and me.hp / me.hp_max * 100 < num(step.Value1, 0), pc)
+    return guardStatement(me.hp and me.hp_max and me.hp_max > 0 and me.hp / me.hp_max * 100 < num(step.Value1, 0), pc)
 end)
 stmt("CmdManaGreaterThan", function(step, pc) return guardStatement((player().mp or 0) > num(step.Value1, 0), pc) end)
 stmt("CmdManaLessThan", function(step, pc) return guardStatement((player().mp or 0) < num(step.Value1, 0), pc) end)
@@ -1202,16 +1208,24 @@ stmt("CmdQuestNotInProgress", function(step, pc)
     return guardStatement(bot.quest(questIdOf(step)).status() ~= "accepted", pc)
 end)
 stmt("CmdQuestCompleted", function(step, pc)
-    return guardStatement(turninReady(bot.quest(questIdOf(step))), pc)
+    local q = bot.quest(questIdOf(step))
+    q.ensureKnown()
+    return guardStatement(turninReady(q), pc)
 end)
 stmt("CmdQuestNotCompleted", function(step, pc)
-    return guardStatement(not turninReady(bot.quest(questIdOf(step))), pc)
+    local q = bot.quest(questIdOf(step))
+    q.ensureKnown()
+    return guardStatement(not turninReady(q), pc)
 end)
 stmt("CmdQuestAvailable", function(step, pc)
-    return guardStatement(bot.quest(questIdOf(step)).isUnlocked() == true, pc)
+    local q = bot.quest(questIdOf(step))
+    q.ensureKnown()
+    return guardStatement(q.isUnlocked() == true, pc)
 end)
 stmt("CmdQuestNotAvailable", function(step, pc)
-    return guardStatement(bot.quest(questIdOf(step)).isUnlocked() ~= true, pc)
+    local q = bot.quest(questIdOf(step))
+    q.ensureKnown()
+    return guardStatement(q.isUnlocked() ~= true, pc)
 end)
 stmt("CmdMonsterInRoom", function(step, pc)
     return guardStatement(bot.monster(value(step.Value1, ""), "*") ~= nil, pc)

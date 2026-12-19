@@ -15,7 +15,12 @@ return {
                     local deadline = engine.now() + 4000
                     local result
                     while engine.now() < deadline do
-                        result = bot.combat.potion("Vigil")
+                        local ok, value = pcall(bot.combat.potion, "Vigil")
+                        if not ok then
+                            result = tostring(value)
+                            break
+                        end
+                        result = value
                         if result ~= "wait" then break end
                         engine.wait(100)
                     end
