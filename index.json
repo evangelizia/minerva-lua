@@ -1451,6 +1451,21 @@
     "sha256": "7106d17539a53ce8773a89f771d4ba5893c737527c4d608f85f1562a4852dcb8"
   },
   {
+    "path": "bots/farm/nation/hire-nulgath-larvae.lua",
+    "kind": "bots",
+    "name": "Hire Nulgath Larvae",
+    "keywords": [
+      "hire nulgath larvae",
+      "nulgath larvae pet",
+      "larvae pet",
+      "nation",
+      "member"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "856bf833776e2d1661e58226afc224016c9d3f2a656a482e5a45dc3160585779"
+  },
+  {
     "path": "bots/farm/nation/new-worlds-new-opportunities.lua",
     "kind": "bots",
     "name": "New Worlds, New Opportunities",
@@ -4110,6 +4125,21 @@
     "sha256": "76c105ba9fa38bc724a952a7cf4923f3f9bb034a91c86d96518bb0b6b0eb55fc"
   },
   {
+    "path": "bots/story/nation/casparilla.lua",
+    "kind": "bots",
+    "name": "Casparilla",
+    "keywords": [
+      "casparilla",
+      "story",
+      "citadel ruins",
+      "nation",
+      "elite void sword pet"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "34a4123810ce74eac910227291c9292af8e55252e160729a132c381dad997372"
+  },
+  {
     "path": "bots/story/nation/citadel-ruins.lua",
     "kind": "bots",
     "name": "Citadel Ruins",
@@ -4125,6 +4155,185 @@
     "class": [],
     "autoload": [],
     "sha256": "5fbc7ca220452dbc93037fe6dc95d1c9821ac78dc3f9fdf248de85d24f2b2858"
+  },
+  {
+    "path": "bots/story/nation/cutie-makai.lua",
+    "kind": "bots",
+    "name": "Cutie Makai",
+    "keywords": [
+      "cutie makai",
+      "cutiemakai",
+      "story",
+      "citadel ruins",
+      "nation",
+      "drearia",
+      "pink"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f7cede40057ddfcba80888195d2083a177debc1f1ea3a2ab93fdea25b96e49b1"
+  },
+  {
+    "path": "bots/story/nation/deleuze-tundra.lua",
+    "kind": "bots",
+    "name": "Deleuze Tundra",
+    "keywords": [
+      "deleuze tundra",
+      "deleuzetundra",
+      "story",
+      "nation",
+      "nulgath",
+      "void"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f1ba6ec7bcb46355d72386821b9dbf891fa34a61f8b5cb327866223b48c39043"
+  },
+  {
+    "path": "bots/story/nation/fiend-past.lua",
+    "kind": "bots",
+    "name": "Fiend Past",
+    "keywords": [
+      "fiend past",
+      "fiendpast",
+      "story",
+      "nation",
+      "nulgath",
+      "dage the lich"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "def0b0500015f9de9609a849d357f28a08ba3083296718e0b239da582d2706ec"
+  },
+  {
+    "path": "bots/story/nation/fiend-void.lua",
+    "kind": "bots",
+    "name": "Fiend Void",
+    "keywords": [
+      "fiend void",
+      "fiendvoid",
+      "story",
+      "nation",
+      "nulgath",
+      "casimir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "dc1060fc70ccc5333ad1cac0553189e41dcf98bf7f0377d4148858683b70eaa4"
+  },
+  {
+    "path": "bots/story/nation/fiendshard.lua",
+    "kind": "bots",
+    "name": "Fiendshard",
+    "keywords": [
+      "fiendshard",
+      "fiend shard",
+      "story",
+      "nation",
+      "nulgath",
+      "dirtlicker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9b3e57d0566eed35a5229fb552dac082e5c6b02aca02bbb9965e7f4200c3a269"
+  },
+  {
+    "path": "bots/story/nation/jadzia.lua",
+    "kind": "bots",
+    "name": "Jadzia",
+    "keywords": [
+      "jadzia",
+      "story",
+      "nation",
+      "tercessuinotlim",
+      "nulgath",
+      "makai"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0ccac1864db037e65f63d9e2cc0916d6ba3ed43e23f0910dcef0b5b7b126c16b"
+  },
+  {
+    "path": "bots/story/nation/oblivion-tundra.lua",
+    "kind": "bots",
+    "name": "Oblivion Tundra",
+    "keywords": [
+      "oblivion tundra",
+      "obliviontundra",
+      "story",
+      "nation",
+      "nulgath",
+      "hushed"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8e801ddc04a67c9c19bfaea0da868dcbc900591dcb655b91a8785524e6356e58"
+  },
+  {
+    "path": "bots/story/nation/originul.lua",
+    "kind": "bots",
+    "name": "Originul",
+    "keywords": [
+      "originul",
+      "story",
+      "nation",
+      "nulgath",
+      "inquisitor",
+      "fiend"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "57dc91484594d760a2ee9d83328897a2ff376547bf52c45af5352f544f898c6c"
+  },
+  {
+    "path": "bots/story/nation/shadowblast-arena.lua",
+    "kind": "bots",
+    "name": "ShadowBlast Arena",
+    "keywords": [
+      "shadowblast arena",
+      "shadowblast",
+      "story",
+      "nation",
+      "shadowscythe",
+      "gravelyn",
+      "emblem of gravelyn"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1bc1c724c7b9b7fb8791a90ad84e412d3a53410cf5622c8ae54d8be5baf47778"
+  },
+  {
+    "path": "bots/story/nation/terces-archive.lua",
+    "kind": "bots",
+    "name": "Terces Archive",
+    "keywords": [
+      "terces archive",
+      "tercesarchive",
+      "story",
+      "nation",
+      "nulgath",
+      "oblivion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "adeadc46ab82669268c6bb43a7ab118480c06267de5d8f407afa2107b6f04bac"
+  },
+  {
+    "path": "bots/story/nation/terces-invasion.lua",
+    "kind": "bots",
+    "name": "Terces Invasion",
+    "keywords": [
+      "terces invasion",
+      "tercesinvasion",
+      "story",
+      "nation",
+      "nulgath",
+      "jadzia",
+      "swordmaiden"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f3ead07aee8e31922a0e84024e3c3d99d935a528693a3d1e824274a3da6223a8"
   },
   {
     "path": "bots/story/nation/tercessuinotlim.lua",
@@ -4145,6 +4354,23 @@
     "class": [],
     "autoload": [],
     "sha256": "22dbef09cb0cbcfcfd9aa37d57b66a9b09442bdb7a26086d4caf6101d84c028a"
+  },
+  {
+    "path": "bots/story/nation/void-chasm.lua",
+    "kind": "bots",
+    "name": "Void Chasm",
+    "keywords": [
+      "void chasm",
+      "voidchasm",
+      "story",
+      "nation",
+      "nulgath",
+      "carcano",
+      "jadzia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a64cdc2fdfd8eead93a552f1a6c194e3eea8f2d0a05ab44274f68b4f38474f9a"
   },
   {
     "path": "bots/story/nation/void-refuge.lua",
