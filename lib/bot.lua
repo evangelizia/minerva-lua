@@ -2961,6 +2961,12 @@ function bot.inventory.bankLoad()
     local asked = false
     if is_host() then
         asked = host_call("getBank")
+    else
+        -- Headless accounts fetch the same HTTP bank engine-side; the
+        -- snapshot lands before the call returns. Engines without
+        -- fetchBank skip straight to the socket ask below.
+        local called, applied = pcall(engine.fetchBank)
+        asked = called and applied == true
     end
     if not asked then
         engine.send("loadBank", "All")
