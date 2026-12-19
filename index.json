@@ -57,6 +57,40 @@
     "sha256": "e38eb794f1b0bd04d4b6482ac63d110e20f20fefea3f7f2bcb301bd789262e38"
   },
   {
+    "path": "bots/class/00-rep-classes.lua",
+    "kind": "bots",
+    "name": "Rep Classes",
+    "keywords": [
+      "rep classes",
+      "reputation classes",
+      "all classes",
+      "selector",
+      "easy classes",
+      "chaos slayer",
+      "glacial berserker",
+      "eternal inversionist",
+      "master ranger",
+      "shaman",
+      "stone crusher"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1dd9c19278530debb552df264ed4b09340c75cf7fdecef7f609eb65b2207201a"
+  },
+  {
+    "path": "bots/class/arachnomancer.lua",
+    "kind": "bots",
+    "name": "Arachnomancer Class",
+    "keywords": [
+      "arachnomancer",
+      "class",
+      "ravenloss rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3258bbb63cb830787759cf743603c1dab3d73c1f3d2f3f87b5bef88a303c23c6"
+  },
+  {
     "path": "bots/class/arcana-invoker.lua",
     "kind": "bots",
     "name": "Arcana Invoker Class",
@@ -111,6 +145,32 @@
     "sha256": "35679c92a412e07a800a5b1c973f376615f6ac18e5252a9212931e2466128da8"
   },
   {
+    "path": "bots/class/bard.lua",
+    "kind": "bots",
+    "name": "Bard Class",
+    "keywords": [
+      "bard",
+      "class",
+      "mythsong rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "36138d680095d3d876fa9daa1d241e0fdc740cf36b1e94636ed8c110ff21d60b"
+  },
+  {
+    "path": "bots/class/beastmaster.lua",
+    "kind": "bots",
+    "name": "BeastMaster Class",
+    "keywords": [
+      "beastmaster",
+      "class",
+      "beastmaster rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "41cf2af8ca7165867bd1f2247281020ae953c87b71917054d8164a5a9815b503"
+  },
+  {
     "path": "bots/class/blaze-binder.lua",
     "kind": "bots",
     "name": "Blaze Binder Class",
@@ -132,6 +192,25 @@
     "sha256": "adf47edc11949e7848c6cbe27828a0f3c064be0deb381a7fd2a1d1a2f93cfdea"
   },
   {
+    "path": "bots/class/chaos-slayer.lua",
+    "kind": "bots",
+    "name": "Chaos Slayer Class",
+    "keywords": [
+      "chaos slayer",
+      "class",
+      "chaos rep",
+      "drakath faced",
+      "new finale",
+      "mystic",
+      "berserker",
+      "cleric",
+      "thief"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b6dfbacc69546a9daa5fe1a2b751263acb921f9dc61a77140cb7e353cf0555e3"
+  },
+  {
     "path": "bots/class/cryomancer.lua",
     "kind": "bots",
     "name": "Cryomancer Class",
@@ -148,6 +227,32 @@
     "class": [],
     "autoload": [],
     "sha256": "91ec0dfc5923b803d83cdda322ea4cf6dfa79e46a801ff219260342fc1d4ffe1"
+  },
+  {
+    "path": "bots/class/darkblood-stormking.lua",
+    "kind": "bots",
+    "name": "Darkblood StormKing Class",
+    "keywords": [
+      "darkblood stormking",
+      "class",
+      "thunderforge rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "70a477991e523ef5e38b7d87f947445b493be04568f0a85efe076af1113d4e01"
+  },
+  {
+    "path": "bots/class/deathknight.lua",
+    "kind": "bots",
+    "name": "DeathKnight Class",
+    "keywords": [
+      "deathknight",
+      "class",
+      "doomwood rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cb8bb8d88a03db1ca2cb3bff2da6f3b2b8a817fa5fb25cd48c73e1e31abc42e5"
   },
   {
     "path": "bots/class/dragon-of-time.lua",
@@ -202,6 +307,19 @@
     "sha256": "159f79d4db940bb21399335a4bfb8975221b78e683a9611eb6c346611e26539e"
   },
   {
+    "path": "bots/class/elemental-dracomancer.lua",
+    "kind": "bots",
+    "name": "Elemental Dracomancer Class",
+    "keywords": [
+      "elemental dracomancer",
+      "class",
+      "etherstorm rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ffb249ac3c5c0e1f605639d684828af235622b0f31089fe8fa178a92784370da"
+  },
+  {
     "path": "bots/class/eternal-inversionist.lua",
     "kind": "bots",
     "name": "Eternal Inversionist Class",
@@ -217,6 +335,19 @@
     "class": [],
     "autoload": [],
     "sha256": "c9614422d85edc49d17fc27051c4d2cb32e0838e78e8f87bfbbdd7a57678c3ac"
+  },
+  {
+    "path": "bots/class/evolved-shaman.lua",
+    "kind": "bots",
+    "name": "Evolved Shaman Class",
+    "keywords": [
+      "evolved shaman",
+      "class",
+      "arcangrove rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e6c231cc6db9e4a9f0ea11298e64270d19e12ca9dab0e787dfe424d1af2e22d0"
   },
   {
     "path": "bots/class/frostval-barbarian.lua",
@@ -236,6 +367,45 @@
     "class": [],
     "autoload": [],
     "sha256": "93fdd74dd9cfb9f52f07db928bfd66e501d2fa7f2c4cdccf913b7a5a8afd6e83"
+  },
+  {
+    "path": "bots/class/glacial-berserker.lua",
+    "kind": "bots",
+    "name": "Glacial Berserker Class",
+    "keywords": [
+      "glacial berserker",
+      "class",
+      "glacera rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "300b9e4478cb4c6d4c2053702ba2c63253a05b481dc6779660571d6d7a534543"
+  },
+  {
+    "path": "bots/class/horc-evader.lua",
+    "kind": "bots",
+    "name": "Horc Evader Class",
+    "keywords": [
+      "horc evader",
+      "class",
+      "horc rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f6a2c5991821640f581aa7b8379c61447b36a6ed1292802b39384a8716cd60ea"
+  },
+  {
+    "path": "bots/class/imperial-chunin.lua",
+    "kind": "bots",
+    "name": "Imperial Chunin Class",
+    "keywords": [
+      "imperial chunin",
+      "class",
+      "yokai rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9cb64e897a247de416c01fa82759fa5d925d9aabcce1158713358445e7054fef"
   },
   {
     "path": "bots/class/kathool-adept.lua",
@@ -357,6 +527,19 @@
     "sha256": "8430f90bcd5f57c07b36cb5bf42650935bb6a17f70a0f08999f4eb837f13144c"
   },
   {
+    "path": "bots/class/lycan.lua",
+    "kind": "bots",
+    "name": "Lycan Class",
+    "keywords": [
+      "lycan",
+      "class",
+      "lycan rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0e4241f13709e6bdc309c65fc0ab35f88448f5996347a251e1d86e160685893f"
+  },
+  {
     "path": "bots/class/master-ranger.lua",
     "kind": "bots",
     "name": "Master Ranger Class",
@@ -406,6 +589,19 @@
     "class": [],
     "autoload": [],
     "sha256": "3606003f3bbc6db113019a01cf1c7583b52f658939cefcb60d88b0404fb1145e"
+  },
+  {
+    "path": "bots/class/royal-battlemage.lua",
+    "kind": "bots",
+    "name": "Royal BattleMage Class",
+    "keywords": [
+      "royal battlemage",
+      "class",
+      "swordhaven rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ae5f18dbef36aac8d51a4b1b4642de18d5c4eaf7d89623643c5a2ff531e2c18c"
   },
   {
     "path": "bots/class/shaman.lua",
@@ -459,6 +655,45 @@
     "class": [],
     "autoload": [],
     "sha256": "42908fa09c113230e46848d7efa4935e55bfb33a65df78eee7ca72f128c7960b"
+  },
+  {
+    "path": "bots/class/thief-of-hours.lua",
+    "kind": "bots",
+    "name": "Thief of Hours Class",
+    "keywords": [
+      "thief of hours",
+      "class",
+      "chronospan rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4c8ca19e6780d6cab205f8903edcc1f1bbfd62e25fb2a0cdb5933651ae68937d"
+  },
+  {
+    "path": "bots/class/troll-spellsmith.lua",
+    "kind": "bots",
+    "name": "Troll Spellsmith Class",
+    "keywords": [
+      "troll spellsmith",
+      "class",
+      "troll rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c0b0fdab867fb5ca634cdd11b1af884b806d43935405dba57526ab4e067a152e"
+  },
+  {
+    "path": "bots/class/undeadslayer.lua",
+    "kind": "bots",
+    "name": "UndeadSlayer Class",
+    "keywords": [
+      "undeadslayer",
+      "class",
+      "doomwood rep"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "468efc832386b916c19e923086b410606336a4e4106fbf904fdeda47accd0d00"
   },
   {
     "path": "bots/class/void-highlord.lua",
