@@ -89,8 +89,14 @@ function M.farmSpiritOrbs(qty)
                     .. tostring(acceptErr)
             end
             local target = bot.inventory.count(need.item) + need.qty
-            local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
-                "Skeleton Warrior", need.item, target, { timeout = false })
+            print("MineCrafting: hunting " .. need.item .. " to " .. target
+                .. " in battleunderb (quest " .. need.id .. ")")
+            -- Placement-based hunt: warriors are not pinned to the
+            -- Enter cell, and the quest stall guard stops a dry
+            -- hunt instead of waiting in an empty cell forever.
+            local ok, err = Shared.huntMonster("battleunderb",
+                "Skeleton Warrior", need.item, target,
+                { timeout = false, quest = q })
             if not ok then return false, err end
             local before = bot.inventory.count(SPIRIT_ORB)
             local turned, turnErr = Shared.turnIn(q, {
