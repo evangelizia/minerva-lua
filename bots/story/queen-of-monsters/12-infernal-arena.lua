@@ -185,6 +185,7 @@ local function run(returnEarly)
         { monster = "Key of Sholemoh", item = "Key Construct Defeated", qty = 1 },
     })
     print("InfernalArena: boss Azalith's Scythe")
+    bot.combat.rules("Azalith's Scythe", "rules.azaliths-scythe")
     killQuest(9376, "infernalarena", {
         { monster = "Azalith's Scythe", item = "Scythe Construct Defeated", qty = 1 },
     })
