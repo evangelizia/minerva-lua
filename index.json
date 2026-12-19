@@ -6584,7 +6584,7 @@
     "autoload": [
       "Shaman"
     ],
-    "sha256": "e8b9818e8932908651daaa8e0fce75f818b452919e8a785c29f033728dd0221d"
+    "sha256": "0e7eca153b882e8907100255e9515f8ba90b5e46c05fd9d8730acd7c3fe9721c"
   },
   {
     "path": "skills/stonecrusher.json",

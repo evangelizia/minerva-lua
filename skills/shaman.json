@@ -10,8 +10,9 @@
       "note": "Lasts a minute and strips the target's evasion and crit chance while making every spell stronger, so it stays up from the first cast."
     },
     {
-      "skill": "Dry Lightning",
-      "note": "The 300% hit, stronger with Elemental Embrace on the target."
+      "skill": "Hydrophobia",
+      "when": { "target_aura": "Scorched Spirit" },
+      "note": "Double damage while Scorched Spirit is on the target, plus a heal over time."
     },
     {
       "skill": "Ancestor's Flame",
