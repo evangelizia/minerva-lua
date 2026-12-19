@@ -107,7 +107,11 @@ function M.create(spec)
         local stored = bot.inventory.count(item, "bank")
         if stored == 0 then return end
         say("withdrawing " .. stored .. " " .. item .. " from the bank")
-        Shared.withdrawBank(item)
+        local _, err = Shared.withdrawBank(item)
+        if err then
+            say("bank withdrawal of " .. tostring(item) .. " failed: "
+                .. tostring(err))
+        end
     end
 
     local function nameFor(itemId)

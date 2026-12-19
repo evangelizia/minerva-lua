@@ -2916,7 +2916,7 @@ end
 
 -- The client's own gap between bank sends.
 local BANK_COOLDOWN = 150
-local BANK_LOAD_POLLS = 40
+local BANK_LOAD_POLLS = 300
 local bank_loaded = false
 
 -- Resolves an id, an item row, or a name against one list: exact first, then
@@ -2931,18 +2931,20 @@ end
 -- modes: the server enforces what the client's bank window checks, and the
 -- reply is what moves the stack.
 function bot.inventory.bankLoad()
-    bank_loaded = true
     engine.send("loadBank", "All")
     engine.wait(BANK_COOLDOWN)
     -- The reply lands async and callers read bank counts right after this,
     -- so wait for the rows to arrive instead of trusting the fixed gap
     -- (a genuinely empty bank just runs out the polls, once per run).
+    -- The loaded flag is only set after the wait: marking it first
+    -- made a slow reply leave the bank looking empty all session.
     local polls = 0
     while next(engine.inventory.bank or {}) == nil
         and polls < BANK_LOAD_POLLS do
         polls = polls + 1
         engine.wait(10)
     end
+    bank_loaded = true
     return true
 end
 
