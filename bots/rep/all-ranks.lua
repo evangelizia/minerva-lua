@@ -37,6 +37,7 @@ local FARMS = {
     { name = "Eternal REP", module = "bots.rep.eternal" },
     { name = "Etherstorm REP", module = "bots.rep.etherstorm" },
     { name = "Evil REP", module = "bots.rep.evil" },
+    { name = "Fishing REP", module = "bots.rep.fishing" },
     { name = "Glacera REP", module = "bots.rep.glacera" },
     { name = "Good REP", module = "bots.rep.good" },
     { name = "Hollowborn REP", module = "bots.rep.hollowborn" },
