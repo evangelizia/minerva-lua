@@ -29,6 +29,10 @@
 -- Penitence (8822) farms the Night Mare Scythe (quest 3270 off
 -- Binky), Sapphire Orbs, the Boreal Cavalier Bardiche and Void
 -- Scales off the ArchFiend DragonLord in underlair.
+-- Lament (8823) closes the cape chain: Doom Heart off ULTRA
+-- Sepulchure, Heart of the Sun through bots/story/third-spell
+-- when missing, Flame Hearts, the Sloth chapter and its Hazmat
+-- Suit, then Bloodless Hearts.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Praxis (Yami no Ronin helpers,
@@ -38,8 +42,7 @@
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline), and Lament after Penitence
--- (Third Spell story, 7DD Sloth/HazMat Suit).
+-- (Prime Fiend Shard storyline).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -67,6 +70,9 @@ local EscherionChapter = require("bots.story.chaos-lords.01-escherion")
 local KitsuneChapter = require("bots.story.chaos-lords.03-kitsune")
 local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
 local SevenCirclesWar = require("bots.story.legion.seven-circles-war")
+local ThirdSpell = require("bots.story.third-spell")
+local SlothChapter = require("bots.story.seven-deadly-dragons.04-sloth")
+local MysteriousEgg = require("bots.items.mysterious-egg")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -611,6 +617,35 @@ function M.penitence()
     return ok
 end
 
+function M.lament()
+    if completedBefore(8823) then
+        print(LABEL .. ": Lament already unlocked")
+        return true
+    end
+    if not M.penitence() then return false end
+    print(LABEL .. ": unlocking Enhancement: Lament")
+    if not blacksmithing(9) then return false end
+    local ok = runQuest(8823, {
+        { map = "sepulchurebattle", monster = "ULTRA Sepulchure",
+          item = "Doom Heart", qty = 1 },
+        { run = function()
+            if bot.inventory.owns("Heart of the Sun") then return true end
+            if not ThirdSpell.heartOfTheSun() then
+                return false, "Heart of the Sun not acquired"
+            end
+            return true
+        end },
+        { map = "ashfallcamp", monster = "Smoldur",
+          item = "Flame Heart", qty = 10 },
+        { run = function() return SlothChapter.main() end },
+        { run = function() return MysteriousEgg.ensureHazmatSuit() end },
+        { map = "sloth", monster = "Mutated Plague",
+          item = "Bloodless Heart", qty = 3 },
+    })
+    if ok then print(LABEL .. ": Enhancement Unlocked: Lament") end
+    return ok
+end
+
 local NOT_PORTED = {
     ["Praxis"] = true,
     ["Hero's Valiance"] = true,
@@ -619,7 +654,6 @@ local NOT_PORTED = {
     ["Elysium"] = true,
     ["Dauntless"] = true,
     ["Ravenous"] = true,
-    ["Lament"] = true,
 }
 
 local function notPorted(name)
@@ -664,8 +698,7 @@ function M.main()
             ok = M.vainglory() and ok
             ok = M.avarice() and ok
             ok = M.penitence() and ok
-            print(LABEL .. ": the other cape enhancements are not ported yet")
-            ok = false
+            ok = M.lament() and ok
         end
     elseif cape == "Absolution" then
         ok = M.absolution() and ok
@@ -675,6 +708,8 @@ function M.main()
         ok = M.avarice() and ok
     elseif cape == "Penitence" then
         ok = M.penitence() and ok
+    elseif cape == "Lament" then
+        ok = M.lament() and ok
     elseif NOT_PORTED[cape] then
         ok = notPorted(cape) and ok
     end
