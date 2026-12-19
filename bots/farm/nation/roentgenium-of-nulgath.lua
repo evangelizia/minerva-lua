@@ -91,7 +91,7 @@ local MEDAL_QUESTS = {
     } },
     { id = 4746, hunts = {
         { item = "Legion Elite Defeated", qty = 10, monster = "Legion Cannon" },
-        { item = "Draconic Doomknight", qty = 10, monster = "Draconic Doomknight" },
+        { item = "Shadowscythe Elite Defeated", qty = 10, monster = "Draconic Doomknight" },
     } },
     { id = 4747, hunts = {
         { item = "Grimlord Vanquished", qty = 1, monster = "Grimlord Boss" },
