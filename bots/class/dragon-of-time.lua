@@ -97,10 +97,11 @@ local function runQuest(id, steps, opts)
     return ok, err
 end
 
--- Raw chain-slot moves Skua sends as UpdateQuest(slot, value)
--- (7722/7724 open towerofdoom9/10 at value 159). Shared.updateChain
--- only moves a slot forward to a named quest's own value, so the
--- literal slots go through engine.send the way King's Echo does.
+-- Raw chain-slot moves, like Skua's UpdateQuest(value, slot): 7722 and
+-- 7724 advance the Tower of Doom chain (slot 159) to value 9 and 10 to
+-- open towerofdoom9 and towerofdoom10. Shared.updateChain only moves a
+-- slot forward to a named quest's own value, so the literal slot goes
+-- through engine.send the way King's Echo does.
 local function updateSlotForward(slot, value)
     if bot.questValue(slot) >= value then return true end
     engine.send("updateQuest", slot, value)
@@ -315,7 +316,7 @@ local QUESTS = {
             item = "Dragon's Plasma", qty = 20 },
         { map = "chaoskraken", monster = "Chaos Kraken",
             item = "Chaotic Invertebrae", qty = 20 },
-        { run = function() return updateSlotForward(9, 159) end },
+        { run = function() return updateSlotForward(159, 9) end },
         { map = "towerofdoom9", monster = "Dread Fang",
             item = "Cryostatic Essence", qty = 20 },
         { map = "castleroof", monster = "Ultra Chaos Dragon",
@@ -336,7 +337,7 @@ local QUESTS = {
         steps = {
             { run = function() return Egg.main() end },
             { run = huntConqueredPast },
-            { run = function() return updateSlotForward(10, 159) end },
+            { run = function() return updateSlotForward(159, 10) end },
             { map = "towerofdoom10", monster = "Slugbutter",
                 item = "Slugbutter Trophy", qty = 100 },
             { map = "icewing", monster = "Warlord Icewing",
