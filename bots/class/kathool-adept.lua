@@ -1,13 +1,20 @@
 --- name: Kathool Adept Class
 --- keywords: kathool adept, class, callofkathool, bottom feeder, adeptus kathooli, somnia, fishing
+--- select[Method]: Bottom Feeder, Adeptus Kathooli
 
 -- Kathool Adept class unlock, ported from Other/Classes/KathoolAdept.cs.
 -- Requires level 80 and the Voice in the Sea saga (Age of Ruin through
--- chapter 9). The Call of Kathool gate opens two ways: Bottom Feeder
--- (10918), which needs the eight prerequisite armors in the bag, Somnia
--- and Fishing rank 10, the Johnnyfish, and 75 Kultist's Morsels; or the
--- Adeptus Kathooli shortcut (10919) when that armor is already owned.
--- The class itself is the reward of Mad Morsel (10920) in callofkathool.
+-- chapter 9). The Call of Kathool gate opens two ways, picked by
+-- the Method select: Bottom Feeder (10918, the default), which
+-- needs the eight prerequisite armors in the bag, Somnia and
+-- Fishing rank 10, the Johnnyfish, and 75 Kultist's Morsels; or
+-- Adeptus Kathooli, which merges those same eight armors into
+-- the Adeptus Kathooli at Kathool's Chest (consuming them, plus
+-- Remnant of the Deep x7) and takes the 10919 shortcut instead,
+-- skipping the Bottom Feeder requirements entirely. An already
+-- owned Adeptus Kathooli takes the shortcut under either method.
+-- The class itself is the reward of Mad Morsel (10920) in
+-- callofkathool.
 --
 -- Reused instead of reimplemented: leveling (bots/farm/leveling), Age of
 -- Ruin through chapter 9 (bots/story/age-of-ruin), Somnia and Fishing
@@ -39,6 +46,14 @@ local Somnia = require("bots.rep.somnia")
 local Trench = require("bots.farm.merges.trench-observe")
 local Twilight = require("bots.farm.merges.twilight-zone")
 local Undine = require("bots.farm.merges.undine-commissary")
+local KathoolsChest = require("bots.farm.merges.kathools-chest")
+
+local function input(name, fallback)
+    local inputs = (MINERVA and MINERVA.inputs) or {}
+    local value = inputs[name]
+    if value == nil or value == "" then return fallback end
+    return tostring(value)
+end
 
 local CLASS_ITEM = 104429
 local JOHNNYFISH = 104533
@@ -119,6 +134,20 @@ local function farmRequiredArmors()
         end
     end
     return true
+end
+
+-- Merge the eight prerequisite armors into Adeptus Kathooli at
+-- Kathool's Chest for the 10919 shortcut. The merge consumes the
+-- armors; its Remnant of the Deep cost is an ultra-boss prefarm
+-- the merge stops on when short.
+local function farmAdeptus()
+    print("Kathool Adept: merging Adeptus Kathooli (Kathool's Chest)")
+    if not farmRequiredArmors() then return false end
+    if not KathoolsChest.buy("Adeptus Kathooli", 1) then
+        print("Kathool Adept: could not obtain Adeptus Kathooli")
+        return false
+    end
+    return bot.inventory.owns(ADEPTUS)
 end
 
 local function bottomFeeder()
@@ -213,7 +242,8 @@ local function waitKathoolUnlocked(timeoutMs)
     return false
 end
 
-function M.main()
+function M.main(method)
+    local unlockMethod = method or input("Method", "Bottom Feeder")
     if bot.inventory.owns(CLASS_ITEM) then
         print("Kathool Adept: already owned")
         return true
@@ -244,6 +274,10 @@ function M.main()
     -- Both unlock quests advance slot 657 to the same value.
     bot.quest(10920).ensureKnown()
     if not bot.quest(10920).isUnlocked() then
+        if unlockMethod == "Adeptus Kathooli"
+            and not bot.inventory.owns(ADEPTUS) then
+            if not farmAdeptus() then return notAcquired() end
+        end
         if bot.inventory.owns(ADEPTUS) then
             Shared.withdrawBank(ADEPTUS)
             print("Kathool Adept: Using the owned Adeptus Kathooli shortcut")

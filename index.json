@@ -183,7 +183,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "96ba5fa268e24bcc7457c57aa68a7244b484b7de2bb7c19e931cc7efc0a907db"
+    "sha256": "a3fd1bcaa822f6207816134f13db9ae2dd20f73faf8643f31ba916e9c60eb8ed"
   },
   {
     "path": "bots/class/kings-echo.lua",
@@ -1130,6 +1130,25 @@
     "class": [],
     "autoload": [],
     "sha256": "4ef18a1554950e0fcded4a5673878e235e6a2cbfce8bfeb46040f14e12799fb0"
+  },
+  {
+    "path": "bots/farm/merges/kathools-chest.lua",
+    "kind": "bots",
+    "name": "Kathool's Chest Merge",
+    "keywords": [
+      "kathool's chest",
+      "kathools chest",
+      "merge",
+      "kathooldepths",
+      "adeptus kathooli",
+      "remnant of the deep",
+      "sacrosanct tendril",
+      "mindsmasher",
+      "domination spear"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0879078311960d89dd829e623968b708d2d520923ddfa393f7dd09dd2f23f93a"
   },
   {
     "path": "bots/farm/merges/midnight-zone.lua",
