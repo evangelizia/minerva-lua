@@ -1,12 +1,13 @@
 --- name: Blacksmithing REP
 --- keywords: blacksmithing, blacksmith, rep, reputation, rank
---- select[Method]: Non-Gold, Gold
+--- select[Method]: Hydra Bosses, Easy Route, Gold
 
 -- Blacksmithing rank farm, a port of CoreFarms.BlacksmithingREP.
--- Non-Gold (the default) farms quest 8736's monster parts
+-- Hydra Bosses (the default) farms quest 8736's monster parts
 -- through lib.rep from rank 0: the quest has no rank gate, and
--- its turn-ins pay far more rep than the Greenguard socks
--- (quest 2777) Skua starts with until rank 4.
+-- its turn-ins pay far more rep than anything else here. Easy
+-- Route is Skua's non-gold start instead: the lost socks of
+-- Greenguard (quest 2777) until rank 4, then the hydra quest.
 --
 -- Gold turns in quest 8737 (Intrepid Investing) once per 500k
 -- Gold Voucher bought at the Alchemy Academy (1,000 rep each),
@@ -21,12 +22,24 @@ local GoldFarm = require("bots.farm.gold-farm")
 
 local M = {}
 
-local PHASES = {
-    { map = "hydrachallenge", quests = {
-        { id = 8736, items = {
-            { "Hydra Scale Piece", 75, "Hydra Head 25", "hydrachallenge" },
-            { "Creature Shard", 1, "Creature Creation", "maul" },
-            { "Monster Trophy", 15, "Dread Klunk", "towerofdoom" },
+local HYDRA_PHASE = { map = "hydrachallenge", quests = {
+    { id = 8736, items = {
+        { "Hydra Scale Piece", 75, "Hydra Head 25", "hydrachallenge" },
+        { "Creature Shard", 1, "Creature Creation", "maul" },
+        { "Monster Trophy", 15, "Dread Klunk", "towerofdoom" },
+    } },
+} }
+
+local PHASES_HYDRA = { HYDRA_PHASE }
+
+-- Socks listed last so they are picked while usable; maxRank 4
+-- hands over to the hydra phase once rank 4 lands.
+local PHASES_EASY = {
+    HYDRA_PHASE,
+    { map = "greenguardeast", maxRank = 4, quests = {
+        { id = 2777, items = {
+            { "Furry Lost Sock", 2, "Wolf", "greenguardeast" },
+            { "Slimy Lost Sock", 5, "Slime", "greenguardwest" },
         } },
     } },
 }
@@ -123,21 +136,21 @@ function M.gold(rank)
     return true
 end
 
-local function nonGold(rank)
+local function nonGold(rank, method)
     return Rep.farm({
         name = "Blacksmithing REP",
         faction = "Blacksmithing",
         rank = rank,
-        phases = PHASES,
+        phases = method == "Easy Route" and PHASES_EASY or PHASES_HYDRA,
     })
 end
 
 function M.main(rank, method)
-    method = method or input("Method", "Non-Gold")
+    method = method or input("Method", "Hydra Bosses")
     if method == "Gold" then
         return M.gold(rank or 10)
     end
-    return nonGold(rank)
+    return nonGold(rank, method)
 end
 
 if IS_MAIN then
