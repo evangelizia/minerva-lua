@@ -218,7 +218,10 @@ end
 
 -- Indulgence cycles quest 7978: Souls of Limbo x25 plus one each
 -- of the Luxuria, Gluttony and Avarice essences per turn-in,
--- batched up to three turn-ins at a time like Skua.
+-- batched up to three turn-ins at a time like Skua. Hunt targets are
+-- absolute (batch x need), not count-plus-need: these are temp items
+-- stack-capped at 75 souls and 3 per essence, so a relative target
+-- past the cap can never be reached and the count freezes there.
 function M.indulgence(quant)
     quant = quant or 100
     print(LABEL .. ": farming Indulgence to " .. quant
@@ -229,7 +232,7 @@ function M.indulgence(quant)
         local batch = math.min(quant - count("Indulgence"), 3)
         local q, acceptErr = accept(7978)
         if not q then return false, acceptErr end
-        local soulsTarget = count("Souls of Limbo") + batch * 25
+        local soulsTarget = batch * 25
         local ok, huntErr = Shared.huntInCell(CIRCLES_MAP, "r2", "Left",
             "Limbo Guard", "Souls of Limbo", soulsTarget,
             { timeout = false, quest = q })
@@ -243,7 +246,7 @@ function M.indulgence(quant)
             { cell = "r8", monster = "Avarice", item = "Essence of Avarice" },
         }
         for _, boss in ipairs(bosses) do
-            local target = count(boss.item) + batch
+            local target = batch
             local hunted, err2 = Shared.huntInCell(CIRCLES_MAP, boss.cell,
                 "Left", boss.monster, boss.item, target, { timeout = false })
             if not hunted then
