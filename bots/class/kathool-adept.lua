@@ -191,6 +191,28 @@ local function notAcquired()
     return false
 end
 
+-- The unlock turn-in runs with waitChain off (its own slot value is
+-- not the gate; 10920 opening is), and the slot update lands after
+-- the turn-in reply, so poll for the unlock instead of reading it
+-- once. Logs the slot numbers when it never opens, so a real gating
+-- mismatch is distinguishable from the lag.
+local function waitKathoolUnlocked(timeoutMs)
+    local q = bot.quest(10920)
+    q.ensureKnown()
+    local spent = 0
+    while not q.isUnlocked() and spent < timeoutMs do
+        spent = spent + bot.wait(250)
+    end
+    if q.isUnlocked() then return true end
+    local data = q.data()
+    local slot = data and data.slot
+    print("Kathool Adept: Call of Kathool is still locked (slot "
+        .. tostring(slot) .. "=" .. tostring(bot.questValue(slot))
+        .. ", needs >= " .. tostring(((data and data.value) or 0) - 1)
+        .. ")")
+    return false
+end
+
 function M.main()
     if bot.inventory.owns(CLASS_ITEM) then
         print("Kathool Adept: already owned")
@@ -220,6 +242,7 @@ function M.main()
     end
 
     -- Both unlock quests advance slot 657 to the same value.
+    bot.quest(10920).ensureKnown()
     if not bot.quest(10920).isUnlocked() then
         if bot.inventory.owns(ADEPTUS) then
             Shared.withdrawBank(ADEPTUS)
@@ -228,8 +251,7 @@ function M.main()
         else
             if not bottomFeeder() then return notAcquired() end
         end
-        if not bot.quest(10920).isUnlocked() then
-            print("Kathool Adept: Call of Kathool is still locked. Unlock quest completion was not confirmed")
+        if not waitKathoolUnlocked(30000) then
             return notAcquired()
         end
     end
