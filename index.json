@@ -202,6 +202,23 @@
     "sha256": "159f79d4db940bb21399335a4bfb8975221b78e683a9611eb6c346611e26539e"
   },
   {
+    "path": "bots/class/eternal-inversionist.lua",
+    "kind": "bots",
+    "name": "Eternal Inversionist Class",
+    "keywords": [
+      "eternal inversionist",
+      "elemental inversionist",
+      "class",
+      "eternal rep",
+      "fourth dimensional pyramid",
+      "fourdpyramid",
+      "sekt"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c9614422d85edc49d17fc27051c4d2cb32e0838e78e8f87bfbbdd7a57678c3ac"
+  },
+  {
     "path": "bots/class/kathool-adept.lua",
     "kind": "bots",
     "name": "Kathool Adept Class",
@@ -4641,7 +4658,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e40717531356b8f9e22d98f5faab612ff12bf2cf0f75c3b960ba2b8328b4b530"
+    "sha256": "ee1ce41ae5dba0edf45978278e677b67b9d41a7b3e3e78c9e9f334a69d86ccb0"
   },
   {
     "path": "bots/story/queen-of-monsters/11-celestial-arena.lua",
