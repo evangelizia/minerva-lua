@@ -1797,7 +1797,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "45803be9ab3dba6c1ea1683de48dca89de50331fec706c8edffebe602ffe12cc"
+    "sha256": "7b9cc1acb8543090fc3e966f836976998c48341dbbc6f8fb0e9dbe2c6bf66fea"
   },
   {
     "path": "bots/farm/rank-up-class.lua",
@@ -2114,7 +2114,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7085381d6d1c293c386b61a8595b8e058d4435c0b8ce292983374439f7f5a4ca"
+    "sha256": "fc47858578b2631fd6baaa57bd64f1609d94a104faad00b96428c0a56811fc4f"
   },
   {
     "path": "bots/items/sanctified-light-of-destiny.lua",
@@ -6483,12 +6483,20 @@
     "name": "Dark Caster",
     "keywords": [],
     "class": [
-      "Dark Caster"
+      "Dark Caster",
+      "Dark Caster (Class)",
+      "Immortal Dark Caster",
+      "Immortal Dark Caster (Class) (AC)",
+      "Immortal Dark Caster (Class) (0 AC)"
     ],
     "autoload": [
-      "Dark Caster"
+      "Dark Caster",
+      "Dark Caster (Class)",
+      "Immortal Dark Caster",
+      "Immortal Dark Caster (Class) (AC)",
+      "Immortal Dark Caster (Class) (0 AC)"
     ],
-    "sha256": "8789fb6849b17047cfdd894704a654afdfe94bb418e1b731050770f86ec2c241"
+    "sha256": "55b6ee8bbd669bdc7e08f89afe67f1100ef344f5225b1d52dcc1ead8797c33a9"
   },
   {
     "path": "skills/deathknight.json",
@@ -6597,6 +6605,31 @@
       "Eternal Inversionist (Class) (0 AC)"
     ],
     "sha256": "a3ed729d1ed345685f90f1828c6dbd440cf36706ac6234ccfc32ca0f1eff6178"
+  },
+  {
+    "path": "skills/evolveddarkcaster.json",
+    "kind": "skills",
+    "name": "Evolved Dark Caster",
+    "keywords": [],
+    "class": [
+      "Evolved Dark Caster",
+      "Legion Evolved Dark Caster",
+      "Legion Evolved Dark Caster (Class)",
+      "Infinite Dark Caster",
+      "Infinite Dark Caster (AC)",
+      "Infinite Dark Caster (0 AC)",
+      "Infinite Legion Dark Caster"
+    ],
+    "autoload": [
+      "Evolved Dark Caster",
+      "Legion Evolved Dark Caster",
+      "Legion Evolved Dark Caster (Class)",
+      "Infinite Dark Caster",
+      "Infinite Dark Caster (AC)",
+      "Infinite Dark Caster (0 AC)",
+      "Infinite Legion Dark Caster"
+    ],
+    "sha256": "68bb083cb188d0dfcdf10d888c3529af924d6dbe5bfa21cbbcf27e196a5b6f5a"
   },
   {
     "path": "skills/evolvedleprechaun.json",

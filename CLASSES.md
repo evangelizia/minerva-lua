@@ -54,7 +54,6 @@
 - [ ] Enchanted Vampire Lord
 - [ ] Eternal Chronomancer
 - [ ] Evolved ClawSuit
-- [ ] Evolved Dark Caster
 - [ ] Exalted Harbinger
 - [ ] FireLord Summoner
 - [ ] Flame Dragon Warrior
@@ -74,9 +73,6 @@
 - [ ] Hollowborn Vindicator Member Preview
 - [ ] Horc Evader
 - [ ] Immortal Chronomancer
-- [ ] Immortal Dark Caster
-- [ ] Infinite Dark Caster
-- [ ] Infinite Legion Dark Caster
 - [ ] Infinity Hero
 - [ ] Infinity Knight
 - [ ] Infinity Titan
@@ -87,7 +83,6 @@
 - [ ] Legendary Hero
 - [ ] Legendary Naval Commander
 - [ ] Legion DoomKnight Tester
-- [ ] Legion Evolved Dark Caster
 - [ ] Legion Paladin Member Trial
 - [ ] Legion Revenant Member Test
 - [ ] Leprechaun

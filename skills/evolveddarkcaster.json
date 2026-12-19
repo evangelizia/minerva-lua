@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Evolved Dark Caster", "Legion Evolved Dark Caster", "Legion Evolved Dark Caster (Class)", "Infinite Dark Caster", "Infinite Dark Caster (AC)", "Infinite Dark Caster (0 AC)", "Infinite Legion Dark Caster"],
+  "name": "Evolved Dark Caster",
+  "rules": [
+    {
+      "skill": "Stygian Pact",
+      "note": "The window, pressed on cooldown: a large self heal plus Styx Water HoT scaled by gathered Souls, and +5% outgoing damage per Soul held before consuming them all for 10 seconds."
+    },
+    {
+      "skill": "Soul Scourge",
+      "note": "The nuke into the Pact window: hits 3 targets, always crits, and Decay negates their non-lifesteal healing for 10 seconds."
+    },
+    {
+      "skill": "Onyx Combustion",
+      "note": "The shred: Smouldering cuts the target's damage resistance by 15% for 8 seconds, stacking to 3."
+    },
+    {
+      "skill": "Overshadowed",
+      "note": "Hits 3 targets and applies Blighted Sight, cutting hit chance and haste by 7% per stack to 3 for 8 seconds. Also harvests Souls."
+    },
+    {
+      "skill": "aa",
+      "note": "Dark Pulse: the single-target filler with a 20% chance to stun for 1 second, filling ticks where nothing wide is ready."
+    }
+  ]
+}

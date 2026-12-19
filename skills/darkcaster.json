@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Dark Caster"],
+  "class": ["Dark Caster", "Dark Caster (Class)", "Immortal Dark Caster", "Immortal Dark Caster (Class) (AC)", "Immortal Dark Caster (Class) (0 AC)"],
   "name": "Dark Caster",
   "rules": [
     {
