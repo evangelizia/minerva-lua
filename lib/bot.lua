@@ -825,9 +825,13 @@ end
 
 local function join_arrived(area, map, before)
     -- A private join of the map we are already in keeps the map name;
-    -- wait for the room itself to change.
+    -- wait for the room itself to change. Already standing in the
+    -- target area also counts: a slow transfer can land after the
+    -- previous attempt timed out, and the retry's gotoTown to the
+    -- current area is then a no-op, so the area never changes again.
     return sameMap(engine.player.map, map)
-        and (area == map or not sameMap(engine.player.area, before))
+        and (area == map or sameMap(engine.player.area, area)
+            or not sameMap(engine.player.area, before))
 end
 
 local function join_area(area, map, note, cell, pad)
