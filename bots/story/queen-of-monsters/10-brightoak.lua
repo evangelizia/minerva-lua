@@ -229,11 +229,13 @@ local function aelfred()
     if not completedBefore(4641) then
         local q = accept(4641)
         if q then
+            -- Hunt first: collectForQuest waits for full turn-in
+            -- readiness, which includes the Straw hunted afterwards.
+            huntStep("pines", "Pine Grizzly", "Straw", 3)
             local ok, err = collectForQuest(q, "rivensylth", { 3948 })
             if not ok then
                 error(LABEL .. ": quest 4641 " .. tostring(err), 0)
             end
-            huntStep("pines", "Pine Grizzly", "Straw", 3)
             turnIn(q)
         end
     end
