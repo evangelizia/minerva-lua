@@ -378,6 +378,24 @@
     "sha256": "7b0a3d7a1c22157a96ba7bd18fd8786879bb04ff6203369dbef5ad7a49f5fe32"
   },
   {
+    "path": "bots/class/sword-master.lua",
+    "kind": "bots",
+    "name": "SwordMaster Class",
+    "keywords": [
+      "swordmaster",
+      "sword master",
+      "class",
+      "legion token",
+      "undead legion merge",
+      "underworld",
+      "meditation",
+      "yami no ronin"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "42908fa09c113230e46848d7efa4935e55bfb33a65df78eee7ca72f128c7960b"
+  },
+  {
     "path": "bots/class/void-highlord.lua",
     "kind": "bots",
     "name": "Void Highlord Class",
@@ -522,7 +540,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6013271dce773ebfb60f2bad8b89257af6f4a62d9fe1aaa1e979d32154b81b31"
+    "sha256": "5b6a7794f4795a5c48e28e3a7a9e4a61d18f0e06e7d5f30334b2d12e625fda74"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -1781,7 +1799,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fb38ab96bcbdcb9eb3e457932dbf4c6958a405363cf3d055614d917174bfca10"
+    "sha256": "396779a3d9061cc777bdef5f1d57cf3bfae2e64c0fee056dbb2660b06255ec61"
   },
   {
     "path": "bots/items/awe-gears.lua",
@@ -2137,7 +2155,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "145b936cc6c11a16fd00b417cab2994e5a48aa1572ab9ee16fdd5cc8e25f8d28"
+    "sha256": "19ef36f8733a17490c7afc6c518f6f4d80b4b40d4cea68053c0150dbb61fd63d"
   },
   {
     "path": "bots/rep/arcangrove.lua",
