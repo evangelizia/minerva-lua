@@ -132,6 +132,24 @@
     "sha256": "adf47edc11949e7848c6cbe27828a0f3c064be0deb381a7fd2a1d1a2f93cfdea"
   },
   {
+    "path": "bots/class/cryomancer.lua",
+    "kind": "bots",
+    "name": "Cryomancer Class",
+    "keywords": [
+      "cryomancer",
+      "class",
+      "glacera ice token",
+      "frozen tower",
+      "frozentower",
+      "frozen ruins",
+      "glacial",
+      "daily"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "91ec0dfc5923b803d83cdda322ea4cf6dfa79e46a801ff219260342fc1d4ffe1"
+  },
+  {
     "path": "bots/class/dragon-of-time.lua",
     "kind": "bots",
     "name": "Dragon of Time Class",
