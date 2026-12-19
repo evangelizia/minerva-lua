@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Verus DoomKnight", "Verus DoomKnight (Class)"],
+  "name": "Verus DoomKnight",
+  "rules": [
+    {
+      "skill": "Unleash Doom",
+      "when": { "self_aura_stacks": { "Doom": 10 } },
+      "note": "At 10 Doom stacks: spends them on Unleashed Doom, +25% outgoing damage and 50% haste for 8 seconds, and gathers Darkness to empower the next skill."
+    },
+    {
+      "skill": "Soul Fracture",
+      "when": { "self_aura": "Unleashed Doom" },
+      "note": "The empowered hit: Shattered Soul cuts resistances a further 30%, and gathered Darkness adds Cataclysm's 20% crit chance and 50% crit damage."
+    },
+    {
+      "skill": "Life Carve",
+      "when": [
+        { "self_aura": "Unleashed Doom" },
+        { "hp_below": 0.7 }
+      ],
+      "note": "Empowered while hurt: Necrotic Warmth restores HP over 5 seconds, and gathered Darkness adds Veil of Darkness's 50% damage resistance."
+    },
+    {
+      "skill": "Doom Spikes",
+      "when": { "self_aura": "Unleashed Doom" },
+      "note": "Empowered: Skewered cuts haste and dodge a further 15% and stuns for 1 second, and gathered Darkness adds Demise's 15% outgoing damage."
+    },
+    {
+      "skill": "Soul Fracture",
+      "when": { "target_aura_missing": "Fractured Soul" },
+      "note": "Maintains Fractured Soul: 50% less damage resistance and 30% lower physical and magical resistance for 8 seconds. Also builds Doom."
+    },
+    {
+      "skill": "Life Carve",
+      "note": "Drains life and applies the Lingering Darkness DoT, and builds Doom."
+    },
+    {
+      "skill": "Doom Spikes",
+      "note": "Can't miss, and Spiked cuts the target's haste and dodge by 15% for 8 seconds. Also builds Doom."
+    },
+    {
+      "skill": "aa",
+      "note": "Necrotic Blade: Weakened cuts the target's outgoing damage by 15% for 20 seconds."
+    }
+  ]
+}

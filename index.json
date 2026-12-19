@@ -6267,6 +6267,21 @@
     "sha256": "d67b5a3966a84a60d836a7c2b9d3749016e8c80366ed322764f20976cea4f05e"
   },
   {
+    "path": "skills/verusdoomknight.json",
+    "kind": "skills",
+    "name": "Verus DoomKnight",
+    "keywords": [],
+    "class": [
+      "Verus DoomKnight",
+      "Verus DoomKnight (Class)"
+    ],
+    "autoload": [
+      "Verus DoomKnight",
+      "Verus DoomKnight (Class)"
+    ],
+    "sha256": "adbeb3579c1023e0ade9e49ad163e1b926d62634847a6cca423ca8d20b5ef70b"
+  },
+  {
     "path": "skills/voidhighlord.json",
     "kind": "skills",
     "name": "Void Highlord",

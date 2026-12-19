@@ -160,7 +160,6 @@
 - [ ] Unlucky Leperchaun
 - [ ] Unundead Goat
 - [ ] Vampire
-- [ ] Verus DoomKnight
 - [ ] Vindicator Of They
 - [ ] Void Highlord Tester
 - [ ] WarriorScythe General
