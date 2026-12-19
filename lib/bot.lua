@@ -2895,6 +2895,7 @@ end
 
 -- The client's own gap between bank sends.
 local BANK_COOLDOWN = 150
+local BANK_LOAD_TIMEOUT = 5000
 local bank_loaded = false
 
 -- Resolves an id, an item row, or a name against one list: exact first, then
@@ -2911,7 +2912,13 @@ end
 function bot.inventory.bankLoad()
     bank_loaded = true
     engine.send("loadBank", "All")
-    engine.wait(BANK_COOLDOWN)
+    local spent = engine.wait(BANK_COOLDOWN) or BANK_COOLDOWN
+    -- The reply lands async and callers read bank counts right after this,
+    -- so wait for the rows to arrive instead of trusting the fixed gap
+    -- (a genuinely empty bank just runs out the timeout, once per run).
+    while (engine.inventory.bank_count or 0) == 0 and spent < BANK_LOAD_TIMEOUT do
+        spent = spent + (engine.wait(100) or 100)
+    end
     return true
 end
 

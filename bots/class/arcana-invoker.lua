@@ -32,39 +32,55 @@ local RankUp = require("bots.farm.rank-up-class")
 local CLASS_ITEM = "Arcana Invoker"
 local LEVEL = 80
 
+-- Item ids from quests 9693-9697. Ownership is checked by id as well as
+-- name: a held copy whose bag row name does not match (or that sits in
+-- the bank while it loads) must not read as missing.
 local RESOURCES = {
-    [0] = "0 - The Fool's Humble Beginnings",
-    [1] = "1 - The Magician's Desire",
-    [2] = "2 - The High Priestess' Intuition",
-    [3] = "3 - The Empress' Initiative",
-    [4] = "4 - The Emperor's Authority",
-    [5] = "5 - The Hierophant's Servitude",
-    [6] = "6 - The Lovers' Embrace",
-    [7] = "7 - The Chariot's Triumph",
-    [8] = "8 - Justice's Righteousness",
-    [9] = "9 - The Hermit's Solitude",
-    [10] = "10 - Wheel of Fortune's Destiny",
-    [11] = "11 - Strength's Fortitude",
-    [12] = "12 - The Hanged Man's Discernment",
-    [13] = "13 - Death's Mortality",
-    [14] = "14 - Temperance's Frugality",
-    [15] = "15 - Devilish Temptation",
-    [16] = "16 - The Tower's Upheaval",
-    [17] = "17 - The Star's Hope",
-    [18] = "18 - The Moon's Illusion",
-    [19] = "19 - The Sun's Optimism",
-    [20] = "20 - Judgement's Absolution",
-    [21] = "21 - The World's Voyage",
+    [0] = { id = 85450, name = "0 - The Fool's Humble Beginnings" },
+    [1] = { id = 85452, name = "1 - The Magician's Desire" },
+    [2] = { id = 85453, name = "2 - The High Priestess' Intuition" },
+    [3] = { id = 85455, name = "3 - The Empress' Initiative" },
+    [4] = { id = 85457, name = "4 - The Emperor's Authority" },
+    [5] = { id = 85459, name = "5 - The Hierophant's Servitude" },
+    [6] = { id = 85461, name = "6 - The Lovers' Embrace" },
+    [7] = { id = 85463, name = "7 - The Chariot's Triumph" },
+    [8] = { id = 85465, name = "8 - Justice's Righteousness" },
+    [9] = { id = 85467, name = "9 - The Hermit's Solitude" },
+    [10] = { id = 85469, name = "10 - Wheel of Fortune's Destiny" },
+    [11] = { id = 85471, name = "11 - Strength's Fortitude" },
+    [12] = { id = 85473, name = "12 - The Hanged Man's Discernment" },
+    [13] = { id = 85475, name = "13 - Death's Mortality" },
+    [14] = { id = 85477, name = "14 - Temperance's Frugality" },
+    [15] = { id = 85479, name = "15 - Devilish Temptation" },
+    [16] = { id = 85481, name = "16 - The Tower's Upheaval" },
+    [17] = { id = 85483, name = "17 - The Star's Hope" },
+    [18] = { id = 85485, name = "18 - The Moon's Illusion" },
+    [19] = { id = 85487, name = "19 - The Sun's Optimism" },
+    [20] = { id = 85489, name = "20 - Judgement's Absolution" },
+    [21] = { id = 85491, name = "21 - The World's Voyage" },
 }
 
-local function farmResource(name)
+local function farmResource(resource)
     return function()
         -- Turn-in spends from the bag, so a banked copy moves first.
-        Shared.withdrawBank(name)
-        if bot.inventory.owns(name) then return true end
-        local ok = ResourceMerge.farmIngredient(name, 1)
+        Shared.withdrawBank(resource.id)
+        if bot.inventory.count(resource.id) >= 1 then return true end
+        if bot.inventory.owns(resource.id)
+            or bot.inventory.owns(resource.name) then
+            Shared.ensureBag(resource.id, 1)
+            if bot.inventory.count(resource.id) < 1
+                and bot.inventory.count(resource.id, "house") > 0 then
+                bot.inventory.bankDeposit(resource.id)
+                Shared.withdrawBank(resource.id)
+            end
+            if bot.inventory.count(resource.id) >= 1 then return true end
+            return false, resource.name
+                .. " is owned but not in the bag"
+                .. " (move it to your inventory)"
+        end
+        local ok = ResourceMerge.farmIngredient(resource.name, 1)
         if not ok then
-            return false, "could not farm " .. name
+            return false, "could not farm " .. resource.name
                 .. " (see Arcana Invoker Resource Merge log)"
         end
         return true
@@ -113,7 +129,7 @@ local function doStory()
     local foolSteps = {
         { map = "oaklore", cell = "r1", pad = "Spawn",
             monster = "Undead Infantry",
-            item = RESOURCES[0], qty = 1 },
+            item = RESOURCES[0].id, qty = 1 },
     }
     for _, step in ipairs(resourceSteps(1, 4)) do
         foolSteps[#foolSteps + 1] = step
