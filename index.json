@@ -652,6 +652,26 @@
     "sha256": "1c9153a975628cb893638e69a7cff9bbbaf7f0be5684bac43f0c6bc7e3725cc0"
   },
   {
+    "path": "bots/farm/materials/dark-spirit-orb.lua",
+    "kind": "bots",
+    "name": "Dark Spirit Orb",
+    "keywords": [
+      "dark spirit orb",
+      "dark spirit orbs",
+      "dso",
+      "sdka",
+      "sepulchure's doomknight armor",
+      "a penny for your foughts",
+      "penny",
+      "doomcoin",
+      "doom merge",
+      "dark energy"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2ccafa9b62e1b93ca1249512301703fc05627fe9dc61617d52930e147caa7202"
+  },
+  {
     "path": "bots/farm/materials/darkons-receipt.lua",
     "kind": "bots",
     "name": "Darkon's Receipt",
@@ -721,6 +741,25 @@
     "class": [],
     "autoload": [],
     "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
+  },
+  {
+    "path": "bots/farm/materials/spirit-orb.lua",
+    "kind": "bots",
+    "name": "Spirit Orb",
+    "keywords": [
+      "spirit orb",
+      "spirit orbs",
+      "blod",
+      "blinding light of destiny",
+      "soul searching",
+      "mine crafting",
+      "battleunderb",
+      "bone dust",
+      "undead essence"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a59630a38d23b7053c338c5886d88a63b5c4128149ae6606c8a329021037aa5f"
   },
   {
     "path": "bots/farm/materials/sukis-prestige.lua",
@@ -1920,7 +1959,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33889ba903995192e9095b6e3c559c716a6a670730a1550ea8ce652f5e5cb69e"
+    "sha256": "7ca8e5aaefa48a7dd4e2d9f2c422494ed7c2f1097dbc0046f3877f7009c08527"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",
@@ -4166,7 +4205,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6b697448bd17123eceddd15048cd3a5ebcc17af2681635834f3c1e9180cc19c6"
+    "sha256": "b28191f8dc2219e8654f35fbde1a6535ca5b718215edc34b77c5ed6204c9110d"
   },
   {
     "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",

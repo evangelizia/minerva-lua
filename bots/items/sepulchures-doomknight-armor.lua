@@ -32,6 +32,7 @@ local M = {}
 local Class = require("lib.class")
 local Shared = require("lib.shared")
 local MineCrafting = require("lib.minecrafting")
+local SDKA = require("lib.sdka")
 local EldersBlood = require("bots.dailies.elders-blood")
 local RankUp = require("bots.farm.rank-up-class")
 
@@ -138,80 +139,17 @@ local function turninNeed(q)
     return data.turnin[1]
 end
 
--- Dark Spirit Orbs
-
-local function pennyOrbs(quant)
-    -- A stale DoomCoin stack sticks the quest counter, so sell
-    -- held DoomCoins before starting (Skua does the same).
-    pcall(function()
-        local held = bot.inventory.count("DoomCoin")
-        if held > 0 then
-            bot.shop(276, "doomwood"):open()
-            bot.inventory.sell("DoomCoin", held)
-        end
-    end)
-    bot.drop.add(DSO)
-    bot.drop.add("DoomCoin")
-    print("SepulchuresDoomKnightArmor: Dark Spirit Orbs via "
-        .. "A Penny for Your Foughts (2089) to " .. quant)
-    return Shared.cycleQuest(2089, DSO, quant, nil, function()
-        local q = bot.quest(2089)
-        local target = bot.inventory.count("DoomCoin") + 20
-        local ok, err = Shared.huntInCell("maul", "r7", "Left", "Shelleton",
-            "DoomCoin", target, { timeout = false, quest = q })
-        if not ok then return false, err end
-        return true
-    end)
-end
-
-local function darkOrbs(quant)
-    print("SepulchuresDoomKnightArmor: Dark Spirit Orbs via "
-        .. "Dark Spirit Orbs (2065) to " .. quant)
-    bot.drop.add(DSO)
-    bot.drop.add(DARK_ENERGY)
-    while not have(DSO, quant) do
-        local q, acceptErr = Shared.acceptQuest(2065)
-        if not q then
-            return false, "quest 2065 did not accept: "
-                .. tostring(acceptErr)
-        end
-        local before = bot.inventory.count(DSO) + bot.inventory.count(DARK_ENERGY)
-        local ok, err = runSteps(huntSteps({
-            { map = "bludrut2", monster = "Shadow Creeper",
-                item = "Shadow Creeper Enchant", qty = 1 },
-            { map = "bludrut4", monster = "Shadow Serpent",
-                item = "Shadow Serpent Scythe", qty = 1 },
-            { map = "ruins", monster = "Dark Witch",
-                item = "Shadow Whiskers", qty = 6 },
-        }))
-        if not ok then return false, err end
-        if q.isReady() then
-            local turned, turnErr = Shared.turnIn(q,
-                { register_rewards = true })
-            if not turned then
-                return false, "quest 2065 turn-in failed: "
-                    .. tostring(turnErr)
-            end
-        end
-        if have(DARK_ENERGY, 5000) and not have(DSO, quant) then
-            local bought, buyErr = doomMerge(DSO, 100)
-            if not bought then return false, buyErr end
-        end
-        if bot.inventory.count(DSO) + bot.inventory.count(DARK_ENERGY) <= before
-            and not have(DSO, quant) then
-            return false, "Dark Spirit Orbs (2065) made no progress at "
-                .. bot.inventory.count(DSO) .. "/" .. quant
-        end
-    end
-    return true
-end
+-- Dark Spirit Orbs: the farm loop lives in lib/sdka (also behind
+-- bots/farm/materials/dark-spirit-orb); dsoMethod picks the quest.
 
 local dsoMethod = "penny"
 
+local function pennyOrbs(quant)
+    return SDKA.pennyOrbs(quant)
+end
+
 local function farmDSO(quant)
-    if have(DSO, quant) then return true end
-    if dsoMethod == "dark" then return darkOrbs(quant) end
-    return pennyOrbs(quant)
+    return SDKA.farmDSO(quant, dsoMethod)
 end
 
 -- Hard Core Metals unlock (quests 2069-2090)
