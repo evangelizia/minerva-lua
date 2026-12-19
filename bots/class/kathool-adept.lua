@@ -260,14 +260,16 @@ function M.main()
         print("Kathool Adept: could not join callofkathool")
         return notAcquired()
     end
+    -- No reward pick: the class is an always-given reward, and the
+    -- turn-in refuses a choice when the quest has none to choose.
     if not runLockedQuest(10920, {
         { map = "callofkathool", monster = "Mad Morsel",
             item = "Kathool's Morsel Consumed", qty = 1 },
-    }, { choice = CLASS_ITEM }) then
+    }) then
         return notAcquired()
     end
     local spent = 0
-    while not bot.inventory.owns(CLASS_ITEM) and spent < 5000 do
+    while not bot.inventory.owns(CLASS_ITEM) and spent < 20000 do
         spent = spent + bot.wait(250)
     end
     if not bot.inventory.owns(CLASS_ITEM) then
