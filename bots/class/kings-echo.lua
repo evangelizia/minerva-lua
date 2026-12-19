@@ -58,13 +58,18 @@ end
 -- map/cell/pad, collects, or a `run` function), then turn it in. Hunts
 -- never time out: these chains are long with low-rate drops, and a
 -- timed-out hunt would abandon the quest mid-way.
-local function runQuest(id, steps)
+local function runQuest(id, steps, opts)
+    opts = opts or {}
     local q = bot.quest(id)
     local known, why = q.ensureKnown()
     if not known then
         return false, "quest " .. id .. " did not load: " .. tostring(why)
     end
-    if chainCompleted(q) then
+    -- force skips the chain-completed shortcut for quests whose slot
+    -- value is shared with an earlier chain quest (10442 shares slot
+    -- 131 value 28 with the saga finale, so completing 13LoC alone
+    -- reads as 10442 done even though the sword was never farmed).
+    if not opts.force and chainCompleted(q) then
         print("King's Echo: quest " .. id .. " is already completed")
         return true
     end
@@ -76,6 +81,12 @@ local function runQuest(id, steps)
         return true
     end
     q = accepted
+    -- An accept whose reply reads fine but never sticks server-side
+    -- (refs checks IsInProgress here) would hunt forever for a temp
+    -- item that can only drop under the accepted quest: fail loud.
+    if q.isAccepted and not q.isAccepted() then
+        return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
+    end
     for _, step in ipairs(steps or {}) do
         local ok, err
         if step.run then
@@ -83,7 +94,7 @@ local function runQuest(id, steps)
         elseif step.collect then
             ok, err = Shared.collectMapItems(step.map, step.collect)
         else
-            ok, err = Shared.huntItem(step.map, step, { timeout = false })
+            ok, err = Shared.huntItem(step.map, step, { timeout = false, quest = q })
         end
         if not ok then
             return false, "quest " .. id .. " " .. tostring(err or "step failed")
@@ -177,7 +188,7 @@ local function ensureSword()
         { map = "naoisegrave", monster = "Volgritian", item = "Endured Against the Great Dragon", qty = 70 },
         defiler,
         { map = "ebondungeon", monster = "Dethrix", item = "Endured Against the Monster King", qty = 90 },
-    })
+    }, { force = true })
 end
 
 local function buyVouchers()
