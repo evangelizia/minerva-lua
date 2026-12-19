@@ -130,8 +130,10 @@ function M.essenceViolence(quant)
 end
 
 function M.essenceTreachery(quant)
+    -- Treachery stacks to 50 (the other essences stack to 300).
+    quant = math.min(quant or 300, 50)
     return huntRegistered(7988, WAR_MAP, "r13", "Left", "Treachery Guard",
-        "Essence of Treachery", quant or 300)
+        "Essence of Treachery", quant)
 end
 
 function M.soulsHeresy(quant)

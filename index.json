@@ -1794,7 +1794,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "63f25fcf52b3033ed9475458344990e3f73fe3e4e2da669409184a9fbb41ec52"
+    "sha256": "18ddaf2f588267a8a2746279a7de4830d4a8b01bc8e158889cbaaa768b7f65b9"
   },
   {
     "path": "bots/items/mysterious-egg.lua",
