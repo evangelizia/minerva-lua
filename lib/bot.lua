@@ -1063,11 +1063,10 @@ local function follow_note(message)
 end
 
 local follower = {
-    ring_min = 42,
-    ring_max = 72,
-    min_sep = 36,
+    ring_min = 26,
+    ring_max = 44,
+    leash = 55,
     arrive = 12,
-    repath = 48,
     repath_ms = 400,
     react_min_ms = 150,
     react_max_ms = 420,
@@ -1108,6 +1107,7 @@ function follower.clear_target()
     follower.target_area = nil
     follower.react_at = nil
     follower.fidget_at = nil
+    follower.settled = false
 end
 
 function follower.clear_interp()
@@ -1130,65 +1130,81 @@ function follower.reset_pos()
     follower.clear_target()
 end
 
-function follower.slot()
-    local me = tostring(engine.player.name or ""):lower()
-    local names = {}
-    for _, account in ipairs(engine.party()) do
-        if account.online and account.role == "follow" and account.name then
-            names[#names + 1] = tostring(account.name):lower()
-        end
+-- Deterministic random-sized personal ring radius for an account in the
+-- current room/cell, so every party member agrees on everyone's bubble size
+-- (including the host's) without extra coordination.
+function follower.ring_radius(name, area, cell, scale)
+    local key = tostring(name or ""):lower() .. "|" .. tostring(area or "")
+        .. "|" .. tostring(cell or "")
+    local hash = 5381
+    for i = 1, #key do
+        hash = (hash * 33 + key:byte(i)) % 2147483647
     end
-    table.sort(names)
-    for index, name in ipairs(names) do
-        if name == me then return index, #names end
-    end
-    return 1, math.max(1, #names)
+    local frac = (hash % 1000) / 999
+    return (follower.ring_min + frac * (follower.ring_max - follower.ring_min)) * scale
 end
 
--- Picks a randomized non-overlapping spot inside this follower's personal
--- ring sector around the host, scaled by the cell's avatar scale.
-function follower.pick_target(host, scale)
-    local ring_min = follower.ring_min * scale
-    local ring_max = follower.ring_max * scale
-    local min_sep = follower.min_sep * scale
+-- Other online party members (including the host) standing in this cell,
+-- each carrying its own personal ring radius.
+function follower.other_rings(host, area, cell, scale)
     local me = tostring(engine.player.name or ""):lower()
     local others = {}
     for _, account in ipairs(engine.party()) do
         if account.online and account.name and tostring(account.name):lower() ~= me
-            and account.cell == host.cell and sameMap(account.area, host.area)
+            and account.cell == cell and sameMap(account.area, area)
             and account.x ~= nil and account.y ~= nil then
             others[#others + 1] = {
                 x = account.x,
                 y = account.y,
+                r = follower.ring_radius(account.name, area, cell, scale),
                 is_host = account.mode == "host",
             }
         end
     end
-    local slot, total = follower.slot()
-    local base_angle = ((slot - 1) / total) * (math.pi * 2)
-    local spread = total > 1 and (math.pi / total * 0.55) or math.pi
-    local best_x, best_y, best_clearance = nil, nil, -1
-    for _ = 1, 8 do
-        local angle = base_angle + (math.random() * 2 - 1) * spread
-        local radius = ring_min + math.random() * (ring_max - ring_min)
+    if #others == 0 and host and host.x ~= nil and host.y ~= nil then
+        others[1] = {
+            x = host.x,
+            y = host.y,
+            r = follower.ring_radius(host.name, area, cell, scale),
+            is_host = true,
+        }
+    end
+    return others
+end
+
+function follower.collides(x, y, my_r, others)
+    local worst = 0
+    for _, other in ipairs(others) do
+        local dist = math.sqrt((x - other.x) ^ 2 + (y - other.y) ^ 2)
+        local overlap = (my_r + other.r) - dist
+        if overlap > worst then worst = overlap end
+    end
+    return worst
+end
+
+-- Picks a random spot near the host whose personal ring does not overlap any
+-- other party member's ring (including the host's), scaled by avatar scale.
+function follower.pick_target(host, my_r, others, scale)
+    local host_r = follower.ring_radius(host.name, host.area, host.cell, scale)
+    local min_dist = my_r + host_r
+    local max_dist = min_dist + follower.leash * scale
+    local best_x, best_y, best_overlap = nil, nil, math.huge
+    for attempt = 1, 24 do
+        local angle = math.random() * math.pi * 2
+        local extra = attempt > 12 and (attempt - 12) * 8 * scale or 0
+        local radius = min_dist + math.random() * (max_dist - min_dist + extra)
         local cx = math.max(20, math.min(940, math.floor(host.x + math.cos(angle) * radius + 0.5)))
         local cy = math.max(20, math.min(530, math.floor(host.y + math.sin(angle) * radius + 0.5)))
-        local clearance = math.huge
-        local ok = true
-        for _, other in ipairs(others) do
-            local dist = math.sqrt((cx - other.x) ^ 2 + (cy - other.y) ^ 2)
-            local need = other.is_host and (ring_min * 0.85) or min_sep
-            if dist < clearance then clearance = dist end
-            if dist < need then ok = false end
-        end
-        if ok then return cx, cy end
-        if clearance > best_clearance then
-            best_x, best_y, best_clearance = cx, cy, clearance
+        local overlap = follower.collides(cx, cy, my_r, others)
+        if overlap <= 0 then return cx, cy end
+        if overlap < best_overlap then
+            best_x, best_y, best_overlap = cx, cy, overlap
         end
     end
     if best_x then return best_x, best_y end
-    return math.floor(host.x + math.cos(base_angle) * ring_min + 0.5),
-        math.floor(host.y + math.sin(base_angle) * ring_min + 0.5)
+    local fallback_angle = math.random() * math.pi * 2
+    return math.floor(host.x + math.cos(fallback_angle) * min_dist + 0.5),
+        math.floor(host.y + math.sin(fallback_angle) * min_dist + 0.5)
 end
 
 function follower.pos(raw_x, raw_y, cell, area, now)
@@ -1253,12 +1269,23 @@ function follower.step(host)
         follower.clear()
         follower.clear_target()
     end
-    local repath = follower.repath * scale
-    local host_moved = follower.target_host_x ~= nil and (
-        math.abs(hx - follower.target_host_x) > repath
-        or math.abs(hy - follower.target_host_y) > repath
+    local my_r = follower.ring_radius(player.name, area, cell, scale)
+    local host_r = follower.ring_radius(host.name, area, cell, scale)
+    local others = follower.other_rings(host, area, cell, scale)
+    local max_host_dist = my_r + host_r + follower.leash * scale
+    local to_host = math.sqrt((hx - px) ^ 2 + (hy - py) ^ 2)
+    local overlapping = follower.collides(px, py, my_r, others) > 0
+    local host_too_far = follower.target_host_x ~= nil
+        and math.sqrt((hx - follower.target_host_x) ^ 2 + (hy - follower.target_host_y) ^ 2)
+            > follower.leash * scale
+    local target_overlap = follower.target_x ~= nil
+        and follower.collides(follower.target_x, follower.target_y, my_r, others) > 0
+    local need_retarget = follower.target_x ~= nil and (
+        host_too_far
+        or (not follower.path and overlapping and not follower.settled)
+        or (follower.path and target_overlap)
     )
-    if host_moved then
+    if need_retarget then
         if follower.react_at == nil then
             follower.react_at = now + math.random(follower.react_min_ms, follower.react_max_ms)
             follower.fidget_at = nil
@@ -1280,19 +1307,24 @@ function follower.step(host)
         if follower.target_x ~= nil and follower.target_y ~= nil then
             local to_target = math.sqrt((follower.target_x - px) ^ 2 + (follower.target_y - py) ^ 2)
             if to_target <= arrive then
-                if follower.fidget_at == nil then
-                    follower.fidget_at = now + math.random(follower.fidget_min_ms, follower.fidget_max_ms)
-                    return false
+                follower.settled = true
+                if to_host <= max_host_dist and not overlapping then
+                    if follower.fidget_at == nil then
+                        follower.fidget_at = now + math.random(follower.fidget_min_ms, follower.fidget_max_ms)
+                        return false
+                    end
+                    if now < follower.fidget_at then return false end
+                    follower.clear_target()
+                else
+                    follower.clear_target()
                 end
-                if now < follower.fidget_at then return false end
-                follower.clear_target()
             end
         end
         if now < follower.retry_at then return false end
         if now - follower.last_send_at < follower.repath_ms then return false end
         local tx, ty = follower.target_x, follower.target_y
         if tx == nil or ty == nil then
-            tx, ty = follower.pick_target(host, scale)
+            tx, ty = follower.pick_target(host, my_r, others, scale)
             follower.target_x = tx
             follower.target_y = ty
             follower.target_host_x = hx
@@ -1301,6 +1333,7 @@ function follower.step(host)
             follower.target_area = area
             follower.react_at = nil
             follower.fidget_at = nil
+            follower.settled = false
         end
         local path = walking.path(tx, ty, true)
         local stale_start = (px ~= raw_x or py ~= raw_y)
@@ -1312,10 +1345,11 @@ function follower.step(host)
         local waypoints = path and follower.waypoints(path, px, py) or {}
         if #waypoints == 0 then
             if path then
-                -- Already standing at the snapped grid center for this spot;
-                -- settle here instead of clearing target and looping.
+                -- Already at the snapped grid center for this spot; park here
+                -- instead of looping even if the room is tight.
                 follower.target_x = px
                 follower.target_y = py
+                follower.settled = true
                 follower.fidget_at = now + math.random(follower.fidget_min_ms, follower.fidget_max_ms)
             else
                 follower.clear_target()
