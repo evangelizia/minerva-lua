@@ -47,6 +47,10 @@ function M.polishCitadelRuins()
         return true
     end
 
+    -- Mage's Gratitude lands on the floor at the 6182 turn-in, so register
+    -- it for pickup from the start, like Skua's AddDrop there.
+    bot.drop.add("Mage's Gratitude")
+
     completeQuest(6172, "citadelruins", {
         { collect = { { send = 5592, item = "Empty Mana Amplifier", qty = 1 } } },
         { monster = "Mana Sprites", item = "Siphoned Mana", qty = 8 },
@@ -107,6 +111,17 @@ function M.polishCitadelRuins()
     killQuest(6182, "citadelruins", {
         { monster = "Enn'tröpy", item = "Enn'tröpy Defeated", qty = 1 },
     })
+
+    -- The turn-in can leave Mage's Gratitude on the floor; claim it now
+    -- rather than letting Lord of Order find it missing from the bag.
+    if bot.inventory.count("Mage's Gratitude") < 1 then
+        bot.drop.pickup({ "Mage's Gratitude" })
+        if not Shared.waitFor("Mage's Gratitude", 1, { timeout = 10000 }) then
+            error("Citadel Ruins: Mage's Gratitude did not reach the bag"
+                .. " after quest 6182 (floor drop not picked up;"
+                .. " check bag space)", 0)
+        end
+    end
 
     -- Mage's Gratitude stays in the bag (no ToBank): Lord of Order quest
     -- 7156 consumes it from the bag.

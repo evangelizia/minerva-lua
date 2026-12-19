@@ -26,10 +26,12 @@ function M.registerRewards(q)
     if not q then return end
     local data = q.data()
     local kinds = data and data.reward_items
-    -- Roll and random rewards can land on the floor like monster drops
-    -- (Dark Elf Pearl off 9339 does), so register those lists too, not
-    -- just the always-given bag rewards.
-    for _, kind in ipairs({ "itemsS", "itemsR", "itemsrand" }) do
+    -- Roll, random and chosen rewards can land on the floor like monster
+    -- drops (Dark Elf Pearl off 9339, Mage's Gratitude off 6182 do), so
+    -- register those lists too, not just the always-given bag rewards.
+    -- Registering every choice is harmless: unchosen rewards never appear
+    -- on the floor, and the chosen one is picked up when it does.
+    for _, kind in ipairs({ "itemsS", "itemsC", "itemsR", "itemsrand" }) do
         for _, reward in ipairs((kinds and kinds[kind]) or {}) do
             if not reward.coins then
                 if reward.item_id and reward.item_id > 0 then bot.drop.add(reward.item_id) end
@@ -40,14 +42,28 @@ function M.registerRewards(q)
 end
 
 function M.waitRewards(q, opts)
+    opts = opts or {}
     local data = q.data()
-    local rewards = data and data.reward_items and data.reward_items.itemsS
+    local kinds = data and data.reward_items
+    local rewards = kinds and kinds.itemsS
     for _, reward in ipairs(rewards or {}) do
         local id = reward.item_id
         if id and id > 0 and not reward.coins
             and not M.waitFor(id, reward.qty or 1, opts) then
             return false, "quest " .. tostring(q.id) .. " reward "
                 .. tostring(reward.name or id) .. " did not arrive"
+        end
+    end
+    -- The chosen reward can land on the floor instead of the bag, so wait
+    -- for it the same way (the wait ticks claim registered drops).
+    local picked = q.rewardChoice and q.rewardChoice(opts.choice) or nil
+    if picked ~= nil then
+        for _, reward in ipairs((kinds and kinds.itemsC) or {}) do
+            if reward.item_id == picked and not reward.coins
+                and not M.waitFor(picked, reward.qty or 1, opts) then
+                return false, "quest " .. tostring(q.id) .. " reward "
+                    .. tostring(reward.name or picked) .. " did not arrive"
+            end
         end
     end
     return true
