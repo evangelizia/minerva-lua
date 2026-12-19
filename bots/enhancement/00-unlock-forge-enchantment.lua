@@ -186,18 +186,22 @@ local function huntKitsune(item, qty)
         item, qty or 1, { timeout = false })
 end
 
--- Vath and the Stalagbite trade vulnerability (CoreBots.KillVath
--- attacks whichever is vulnerable): kill the Stalagbite when it
--- stands, otherwise Vath, until the helm lands.
+-- Vath and the Stalagbite stand in the r2 boss cell (CoreBots.KillVath
+-- jumps there): kill the Stalagbite when it stands, otherwise Vath,
+-- until the helm lands. Joining the map alone lands in Enter, where
+-- neither boss can be targeted.
 local function huntVath(item)
     if bot.inventory.owns(item) then return true end
-    local arrived = bot.travel("stalagbite")
-    if arrived == false then
-        return false, "could not join stalagbite"
-    end
-    bot.checkpoint()
     bot.drop.add(item)
     while not bot.inventory.owns(item) do
+        if bot.cell() ~= "r2" then
+            local arrived = bot.travel("stalagbite", "r2", "Left")
+            if arrived == false then
+                bot.checkpoint(nil)
+                return false, "could not join stalagbite r2"
+            end
+            bot.checkpoint()
+        end
         if bot.monster("Stalagbite") then
             bot.kill("Stalagbite", { timeout = 120000 })
         elseif bot.monster("Vath") then
