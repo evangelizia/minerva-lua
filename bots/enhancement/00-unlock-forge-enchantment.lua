@@ -33,10 +33,15 @@
 -- Sepulchure, Heart of the Sun through bots/story/third-spell
 -- when missing, Flame Hearts, the Sloth chapter and its Hazmat
 -- Suit, then Bloodless Hearts.
+-- Praxis (9171) buys the Thief of Hours, Hashashin and Imperial
+-- Chunin armors, hunts Dragon Rogue off Ektorax, farms 3 Yami
+-- through Yami no Ronin (bots/class/yami-no-ronin), runs the
+-- Yokai story, then earns Dragon Shinobi Tokens off the 1st
+-- Head of Orochi (quest 7924 turn-ins on Perfect Orochi Scales)
+-- for the DragonSoul Shinobi in shadowfortress.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Praxis (Yami no Ronin helpers,
--- Yokai token loop), Hero's Valiance (Fire Champion's Armor,
+-- with their missing prerequisites: Hero's Valiance (Fire Champion's Armor,
 -- Eternal Drakath set, Lord of Order daily), Arcana's Concerto
 -- (Prince Darkon's Poleaxe pre-reqs, Darkon debris, ultra-boss
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
@@ -73,6 +78,8 @@ local SevenCirclesWar = require("bots.story.legion.seven-circles-war")
 local ThirdSpell = require("bots.story.third-spell")
 local SlothChapter = require("bots.story.seven-deadly-dragons.04-sloth")
 local MysteriousEgg = require("bots.items.mysterious-egg")
+local YamiNoRonin = require("bots.class.yami-no-ronin")
+local YokaiStory = require("bots.story.yokai.00-yokai")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -398,6 +405,71 @@ function M.smite()
     return ok
 end
 
+-- Dragon Shinobi Tokens are quest 7924's turn-in reward (10
+-- Perfect Orochi Scales off the 1st Head of Orochi in
+-- shadowfortress r12), one token per turn-in, as Skua's
+-- registered-quest hunt loops them.
+local function ensureDragonShinobiTokens(quant)
+    local stalls = 0
+    while bot.inventory.count("Dragon Shinobi Token")
+        + bot.inventory.count("Dragon Shinobi Token", "bank") < quant do
+        local ok, err = runQuest(7924, {
+            { map = "shadowfortress", cell = "r12", pad = "Top",
+              item = "Perfect Orochi Scales", qty = 10 },
+        })
+        if not ok then return false, err end
+        if bot.inventory.count("Dragon Shinobi Token")
+            + bot.inventory.count("Dragon Shinobi Token", "bank") < quant then
+            stalls = stalls + 1
+            if stalls >= 3 then
+                return false, "Dragon Shinobi Token did not reach " .. quant
+            end
+        else
+            stalls = 0
+        end
+    end
+    return true
+end
+
+function M.praxis()
+    if completedBefore(9171) then
+        print(LABEL .. ": Praxis already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Praxis")
+    if not experience(60) then return false end
+    if not blacksmithing(6) then return false end
+    local called, result, callErr = pcall(YokaiStory.main)
+    if not called then
+        print(LABEL .. ": Yokai story: " .. tostring(result))
+        return false
+    end
+    if result == false then
+        print(LABEL .. ": Yokai story: " .. tostring(callErr))
+        return false
+    end
+    local ok = runQuest(9171, {
+        { run = function()
+            return buyItem(439, "thespan", "Thief of Hours Armor", 1)
+        end },
+        { run = function()
+            return buyItem(69, "yulgar", "Hashashin Armor", 1)
+        end },
+        { run = function()
+            return buyItem(95, "dragonkoiz", "Imperial Chunin Clone", 1)
+        end },
+        { map = "ectocave", monster = "Ektorax",
+          item = "Dragon Rogue", qty = 1 },
+        { run = function() return YamiNoRonin.ensureYami(3) end },
+        { run = function() return ensureDragonShinobiTokens(100) end },
+        { run = function()
+            return buyItem(1968, "shadowfortress", "DragonSoul Shinobi", 1)
+        end },
+    })
+    if ok then print(LABEL .. ": Enhancement Unlocked: Praxis") end
+    return ok
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -651,7 +723,6 @@ function M.lament()
 end
 
 local NOT_PORTED = {
-    ["Praxis"] = true,
     ["Hero's Valiance"] = true,
     ["Arcana's Concerto"] = true,
     ["Acheron"] = true,
@@ -685,12 +756,15 @@ function M.main()
         ok = M.forgeWeaponEnhancement() and ok
         ok = M.lacerate() and ok
         ok = M.smite() and ok
+        ok = M.praxis() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
     elseif weapon == "Lacerate" then
         ok = M.lacerate() and ok
     elseif weapon == "Smite" then
         ok = M.smite() and ok
+    elseif weapon == "Praxis" then
+        ok = M.praxis() and ok
     elseif NOT_PORTED[weapon] then
         ok = notPorted(weapon) and ok
     end

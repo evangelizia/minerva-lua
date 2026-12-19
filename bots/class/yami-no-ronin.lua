@@ -283,6 +283,10 @@ end
 
 M.acquire = M.getYamiNoRonin
 
+-- Exported for Praxis (bots/enhancement/00-unlock-forge-enchantment),
+-- which needs 3 Yami for quest 9171.
+M.ensureYami = ensureYami
+
 function M.main()
     local ok, err = M.getYamiNoRonin({
         rankUp = input("Rank up to 10", "Yes") == "Yes",

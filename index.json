@@ -432,7 +432,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3408b5e2929c775ced08ba02a8f47cacac87d70ad0f1702eac28f3d0000be8c1"
+    "sha256": "501c043d06af84ef05fecc79d7011a5813e68506cfd6424838e2618a579d26cb"
   },
   {
     "path": "bots/dailies/elders-blood.lua",
@@ -559,7 +559,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5b6a7794f4795a5c48e28e3a7a9e4a61d18f0e06e7d5f30334b2d12e625fda74"
+    "sha256": "409b5d8a63a60bbd69f16664fa1d630d6c03a499b75031eec71e4f5ac90b9fd7"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -1989,7 +1989,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "18ddaf2f588267a8a2746279a7de4830d4a8b01bc8e158889cbaaa768b7f65b9"
+    "sha256": "7aab4bb5d4f4acd9ded4f99d0aa5d553062dbeadf585169232d3a4256203a588"
   },
   {
     "path": "bots/items/mysterious-egg.lua",
