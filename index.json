@@ -2135,6 +2135,22 @@
     "sha256": "e84264981c92666190360042f4f1cfdcd5f06266cd77a72a083d705260617187"
   },
   {
+    "path": "bots/items/shadow-reaper-of-doom.lua",
+    "kind": "bots",
+    "name": "ShadowReaper Of Doom",
+    "keywords": [
+      "shadowreaper of doom",
+      "shadowreaper",
+      "mirror realm token",
+      "undead paladin token",
+      "mirror portal",
+      "verus doomknight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ac24df9becd01c0d24e211659d904ceaab8c303e8d023148ae761a6ce951c9a8"
+  },
+  {
     "path": "bots/items/soulforge-hammer.lua",
     "kind": "bots",
     "name": "Soulforge Hammer",
