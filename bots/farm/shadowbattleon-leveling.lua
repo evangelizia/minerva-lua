@@ -3,19 +3,20 @@
 --- input[Target level]: number, 100
 
 -- ShadowBattleon leveling, ported from Army/Farm/ArmyLeveling.cs:
--- pull the whole r11 cell in shadowbattleon and kill everything
--- until the target level. The prerequisite quests (9422-9425,
--- gate for the cell) run through the Shadow Battleon story
+-- pull the whole Enter cell in shadowbattleon and kill everything
+-- until the target level (Skua farms r11; this port farms the
+-- entry cell, where the medal drops land too). The prerequisite
+-- quests (9422-9425) run through the Shadow Battleon story
 -- chapter when they are not done yet. Skua's army sync files and
 -- the whitemap rejoin that picks a shared room are replaced by
 -- the Lua party flow: follower and quest accounts mirror the
--- host into r11 and fight alongside while the fight session is
+-- host into Enter and fight alongside while the fight session is
 -- open, the way bots/farm/rank-up-class runs. AggroMonsters is
 -- the host client's COMBAT-tab setting in Skua; here the loop
 -- calls the client's aggroAllMon on the host (the lib/gbot
 -- shortcut) and just kills cell targets headless. The first
 -- three quests (9421, 9422, 9423) stay accepted during the farm
--- and turn in whenever their incidental r11 drops fill them,
+-- and turn in whenever their incidental drops fill them,
 -- the way Skua's RegisterQuests paid drops out; 9423 only opens
 -- once a medal turn-in advances their shared chain slot.
 -- Fights use the equipped class, as Skua disables class
@@ -30,8 +31,8 @@ local ShadowBattleon = require("bots.story.shadow-of-doom.01-shadow-battleon")
 
 local MAX_LEVEL = 100
 local MAP = "shadowbattleon"
-local CELL = "r11"
-local PAD = "Left"
+local CELL = "Enter"
+local PAD = "Spawn"
 local PREREQ_FINAL = 9425
 local KILL_TIMEOUT = 120000
 
