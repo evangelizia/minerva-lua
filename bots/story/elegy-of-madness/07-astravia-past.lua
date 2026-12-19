@@ -94,7 +94,9 @@ local function mapItemQuest(id, map, sends, hunts)
 end
 
 local function run()
-    if completedBefore(8601) then
+    -- First Observatory started (8630 turned in) also proves this
+    -- chapter done, even if slot 430 reads short for some reason.
+    if completedBefore(8601) or completedBefore(8630) then
         print("AstraviaPast: already complete")
         return
     end

@@ -8,6 +8,10 @@
 -- alone reads 8641 as completed the moment 8640 turns in.
 -- 8641 is therefore guarded and run by server status, not by
 -- isCompleted, and hunted by hand instead of completeQuest.
+-- The status guard alone re-runs 8641 on every restart (it is
+-- repeatable, so its status never stays completed), so Genesis
+-- Garden (the next chapter on slot 454) being complete also
+-- counts as this chapter done.
 
 local IS_MAIN = bot.isMain()
 
@@ -104,7 +108,7 @@ local function mapItemQuest(id, map, sends, hunts)
 end
 
 local function run()
-    if statusCompleted(8641) then
+    if statusCompleted(8641) or completedBefore(8687) then
         print("FirstObservatory: already complete")
         return
     end

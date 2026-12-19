@@ -119,8 +119,8 @@ local function cocoonedGold(q)
     bot.drop.add("Sleih's Changeling Records")
     bot.drop.add("Alchemic Snake Scale")
     bot.travel("camlan", "r9", "Left")
-    while not tempHave("Bellona's Edict of War")
-        and not tempHave("Sleih's Changeling Records") do
+    while not (tempHave("Bellona's Edict of War")
+        and tempHave("Sleih's Changeling Records")) do
         if bot.cell() ~= "r9" then
             bot.travel("camlan", "r9", "Left")
         end
@@ -151,7 +151,10 @@ end
 local function run(returnEarly)
     ShadowBattleon.main()
 
-    if statusCompleted(9443) then
+    -- 9443 is repeatable and shares slot value 16 with 9442, so neither
+    -- its server status nor the slot alone proves it was ever turned in;
+    -- Lotus Tomb (the next chapter on the same slot) being complete does.
+    if statusCompleted(9443) or completedBefore(9920) then
         print("Camlan: already complete")
         return true
     end
