@@ -1,10 +1,11 @@
 -- Cervus Malus: Contrarium lands every 10 seconds for 60% of the
--- target's current HP and cuts healing intake by 200% for 4 seconds, on
--- top of Bite damage and the Sanguis DoT. A potion drunk inside that
--- window heals for nothing, so the blocker poll below watches the aura
--- edge instead of any message text: when Contrarium falls off the
--- player and HP is low, the slotted potion goes in at full intake.
--- Published with bot.combat.rules before the Infernal Arena hunt.
+-- target's current HP and inverts healing for 4 seconds ("Cervus Malus
+-- inverts your healing!"), on top of Bite damage and the Sanguis DoT.
+-- Inverted healing damages the player, so rotation heals must not fire
+-- inside the window: the blocker poll below holds attacks while the
+-- aura is up, and drinks the slotted potion on the falling edge, when
+-- healing intake is whole again. Published with bot.combat.rules
+-- before the Infernal Arena hunt.
 
 local was_contrarium = false
 local last_potion_attempt = 0
@@ -34,18 +35,27 @@ local function poll()
     local auras = engine.player.auras or {}
     local contrarium_up = auras["Contrarium"] ~= nil
     if was_contrarium and not contrarium_up then
-        -- The reduced-healing window just ended; top up now if hurt.
+        -- The inverted window just ended; top up now if hurt, while the
+        -- next Contrarium is still seconds away.
         local hp = engine.player.hp or 0
         local hp_max = engine.player.hp_max or 0
-        if hp_max > 0 and hp < hp_max * 0.65 then
+        if hp_max > 0 and hp < hp_max * 0.85 then
             drink()
         end
     end
     was_contrarium = contrarium_up
-    return false
+    return contrarium_up
 end
 
 return {
+    reactions = {
+        {
+            text = "inverts your healing",
+            action = function()
+                bot.combat.hold(4000)
+            end,
+        },
+    },
     blockers = {
         {
             when = poll,
