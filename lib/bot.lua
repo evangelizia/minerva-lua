@@ -645,7 +645,7 @@ local function join_ready_in()
     return math.max(0, JOIN_COOLDOWN - (engine.now() - last_join))
 end
 
-function bot.move(cell, pad, timeout)
+function bot.move(cell, pad, timeout, cancel)
     local ok, resolved = false, nil
     if type(engine.resolvePad) == "function" then
         -- Load the map even when a pad came from elsewhere, so the new cell's
@@ -673,6 +673,7 @@ function bot.move(cell, pad, timeout)
     timeout = timeout or 5000
     local retry_in = 500
     while bot.cell() ~= cell do
+        if cancel and cancel() then return false end
         if spent >= timeout then return false end
         local stepped = engine.wait(100)
         spent = spent + stepped
@@ -711,18 +712,42 @@ local function monster_in_current_cell(current)
     return false
 end
 
+local function monster_targeting_me(current)
+    local me = engine.player.name and tostring(engine.player.name):lower() or nil
+    local my_id
+    for _, account in ipairs(engine.party()) do
+        if account.name and me and account.name:lower() == me then
+            my_id = account.ent_id
+            break
+        end
+    end
+    if not me and not my_id then return false end
+    for _, monster in pairs(engine.monsters()) do
+        if monster.alive and monster.cell == current then
+            for _, target in ipairs(monster.targets or {}) do
+                if me and tostring(target):lower() == me then return true end
+                local id = tonumber(target)
+                if my_id and id and id == my_id then return true end
+            end
+        end
+    end
+    return false
+end
+
 local function leaving_combat_needed()
     if player_combat_state() == 2 then return true end
     if engine.player.target ~= nil then return true end
     local current = bot.cell()
-    return current ~= nil and monster_in_current_cell(current)
+    if current == nil then return false end
+    if is_host() then return monster_in_current_cell(current) end
+    return monster_targeting_me(current)
 end
 
 -- The server blocks a transfer while this account is still fighting. Moving
 -- to the current cell makes the client drop its target and combat, and the
--- server treats the move as leaving the fight. Two jumps a moment apart match
--- the reference clients; the wait lets the server's reply land before the
--- transfer goes out.
+-- server treats the move as leaving the fight. Host keeps the reference two
+-- jumps and settle wait; headless sends one jump and waits only until the
+-- server drops combat state or target.
 local function jump_in_place()
     local current = bot.cell()
     if current == nil then return end
@@ -732,11 +757,22 @@ local function jump_in_place()
         if type(host_pad) == "string" and host_pad ~= "" then pad = host_pad end
     end
     if pad == nil then pad = resolved_pad(current, nil) or ENTRY_PAD end
-    for _ = 1, 2 do
-        pcall(bot.move, current, pad, 1500)
-        engine.wait(300)
+    if is_host() then
+        for _ = 1, 2 do
+            pcall(bot.move, current, pad, 1500)
+            engine.wait(300)
+        end
+        engine.wait(1200)
+        return
     end
-    engine.wait(1200)
+    pcall(bot.move, current, pad, 1000)
+    local spent = 0
+    while spent < 1000 do
+        spent = spent + engine.wait(100)
+        if player_combat_state() ~= 2 and not monster_targeting_me(current) then
+            return
+        end
+    end
 end
 
 local function leave_combat_before_travel()
@@ -834,34 +870,46 @@ local function join_arrived(area, map, before)
             or not sameMap(engine.player.area, before))
 end
 
-local function join_area(area, map, note, cell, pad)
+local function join_area(area, map, note, cell, pad, cancel)
     note = note or engine.log
-    cell = cell or ENTRY_CELL
-    pad = pad or ENTRY_PAD
+    local initial_cell = (type(cell) == "string" and cell ~= "") and cell or ENTRY_CELL
+    local initial_pad = (type(pad) == "string" and pad ~= "") and pad or ENTRY_PAD
     for attempt = 1, JOIN_ATTEMPTS do
+        if cancel and cancel() then return false end
+        local use_cell = attempt == 1 and initial_cell or ENTRY_CELL
+        local use_pad = attempt == 1 and initial_pad or ENTRY_PAD
         local wait = join_ready_in()
-        if wait > 0 then engine.wait(wait) end
+        while wait > 0 do
+            if cancel and cancel() then return false end
+            engine.wait(math.min(100, wait))
+            wait = join_ready_in()
+        end
+        if cancel and cancel() then return false end
         leave_combat_before_travel()
+        if cancel and cancel() then return false end
         last_join = engine.now()
         local before = engine.player.area
         -- Enter/Spawn is the client's normal entry; an empty cell joins at the
-        -- server's default and can land centered.
+        -- server's default and can land centered. Direct cell/pad joins are
+        -- used on the first attempt when known and fall back to Enter/Spawn.
         if is_host() then
-            local ok, err = host_call("world.gotoTown", { area, cell, pad })
+            local ok, err = host_call("world.gotoTown", { area, use_cell, use_pad })
             if not ok then
                 note("travel " .. area .. ": client refused: " .. tostring(err))
             end
         else
-            engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
+            engine.send("cmd", "tfer", engine.player.name, area, use_cell, use_pad)
         end
         local spent = 0
         while spent < 20000 and not join_arrived(area, map, before) do
+            if cancel and cancel() then return false end
             spent = spent + engine.wait(100)
         end
         if join_arrived(area, map, before) then
             note("travel " .. area .. ": joined, waiting for the room")
             return true
         end
+        if cancel and cancel() then return false end
         if attempt < JOIN_ATTEMPTS then
             note("travel " .. area .. ": join failed, retrying ("
                 .. tostring(attempt + 1) .. "/" .. tostring(JOIN_ATTEMPTS) .. ")")
@@ -921,7 +969,7 @@ end
 -- transfer, which is also how a join gets there. walk_ms is how long to give
 -- the walk before treating the cell as locked, and note replaces the log for
 -- a caller that retries and would otherwise repeat the same lines.
-local function enter_cell(area, cell, pad, walk_ms, note)
+local function enter_cell(area, cell, pad, walk_ms, note, cancel)
     note = note or engine.log
     if not cell or bot.cell() == cell then
         return true
@@ -934,13 +982,20 @@ local function enter_cell(area, cell, pad, walk_ms, note)
             return false
         end
     end
+    if cancel and cancel() then return false end
     note("entering " .. cell .. " on pad " .. tostring(pad))
-    if bot.move(cell, pad, walk_ms or 2000) then
+    if bot.move(cell, pad, walk_ms or 2000, cancel) then
         return true
     end
+    if cancel and cancel() then return false end
     note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
-    if wait > 0 then engine.wait(wait) end
+    while wait > 0 do
+        if cancel and cancel() then return false end
+        engine.wait(math.min(100, wait))
+        wait = join_ready_in()
+    end
+    if cancel and cancel() then return false end
     last_join = engine.now()
     if is_host() then
         -- Same cutscene hazard as bot.move: guard the call so a null
@@ -951,8 +1006,12 @@ local function enter_cell(area, cell, pad, walk_ms, note)
     else
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
-    local arrived = pcall(engine.waitUntil, function() return bot.cell() == cell end, 10000)
-    return arrived and bot.cell() == cell
+    local spent = 0
+    while spent < 10000 and bot.cell() ~= cell do
+        if cancel and cancel() then return false end
+        spent = spent + engine.wait(100)
+    end
+    return bot.cell() == cell
 end
 
 -- Travels to one exact area, room suffix included, whatever the private
@@ -1071,7 +1130,7 @@ local follower = {
     fidget_min_ms = 15000,
     fidget_max_ms = 30000,
     retry_ms = 500,
-    settle_ms = 500,
+    settle_ms = 150,
     entry_hold_ms = 3000,
     fps = 24,
     index = 1,
@@ -1489,21 +1548,51 @@ function bot.follow()
         local ok, err = pcall(function()
             if was_walking then
                 -- Stop at the current position so the walk's updates settle
-                -- before the cell change.
+                -- before a cell change.
                 if stop_x ~= nil and stop_y ~= nil then
                     engine.send("mv", stop_x, stop_y, walking.speed())
                 end
-                engine.wait(follower.settle_ms)
+                if not need_map then
+                    engine.wait(follower.settle_ms)
+                end
             end
             if need_map then
                 -- Join the host's exact instance, private suffix included.
-                local host_map = host.map or host.area:match("^(.-)-%d+$") or host.area
-                join_area(host.area, host_map, follow_note)
+                -- Skip the extra Enter hop when the host's cell and pad are known.
+                local target_area = host.area
+                local host_map = host.map or target_area:match("^(.-)-%d+$") or target_area
+                local join_cell, join_pad
+                if role == "follow" and not arriving
+                    and type(host.cell) == "string" and host.cell ~= ""
+                    and type(host.pad) == "string" and host.pad ~= "" then
+                    join_cell, join_pad = host.cell, host.pad
+                end
+                local function map_changed()
+                    local current = host_row()
+                    return not current or not current.online or not current.area
+                        or not sameMap(current.area, target_area)
+                end
+                if not join_area(target_area, host_map, follow_note, join_cell, join_pad, map_changed) then
+                    return
+                end
                 wait_map_entered()
+                host = host_row()
+                if not host or not host.online or not host.area
+                    or not sameMap(engine.player.area, host.area) then
+                    return
+                end
             end
-            if role == "follow" and not arriving then
+            if role == "follow" and host.cell and engine.player.cell ~= host.cell then
+                if sameMap(host.cell, ENTRY_CELL) and arriving then return end
+                local target_area, target_cell = host.area, host.cell
+                local function target_changed()
+                    local current = host_row()
+                    return not current or not current.online or not current.area
+                        or not sameMap(current.area, target_area)
+                        or current.cell ~= target_cell
+                end
                 -- A locked cell refuses a walk, so a transfer is the fallback.
-                enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
+                enter_cell(target_area, target_cell, host.pad, 1500, follow_note, target_changed)
             end
         end)
         following = false
@@ -1535,7 +1624,7 @@ function bot.partyLoop()
         bot.party.tick()
         if not party_preparing then bot.follow() end
         bot.partyAttack()
-        engine.wait(100)
+        engine.wait(50)
     end
 end
 
@@ -1665,18 +1754,48 @@ end
 -- every required member there before the host starts fighting, including
 -- quest-role members that normally keep their own cell.
 local function party_assemble()
+    if host_in_cutscene() then return false end
     local host = host_row()
     if not host or not host.online or not host.area then return false end
     if not sameMap(engine.player.area, host.area) then
-        local host_map = host.map or host.area:match("^(.-)-%d+$") or host.area
-        join_area(host.area, host_map, follow_note)
+        follower.clear()
+        follower.reset_pos()
+        local target_area = host.area
+        local host_map = host.map or target_area:match("^(.-)-%d+$") or target_area
+        local join_cell, join_pad
+        if type(host.cell) == "string" and host.cell ~= ""
+            and type(host.pad) == "string" and host.pad ~= "" then
+            join_cell, join_pad = host.cell, host.pad
+        end
+        local function map_changed()
+            local current = host_row()
+            return not current or not current.online or not current.area
+                or not sameMap(current.area, target_area)
+        end
+        if not join_area(target_area, host_map, follow_note, join_cell, join_pad, map_changed) then
+            return false
+        end
         wait_map_entered()
-        if not sameMap(engine.player.area, host.area) then return false end
+        host = host_row()
+        if not host or not host.online or not host.area
+            or not sameMap(engine.player.area, host.area) then
+            return false
+        end
     end
     if host.cell and engine.player.cell ~= host.cell then
-        enter_cell(host.area, host.cell, host.pad, 5000, follow_note)
+        follower.clear()
+        follower.reset_pos()
+        local target_area, target_cell = host.area, host.cell
+        local function target_changed()
+            local current = host_row()
+            return not current or not current.online or not current.area
+                or not sameMap(current.area, target_area)
+                or current.cell ~= target_cell
+        end
+        enter_cell(target_area, target_cell, host.pad, 1500, follow_note, target_changed)
     end
-    return sameMap(engine.player.area, host.area)
+    host = host_row()
+    return host ~= nil and sameMap(engine.player.area, host.area)
         and (host.cell == nil or engine.player.cell == host.cell)
 end
 
@@ -5023,11 +5142,23 @@ end
 -- list holds names or entity ids, so both are matched.
 local function party_target()
     local host = host_row()
+    local same_area = host and host.online and sameMap(engine.player.area, host.area)
     -- A MonMapID means nothing outside the host's own room, so mirroring
     -- waits until we stand in the same area.
-    if host and host.online and host.target and engine.player.area == host.area then
+    if same_area and host.target then
         local monster = bot.monster(host.target)
         if monster then return monster end
+    end
+    -- Don't re-engage monsters and keep intState hot while trying to catch up
+    -- to a live host on another map or cell (still defend while host is on
+    -- Enter/reviving).
+    if host and host.online and host.area then
+        if not same_area then return nil end
+        if engine.role() == "follow" and host.cell ~= nil
+            and engine.player.cell ~= host.cell
+            and not sameMap(host.cell, ENTRY_CELL) then
+            return nil
+        end
     end
     local names, ids = {}, {}
     for _, account in ipairs(engine.party()) do
