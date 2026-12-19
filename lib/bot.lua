@@ -1304,10 +1304,21 @@ function follower.step(host)
         end
         local waypoints = path and follower.waypoints(path, px, py) or {}
         if #waypoints == 0 then
-            follower.clear_target()
-            follower.retry_at = now + follower.retry_ms
+            if path then
+                -- Already standing at the snapped grid center for this spot;
+                -- settle here instead of clearing target and looping.
+                follower.target_x = px
+                follower.target_y = py
+                follower.fidget_at = now + math.random(follower.fidget_min_ms, follower.fidget_max_ms)
+            else
+                follower.clear_target()
+                follower.retry_at = now + follower.retry_ms
+            end
             return false
         end
+        local final = waypoints[#waypoints]
+        follower.target_x = final.x
+        follower.target_y = final.y
         follower.path = waypoints
         follower.index = 1
         follower.host_x = hx
