@@ -383,6 +383,14 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local stallLimit = opts.quest and (opts.max_stalls or 200) or nil
     local stalls = 0
     local lastCount = bot.inventory.count(item)
+    -- A fight that never lands a kill (the client keeps refusing casts
+    -- at the only monster standing, say) makes no progress either, and
+    -- the kill stall above never sees it. Abort after a run of those
+    -- instead of grinding the same uncastable monster forever; a rerun
+    -- (often after a relog) is what clears a stuck client leaf.
+    local maxFailedFights = opts.max_failed_fights or 10
+    local failedFights = 0
+    local lastFightResult
     while true do
         if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then break end
         -- A temp item only drops while its quest is accepted. When the
@@ -402,6 +410,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         if nowCount > lastCount then
             lastCount = nowCount
             stalls = 0
+            failedFights = 0
         end
         if stallLimit and stalls >= stallLimit then
             bot.checkpoint(nil)
@@ -409,6 +418,12 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
                 .. " kills hunting " .. tostring(item)
                 .. " (quest " .. tostring(opts.quest.id)
                 .. " may not be accepted server-side)")
+        end
+        if failedFights >= maxFailedFights then
+            bot.checkpoint(nil)
+            return finish(false, "no progress after " .. failedFights
+                .. " failed fights hunting " .. tostring(item)
+                .. " (last fight: " .. tostring(lastFightResult) .. ")")
         end
         local remaining
         if timeout then
@@ -436,7 +451,10 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
             bot.drop.pickup({ item })
             if result == "killed" then
                 stalls = stalls + 1
+                failedFights = 0
             else
+                failedFights = failedFights + 1
+                lastFightResult = result
                 bot.wait(250)
             end
         else
