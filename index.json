@@ -1248,11 +1248,12 @@
       "tyndarius",
       "infernal flame pyromancer",
       "fire avatar's favor",
-      "favor"
+      "favor",
+      "insignia"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e08147f5716b917108b057ae8c553c58eb25cecdf322091cfa922ccbbf992591"
+    "sha256": "0c7962741f24625c443a33b006b495c4c4eaa2bebe8adbdfe96b44de1dc8cfdf"
   },
   {
     "path": "bots/farm/merges/goose.lua",
