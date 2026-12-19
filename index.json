@@ -1775,6 +1775,28 @@
     "sha256": "98a9971a12b754705fdc144707f4eef49fece88c59f241dd2e1500b3182dbac3"
   },
   {
+    "path": "bots/items/head-of-the-legion-beast.lua",
+    "kind": "bots",
+    "name": "Head of the Legion Beast",
+    "keywords": [
+      "head of the legion beast",
+      "lotlb",
+      "legion beast",
+      "helm",
+      "penance",
+      "indulgence",
+      "seven circles",
+      "sevencircleswar",
+      "beast soul",
+      "souls of heresy",
+      "essence of wrath",
+      "badge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "63f25fcf52b3033ed9475458344990e3f73fe3e4e2da669409184a9fbb41ec52"
+  },
+  {
     "path": "bots/items/mysterious-egg.lua",
     "kind": "bots",
     "name": "Mysterious Egg",
