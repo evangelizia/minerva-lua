@@ -41,17 +41,26 @@ local REGISTERED = { 9421, 9422, 9423 }
 
 -- Keep the first three quests accepted and turn each in as soon
 -- as its incidental drops fill it (the medal quests also spend
--- the A Whisper their turn-in pays back). Re-accepts after a
--- turn-in; a quest still gated by the chain slot is skipped
--- until a medal turn-in opens it.
+-- the A Whisper their turn-in pays back). A turn-in's re-accept
+-- waits for the next round: accepting in the same tick gets
+-- refused ("slow down") and was silently dropped before, which
+-- left the tracker empty. A quest still gated by the chain slot
+-- is skipped until a medal turn-in opens it.
 local function registeredQuests()
     for _, id in ipairs(REGISTERED) do
         local q = bot.quest(id)
         if q.isAccepted() and q.isReady() then
-            Shared.turnIn(q, { register_rewards = true })
-        end
-        if not q.isAccepted() then
-            Shared.acceptQuest(id)
+            local turned, err = Shared.turnIn(q, { register_rewards = true })
+            if not turned then
+                print("ShadowBattleonLeveling: quest " .. id
+                    .. " turn-in failed: " .. tostring(err))
+            end
+        elseif not q.isAccepted() then
+            local accepted, err = Shared.acceptQuest(id)
+            if not accepted and q.isUnlocked() then
+                print("ShadowBattleonLeveling: quest " .. id
+                    .. " did not accept: " .. tostring(err))
+            end
         end
     end
 end
