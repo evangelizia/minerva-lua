@@ -23,6 +23,9 @@
 -- and the Ascended pair from therift, then the five Awe relics
 -- through bots/items/awe-gears (M.getPauldronRelic carries the
 -- member shortcut Vainglory uses too).
+-- Avarice (8745) farms Penance and Indulgence x50 through
+-- bots/items/head-of-the-legion-beast after the Seven Circles
+-- War story.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Praxis (Yami no Ronin helpers,
@@ -32,8 +35,8 @@
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline), and the cape chain after
--- Vainglory (Head of the Legion Beast, Third Spell, 7DD Sloth).
+-- (Prime Fiend Shard storyline), and Penitence/Lament after
+-- Avarice (Third Spell story, 7DD Sloth/HazMat Suit).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -55,10 +58,12 @@ local Leveling = require("bots.farm.leveling")
 local BlacksmithingRep = require("bots.rep.blacksmithing")
 local GoodRep = require("bots.rep.good")
 local AweGears = require("bots.items.awe-gears")
+local HeadOfTheLegionBeast = require("bots.items.head-of-the-legion-beast")
 local RankUp = require("bots.farm.rank-up-class")
 local EscherionChapter = require("bots.story.chaos-lords.01-escherion")
 local KitsuneChapter = require("bots.story.chaos-lords.03-kitsune")
 local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
+local SevenCirclesWar = require("bots.story.legion.seven-circles-war")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -544,6 +549,23 @@ function M.vainglory()
     return ok
 end
 
+function M.avarice()
+    if completedBefore(8745) then
+        print(LABEL .. ": Avarice already unlocked")
+        return true
+    end
+    if not M.vainglory() then return false end
+    print(LABEL .. ": unlocking Enhancement: Avarice")
+    if not blacksmithing(9) then return false end
+    SevenCirclesWar.main()
+    local ok = runQuest(8745, {
+        { run = function() return HeadOfTheLegionBeast.indulgence(50) end },
+        { run = function() return HeadOfTheLegionBeast.penance(50) end },
+    })
+    if ok then print(LABEL .. ": Enhancement Unlocked: Avarice") end
+    return ok
+end
+
 local NOT_PORTED = {
     ["Praxis"] = true,
     ["Hero's Valiance"] = true,
@@ -552,7 +574,6 @@ local NOT_PORTED = {
     ["Elysium"] = true,
     ["Dauntless"] = true,
     ["Ravenous"] = true,
-    ["Avarice"] = true,
     ["Penitence"] = true,
     ["Lament"] = true,
 }
@@ -597,6 +618,7 @@ function M.main()
         if cape == "All" then
             ok = M.absolution() and ok
             ok = M.vainglory() and ok
+            ok = M.avarice() and ok
             print(LABEL .. ": the other cape enhancements are not ported yet")
             ok = false
         end
@@ -604,6 +626,8 @@ function M.main()
         ok = M.absolution() and ok
     elseif cape == "Vainglory" then
         ok = M.vainglory() and ok
+    elseif cape == "Avarice" then
+        ok = M.avarice() and ok
     elseif NOT_PORTED[cape] then
         ok = notPorted(cape) and ok
     end
