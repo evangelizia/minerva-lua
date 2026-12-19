@@ -489,7 +489,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "533403261412c6da506853626a2c50326b1dc0cfdedfab09553078707805bc52"
+    "sha256": "2be5b26f448fb0055a45cebb543150eca605bd0125fd4c4c88d753b721734e4b"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -1402,6 +1402,36 @@
     "class": [],
     "autoload": [],
     "sha256": "4feef21fd59678555f160daa28d1ce9f5fc9c90c68b104ad7c8450dfc14c0d6d"
+  },
+  {
+    "path": "bots/farm/nation/reagent-farm.lua",
+    "kind": "bots",
+    "name": "Reagent Farm",
+    "keywords": [
+      "reagent farm",
+      "reagents",
+      "nation",
+      "nulgath",
+      "versus",
+      "bamboozle vs drudgen",
+      "wheel",
+      "supplies to spin the wheel",
+      "drudgen",
+      "assisting drudgen",
+      "return",
+      "swindle's return policy",
+      "tainted gem",
+      "dark crystal shard",
+      "diamond of nulgath",
+      "gem of nulgath",
+      "blood gem of the archfiend",
+      "essence of nulgath",
+      "relic of chaos",
+      "tainted core"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a8da18e9a79953fd2bb40bf140bca2ee7b5ece30457a61c153e922735e56a2ab"
   },
   {
     "path": "bots/farm/nation/roentgenium-of-nulgath.lua",

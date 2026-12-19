@@ -3,6 +3,7 @@
 --- select[Weapon Enhancement]: None, All, Forge Weapon Enhancement, Lacerate, Smite, Praxis, Hero's Valiance, Arcana's Concerto, Acheron, Elysium, Dauntless, Ravenous
 --- select[Cape Enhancement]: None, All, Forge Cape Enhancement, Absolution, Vainglory, Avarice, Penitence, Lament
 --- select[Helm Enhancement]: None, All, Forge Helm Enhancement, Vim, Examen, Anima, Pneuma
+--- select[Sell quest class]: No, Yes
 
 -- Unlock Forge Enchantments, ported from
 -- Enhancement/UnlockForgeEnhancements.cs (ForgeUnlocks): the forge
@@ -12,7 +13,12 @@
 -- (bots/rep/blacksmithing), then farms the quest items.
 --
 -- Ported so far: the three base unlocks (Forge Weapon 8738, Forge
--- Cape 8758, Forge Helm 8828), Lacerate (8739) and Smite (8740).
+-- Cape 8758, Forge Helm 8828), Lacerate (8739), Smite (8740) and
+-- the helm chain Vim (8824) / Examen (8825) / Anima (8826) /
+-- Pneuma (8827): buy the base class at Classhalla, rank it to 10
+-- (bots/farm/rank-up-class), then hunt Ethereal Essence in
+-- towerofdoom10. The class is an accept requirement, so the Lua
+-- order buys and ranks it before accepting (Skua accepts first).
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Praxis (Yami no Ronin helpers,
@@ -22,10 +28,8 @@
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline), the cape chain after Forge Cape
--- (Awe relics are already exported by bots/items/awe-gears), and
--- the helm chain Vim/Examen/Anima/Pneuma (base-class buys ranked
--- up through bots/farm/rank-up-class).
+-- (Prime Fiend Shard storyline), and the cape chain after Forge
+-- Cape (Awe relics are already exported by bots/items/awe-gears).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -45,6 +49,7 @@ local Class = require("lib.class")
 local Shared = require("lib.shared")
 local Leveling = require("bots.farm.leveling")
 local BlacksmithingRep = require("bots.rep.blacksmithing")
+local RankUp = require("bots.farm.rank-up-class")
 local EscherionChapter = require("bots.story.chaos-lords.01-escherion")
 local KitsuneChapter = require("bots.story.chaos-lords.03-kitsune")
 local ShadowfallRise = require("bots.story.sepulchure-saga.04-shadowfall-rise")
@@ -104,6 +109,35 @@ local function buyItem(shopId, map, item, quant)
     end
     if not Shared.waitFor(item, before + missing, { timeout = 5000 }) then
         return false, item .. " did not arrive after buying it"
+    end
+    return true
+end
+
+-- Skua's optional SellQuestClass: put the class worn before the
+-- buy back on, then sell the quest class at its Classhalla shop.
+-- A failed sell only warns (Skua ignores the result too).
+local function sellQuestClass(shopId, className, previousClass)
+    local value = MINERVA.inputs["Sell quest class"]
+    if value ~= "Yes" then return end
+    if tostring(bot.player.class):lower() == className:lower()
+        and previousClass ~= nil and previousClass ~= ""
+        and bot.inventory.owns(previousClass) then
+        Class.equipClass(previousClass)
+    end
+    bot.shop(shopId, "classhalla"):open()
+    local ok, err = bot.inventory.sell(className, 1)
+    if not ok then
+        print(LABEL .. ": could not sell " .. className .. ": " .. tostring(err))
+    end
+end
+
+-- Buy a base class at Classhalla and rank it to 10, the Vim-line
+-- quests' accept requirement. Returns true, or false and why.
+local function buyAndRankQuestClass(shopId, className)
+    local bought, buyErr = buyItem(shopId, "classhalla", className, 1)
+    if not bought then return false, buyErr end
+    if not RankUp.rankUpClass(className, { label = LABEL }) then
+        return false, className .. " rank 10 not reached"
     end
     return true
 end
@@ -331,6 +365,102 @@ function M.smite()
     return ok
 end
 
+-- Vim, Examen, Anima and Pneuma chain in order (each calls the
+-- previous one, as in Skua): own and rank the base class, then
+-- hunt Ethereal Essence off anything in towerofdoom10 r8.
+function M.vim()
+    if completedBefore(8824) then
+        print(LABEL .. ": Vim already unlocked")
+        return true
+    end
+    if not M.forgeHelmEnhancement() then return false end
+    print(LABEL .. ": unlocking Enhancement: Vim")
+    local previousClass = bot.player.class
+    if not blacksmithing(7) then return false end
+    local bought, buyErr = buyAndRankQuestClass(172, "Rogue")
+    if not bought then
+        print(LABEL .. ": " .. tostring(buyErr))
+        return false
+    end
+    local ok = runQuest(8824, {
+        { map = "towerofdoom10", cell = "r8", pad = "Left",
+          item = "Ethereal Essence", qty = 250 },
+    })
+    if not ok then return false end
+    sellQuestClass(172, "Rogue", previousClass)
+    print(LABEL .. ": Enhancement Unlocked: Vim")
+    return true
+end
+
+function M.examen()
+    if completedBefore(8825) then
+        print(LABEL .. ": Examen already unlocked")
+        return true
+    end
+    if not M.vim() then return false end
+    print(LABEL .. ": unlocking Enhancement: Examen")
+    local previousClass = bot.player.class
+    local bought, buyErr = buyAndRankQuestClass(176, "Healer")
+    if not bought then
+        print(LABEL .. ": " .. tostring(buyErr))
+        return false
+    end
+    local ok = runQuest(8825, {
+        { map = "towerofdoom10", cell = "r8", pad = "Left",
+          item = "Ethereal Essence", qty = 250 },
+    })
+    if not ok then return false end
+    sellQuestClass(176, "Healer", previousClass)
+    print(LABEL .. ": Enhancement Unlocked: Examen")
+    return true
+end
+
+function M.anima()
+    if completedBefore(8826) then
+        print(LABEL .. ": Anima already unlocked")
+        return true
+    end
+    if not M.examen() then return false end
+    print(LABEL .. ": unlocking Enhancement: Anima")
+    local previousClass = bot.player.class
+    local bought, buyErr = buyAndRankQuestClass(170, "Warrior")
+    if not bought then
+        print(LABEL .. ": " .. tostring(buyErr))
+        return false
+    end
+    local ok = runQuest(8826, {
+        { map = "towerofdoom10", cell = "r8", pad = "Left",
+          item = "Ethereal Essence", qty = 650 },
+    })
+    if not ok then return false end
+    sellQuestClass(170, "Warrior", previousClass)
+    print(LABEL .. ": Enhancement Unlocked: Anima")
+    return true
+end
+
+function M.pneuma()
+    if completedBefore(8827) then
+        print(LABEL .. ": Pneuma already unlocked")
+        return true
+    end
+    if not M.anima() then return false end
+    print(LABEL .. ": unlocking Enhancement: Pneuma")
+    local previousClass = bot.player.class
+    local bought, buyErr = buyAndRankQuestClass(174, "Mage")
+    if not bought then
+        print(LABEL .. ": " .. tostring(buyErr))
+        return false
+    end
+    local ok = runQuest(8827, {
+        { map = "towerofdoom10", cell = "r8", pad = "Left",
+          item = "Ethereal Essence", qty = 650 },
+    })
+    if not ok then return false end
+    sellQuestClass(174, "Mage", previousClass)
+    print(LABEL .. ": Enhancement Unlocked: Pneuma")
+    return true
+end
+
 local NOT_PORTED = {
     ["Praxis"] = true,
     ["Hero's Valiance"] = true,
@@ -344,10 +474,6 @@ local NOT_PORTED = {
     ["Avarice"] = true,
     ["Penitence"] = true,
     ["Lament"] = true,
-    ["Vim"] = true,
-    ["Examen"] = true,
-    ["Anima"] = true,
-    ["Pneuma"] = true,
 }
 
 local function notPorted(name)
@@ -398,9 +524,19 @@ function M.main()
     if helm == "All" or helm == "Forge Helm Enhancement" then
         ok = M.forgeHelmEnhancement() and ok
         if helm == "All" then
-            print(LABEL .. ": the other helm enhancements are not ported yet")
-            ok = false
+            ok = M.vim() and ok
+            ok = M.examen() and ok
+            ok = M.anima() and ok
+            ok = M.pneuma() and ok
         end
+    elseif helm == "Vim" then
+        ok = M.vim() and ok
+    elseif helm == "Examen" then
+        ok = M.examen() and ok
+    elseif helm == "Anima" then
+        ok = M.anima() and ok
+    elseif helm == "Pneuma" then
+        ok = M.pneuma() and ok
     elseif NOT_PORTED[helm] then
         ok = notPorted(helm) and ok
     end
