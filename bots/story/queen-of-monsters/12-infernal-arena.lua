@@ -5,11 +5,11 @@
 -- Infernal Arena, ported from
 -- QueenofMonsters/Extra/InfernalArena.cs. Quests 9356-9377
 -- (chain slot 519) in the Infernal Arena, a solo-only map:
--- Celestial Arena runs first, ArchPaladin is equipped if
--- owned (else the equipped class stands in for Skua's Solo
--- swap), Void Highlord takes over from 9375 if owned, and
--- 9376-9377 are hard solo bosses that want potions and a
--- strong solo class. opts.returnEarly (or the End at select
+-- Celestial Arena runs first, then the bosses in order on the
+-- equipped class (Skua's ArchPaladin/Solo swaps are not ported,
+-- so bring the class you want to solo on), Void Highlord takes
+-- over from 9375 if owned, and 9376-9377 are hard solo bosses
+-- that want potions and a strong solo class. opts.returnEarly (or the End at select
 -- set to Deadly Duo) stops after 9376, Skua's ReturnEarly
 -- path; the full run ends at Na'al (9377), which gates the
 -- Crowned Skull of Na'al shop row. Skua's AttackWithoutTarget
@@ -36,20 +36,6 @@ end
 
 local function killQuest(id, map, kills)
     completeQuest(id, map, kills)
-end
-
-local function equipIfAvailable(name, label)
-    if bot.inventory.owns(name) then
-        local ok, err = Class.equipClass(name)
-        if not ok then
-            print("InfernalArena: could not equip " .. label .. ": "
-                .. tostring(err) .. " (continuing with equipped class)")
-        end
-        return ok
-    end
-    print("InfernalArena: " .. label .. " not owned, fighting with the "
-        .. "equipped class (bring a solo-capable class)")
-    return false
 end
 
 local HEAL_POTION_ID = 1749
@@ -112,8 +98,6 @@ local function run(returnEarly)
     end
 
     CelestialArena.main()
-
-    equipIfAvailable("ArchPaladin", "ArchPaladin")
 
     killQuest(9356, "infernalarena", {
         { monster = "Infernal Mage", item = "Mage Construct Defeated", qty = 1 },
