@@ -96,6 +96,27 @@
     "sha256": "521aa29205a7cc9740a75f77fe802d91b8f09045ca0dac74797282f1eaaf5e3f"
   },
   {
+    "path": "bots/class/blaze-binder.lua",
+    "kind": "bots",
+    "name": "Blaze Binder Class",
+    "keywords": [
+      "blaze binder",
+      "blazebinder",
+      "bb",
+      "class",
+      "tier 2",
+      "fireforge",
+      "pyromancer",
+      "darkness sigil",
+      "flame sigil",
+      "doomwood",
+      "embersea"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "adf47edc11949e7848c6cbe27828a0f3c064be0deb381a7fd2a1d1a2f93cfdea"
+  },
+  {
     "path": "bots/class/dragon-of-time.lua",
     "kind": "bots",
     "name": "Dragon of Time Class",
@@ -127,7 +148,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fa081c544ffbd16ae28084b8e5d7470047229d243c8f931bb46cd1e47f66bce3"
+    "sha256": "cbd26fa9e3692de0cfeb4dc1f59e4d0f0484d5b6325144c48539874e02b56847"
   },
   {
     "path": "bots/class/dragonslayer.lua",
@@ -162,7 +183,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9782318f912c8d9d719075ca999631a48b674e20164cc87bdf17f928ac173cec"
+    "sha256": "96ba5fa268e24bcc7457c57aa68a7244b484b7de2bb7c19e931cc7efc0a907db"
   },
   {
     "path": "bots/class/kings-echo.lua",
@@ -284,6 +305,23 @@
     "class": [],
     "autoload": [],
     "sha256": "e1fcae81e39ee8ce1fe612fbc2fbb5b5d05b7190b399db297b0d742658d74754"
+  },
+  {
+    "path": "bots/class/pyromancer.lua",
+    "kind": "bots",
+    "name": "Pyromancer Class",
+    "keywords": [
+      "pyromancer",
+      "class",
+      "tier 1",
+      "xancave",
+      "ruins of shurpu",
+      "shurpu blaze token",
+      "warlic"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3606003f3bbc6db113019a01cf1c7583b52f658939cefcb60d88b0404fb1145e"
   },
   {
     "path": "bots/class/stone-crusher.lua",
