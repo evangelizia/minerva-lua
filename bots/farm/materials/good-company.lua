@@ -53,27 +53,35 @@ function M.farm(item, quant)
             return false, err
         end
         local target = bot.inventory.count(TEMP_ITEM) + TEMP_QTY
+        local ownedBeforeHunt = owned(item)
         local hunted, huntErr = Shared.huntMonster(MAP, MONSTER,
             TEMP_ITEM, target, { timeout = false, quest = q })
         if not hunted then
-            print("GoodCompany: hunt " .. TEMP_ITEM .. " failed: "
-                .. tostring(huntErr))
-            return false, huntErr
+            -- The quest can turn in mid-hunt once Sparred With fills;
+            -- the reward landing is that turn-in, so resume the loop
+            -- (which re-accepts) instead of failing the farm.
+            if q.isAccepted() or owned(item) <= ownedBeforeHunt then
+                print("GoodCompany: hunt " .. TEMP_ITEM .. " failed: "
+                    .. tostring(huntErr))
+                return false, huntErr
+            end
+            print("GoodCompany: quest turned in mid-hunt, resuming")
+        else
+            local before = bot.inventory.count(item)
+            local turned, turnErr = Shared.turnIn(q, {
+                register_rewards = true, choice = item })
+            if not turned then
+                print("GoodCompany: quest " .. QUEST .. " turn-in failed: "
+                    .. tostring(turnErr))
+                return false, turnErr
+            end
+            q.waitChain()
+            if not Shared.waitFor(item, before + gain, { timeout = 5000 }) then
+                print("GoodCompany: " .. item .. " did not arrive after turn-in")
+                return false, item .. " did not arrive after turn-in"
+            end
+            print("GoodCompany: " .. item .. " " .. owned(item) .. "/" .. quant)
         end
-        local before = bot.inventory.count(item)
-        local turned, turnErr = Shared.turnIn(q, {
-            register_rewards = true, choice = item })
-        if not turned then
-            print("GoodCompany: quest " .. QUEST .. " turn-in failed: "
-                .. tostring(turnErr))
-            return false, turnErr
-        end
-        q.waitChain()
-        if not Shared.waitFor(item, before + gain, { timeout = 5000 }) then
-            print("GoodCompany: " .. item .. " did not arrive after turn-in")
-            return false, item .. " did not arrive after turn-in"
-        end
-        print("GoodCompany: " .. item .. " " .. owned(item) .. "/" .. quant)
     end
     return true
 end

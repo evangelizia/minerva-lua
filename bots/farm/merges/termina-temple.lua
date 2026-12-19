@@ -26,20 +26,31 @@ end
 
 local function defenderDropFarm(item, quant)
     if owned(item) >= quant then return true end
-    local q, err = Shared.acceptQuest(9215)
-    if not q then
-        print("TerminaTempleMerge: quest 9215 did not accept: "
-            .. tostring(err))
-        return false
-    end
     bot.drop.add(item)
-    local ok, huntErr = Shared.huntMonster("terminatemple",
-        "Termina Defender", item, quant, { timeout = false, quest = q })
-    if not ok then
-        print("TerminaTempleMerge: hunt for " .. item .. " failed: "
-            .. tostring(huntErr))
+    -- 9215 can turn in mid-hunt: Defender Sparred With fills to 8/8
+    -- while the defenders are killed for this drop, and the hunt ends
+    -- with the quest gone. Re-accept and resume instead of failing the
+    -- ingredient; the drop is gated on the quest being accepted again.
+    for _ = 1, 10 do
+        if owned(item) >= quant then return true end
+        local q, err = Shared.acceptQuest(9215)
+        if not q then
+            print("TerminaTempleMerge: quest 9215 did not accept: "
+                .. tostring(err))
+            return false
+        end
+        local ok, huntErr = Shared.huntMonster("terminatemple",
+            "Termina Defender", item, quant, { timeout = false, quest = q })
+        if ok then return true end
+        if q.isAccepted() then
+            print("TerminaTempleMerge: hunt for " .. item .. " failed: "
+                .. tostring(huntErr))
+            return false
+        end
     end
-    return ok
+    print("TerminaTempleMerge: hunt for " .. item
+        .. " failed: quest 9215 keeps turning in mid-hunt")
+    return false
 end
 
 local function voidAuraFarm(item, quant)
