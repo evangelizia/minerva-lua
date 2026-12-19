@@ -3407,6 +3407,36 @@
     "sha256": "6bd119289cb1009efec2b4dc1d0932da089eb13cf57b5935cdf911cc3f34aee6"
   },
   {
+    "path": "bots/story/doomwood/00-doomwood.lua",
+    "kind": "bots",
+    "name": "Doomwood",
+    "keywords": [
+      "story",
+      "doomwood",
+      "complete",
+      "all",
+      "doomwood part 1",
+      "doomwood part 2",
+      "doomwood part 3",
+      "doomwood forest",
+      "necrotower",
+      "necro u",
+      "temple of the light",
+      "mad scientist lab",
+      "necropolis",
+      "necrodungeon",
+      "necrocavern",
+      "thorngarde",
+      "stonewood",
+      "techdungeon",
+      "techfortress",
+      "aqw zombies"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c47caff4a3198e12293b31244c560fe5121c9ba24de8ad55e4732490f0a5d668"
+  },
+  {
     "path": "bots/story/doomwood/aqw-zombies.lua",
     "kind": "bots",
     "name": "AQW Zombies",
@@ -3423,6 +3453,43 @@
     "class": [],
     "autoload": [],
     "sha256": "a57030fda3fb26fe87d27041c7617d731baf3d933e29eeb41073e39060000282"
+  },
+  {
+    "path": "bots/story/doomwood/doomwood-part-1.lua",
+    "kind": "bots",
+    "name": "Doomwood Part 1",
+    "keywords": [
+      "doomwood part 1",
+      "doomwood",
+      "doomwood forest",
+      "chopping maul",
+      "necrotower",
+      "necro u",
+      "temple of the light",
+      "temple",
+      "mad scientist lab",
+      "story"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "33af18e99ac67be01181eb766a9aa7d381c5dfdcbeb824735ca58d4526ad81eb"
+  },
+  {
+    "path": "bots/story/doomwood/doomwood-part-2.lua",
+    "kind": "bots",
+    "name": "Doomwood Part 2",
+    "keywords": [
+      "doomwood part 2",
+      "doomwood",
+      "necropolis dungeon",
+      "necrodungeon",
+      "necropolis cavern",
+      "necrocavern",
+      "story"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8b556b3943c34207b49b2bb55ba94dd362c2b7b2decbbe3e5113609b28373167"
   },
   {
     "path": "bots/story/doomwood/doomwood-part-3.lua",
