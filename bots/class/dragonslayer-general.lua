@@ -50,7 +50,7 @@ local function farmScales(quant)
         local missing = quant - bot.inventory.count(SCALE)
         local batches = math.min(batchesPerTurn, missing)
         local hunted, huntErr = Shared.huntInCell(MAP, CELL, PAD, MONSTER, TEMP_ITEM,
-            batches * TEMP_PER_TURNIN)
+            batches * TEMP_PER_TURNIN, { timeout = false })
         if not hunted then
             print("Dragonslayer General: Dracolich Slain hunt failed: " .. tostring(huntErr))
             return false
@@ -77,7 +77,8 @@ local function farmClaws(quant)
     if missing <= 0 then return true end
     bot.drop.add({ CLAW, SCALE })
     print("Dragonslayer General: farming " .. missing .. " Dragon Claw")
-    local ok, err = Shared.huntInCell(MAP, CELL, PAD, MONSTER, CLAW, quant)
+    local ok, err = Shared.huntInCell(MAP, CELL, PAD, MONSTER, CLAW, quant,
+        { timeout = false })
     if not ok then
         print("Dragonslayer General: Dragon Claw hunt failed: " .. tostring(err))
         return false
