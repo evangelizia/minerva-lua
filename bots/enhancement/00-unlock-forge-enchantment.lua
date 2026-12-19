@@ -26,6 +26,9 @@
 -- Avarice (8745) farms Penance and Indulgence x50 through
 -- bots/items/head-of-the-legion-beast after the Seven Circles
 -- War story.
+-- Penitence (8822) farms the Night Mare Scythe (quest 3270 off
+-- Binky), Sapphire Orbs, the Boreal Cavalier Bardiche and Void
+-- Scales off the ArchFiend DragonLord in underlair.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Praxis (Yami no Ronin helpers,
@@ -35,8 +38,8 @@
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline), and Penitence/Lament after
--- Avarice (Third Spell story, 7DD Sloth/HazMat Suit).
+-- (Prime Fiend Shard storyline), and Lament after Penitence
+-- (Third Spell story, 7DD Sloth/HazMat Suit).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -566,6 +569,48 @@ function M.avarice()
     return ok
 end
 
+-- Night Mare Scythe is quest 3270's reward (Yulgar's Lost Scythe
+-- off Binky in doomvault r5); the loop repeats until it lands,
+-- as Skua's does.
+local function ensureNightMareScythe()
+    bot.drop.add("Night Mare Scythe")
+    while not bot.inventory.owns("Night Mare Scythe") do
+        local ok = runQuest(3270, {
+            { map = "doomvault", cell = "r5", pad = "Left",
+              monster = "Binky", item = "Yulgar's Lost Scythe", qty = 1 },
+        })
+        if not ok then return false end
+        if not bot.inventory.owns("Night Mare Scythe") then
+            if not Shared.waitFor("Night Mare Scythe", 1, { timeout = 5000 }) then
+                print(LABEL .. ": Night Mare Scythe did not arrive after quest 3270")
+                return false, "Night Mare Scythe did not arrive"
+            end
+        end
+    end
+    return true
+end
+
+function M.penitence()
+    if completedBefore(8822) then
+        print(LABEL .. ": Penitence already unlocked")
+        return true
+    end
+    if not M.avarice() then return false end
+    print(LABEL .. ": unlocking Enhancement: Penitence")
+    if not blacksmithing(9) then return false end
+    local ok = runQuest(8822, {
+        { run = ensureNightMareScythe },
+        { map = "frozenlair", monster = "Legion Lich Lord",
+          item = "Sapphire Orb", qty = 100 },
+        { map = "icewing", monster = "Warlord Icewing",
+          item = "Boreal Cavalier Bardiche", qty = 1 },
+        { map = "underlair", monster = "ArchFiend DragonLord",
+          item = "Void Scale", qty = 13 },
+    })
+    if ok then print(LABEL .. ": Enhancement Unlocked: Penitence") end
+    return ok
+end
+
 local NOT_PORTED = {
     ["Praxis"] = true,
     ["Hero's Valiance"] = true,
@@ -574,7 +619,6 @@ local NOT_PORTED = {
     ["Elysium"] = true,
     ["Dauntless"] = true,
     ["Ravenous"] = true,
-    ["Penitence"] = true,
     ["Lament"] = true,
 }
 
@@ -619,6 +663,7 @@ function M.main()
             ok = M.absolution() and ok
             ok = M.vainglory() and ok
             ok = M.avarice() and ok
+            ok = M.penitence() and ok
             print(LABEL .. ": the other cape enhancements are not ported yet")
             ok = false
         end
@@ -628,6 +673,8 @@ function M.main()
         ok = M.vainglory() and ok
     elseif cape == "Avarice" then
         ok = M.avarice() and ok
+    elseif cape == "Penitence" then
+        ok = M.penitence() and ok
     elseif NOT_PORTED[cape] then
         ok = notPorted(cape) and ok
     end
