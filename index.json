@@ -722,6 +722,21 @@
     "sha256": "68c8248a919717c1b9dcbe36d171eb0e0520b08238dac6257d6c65da3d172b9a"
   },
   {
+    "path": "bots/farm/materials/good-company.lua",
+    "kind": "bots",
+    "name": "Good Company",
+    "keywords": [
+      "good company",
+      "termina sigil",
+      "termina temple",
+      "defender sparred with",
+      "salvation"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9cc50ab7c4588baa93b28769dae997e24f63d64f157f8055aca411a41e17e562"
+  },
+  {
     "path": "bots/farm/materials/las-gratitude.lua",
     "kind": "bots",
     "name": "La's Gratitude",
@@ -1338,7 +1353,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d47a92c1c9a580152fb1fbf64e8f3d1ab52ca870af2b438e632bd737e8401f00"
+    "sha256": "4cb491b9f3969c4ef585b36e818c61979398b153b2fe1ca0b28a946b85e30bad"
   },
   {
     "path": "bots/farm/merges/thirdspell.lua",
@@ -1557,7 +1572,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "54bdc673a51b53c98b5256c551bde3be5857a7d3193ff8b708060919359115cd"
+    "sha256": "dbf181fe7ceeef87e73475a12f99e2a791c09aebad60216c4774884d611e380f"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
