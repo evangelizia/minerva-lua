@@ -1068,8 +1068,6 @@ local follower = {
     leash = 55,
     arrive = 12,
     repath_ms = 400,
-    react_min_ms = 150,
-    react_max_ms = 420,
     fidget_min_ms = 15000,
     fidget_max_ms = 30000,
     retry_ms = 500,
@@ -1105,7 +1103,6 @@ function follower.clear_target()
     follower.target_host_y = nil
     follower.target_cell = nil
     follower.target_area = nil
-    follower.react_at = nil
     follower.fidget_at = nil
     follower.settled = false
 end
@@ -1286,12 +1283,6 @@ function follower.step(host)
         or (follower.path and target_overlap)
     )
     if need_retarget then
-        if follower.react_at == nil then
-            follower.react_at = now + math.random(follower.react_min_ms, follower.react_max_ms)
-            follower.fidget_at = nil
-            return false
-        end
-        if now < follower.react_at then return false end
         if follower.path and now - follower.last_send_at < follower.repath_ms then
             return false
         end
@@ -1331,7 +1322,6 @@ function follower.step(host)
             follower.target_host_y = hy
             follower.target_cell = cell
             follower.target_area = area
-            follower.react_at = nil
             follower.fidget_at = nil
             follower.settled = false
         end
