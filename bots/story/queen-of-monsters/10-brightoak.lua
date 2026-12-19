@@ -186,6 +186,13 @@ end
 -- The rune quests consume 1, 2, 3 and then 4 potions, so top the bag
 -- up with 4660 turn-ins until it holds the count the next rune needs.
 local function naturePotion(quant)
+    if bot.inventory.count(POTION) >= quant then return end
+    -- Skua joins Whitemap first: without the room reset the potion
+    -- reward stops dropping after the first turn-ins of a session.
+    local arrived, joinErr = bot.travel("whitemap")
+    if arrived == false then
+        error(LABEL .. ": could not join whitemap: " .. tostring(joinErr), 0)
+    end
     while bot.inventory.count(POTION) < quant do
         runRestoringNature()
     end
