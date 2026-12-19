@@ -14,11 +14,6 @@
       "note": "The 300% hit, stronger with Elemental Embrace on the target."
     },
     {
-      "skill": "Hydrophobia",
-      "when": { "target_aura": "Scorched Spirit" },
-      "note": "Double damage while Scorched Spirit is on the target, plus a heal over time."
-    },
-    {
       "skill": "Ancestor's Flame",
       "note": "Puts Scorched Spirit up and builds the Embrace bonus."
     },
