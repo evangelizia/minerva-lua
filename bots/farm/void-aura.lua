@@ -99,7 +99,20 @@ local function farmQuest(label, questId, quant, harvest)
         end
         local before = auras()
         local turned, turnErr = q.turnIn(nil, times)
-        if not turned then
+        -- A lost reply (no answer after hundreds of clean turn-ins) is
+        -- not a refusal: resend only while nothing was consumed (quest
+        -- still accepted, items still in the bag). If the aura count
+        -- already rose, the server processed it and the reply was lost.
+        local attempts = 0
+        while not turned and auras() <= before and attempts < 3 do
+            attempts = attempts + 1
+            if not q.isAccepted() or not q.isReady(times) then break end
+            print("Void Aura (" .. label .. "): quest " .. questId
+                .. " turn-in got no answer, retrying")
+            bot.wait(1250)
+            turned, turnErr = q.turnIn(nil, times)
+        end
+        if not turned and auras() <= before then
             print("Void Aura (" .. label .. "): quest " .. questId .. " turn-in failed: "
                 .. tostring(turnErr))
             return false

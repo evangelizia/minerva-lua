@@ -94,6 +94,25 @@ function M.turnIn(q, opts)
     local choice = opts.choice
     if choice == nil and q.rewardChoice then choice = q.rewardChoice() end
     local ok, err = q.turnIn(choice, opts.times)
+    -- A lost reply is not a refusal: when the server never answered, the
+    -- turn-in may not have landed at all. Resend only while the quest is
+    -- still accepted with its items in the bag (nothing was consumed);
+    -- a turn-in the server did process leaves the quest completed or no
+    -- longer accepted, so it is never spent twice.
+    local attempts = 0
+    while not ok and err == "no answer from the server" and attempts < 2 do
+        attempts = attempts + 1
+        if q.status and q.status() == "completed" then
+            ok, err = true, nil
+            break
+        end
+        if not (q.isAccepted and q.isAccepted()
+            and q.isReady and q.isReady(opts.times)) then
+            break
+        end
+        bot.wait(1250)
+        ok, err = q.turnIn(choice, opts.times)
+    end
     if not ok then return false, err end
     if opts.wait_rewards ~= false then
         local waited, waitErr = M.waitRewards(q, opts)
