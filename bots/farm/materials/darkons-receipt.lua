@@ -18,6 +18,7 @@ local ITEM = "Darkon's Receipt"
 local DEFAULT_QTY = 222
 
 function M.farm(qty)
+    bot.drop.add(ITEM)
     local ok, err = Darkon.farmReceipt(qty or DEFAULT_QTY)
     if not ok then return false, err end
     return true
