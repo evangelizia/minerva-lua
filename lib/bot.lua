@@ -4171,6 +4171,31 @@ function bot.combat.hold(ms)
     hold_until = math.max(hold_until, engine.now() + (ms or 0))
 end
 
+-- Whether the current target is aimed at this account. The server's
+-- target list holds names or entity ids (party_target matches both);
+-- my entity id comes from my own party row, as the player proxy has
+-- no ent_id field.
+local function focused_on_me()
+    local target = bot.target
+    if not target or not target.targets then return false end
+    local name = engine.player.name
+        and tostring(engine.player.name):lower() or nil
+    local ent = nil
+    if name then
+        for _, account in ipairs(engine.party()) do
+            if account.name and tostring(account.name):lower() == name then
+                ent = account.ent_id
+                break
+            end
+        end
+    end
+    for _, entry in ipairs(target.targets) do
+        if name and tostring(entry):lower() == name then return true end
+        if ent ~= nil and tonumber(entry) == ent then return true end
+    end
+    return false
+end
+
 local function condition(when)
     if type(when) == "function" then return when() end
     if type(when) ~= "table" then return true end
@@ -4235,6 +4260,10 @@ local function condition(when)
         elseif key == "target_hp_below" then
             if not (bot.target and bot.target.hp_max
                 and bot.target.hp < bot.target.hp_max * value) then
+                return false
+            end
+        elseif key == "targeting_me" then
+            if focused_on_me() ~= (value and true or false) then
                 return false
             end
         elseif key == "skill_ready" then
@@ -4588,12 +4617,22 @@ function bot.partyAttack()
     if not monster then return false end
     local hp = engine.player.hp
     if hp ~= nil and hp <= 0 then return false end
-    -- Reactions registered for this monster run here. Blockers do not: a
-    -- follower mirrors the host's target, so it never pulls a monster the host
-    -- has not engaged.
+    -- Reactions registered for this monster run here. Blockers do not,
+    -- except entries opted in with party = true: a follower mirrors the
+    -- host's target, so it never pulls a monster the host has not
+    -- engaged, but a hold/poll predicate (no monster, no resolve) only
+    -- ever pauses or side-effects, which is safe to run for followers.
     local events = new_events()
     local rules = combat_rules(monster)
     if rules and rules.reactions then run_reactions(rules.reactions, events) end
+    if rules and rules.blockers then
+        for _, blocker in ipairs(rules.blockers) do
+            if type(blocker) == "table" and blocker.party and blocker.when
+                and blocker.when() == true then
+                return false
+            end
+        end
+    end
     if engine.now() < hold_until then return false end
     local ref, row = next_cast(bot.combat.compile(bot.combat.rotation()), FIGHT_DEFAULTS.gcd)
     if ref == nil then return false end
