@@ -1638,6 +1638,26 @@
     "sha256": "d38072408a2d62af4e847c65da5bf40b76c2039959c7bbd968a7820cf5c2f93d"
   },
   {
+    "path": "bots/farm/merges/exaltia.lua",
+    "kind": "bots",
+    "name": "Exaltia Merge",
+    "keywords": [
+      "exaltia",
+      "merge",
+      "timeinn",
+      "exalted apotheosis",
+      "exalted penultima",
+      "exalted unity",
+      "apostate",
+      "thaumaturgus",
+      "insignia",
+      "exalted node"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "85c82ff98bc3c687e5f26741f31748153f9a55eead93eebf158bce23dc0d0057"
+  },
+  {
     "path": "bots/farm/merges/fire-avatar.lua",
     "kind": "bots",
     "name": "Fire Avatar Merge",
@@ -2552,6 +2572,24 @@
     "class": [],
     "autoload": [],
     "sha256": "c5a6a2c9bfece1225086dd229038e38b9c8b0a14f211eefcfbc2cc5f9f700b80"
+  },
+  {
+    "path": "bots/items/exalted-apotheosis.lua",
+    "kind": "bots",
+    "name": "Exalted Apotheosis",
+    "keywords": [
+      "exalted apotheosis",
+      "apotheosis",
+      "exaltia",
+      "weapon",
+      "penultima",
+      "unity",
+      "insignia",
+      "timeinn"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f51709f9e5b885392ea2d42d15fc748ab471e39b51ff58befc0ece5f0ed570e5"
   },
   {
     "path": "bots/items/fire-champions-armor.lua",
