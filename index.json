@@ -4297,6 +4297,25 @@
     "sha256": "ff924582602261225483b77ad1d586cfe9bed4836f4a8893220ea0e8c162092e"
   },
   {
+    "path": "bots/story/battle-under.lua",
+    "kind": "bots",
+    "name": "Battle Under Story",
+    "keywords": [
+      "story",
+      "battle under",
+      "battleunder",
+      "battleundera",
+      "battleunderb",
+      "battleunderc",
+      "battleunderd",
+      "battleundere",
+      "understone"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5a7364213bc1a87c83f6754bb195404e633d669fcf7fb2093bc5e613051fd93f"
+  },
+  {
     "path": "bots/story/borgars.lua",
     "kind": "bots",
     "name": "Borgars Story",
