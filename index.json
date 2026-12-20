@@ -6365,6 +6365,30 @@
     "sha256": "696d6d6be2cec4c61876c5499d2d1d8649e0244eec2498b18d694e7316923d0b"
   },
   {
+    "path": "bots/story/tower-of-doom.lua",
+    "kind": "bots",
+    "name": "Tower of Doom",
+    "keywords": [
+      "tower of doom",
+      "towerofdoom",
+      "story",
+      "zoshi",
+      "dread klunk",
+      "dread arradia",
+      "dread moganth",
+      "dread kathool",
+      "creel",
+      "dread terror",
+      "dread warrior",
+      "dread avatar",
+      "dread fang",
+      "slugbutter"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ad86de10f4ced1180d717f5dce488a4b997f2caf132917837993556c1c06f2fe"
+  },
+  {
     "path": "bots/story/yokai/00-yokai.lua",
     "kind": "bots",
     "name": "Yokai Story",
