@@ -225,6 +225,14 @@ local function runDaily(questId, label, metal, qty)
         local before = bot.inventory.count(metal)
         local turned, turnErr = Shared.turnIn(q, { choice = metal })
         if not turned then
+            -- A manual turn-in in the client dialog (even picking the
+            -- wrong metal) spends the day mid-run: the server then
+            -- refuses ours, but the daily is done either way. Stop
+            -- capped like the accept path instead of failing the
+            -- whole acquire on the refusal wording.
+            if dailySpent(q, turnErr) then
+                return capped(questId, label, metal, qty)
+            end
             return false, label .. " turn-in failed: "
                 .. tostring(turnErr)
         end
