@@ -2434,6 +2434,24 @@
     "sha256": "90c70b67c8d4a470fcd13066c91d0a7a0a2499052c320b986803caab592e76fb"
   },
   {
+    "path": "bots/items/pinpoint-the-pieces.lua",
+    "kind": "bots",
+    "name": "Pinpoint the Pieces",
+    "keywords": [
+      "pinpoint the pieces",
+      "pinpoint pieces",
+      "pinpoint",
+      "necrotic daggers",
+      "necrotic broadsword",
+      "ominous aura",
+      "diabolical aura",
+      "sdka"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "28aef101e91a8c6d7a3b9fadf0df5dfc52bf67a132371893c560c5b3dc7162bc"
+  },
+  {
     "path": "bots/items/sanctified-light-of-destiny.lua",
     "kind": "bots",
     "name": "Sanctified Light of Destiny",
@@ -2468,7 +2486,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "149b4ed41f78a8b61939133d1fdf01bff3fbc248d7aad4c8892f62f4acefcf4c"
+    "sha256": "44c63f224cc546aa26fb75bf9b6b1c9b33fc669f8a79381128d611970e2a51ba"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",

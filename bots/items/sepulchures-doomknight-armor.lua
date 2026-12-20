@@ -578,6 +578,20 @@ function pinpointBow(dsoQuant, csoQuant)
     return pinpointPieces(2186, { DSO, CSO }, { dsoQuant, csoQuant })
 end
 
+-- Standalone pinpoint farms (bots/items/pinpoint-the-pieces):
+-- the Necrotic Daggers pinpoint pays Ominous Aura (2181, or the
+-- Mace/Scythe quests 2185/2184 when those weapons are the ones
+-- owned), the Necrotic Broadsword pinpoint pays Diabolical Aura
+-- (2183). A missing necrotic weapon is built first, so a fresh
+-- account can stop capped at a daily metal gate.
+function M.pinpointDaggers(quant)
+    return ominousAura(quant)
+end
+
+function M.pinpointBroadsword(quant)
+    return pinpointBroadsword(quant)
+end
+
 -- Weapon tiers (Doom Merge shop 423)
 
 function necroticDaggers()
