@@ -6010,6 +6010,23 @@
     "sha256": "6f4f660c200e9d5fb99a532f7aca3c25ae5f6657a702219bda1a594a7c0c0ab6"
   },
   {
+    "path": "bots/story/ravenloss-saga.lua",
+    "kind": "bots",
+    "name": "Ravenloss Saga",
+    "keywords": [
+      "story",
+      "ravenloss saga",
+      "ravenloss",
+      "twilightedge",
+      "weaver war",
+      "chaosweb",
+      "arachnomancer"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "55ba895a87fd641926d137c34e4027bce9c6c55abc709d3930f1634282147b8c"
+  },
+  {
     "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",
     "kind": "bots",
     "name": "Sepulchure Saga",
