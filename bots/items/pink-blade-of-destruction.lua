@@ -51,7 +51,7 @@ local function farmFuchsiaDye()
                 item = "Pink Coral", qty = 3 },
             { map = "bloodtuskwar", monster = "Chaotic Vulture",
                 item = "Amaranth Flower", qty = 5 },
-        }, { register_rewards = true })
+        }, { register_rewards = true, skipCompleted = false })
         if not ok then return false, err end
         print("PinkBladeOfDestruction: Fuchsia Dye "
             .. bot.inventory.count(DYE) .. "/" .. DYE_QTY)
@@ -66,7 +66,7 @@ local function farmZealousBadges()
                 item = "Immutable Dedication", qty = 7 },
             { map = "techdungeon", monster = "DoomBorg Guard",
                 item = "Paladin Armor Scraps", qty = 30 },
-        })
+        }, { register_rewards = true, skipCompleted = false })
         if not ok then return false, err end
         print("PinkBladeOfDestruction: Zealous Badge "
             .. bot.inventory.count(BADGE) .. "/" .. BADGE_QTY)
