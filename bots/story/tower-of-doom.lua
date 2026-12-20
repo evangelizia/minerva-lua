@@ -4,13 +4,18 @@
 
 -- Tower of Doom story, ported from Story/TowerOfDoom.cs: quests
 -- 3475-3484 (chain slot 159, one per floor) fought in r10 of
--- towerofdoom through towerofdoom10, in floor order. Each floor
--- moves slot 159 to its quest value first (Skua's UpdateQuest, which
--- is also what opens the floor map), then the boss is fought and the
--- quest turned in. Items and quantities come from the quest
--- definitions. Fights with the equipped class; Skua's Solo class
--- swap is not ported, so bring a solo-capable class for the higher
--- floors.
+-- towerofdoom through towerofdoom10, in floor order. Skua moves
+-- slot 159 to the quest's value and jumps straight to r10; on the
+-- host that jump hits the locked screen ("complete all previous
+-- floors before skipping any") and bounces back to Prison, so the
+-- host walks the screens instead, in the order the room places
+-- them: each unlocks after its placed monsters have been defeated
+-- once, then the boss cell opens. The
+-- slot move alone does not open anything on the host. Headless
+-- accounts have no frame lock and jump straight to r10 as Skua
+-- does. Items and quantities come from the quest definitions.
+-- Fights with the equipped class; Skua's Solo class swap is not
+-- ported, so bring a solo-capable class for the higher floors.
 
 local IS_MAIN = bot.isMain()
 
@@ -34,6 +39,188 @@ local FLOORS = {
     { floor = 10, id = 3484, map = "towerofdoom10", monster = "Slugbutter" },
 }
 
+-- Screens whose latch opened this floor: defeating a screen's placed
+-- monsters once unlocks its door for the rest of the room visit, even
+-- though trash respawns seconds later. A set cell is walked through
+-- without more kills; a failed advance clears the mark again.
+local clearedScreens = {}
+
+-- The floor's screens in placement order, and the boss's cell: the
+-- cell holding this floor's boss placement. Floors differ in their
+-- first screen (towerofdoom opens on r1, towerofdoom2 on Enter,
+-- which holds its first wave), so the order comes from the room's
+-- placements rather than a fixed cell list.
+local function floorLayout(entry)
+    local rows = {}
+    for id, row in pairs(engine.placements()) do
+        rows[#rows + 1] = {
+            id = tonumber(id) or 0, cell = row.cell, name = row.name,
+        }
+    end
+    table.sort(rows, function(a, b) return a.id < b.id end)
+    local bossCell = "r10"
+    for _, row in ipairs(rows) do
+        if row.name == entry.monster then bossCell = row.cell break end
+    end
+    local screens, seen = {}, {}
+    for _, row in ipairs(rows) do
+        if row.cell and row.cell ~= bossCell and not seen[row.cell] then
+            seen[row.cell] = true
+            screens[#screens + 1] = row.cell
+        end
+    end
+    return screens, bossCell
+end
+
+local function moveTo(cell)
+    if bot.cell() == cell then return true end
+    local pad = "Left"
+    if type(engine.resolvePad) == "function" then
+        local called, resolved = pcall(engine.resolvePad, cell, "Left")
+        if called and resolved then pad = resolved end
+    end
+    local arrived = bot.move(cell, pad, 4000)
+    return arrived == true and bot.cell() == cell
+end
+
+-- A screen opens only once each of its placed monsters has been
+-- defeated once: the map tracks defeats per placement (MonMapID),
+-- so killing a respawn of the same monster twice does not count
+-- twice, and a placement left alive keeps the door locked. Fight
+-- every placement in the cell by id, waiting out respawns for the
+-- ones already down.
+local function killScreen(cell)
+    local ids = {}
+    for id, row in pairs(engine.placements()) do
+        if row.cell == cell then ids[#ids + 1] = tonumber(id) end
+    end
+    table.sort(ids)
+    for _, monId in ipairs(ids) do
+        local monster, waited = bot.monster(monId, cell), 0
+        while not monster and waited < 45000 do
+            bot.wait(250)
+            waited = waited + 250
+            monster = bot.monster(monId, cell)
+        end
+        if monster then
+            bot.kill(monster, { timeout = 120000 })
+        end
+        if bot.cell() ~= cell then break end
+    end
+    -- The map records a cleared screen in the client session when
+    -- its monster-death handler sees the whole wave down; on the
+    -- host that update does not always land (arrMon fills in but
+    -- the session flag stays false, and the next screen bounces
+    -- back to Prison). Ask the timeline to record the clear it
+    -- has already earned, the way the death handler does.
+    if bot.cell() == cell and #ids >= 3 and bot.isHost() then
+        pcall(engine.call, "call", "world.map.checkSessionVar",
+            { ids[1], ids[2], ids[3] })
+    end
+end
+
+local function walkToBossCell(entry)
+    if bot.travel(entry.map) == false then
+        return false, "could not join " .. entry.map
+    end
+    for _ = 1, 3 do
+        local screens, bossCell = floorLayout(entry)
+        if bot.cell() == bossCell then return true, bossCell end
+        if #screens == 0 then
+            bot.wait(500)
+        end
+        local start = 1
+        for index, cell in ipairs(screens) do
+            if bot.cell() == cell then start = index break end
+        end
+        local failed = false
+        for index = start, #screens do
+            local cell = screens[index]
+            if bot.cell() ~= cell and not moveTo(cell) then
+                failed = true
+                break
+            end
+            if not clearedScreens[cell] then
+                killScreen(cell)
+            end
+            if bot.cell() ~= cell then
+                failed = true
+                break
+            end
+            local nextCell = screens[index + 1] or bossCell
+            if not moveTo(nextCell) then
+                clearedScreens[cell] = nil
+                failed = true
+                break
+            end
+            clearedScreens[cell] = true
+        end
+        if not failed and bot.cell() == bossCell then
+            return true, bossCell
+        end
+    end
+    local _, bossCell = floorLayout(entry)
+    if bot.cell() == bossCell then return true, bossCell end
+    return false, "could not reach " .. bossCell .. " in " .. entry.map
+end
+
+local function killBoss(entry, need)
+    local qty = need.qty or 1
+    local bossCell
+    bot.drop.add(need.item)
+    while bot.inventory.count(need.item) < qty do
+        if bossCell == nil or bot.cell() ~= bossCell then
+            local walked, cellOrErr = walkToBossCell(entry)
+            if not walked then return false, cellOrErr end
+            bossCell = cellOrErr
+        end
+        bot.checkpoint()
+        local monster = bot.monster(entry.monster)
+        if monster then
+            bot.kill(monster, { timeout = 600000 })
+            bot.drop.pickup({ need.item })
+        else
+            bot.wait(500)
+        end
+    end
+    return true
+end
+
+local function runFloorHost(entry, needs)
+    clearedScreens = {}
+    local accepted, acceptErr = Shared.acceptQuest(entry.id, { skip_once = true })
+    if not accepted then
+        if acceptErr then
+            return false, "quest " .. entry.id .. " did not accept: "
+                .. tostring(acceptErr)
+        end
+        return true
+    end
+    if accepted.isAccepted and not accepted.isAccepted() then
+        return false, "quest " .. entry.id
+            .. " accept did not stick (not accepted server-side)"
+    end
+    for _, need in ipairs(needs) do
+        local ok, err = killBoss(entry, need)
+        if not ok then
+            bot.checkpoint(nil)
+            return false, "quest " .. entry.id .. " " .. tostring(err)
+        end
+    end
+    bot.checkpoint(nil)
+    local turned, turnErr = Shared.turnIn(accepted, {
+        choice = accepted.rewardChoice(), register_rewards = true,
+    })
+    if not turned then
+        return false, "quest " .. entry.id .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    if not Shared.chainCompleted(accepted) and not accepted.waitChain() then
+        return false, "quest " .. entry.id .. " did not advance its chain slot"
+    end
+    return true
+end
+
 local function runFloor(entry)
     local q = bot.quest(entry.id)
     local known, why = q.ensureKnown()
@@ -45,16 +232,19 @@ local function runFloor(entry)
             .. ") already complete")
         return true
     end
-    local _, updateErr = Shared.updateChain(entry.id)
-    if updateErr then
-        print(LABEL .. ": " .. tostring(updateErr))
-    end
     print(LABEL .. ": floor " .. entry.floor .. "/" .. #FLOORS .. " "
         .. entry.monster .. " (quest " .. entry.id .. ")")
     local data = q.data()
     local needs = data and data.turnin or {}
     if #needs == 0 then
         return false, "quest " .. entry.id .. " has no turn-in requirements"
+    end
+    if bot.isHost() then
+        return runFloorHost(entry, needs)
+    end
+    local _, updateErr = Shared.updateChain(entry.id)
+    if updateErr then
+        print(LABEL .. ": " .. tostring(updateErr))
     end
     local steps = {}
     for _, need in ipairs(needs) do

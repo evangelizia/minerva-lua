@@ -2468,7 +2468,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "65ae7a2586259f14627e47096af8904a74b0fe6cec47ae498aae2da110cfb10a"
+    "sha256": "149b4ed41f78a8b61939133d1fdf01bff3fbc248d7aad4c8892f62f4acefcf4c"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",
@@ -6386,7 +6386,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ad86de10f4ced1180d717f5dce488a4b997f2caf132917837993556c1c06f2fe"
+    "sha256": "a2714466a6f80103480a7a5ff164ee03ff55da3455e9d76cea0c5c9f3a88926a"
   },
   {
     "path": "bots/story/yokai/00-yokai.lua",
