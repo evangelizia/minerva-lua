@@ -2273,6 +2273,23 @@
     "sha256": "0d27f33d9970d047841b58bc641a2457df0ce618cb00447ae931964d2102b026"
   },
   {
+    "path": "bots/items/eternal-drakath-set.lua",
+    "kind": "bots",
+    "name": "Eternal Drakath Set",
+    "keywords": [
+      "eternal drakath set",
+      "drakath the eternal",
+      "eternalchaos",
+      "drakath armor",
+      "original drakath armor",
+      "dages scroll fragment",
+      "hero's valiance"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c5a6a2c9bfece1225086dd229038e38b9c8b0a14f211eefcfbc2cc5f9f700b80"
+  },
+  {
     "path": "bots/items/fire-champions-armor.lua",
     "kind": "bots",
     "name": "Fire Champion's Armor",
@@ -6010,6 +6027,22 @@
     "class": [],
     "autoload": [],
     "sha256": "bf999d8d259a351b49f18a8e7c718b2d59bc5dd58caca1444720cb9e22f8f38a"
+  },
+  {
+    "path": "bots/story/starsinc.lua",
+    "kind": "bots",
+    "name": "StarSinc Story",
+    "keywords": [
+      "story",
+      "starsinc",
+      "nova badge",
+      "supernova badge",
+      "star fragment",
+      "living star"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ecded3bd7bf9b7e176711279744313e911882dacecc67407459a779f72aa04a2"
   },
   {
     "path": "bots/story/temple-delve/00-temple-delve.lua",
