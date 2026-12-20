@@ -4,6 +4,7 @@
 --- select[Cape Enhancement]: None, All, Forge Cape Enhancement, Absolution, Vainglory, Avarice, Penitence, Lament
 --- select[Helm Enhancement]: None, All, Forge Helm Enhancement, Vim, Examen, Anima, Pneuma
 --- select[Sell quest class]: No, Yes
+--- select[Use insignias for Arcana's Concerto]: Yes, No
 
 -- Unlock Forge Enchantments, ported from
 -- Enhancement/UnlockForgeEnhancements.cs (ForgeUnlocks): the forge
@@ -52,11 +53,18 @@
 -- for the turn-in. The Maw wants another 10 Roentgenium of
 -- Nulgath behind the Elders' Blood daily gate, so a shortfall
 -- stops with Skua's retry-tomorrow message.
+-- Arcana's Concerto (8742) runs the Elegy of Madness saga,
+-- farms the Prince Darkon's Poleaxe prerequisites and the
+-- Darkon debris materials (bots/farm/materials/*), buys the
+-- poleaxe (ultradrago 2066) and Darkon's Debris 2
+-- (Reconstructed) (ultradarkon 2147), and stops at every
+-- insignia gate with Skua's own messages: the King Drago and
+-- Darkon ultra bosses cannot be killed by bots, so their
+-- insignias must already be held. Every spend checks the
+-- count first.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Arcana's Concerto
--- (Prince Darkon's Poleaxe pre-reqs, Darkon debris, ultra-boss
--- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
+-- with their missing prerequisites: Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals).
 --
@@ -98,6 +106,18 @@ local FireChampionsArmor = require("bots.items.fire-champions-armor")
 local EternalDrakath = require("bots.items.eternal-drakath-set")
 local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
 local PrimeFiendShard = require("bots.story.nation.prime-fiend-shard")
+local ElegyOfMadness = require("bots.story.elegy-of-madness.00-elegy-of-madness")
+local GoldFarm = require("bots.farm.gold-farm")
+local AMelody = require("bots.farm.materials.a-melody")
+local DarkonReceipt = require("bots.farm.materials.darkons-receipt")
+local Teeth = require("bots.farm.materials.teeth")
+local LasGratitude = require("bots.farm.materials.las-gratitude")
+local AstravianMedal = require("bots.farm.materials.astravian-medal")
+local UnfinishedScore = require("bots.farm.materials.unfinished-musical-score")
+local BanditsCorrespondence = require("bots.farm.materials.bandits-correspondence")
+local SukisPrestige = require("bots.farm.materials.sukis-prestige")
+local AncientRemnant = require("bots.farm.materials.ancient-remnant")
+local MourningFlower = require("bots.farm.materials.mourning-flower")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -602,6 +622,214 @@ function M.ravenous()
     return true
 end
 
+local function useInsignias()
+    local value = MINERVA.inputs["Use insignias for Arcana's Concerto"]
+    return value ~= "No"
+end
+
+local function insigniaHeld(name, quant)
+    Shared.withdrawBank(name)
+    return bot.inventory.count(name) >= quant
+end
+
+local function matFarm(module, item, quant)
+    if bot.inventory.count(item) >= quant then return true end
+    print(LABEL .. ": farming " .. item .. " to " .. quant)
+    local ok, err = module.farm(quant)
+    if not ok then return false, err end
+    return bot.inventory.count(item) >= quant
+end
+
+local function ensurePoleaxe(useInsig)
+    local poleaxe = "Prince Darkon's Poleaxe"
+    if bot.inventory.owns(poleaxe) then
+        return Shared.ensureBag(poleaxe, 1)
+    end
+    local mats = {
+        { AMelody, "A Melody" }, { DarkonReceipt, "Darkon's Receipt" },
+        { Teeth, "Teeth" }, { LasGratitude, "La's Gratitude" },
+        { AstravianMedal, "Astravian Medal" },
+    }
+    for _, mat in ipairs(mats) do
+        local ok, err = matFarm(mat[1], mat[2], 22)
+        if not ok then return false, err end
+    end
+    if bot.inventory.count("Darkon's Instant Noodle") < 22 then
+        if not GoldFarm.farm(48888884) then
+            return false, "gold did not reach 48888884 for Darkon's Instant Noodle"
+        end
+        local ok, err = Shared.buyAndWait(1831, "garden",
+            "Darkon's Instant Noodle",
+            22 - bot.inventory.count("Darkon's Instant Noodle"))
+        if not ok then
+            return false, "Darkon's Instant Noodle buy failed: "
+                .. tostring(err)
+        end
+    end
+    if not useInsig then return true end
+    if not bot.inventory.owns("Algie's Bow")
+        and insigniaHeld("King Drago Insignia", 5) then
+        local ok, err = Shared.buyAndWait(2066, "ultradrago", "Algie's Bow")
+        if not ok then
+            return false, "Algie's Bow buy failed: " .. tostring(err)
+        end
+    end
+    if not bot.inventory.owns("Dene's Axe")
+        and insigniaHeld("King Drago Insignia", 5) then
+        local ok, err = Shared.buyAndWait(2066, "ultradrago", "Dene's Axe")
+        if not ok then
+            return false, "Dene's Axe buy failed: " .. tostring(err)
+        end
+    end
+    if insigniaHeld("King Drago Insignia", 10) then
+        local ok, err = Shared.buyAndWait(2066, "ultradrago", poleaxe)
+        if not ok then
+            return false, poleaxe .. " buy failed: " .. tostring(err)
+        end
+    end
+    return bot.inventory.owns(poleaxe)
+end
+
+local function ensureDebrisReconstructed(useInsig)
+    local recovered = "Darkon's Debris 2 (Recovered)"
+    local reconstructed = "Darkon's Debris 2 (Reconstructed)"
+    if bot.inventory.owns(reconstructed) then
+        return Shared.ensureBag(reconstructed, 1)
+    end
+    if not bot.inventory.owns(recovered) then
+        local ok, err = matFarm(UnfinishedScore, "Unfinished Musical Score", 22)
+        if not ok then return false, err end
+        if (tonumber(engine.player.gold) or 0) < 50000 then
+            if not GoldFarm.farm(50000) then
+                return false, "gold did not reach 50000 for Gold Voucher 25k"
+            end
+        end
+        if bot.inventory.count("Gold Voucher 25k") < 2 then
+            local bought, buyErr = Shared.buyAndWait(2141, "theworld",
+                "Gold Voucher 25k", 2 - bot.inventory.count("Gold Voucher 25k"))
+            if not bought then
+                return false, "Gold Voucher 25k buy failed: "
+                    .. tostring(buyErr)
+            end
+        end
+        local bought, buyErr = Shared.buyAndWait(2141, "theworld", recovered)
+        if not bought then
+            return false, recovered .. " buy failed: " .. tostring(buyErr)
+        end
+        if not bot.inventory.owns(recovered) then
+            print(LABEL .. ": \"Darkon's Debris 2 (Recovered)\" could not be"
+                .. " purchased. Stopping before farming the remaining materials.")
+            return false
+        end
+    end
+    local mats = {
+        { BanditsCorrespondence, "Bandit's Correspondence" },
+        { SukisPrestige, "Suki's Prestige" },
+        { AncientRemnant, "Ancient Remnant" },
+    }
+    for _, mat in ipairs(mats) do
+        local ok, err = matFarm(mat[1], mat[2], 22)
+        if not ok then return false, err end
+    end
+    local ok, err = MourningFlower.farm(22, 0)
+    if not ok then return false, err end
+    if not useInsig then
+        print(LABEL .. ": \"UseInsignOnArcanasConcerto\" is set to false."
+            .. " Please buy \"Darkon's Debris 2 (Reconstructed)\" from the"
+            .. " shop manually, then complete QuestID 8742 yourself.")
+        return false
+    end
+    if not insigniaHeld("Darkon Insignia", 20) then
+        print(LABEL .. ": x20 \"Darkon Insignia\" is required to continue"
+            .. " the quest. Our bots cannot *currently* kill this mob;"
+            .. " use Grim (different client) & @InsertNameHere's ultra bot.")
+        return false
+    end
+    local bought, buyErr = Shared.buyAndWait(2147, "ultradarkon", reconstructed)
+    if not bought then
+        return false, reconstructed .. " buy failed: " .. tostring(buyErr)
+    end
+    return Shared.ensureBag(reconstructed, 1)
+end
+
+function M.arcanaConcerto()
+    if completedBefore(8742) then
+        print(LABEL .. ": Arcana's Concerto already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Arcana's Concerto")
+    local called, result = pcall(function() return ElegyOfMadness.main() end)
+    if not called then
+        print(LABEL .. ": Elegy of Madness story failed: " .. tostring(result))
+        return false
+    end
+    if result == false then
+        print(LABEL .. ": Elegy of Madness story did not complete")
+        return false
+    end
+    if not experience(100) then return false end
+    if not blacksmithing(10) then return false end
+    if not completedBefore(8746) then
+        print(LABEL .. ": You must have faced Darkon the Conductor and done"
+            .. " the weekly quest in order to unlock \"Arcana's Concerto\".")
+        return false
+    end
+
+    local useInsig = useInsignias()
+    local ok, err = ensurePoleaxe(useInsig)
+    if not ok then
+        if err then print(LABEL .. ": " .. tostring(err)) end
+        return false
+    end
+    if not bot.inventory.owns("Prince Darkon's Poleaxe") then
+        print(LABEL .. ": \"Prince Darkon's Poleaxe\" is required to"
+            .. " continue the Arcana's Concerto unlock. Farm/merge it"
+            .. " at /ultradrago.")
+        return false
+    end
+
+    ok, err = ensureDebrisReconstructed(useInsig)
+    if not ok then
+        if err then print(LABEL .. ": " .. tostring(err)) end
+        return false
+    end
+
+    if not insigniaHeld("King Drago Insignia", 5) then
+        print(LABEL .. ": x5 \"King Drago Insignia\" is required to"
+            .. " continue the quest. Our bots cannot *currently* kill"
+            .. " this mob; use Grim (different client) &"
+            .. " @InsertNameHere's ultra bot.")
+        return false
+    end
+    if not insigniaHeld("Darkon Insignia", 5) then
+        print(LABEL .. ": x5 \"Darkon Insignia\" is required to continue"
+            .. " the quest. Our bots cannot *currently* kill this mob;"
+            .. " use Grim (different client) & @InsertNameHere's ultra bot.")
+        return false
+    end
+    if not bot.inventory.owns("Prince Darkon's Poleaxe")
+        or not bot.inventory.owns("Darkon's Debris 2 (Reconstructed)") then
+        print(LABEL .. ": Arcana's Concerto requirements are not complete."
+            .. " \"Prince Darkon's Poleaxe\" and \"Darkon's Debris 2"
+            .. " (Reconstructed)\" are both required.")
+        return false
+    end
+
+    local ensured = Shared.ensureBag("Prince Darkon's Poleaxe", 1)
+        and Shared.ensureBag("Darkon's Debris 2 (Reconstructed)", 1)
+    if not ensured then
+        print(LABEL .. ": poleaxe or reconstructed debris is not in the bag")
+        return false
+    end
+    ok, err = Class.runQuest(8742, {})
+    if not ok then
+        print(LABEL .. ": quest 8742 turn-in failed: " .. tostring(err))
+        return false
+    end
+    print(LABEL .. ": Enhancement Unlocked: Arcana's Concerto")
+    return true
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -855,7 +1083,6 @@ function M.lament()
 end
 
 local NOT_PORTED = {
-    ["Arcana's Concerto"] = true,
     ["Acheron"] = true,
     ["Elysium"] = true,
     ["Dauntless"] = true,
@@ -888,6 +1115,7 @@ function M.main()
         ok = M.smite() and ok
         ok = M.praxis() and ok
         ok = M.herosValiance() and ok
+        ok = M.arcanaConcerto() and ok
         ok = M.ravenous() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
@@ -899,6 +1127,8 @@ function M.main()
         ok = M.praxis() and ok
     elseif weapon == "Hero's Valiance" then
         ok = M.herosValiance() and ok
+    elseif weapon == "Arcana's Concerto" then
+        ok = M.arcanaConcerto() and ok
     elseif weapon == "Ravenous" then
         ok = M.ravenous() and ok
     elseif NOT_PORTED[weapon] then
