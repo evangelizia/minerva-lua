@@ -2132,6 +2132,23 @@
     "sha256": "5e3b6ae8a611393584be720a0df04f313fac28734e4793d4cb8159c1dce7b69c"
   },
   {
+    "path": "bots/farm/nation/nulgath-demands-work.lua",
+    "kind": "bots",
+    "name": "Nulgath Demands Work",
+    "keywords": [
+      "nulgath demands work",
+      "ndw",
+      "5259",
+      "doomblade of destruction",
+      "archfiend essence fragment",
+      "unidentified 35",
+      "uni35"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0129c8f8925c214bf3889f1de254d31f2850e749ec70172349ecf86eaf0c8787"
+  },
+  {
     "path": "bots/farm/nation/nulgath-larvae.lua",
     "kind": "bots",
     "name": "Nulgath Larvae",
@@ -2677,6 +2694,21 @@
     "class": [],
     "autoload": [],
     "sha256": "98a9971a12b754705fdc144707f4eef49fece88c59f241dd2e1500b3182dbac3"
+  },
+  {
+    "path": "bots/items/golden-hanzo-void.lua",
+    "kind": "bots",
+    "name": "Golden Hanzo Void",
+    "keywords": [
+      "golden hanzo void",
+      "ghv",
+      "hanzo",
+      "evilwarnul",
+      "nulgath demands work"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "437e27fe52f6a525e7599e2cce8e12a83ead8e0992440b6f7646cc2e070d74d6"
   },
   {
     "path": "bots/items/head-of-the-legion-beast.lua",
