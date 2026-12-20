@@ -2553,6 +2553,21 @@
     "sha256": "c5ce526832ae2e137f54de4c76baebce2330eba4550c4f02e20927e53891d496"
   },
   {
+    "path": "bots/items/avatar-of-deaths-scythe.lua",
+    "kind": "bots",
+    "name": "Avatar Of Death's Scythe",
+    "keywords": [
+      "avatar of deaths scythe",
+      "aods",
+      "weapon",
+      "item",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7726a1c8e5796d4f836dc9b73ad5e87d7cb4c0de20f36effc050b8e3f1795de9"
+  },
+  {
     "path": "bots/items/awe-ascension.lua",
     "kind": "bots",
     "name": "Awe Ascension",
@@ -2841,6 +2856,21 @@
     "sha256": "437e27fe52f6a525e7599e2cce8e12a83ead8e0992440b6f7646cc2e070d74d6"
   },
   {
+    "path": "bots/items/guardian-of-spirits-blade.lua",
+    "kind": "bots",
+    "name": "Guardian of Spirits' Blade",
+    "keywords": [
+      "guardian of spirits blade",
+      "gosb",
+      "weapon",
+      "item",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f0d7f6d0d8c37a54e069bf11ba60bb0e122d3b3f6f66d897c4c02b68c4252c1a"
+  },
+  {
     "path": "bots/items/head-of-the-legion-beast.lua",
     "kind": "bots",
     "name": "Head of the Legion Beast",
@@ -2861,6 +2891,21 @@
     "class": [],
     "autoload": [],
     "sha256": "ee7219cb390e7fca082485da434faf8582c9b3cc005c00b5d6ceb665f8439915"
+  },
+  {
+    "path": "bots/items/lance-of-time.lua",
+    "kind": "bots",
+    "name": "Lance of Time",
+    "keywords": [
+      "lance of time",
+      "lot",
+      "weapon",
+      "item",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c42db13044e8326be3a04991cfc14be6e1914e51d6b05cd8267d001f693ffd2b"
   },
   {
     "path": "bots/items/malgors-armor-set.lua",
