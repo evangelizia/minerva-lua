@@ -2405,6 +2405,24 @@
     "sha256": "532b72e2eecad6521b30a9d97d1eeb3b954fe4f459f8a9ff0ab1321c3d1dc7dc"
   },
   {
+    "path": "bots/items/empowered-ungodly-reavers.lua",
+    "kind": "bots",
+    "name": "Empowered Ungodly Reavers",
+    "keywords": [
+      "empowered ungodly reavers",
+      "ungodly reavers of nulgath",
+      "empowered",
+      "nulgath",
+      "ultranulgath",
+      "tercessuinotlim",
+      "insignia",
+      "8694"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0c34a00cc4a81dba7b967f6d206252ea0dc1481dea9c20201235ce0d3612d9f7"
+  },
+  {
     "path": "bots/items/enchanted-nulgath-nation-house.lua",
     "kind": "bots",
     "name": "Enchanted Nulgath Nation House",
