@@ -37,18 +37,26 @@ local CHAPTERS = {
     { n = 21, label = "ManaCradle", module = "bots.story.shadows-of-war.21-mana-cradle" },
 }
 
-local function runAll()
+local function runThrough(n)
     for _, chapter in ipairs(CHAPTERS) do
+        if chapter.n > n then break end
         print("ShadowsOfWar: chapter " .. chapter.n .. "/" .. #CHAPTERS
             .. " " .. chapter.label)
         require(chapter.module).main()
     end
-    print("ShadowsOfWar: complete")
+    print("ShadowsOfWar: complete through chapter " .. n)
     return true
 end
 
+-- Runs chapters 1..n (completed quests skip), the shape Skua's
+-- chapter functions use when a later shop or farm needs the
+-- story up to its own chapter first.
+function M.through(n)
+    return runThrough(n or #CHAPTERS)
+end
+
 function M.main()
-    return runAll()
+    return runThrough(#CHAPTERS)
 end
 
 if IS_MAIN then

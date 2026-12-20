@@ -1467,6 +1467,22 @@
     "sha256": "9ad8f513792553d493accb37825ebeb1285c4d975cc85fe03583559f4f153122"
   },
   {
+    "path": "bots/farm/merges/deadlines.lua",
+    "kind": "bots",
+    "name": "Dead Lines Merge",
+    "keywords": [
+      "deadlines",
+      "dead lines",
+      "merge",
+      "timestream ravager",
+      "unbound thread",
+      "shadows of war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "36913f9ef771ac406dcb9a97b62f80835ed3a0c99e36e2664de61a562976207e"
+  },
+  {
     "path": "bots/farm/merges/doom-legacy.lua",
     "kind": "bots",
     "name": "DoomLegacy Merge",
@@ -1553,6 +1569,22 @@
     "class": [],
     "autoload": [],
     "sha256": "0879078311960d89dd829e623968b708d2d520923ddfa393f7dd09dd2f23f93a"
+  },
+  {
+    "path": "bots/farm/merges/mana-cradle.lua",
+    "kind": "bots",
+    "name": "Mana Cradle Merge",
+    "keywords": [
+      "mana cradle",
+      "manacradle",
+      "merge",
+      "dragon's tear",
+      "elemental core",
+      "shadows of war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "39458fdd87aa83c422b4d1c913ffbfa4dae4fec08fc03e89e22c118bd487ad0e"
   },
   {
     "path": "bots/farm/merges/midnight-zone.lua",
@@ -1663,6 +1695,22 @@
     "sha256": "df77f1d967ffb78967fafb40b9dabc45b158941e031b4ce8919854b5991e5696"
   },
   {
+    "path": "bots/farm/merges/shadowflame-finale.lua",
+    "kind": "bots",
+    "name": "Shadowflame Finale Merge",
+    "keywords": [
+      "shadowflame finale",
+      "merge",
+      "ruinedcrown",
+      "shadowflame defender",
+      "willpower",
+      "shadows of war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "43ca1584dbb649717fde67ac19ccaf4d87119a422ce2da13b96c1816784e417a"
+  },
+  {
     "path": "bots/farm/merges/spoils-of-light.lua",
     "kind": "bots",
     "name": "Spoils of Light Merge",
@@ -1677,6 +1725,23 @@
     "class": [],
     "autoload": [],
     "sha256": "0edf0b37455d32c7da1f1d2ab96e01afc923008e29b4ec8d3085a5844af987a3"
+  },
+  {
+    "path": "bots/farm/merges/streamwar.lua",
+    "kind": "bots",
+    "name": "Streamwar Merge",
+    "keywords": [
+      "streamwar",
+      "merge",
+      "dark dragon slayer",
+      "green dragon slayer",
+      "prismatic seams",
+      "shadows of war",
+      "timestream war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bfe3bd1c53f2058620e84f25c29b014a5901659f6589b9eeaa78994779260c73"
   },
   {
     "path": "bots/farm/merges/super-slayin.lua",
@@ -1726,6 +1791,21 @@
     "class": [],
     "autoload": [],
     "sha256": "8a81633384b2ad3d6d66c8192fccef2391571c842adc1f6bc5c0eeb3dbdda02f"
+  },
+  {
+    "path": "bots/farm/merges/timekeep.lua",
+    "kind": "bots",
+    "name": "Timekeep Merge",
+    "keywords": [
+      "timekeep",
+      "merge",
+      "mana guardian",
+      "garish remnant",
+      "shadows of war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d33bc97b1b87fff6a03957592430de4984653ab5b9c87cc10d6a38584c9b08c5"
   },
   {
     "path": "bots/farm/merges/trench-observe.lua",
@@ -1779,6 +1859,22 @@
     "class": [],
     "autoload": [],
     "sha256": "1281ed5a18a945690c81c53b53e1e983207ada33583f02d164d808e372da5955"
+  },
+  {
+    "path": "bots/farm/merges/worlds-core.lua",
+    "kind": "bots",
+    "name": "Worlds Core Merge",
+    "keywords": [
+      "worlds core",
+      "worldscore",
+      "merge",
+      "mystical devotee of mana",
+      "acquiescence",
+      "shadows of war"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "00880d5751b9d9319cc7ee4fb2b6e6af71b4aeb48978d0378d8ec6f5123bb2e9"
   },
   {
     "path": "bots/farm/nation/crag-bamboozle.lua",
@@ -2362,6 +2458,24 @@
     "class": [],
     "autoload": [],
     "sha256": "7aab4bb5d4f4acd9ded4f99d0aa5d553062dbeadf585169232d3a4256203a588"
+  },
+  {
+    "path": "bots/items/malgors-armor-set.lua",
+    "kind": "bots",
+    "name": "Malgor's Armor Set",
+    "keywords": [
+      "malgor's armor set",
+      "malgors armor set",
+      "malgor set",
+      "malgor the shadowlord",
+      "shadowlord's helm",
+      "build malgor's armor set",
+      "shadows of war",
+      "mana cradle"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "075fe2c0dbf4baa7f64796899d655be36d8a1ce581a2a810f34ffbddfabb3237"
   },
   {
     "path": "bots/items/mysterious-egg.lua",
@@ -5747,7 +5861,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "86f229c2119202901b9fe709bea9bc30a085f752b56576113306f17073374f36"
+    "sha256": "cbb13d47abae444a5bc424bfd5ed02022a2c64f17ba1af50d5aee33c9619ce4f"
   },
   {
     "path": "bots/story/shadows-of-war/01-shadow-war.lua",
