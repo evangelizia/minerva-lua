@@ -793,6 +793,28 @@
     "sha256": "7487c5e8685e130f918ce76b930ddbd23f3bd14b69c79f72662563c7bca0f9c3"
   },
   {
+    "path": "bots/dailies/friendship-dailies.lua",
+    "kind": "bots",
+    "name": "Friendship Dailies",
+    "keywords": [
+      "friendship dailies",
+      "friendship",
+      "daily",
+      "battleodium",
+      "greyguard",
+      "maya",
+      "xing",
+      "dage",
+      "gravelyn",
+      "nulgath",
+      "hearts",
+      "gift"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a921b168489ef7d293ce85e605667597c4f39e46ff987e71a7d6ec41e48d96c6"
+  },
+  {
     "path": "bots/dailies/hard-core-metals.lua",
     "kind": "bots",
     "name": "Hard Core Metals (Daily)",
@@ -4717,6 +4739,23 @@
     "class": [],
     "autoload": [],
     "sha256": "f9ace73c4f0c2a83b06e321903e4ebf5c56b7c09ca69c9dd12397b547531b1aa"
+  },
+  {
+    "path": "bots/story/friendship.lua",
+    "kind": "bots",
+    "name": "Friendship Story",
+    "keywords": [
+      "story",
+      "friendship",
+      "battleodium",
+      "greyguard",
+      "maya",
+      "xing",
+      "befriend a friend"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9194a3c1e8bd519fff11f419b8889537677c2faf855506a93aef4fa51edae7bd"
   },
   {
     "path": "bots/story/glacera/00-glacera.lua",
