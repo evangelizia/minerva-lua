@@ -74,12 +74,18 @@ local function acceptQuest(id)
     if not known then
         return nil, "quest " .. id .. " did not load: " .. tostring(why)
     end
-    if q.isAccepted() then return q end
-    local accepted, err = q.accept()
-    if not accepted then
-        return nil, "quest " .. id .. " did not accept: " .. tostring(err)
+    -- Retries cover transient refusals (still flagged in combat or a
+    -- quest dialog settling after a hunt); a genuine refusal still
+    -- surfaces its reason after the last attempt.
+    local err
+    for _ = 1, 5 do
+        if q.isAccepted() then return q end
+        local accepted
+        accepted, err = q.accept()
+        if accepted then return q end
+        bot.wait(1500)
     end
-    return q
+    return nil, "quest " .. id .. " did not accept: " .. tostring(err)
 end
 
 local function huntTo(map, monster, item, qty)
@@ -153,11 +159,16 @@ local function farmReward(reward, quantity)
     print("Nulgath Larvae: " .. reward.name .. " "
         .. bot.inventory.count(reward.name) .. "/" .. quantity)
     while bot.inventory.count(reward.name) < quantity do
+        -- Accept before the Mana hunt, the way Skua does: accepting
+        -- straight after a hunt can be refused while combat or dialog
+        -- state from the fight is still settling.
+        local q, acceptErr = acceptQuest(QUEST)
+        if not q then return false, acceptErr end
         local ok, err = ensureManaEnergy()
         if not ok then return false, err end
         while bot.inventory.count(reward.name) < quantity
             and bot.inventory.count(MANA) >= 1 do
-            local q, acceptErr = acceptQuest(QUEST)
+            q, acceptErr = acceptQuest(QUEST)
             if not q then return false, acceptErr end
             ok, err = huntTo("elemental", "Mana Falcon", CHARGED, 5)
             if not ok then return false, err end
