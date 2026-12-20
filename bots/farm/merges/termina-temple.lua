@@ -10,8 +10,9 @@
 -- quest 9215 (Good Company) is accepted; Termina Sigils
 -- are its turn-in reward (x2). Trace of Chaos drops off
 -- Champion of Chaos in ultradrakath; Void Aura farms
--- through bots/farm/void-aura. Bright Aura is not taught
--- yet (the BLoD aura farm behind it is not ported).
+-- through bots/farm/void-aura; Gold Voucher 25k is bought
+-- with held gold. Bright Aura is not taught yet (the BLoD
+-- aura farm behind it is not ported).
 
 local IS_MAIN = bot.isMain()
 
@@ -75,6 +76,7 @@ local Merge = require("lib.merge").create({
         ["DragonGuard Badge"] = { kind = "farm", farm = defenderDropFarm },
         ["Termina Sigil"] = { kind = "farm", farm = GoodCompany.farm },
         ["Void Aura"] = { kind = "farm", farm = voidAuraFarm },
+        ["Gold Voucher 25k"] = { kind = "voucher", size = "25k" },
         ["Trace of Chaos"] = { map = "ultradrakath",
             monster = "Champion of Chaos" },
     },

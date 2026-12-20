@@ -696,6 +696,24 @@
     "sha256": "468efc832386b916c19e923086b410606336a4e4106fbf904fdeda47accd0d00"
   },
   {
+    "path": "bots/class/verus-doomknight.lua",
+    "kind": "bots",
+    "name": "Verus DoomKnight Class",
+    "keywords": [
+      "verus doomknight",
+      "vdk",
+      "verus",
+      "doomknight",
+      "class",
+      "termina temple",
+      "mysterious stranger",
+      "unleash doom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1e0cdec9d9689aa1513121d6ec3815feacd60626bf60d5e5e61ad7bcd931d2b4"
+  },
+  {
     "path": "bots/class/void-highlord.lua",
     "kind": "bots",
     "name": "Void Highlord Class",
@@ -1544,6 +1562,26 @@
     "sha256": "67f42635717dc69c5bdde683b7fa93f10c17bf7519bb5eb51f8facd47a3965a9"
   },
   {
+    "path": "bots/farm/merges/doompirate-haul.lua",
+    "kind": "bots",
+    "name": "DoomPirate Haul Merge",
+    "keywords": [
+      "doompirate haul",
+      "merge",
+      "doompirate",
+      "doomtech doomknight",
+      "gallaeons piece of eight",
+      "piece of eight",
+      "doom doubloon",
+      "talk like a pirate day",
+      "tlapd",
+      "dusk"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a1f6428ff42d03e73cf9abe1c58ceb577298255fb77db79c40e2c35e340ab5d7"
+  },
+  {
     "path": "bots/farm/merges/dreampalace.lua",
     "kind": "bots",
     "name": "Dreampalace Merge",
@@ -1817,7 +1855,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7569960add58569144cddca83d1c19b0e3e7d6b786c69e183b7fbc4200562b5c"
+    "sha256": "482d7262931cca6d43555495885bd29cc6fa67ba22e79163d7b53c0602baa40c"
   },
   {
     "path": "bots/farm/merges/thirdspell.lua",
@@ -2272,6 +2310,24 @@
     "class": [],
     "autoload": [],
     "sha256": "396779a3d9061cc777bdef5f1d57cf3bfae2e64c0fee056dbb2660b06255ec61"
+  },
+  {
+    "path": "bots/items/arch-doomknight.lua",
+    "kind": "bots",
+    "name": "Arch DoomKnight Helm",
+    "keywords": [
+      "arch doomknight helm",
+      "adk",
+      "arch doomknight",
+      "a means to an end",
+      "gathering power",
+      "deaths door",
+      "chaotic lords",
+      "verus doomknight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "65f83c4833356f6c86f49fb441dcea6824c729f0e907af3c474407eb0a839e22"
   },
   {
     "path": "bots/items/awe-gears.lua",
