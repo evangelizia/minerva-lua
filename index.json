@@ -618,6 +618,22 @@
     "sha256": "2a91f796248284bf7575dc23f43a9a8588e004b7f3da47c8e576f2bbea58568a"
   },
   {
+    "path": "bots/class/silver-exalted-paladin.lua",
+    "kind": "bots",
+    "name": "Silver Exalted Paladin",
+    "keywords": [
+      "silver exalted paladin",
+      "sep",
+      "paladin class",
+      "dragonheart",
+      "scroll",
+      "exo paladin"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fa484390310ef9a6e944c5ccf0c3da9adf48117e8123be94f929e60a0e46bf00"
+  },
+  {
     "path": "bots/class/stone-crusher.lua",
     "kind": "bots",
     "name": "StoneCrusher Class",
@@ -2134,7 +2150,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4feef21fd59678555f160daa28d1ce9f5fc9c90c68b104ad7c8450dfc14c0d6d"
+    "sha256": "a70d53b3ff223b476633232416b958ae0572c9f5330d96cb25a1aa1882931392"
   },
   {
     "path": "bots/farm/nation/reagent-farm.lua",
@@ -2202,7 +2218,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6e178f75bf758fda77b4c8e25ec20a54608f9acb9111604ec71b6b38d2e59d8b"
+    "sha256": "e64973ca2c14b9045f3d88c4d89345f46c672fdbb144f5efc3a3e51510fd4212"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",
@@ -2390,6 +2406,25 @@
     "sha256": "65f83c4833356f6c86f49fb441dcea6824c729f0e907af3c474407eb0a839e22"
   },
   {
+    "path": "bots/items/awe-ascension.lua",
+    "kind": "bots",
+    "name": "Awe Ascension",
+    "keywords": [
+      "awe ascension",
+      "awe-scention",
+      "awescended",
+      "ascended awe",
+      "omni armblades",
+      "omni cowl",
+      "omni wings",
+      "armor of awe",
+      "helm of awe"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "db5832a1687db1882e9eb3a5b3b9530aa512946e45578fea6e36e188ed8de32a"
+  },
+  {
     "path": "bots/items/awe-gears.lua",
     "kind": "bots",
     "name": "Awe Gears",
@@ -2407,7 +2442,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c551e75727aa47f4ea0604d7f9c8fcdc039e8d4e437c9b1da34b13b9a203a03a"
+    "sha256": "91c26732addbcf0fee655678d95129d39a08c393cb3147b9f84625f8f374c735"
   },
   {
     "path": "bots/items/blade-of-awe.lua",
@@ -2571,7 +2606,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c5a6a2c9bfece1225086dd229038e38b9c8b0a14f211eefcfbc2cc5f9f700b80"
+    "sha256": "21e01d5e188be02edc99cc8d0ea37bfbbcdeea23cf38e98de9bbe3fcd1628d6d"
   },
   {
     "path": "bots/items/exalted-apotheosis.lua",
@@ -2609,7 +2644,23 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "24bf25599b87dd95bf9601fed0f41eb84d447672e7b40ff21bf49ac6c9a0a26f"
+    "sha256": "2e5cd81e0a210f5640609e7aa2762c8bd3e3ce7d63a450deb7101293e3f1f9eb"
+  },
+  {
+    "path": "bots/items/fortitude-and-hubris.lua",
+    "kind": "bots",
+    "name": "Fortitude + Hubris",
+    "keywords": [
+      "fortitude and hubris",
+      "fortitude + hubris",
+      "hubris",
+      "fortitude",
+      "dual wield",
+      "spellsword"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3068b3a4468fb2ff136b47169d7eb1f870b65c75af9bb6b45c0deef4ff4e25e7"
   },
   {
     "path": "bots/items/golden-blade-of-fate.lua",
@@ -2647,7 +2698,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e3a7457ac1a93d7443d8e160c57dcc58317cdb7889d3de9096add8579b91352a"
+    "sha256": "ee7219cb390e7fca082485da434faf8582c9b3cc005c00b5d6ceb665f8439915"
   },
   {
     "path": "bots/items/malgors-armor-set.lua",
@@ -2810,6 +2861,22 @@
     "class": [],
     "autoload": [],
     "sha256": "b9ef66170530c5de9f7c1ff00f4e2268c51959ec98c1ec189a5dd6f9ed666366"
+  },
+  {
+    "path": "bots/items/shadow-dragon-defender.lua",
+    "kind": "bots",
+    "name": "Shadow Dragon Defender",
+    "keywords": [
+      "shadow dragon defender",
+      "sdd",
+      "manticore cub pet",
+      "mysterious egg",
+      "hatch the egg",
+      "armor"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b3d91942dcf694f25a65e218623ff8b50a43f268b2dc08f0ee1a1125d718b3b1"
   },
   {
     "path": "bots/items/shadow-reaper-of-doom.lua",
@@ -4295,6 +4362,24 @@
     "class": [],
     "autoload": [],
     "sha256": "a718579225a222fe1cd8d6c74b8e2f4747781c2177e0ce3df24adc43f7173d55"
+  },
+  {
+    "path": "bots/story/djinn-gate.lua",
+    "kind": "bots",
+    "name": "Djinn Gate Story",
+    "keywords": [
+      "story",
+      "djinn gate",
+      "djinngate",
+      "armor of zular",
+      "zular",
+      "gedoz",
+      "keys",
+      "smoke flame mist"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3d195a8ba782d3a497a9da54457b8ac3e36e7d587bf159c54c4cc9ebb6a02b3f"
   },
   {
     "path": "bots/story/doomvault/doomvault.lua",
@@ -6439,7 +6524,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "675464ae8988b1f58a95ad1b9cb30f9defb4728ce1808fe3d8ec12fee95edae4"
+    "sha256": "5f08744421def5a84acb22aea9400f931c705afacac8d5f050acf49d548e7208"
   },
   {
     "path": "bots/story/shadows-of-war/16-ruined-crown.lua",

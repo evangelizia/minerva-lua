@@ -95,10 +95,16 @@ end
 
 -- Build Drakath's Armor (3882) for the shop token, then buy
 -- Drakath Armor at shop 994 in confrontation.
-local function ensureDrakathArmor()
-    if bot.inventory.owns("Drakath Armor") then return true end
+-- The token farm behind both confrontation buys: 13 Lords of
+-- Chaos, then 3882 (Blinding Light of Destiny, Chaos rank 10,
+-- Blade of Awe, Uni13 x3, Le Chocolat, 13 Dage's Scroll
+-- Fragments, Treasure Chest x100, Face of Chaos). Exported for
+-- Awescended, which buys Original Drakath Armor with the same
+-- token.
+local function ensureArmorToken()
     local ok, err = sagaMain(ChaosLords, "13 Lords of Chaos")
     if not ok then return false, err end
+    Shared.withdrawBank(ARMOR_TOKEN)
     if not bot.inventory.owns(ARMOR_TOKEN) then
         local blodOk, blodErr = BlindingLight.getBLoD({ method = "Fewest Hours" })
         if not blodOk then
@@ -139,6 +145,13 @@ local function ensureDrakathArmor()
             return false, "Build Drakath's Armor turn-in yielded no reward token"
         end
     end
+    return true
+end
+
+local function ensureDrakathArmor()
+    if bot.inventory.owns("Drakath Armor") then return true end
+    local ok, err = ensureArmorToken()
+    if not ok then return false, err end
     local bought, buyErr = Shared.buyAndWait(994, "confrontation", "Drakath Armor")
     if not bought then
         return false, "Drakath Armor buy failed: " .. tostring(buyErr)
@@ -270,6 +283,29 @@ end
 
 function M.getDrakathTheEternal()
     return M.getSet("Drakath the Eternal")
+end
+
+M.getDrakathArmor = ensureDrakathArmor
+
+-- Original Drakath Armor shares the 3882 token and shop 994 with
+-- Drakath Armor; Awescended turns this one in.
+function M.getOriginalDrakathArmor()
+    if bot.inventory.owns("Original Drakath Armor") then
+        print(LABEL .. ": Original Drakath Armor already owned")
+        return true
+    end
+    local ok, err = ensureArmorToken()
+    if not ok then return false, err end
+    local bought, buyErr = Shared.buyAndWait(994, "confrontation",
+        "Original Drakath Armor")
+    if not bought then
+        return false, "Original Drakath Armor buy failed: " .. tostring(buyErr)
+    end
+    if not bot.inventory.owns("Original Drakath Armor") then
+        return false, "Original Drakath Armor did not arrive after buying it"
+    end
+    print(LABEL .. ": Original Drakath Armor acquired")
+    return true
 end
 
 M.acquire = M.getDrakathTheEternal
