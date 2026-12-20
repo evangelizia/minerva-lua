@@ -84,6 +84,8 @@ function M.main()
         return false
     end
     bot.drop.add({ DYE, BADGE, BLADE })
+    -- 7650 shares slot 363 value 25 with Doomwood Part 3's finale (7653),
+    -- so chain completion alone would skip the quest and never offer the blade.
     local ok, err = Class.runQuest(BLADE_QUEST, {
         { run = farmFuchsiaDye },
         { run = ensureMineCrafting },
@@ -92,7 +94,7 @@ function M.main()
             item = "Unicorn Essence", qty = 5 },
         { map = "undergroundlabb", monster = "Ultra Battle Gem",
             item = "Gem Power", qty = 5 },
-    }, { choice = BLADE, register_rewards = true })
+    }, { choice = BLADE, register_rewards = true, skipCompleted = false })
     if not ok then
         print("PinkBladeOfDestruction: " .. tostring(err))
         print("PinkBladeOfDestruction: not acquired")

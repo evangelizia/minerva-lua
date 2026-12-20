@@ -440,7 +440,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4f82711c2eb0a96903be6fc23427dccfb35b48ab7d9ad78c68c4214bffc75c51"
+    "sha256": "dad6f630214f428e5b5024a0a2c13eb638f94e900c474f2f80d96dd5c0883c18"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-1.lua",
@@ -2378,7 +2378,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fc47858578b2631fd6baaa57bd64f1609d94a104faad00b96428c0a56811fc4f"
+    "sha256": "6809570996f220c3e8f0a78ee6bf97a9fda8a9683f7802d8b12a61d1892a99b4"
   },
   {
     "path": "bots/items/sanctified-light-of-destiny.lua",
