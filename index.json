@@ -286,7 +286,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cbd26fa9e3692de0cfeb4dc1f59e4d0f0484d5b6325144c48539874e02b56847"
+    "sha256": "514000c0bee171a7c251ffc57e40d76733da4cc189d4687bb70c9343cf7bf47e"
   },
   {
     "path": "bots/class/dragonslayer.lua",
@@ -2271,6 +2271,26 @@
     "class": [],
     "autoload": [],
     "sha256": "0d27f33d9970d047841b58bc641a2457df0ce618cb00447ae931964d2102b026"
+  },
+  {
+    "path": "bots/items/fire-champions-armor.lua",
+    "kind": "bots",
+    "name": "Fire Champion's Armor",
+    "keywords": [
+      "fire champion's armor",
+      "fire champions armor",
+      "fca",
+      "wartraining",
+      "polished dragonslayer",
+      "warfury emblem",
+      "flame-forged metal",
+      "void scale",
+      "dragon scale",
+      "hero's valiance"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "24bf25599b87dd95bf9601fed0f41eb84d447672e7b40ff21bf49ac6c9a0a26f"
   },
   {
     "path": "bots/items/golden-blade-of-fate.lua",

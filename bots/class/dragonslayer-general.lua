@@ -109,6 +109,14 @@ local function buyClass()
     return true
 end
 
+-- Enchanted Scales for other scripts (Fire Champion's Armor): banked
+-- scales are drawn in first, then the 5294 loop tops up to quant.
+-- Assumes Dragonslayer rank 10, like main.
+function M.ensureScales(quant)
+    Shared.withdrawBank(SCALE)
+    return farmScales(quant)
+end
+
 function M.main()
     if bot.inventory.owns(CLASS) then
         print("Dragonslayer General: already owned")
