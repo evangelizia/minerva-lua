@@ -809,7 +809,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "35ffa03ee90d6c4dfc2c8f6feee3f3430edd26a07e4d96bdcd68ddfdb83bfaab"
+    "sha256": "5f2f9e580e86774705ce0ca23d3dcc8127d55154695dfbf220e75c7bd338d5fa"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -849,7 +849,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7487c5e8685e130f918ce76b930ddbd23f3bd14b69c79f72662563c7bca0f9c3"
+    "sha256": "d8839f33da60b116eee7972312727162b46a806d6fcd8d69dcc524d04a4d6ff2"
   },
   {
     "path": "bots/dailies/friendship-dailies.lua",
@@ -991,7 +991,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "885563ba35accf5224580f16f33f5f95da7cb831ee04810bd62c8dfcb84fb421"
+    "sha256": "7b2b232940595c8cb3c2c914badc55c77ee9bfd46ce37141155416595dd3d376"
   },
   {
     "path": "bots/farm/gold-farm.lua",
@@ -1786,6 +1786,25 @@
     "sha256": "4ef18a1554950e0fcded4a5673878e235e6a2cbfce8bfeb46040f14e12799fb0"
   },
   {
+    "path": "bots/farm/merges/hidden-duat.lua",
+    "kind": "bots",
+    "name": "Hidden Duat Merge",
+    "keywords": [
+      "hidden duat",
+      "hiddenduat",
+      "merge",
+      "apophis medjai",
+      "umbral bow of aaru",
+      "umbral scythe of aaru",
+      "dark medjai cape",
+      "crown of chaos",
+      "zhoom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "271269b1a153c2fcccbd41c8454c0dcf12de7fcdf07f3f62c795748f185c1a57"
+  },
+  {
     "path": "bots/farm/merges/kathools-chest.lua",
     "kind": "bots",
     "name": "Kathool's Chest Merge",
@@ -2496,7 +2515,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6b4a776c0968e25f70c2c5ea685d9f727308512b5c23ba71ba67aac3ef040629"
+    "sha256": "8b6eb00c10edc236801ab9f8bdb764f5bae5f7a3e5193453dba558c7f2abd9aa"
   },
   {
     "path": "bots/farm/shadowbattleon-leveling.lua",
