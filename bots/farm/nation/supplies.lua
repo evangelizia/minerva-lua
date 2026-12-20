@@ -154,7 +154,12 @@ local function farmSupplies(source, maxStackRelic)
     if times < 1 then
         return false, "quest " .. SUPPLIES_QUEST .. " has no Relic of Chaos to turn in"
     end
-    local turned, turnErr = Shared.turnIn(q, { times = times, wait_rewards = false })
+    -- register_rewards stays off: 2857's roll pool has 41 prizes, and
+    -- registering them all picks up every drop (including unique items
+    -- already in the bank, whose refused pickups spam chat). This
+    -- script registers only the rewards it actually tracks.
+    local turned, turnErr = Shared.turnIn(q, { times = times,
+        wait_rewards = false, register_rewards = false })
     if not turned then
         return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
             .. tostring(turnErr)
@@ -220,7 +225,8 @@ local function farmReturnPolicy(selected, targets)
         return false, "Dark Makai Rune hunt failed: " .. tostring(huntErr)
     end
     local choice = pickReturnChoice(selected, targets, bagCounts())
-    local turned, turnErr = Shared.turnIn(q, { choice = choice, wait_rewards = false })
+    local turned, turnErr = Shared.turnIn(q, { choice = choice,
+        wait_rewards = false, register_rewards = false })
     if not turned then
         return false, "quest " .. RETURN_QUEST .. " turn-in failed: "
             .. tostring(turnErr)
@@ -247,7 +253,8 @@ function M.spinFor(item, qty, boss)
         local hunted, huntErr = Relic.hunt(source, 1)
         if not hunted then return false, huntErr end
         local before = bot.inventory.count(item)
-        local turned, turnErr = Shared.turnIn(q, { times = 1, wait_rewards = false })
+        local turned, turnErr = Shared.turnIn(q, { times = 1,
+            wait_rewards = false, register_rewards = false })
         if not turned then
             return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
                 .. tostring(turnErr)
