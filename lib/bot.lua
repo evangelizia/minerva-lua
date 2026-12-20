@@ -693,26 +693,28 @@ local function resolved_pad(cell, requested)
     return ok and resolved or nil
 end
 
-local function cancel_combat()
+local travel_combat = {}
+
+function travel_combat.cancel()
     if not is_host() then return end
     host_call("world.cancelAutoAttack", {})
     host_call("world.cancelTarget", {})
 end
 
-local function player_combat_state()
+function travel_combat.state()
     local state = engine.player.state
     if state ~= nil then return state end
     if is_host() then return host_get("world.myAvatar.dataLeaf.intState") end
 end
 
-local function monster_in_current_cell(current)
+function travel_combat.monster_in_cell(current)
     for _, monster in pairs(engine.monsters()) do
         if monster.alive and monster.cell == current then return true end
     end
     return false
 end
 
-local function monster_targeting_me(current)
+function travel_combat.monster_targeting_me(current)
     local me = engine.player.name and tostring(engine.player.name):lower() or nil
     local my_id
     for _, account in ipairs(engine.party()) do
@@ -734,13 +736,13 @@ local function monster_targeting_me(current)
     return false
 end
 
-local function leaving_combat_needed()
-    if player_combat_state() == 2 then return true end
+function travel_combat.needed()
+    if travel_combat.state() == 2 then return true end
     if engine.player.target ~= nil then return true end
     local current = bot.cell()
     if current == nil then return false end
-    if is_host() then return monster_in_current_cell(current) end
-    return monster_targeting_me(current)
+    if is_host() then return travel_combat.monster_in_cell(current) end
+    return travel_combat.monster_targeting_me(current)
 end
 
 -- The server blocks a transfer while this account is still fighting. Moving
@@ -748,7 +750,7 @@ end
 -- server treats the move as leaving the fight. Host keeps the reference two
 -- jumps and settle wait; headless sends one jump and waits only until the
 -- server drops combat state or target.
-local function jump_in_place()
+function travel_combat.jump_in_place()
     local current = bot.cell()
     if current == nil then return end
     local pad = engine.player.pad
@@ -769,16 +771,16 @@ local function jump_in_place()
     local spent = 0
     while spent < 1000 do
         spent = spent + engine.wait(100)
-        if player_combat_state() ~= 2 and not monster_targeting_me(current) then
+        if travel_combat.state() ~= 2 and not travel_combat.monster_targeting_me(current) then
             return
         end
     end
 end
 
 local function leave_combat_before_travel()
-    cancel_combat()
-    if not leaving_combat_needed() then return end
-    jump_in_place()
+    travel_combat.cancel()
+    if not travel_combat.needed() then return end
+    travel_combat.jump_in_place()
 end
 
 local walking = { step = 24, default_speed = 8 }
@@ -870,10 +872,41 @@ local function join_arrived(area, map, before)
             or not sameMap(engine.player.area, before))
 end
 
+local travel_warning = {}
+
+function travel_warning.seq()
+    local warning = engine.player.warning
+    return (type(warning) == "table" and tonumber(warning.seq)) or 0
+end
+
+function travel_warning.fresh(before)
+    local warning = engine.player.warning
+    if type(warning) == "table" and tonumber(warning.seq) ~= before
+        and type(warning.msg) == "string" and warning.msg ~= "" then
+        return warning.msg
+    end
+end
+
+function travel_warning.permanent(msg)
+    local lower = msg:lower()
+    if lower:find("combat", 1, true) or lower:find("wait", 1, true) then
+        return false
+    end
+    return lower:find("full", 1, true) ~= nil
+        or lower:find("locked", 1, true) ~= nil
+        or lower:find("level", 1, true) ~= nil
+        or lower:find("member", 1, true) ~= nil
+        or lower:find("upgrade", 1, true) ~= nil
+        or lower:find("not exist", 1, true) ~= nil
+        or lower:find("must complete", 1, true) ~= nil
+        or lower:find("not allowed", 1, true) ~= nil
+end
+
 local function join_area(area, map, note, cell, pad, cancel)
     note = note or engine.log
     local initial_cell = (type(cell) == "string" and cell ~= "") and cell or ENTRY_CELL
     local initial_pad = (type(pad) == "string" and pad ~= "") and pad or ENTRY_PAD
+    local last_warning
     for attempt = 1, JOIN_ATTEMPTS do
         if cancel and cancel() then return false end
         local use_cell = attempt == 1 and initial_cell or ENTRY_CELL
@@ -889,6 +922,7 @@ local function join_area(area, map, note, cell, pad, cancel)
         if cancel and cancel() then return false end
         last_join = engine.now()
         local before = engine.player.area
+        local warn_before = travel_warning.seq()
         -- Enter/Spawn is the client's normal entry; an empty cell joins at the
         -- server's default and can land centered. Direct cell/pad joins are
         -- used on the first attempt when known and fall back to Enter/Spawn.
@@ -901,8 +935,11 @@ local function join_area(area, map, note, cell, pad, cancel)
             engine.send("cmd", "tfer", engine.player.name, area, use_cell, use_pad)
         end
         local spent = 0
+        local warning
         while spent < 20000 and not join_arrived(area, map, before) do
             if cancel and cancel() then return false end
+            warning = travel_warning.fresh(warn_before)
+            if warning then break end
             spent = spent + engine.wait(100)
         end
         if join_arrived(area, map, before) then
@@ -910,6 +947,14 @@ local function join_area(area, map, note, cell, pad, cancel)
             return true
         end
         if cancel and cancel() then return false end
+        if warning then
+            last_warning = warning
+            note("travel " .. area .. ": refused: " .. warning)
+            if travel_warning.permanent(warning)
+                and (use_cell == ENTRY_CELL or attempt >= JOIN_ATTEMPTS) then
+                break
+            end
+        end
         if attempt < JOIN_ATTEMPTS then
             note("travel " .. area .. ": join failed, retrying ("
                 .. tostring(attempt + 1) .. "/" .. tostring(JOIN_ATTEMPTS) .. ")")
@@ -917,6 +962,7 @@ local function join_area(area, map, note, cell, pad, cancel)
         end
     end
     local reason = "travel " .. area .. ": could not join"
+        .. (last_warning and (": " .. last_warning) or "")
     note(reason)
     error(reason, 0)
 end
@@ -997,6 +1043,7 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
     end
     if cancel and cancel() then return false end
     last_join = engine.now()
+    local warn_before = travel_warning.seq()
     if is_host() then
         -- Same cutscene hazard as bot.move: guard the call so a null
         -- avatar mid-cutscene cannot kill the run; the wait below then
@@ -1009,6 +1056,11 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
     local spent = 0
     while spent < 10000 and bot.cell() ~= cell do
         if cancel and cancel() then return false end
+        local warning = travel_warning.fresh(warn_before)
+        if warning then
+            note("entering " .. cell .. ": refused: " .. warning)
+            return false
+        end
         spent = spent + engine.wait(100)
     end
     return bot.cell() == cell
@@ -1423,8 +1475,8 @@ function follower.step(host)
     local seg_dist = math.sqrt(seg_dx * seg_dx + seg_dy * seg_dy)
     local dur_ms = math.max(100, math.ceil((seg_dist / (speed * follower.fps)) * 1000))
     engine.send("mv", step.x, step.y, speed)
-    follower.seen_px = raw_x
-    follower.seen_py = raw_y
+    follower.seen_px = player.x
+    follower.seen_py = player.y
     follower.pos_x = step.x
     follower.pos_y = step.y
     follower.seg_from_x = px
