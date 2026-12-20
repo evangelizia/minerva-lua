@@ -39,10 +39,16 @@
 -- Yokai story, then earns Dragon Shinobi Tokens off the 1st
 -- Head of Orochi (quest 7924 turn-ins on Perfect Orochi Scales)
 -- for the DragonSoul Shinobi in shadowfortress.
+-- Hero's Valiance (8741) closes the weapon chain: Fire Champion's
+-- Armor (bots/items/fire-champions-armor), Dragon of Time without
+-- extras, the Eternal Drakath set (bots/items/eternal-drakath-set),
+-- one Lord of Order daily step, the Eternity Blade (quest 3485 off
+-- Slugbutter), the DoomFire Token (Sepulchure's Original Helm's
+-- ensureDoomFireToken) and ArchPaladin for the armor turn-in. The
+-- 8741 turn-in only runs once Drakath the Eternal is owned.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Hero's Valiance (Fire Champion's Armor,
--- Eternal Drakath set, Lord of Order daily), Arcana's Concerto
+-- with their missing prerequisites: Arcana's Concerto
 -- (Prince Darkon's Poleaxe pre-reqs, Darkon debris, ultra-boss
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
@@ -80,6 +86,12 @@ local SlothChapter = require("bots.story.seven-deadly-dragons.04-sloth")
 local MysteriousEgg = require("bots.items.mysterious-egg")
 local YamiNoRonin = require("bots.class.yami-no-ronin")
 local YokaiStory = require("bots.story.yokai.00-yokai")
+local DragonOfTime = require("bots.class.dragon-of-time")
+local LordOfOrder = require("bots.class.lord-of-order")
+local ArchPaladin = require("bots.class.archpaladin")
+local FireChampionsArmor = require("bots.items.fire-champions-armor")
+local EternalDrakath = require("bots.items.eternal-drakath-set")
+local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -470,6 +482,93 @@ function M.praxis()
     return ok
 end
 
+function M.herosValiance()
+    if completedBefore(8741) then
+        print(LABEL .. ": Hero's Valiance already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Hero's Valiance")
+    if not experience(100) then return false end
+    if not blacksmithing(10) then return false end
+
+    local ok, err = FireChampionsArmor.getFireChampionsArmor()
+    if not ok then
+        return false, "Fire Champion's Armor: " .. tostring(err)
+    end
+    ok, err = DragonOfTime.getDoT({ doExtra = false })
+    if not ok then
+        return false, "Dragon of Time: " .. tostring(err)
+    end
+
+    local eternalOk = EternalDrakath.getDrakathTheEternal()
+    if not eternalOk then
+        print(LABEL .. ": Hero's Valiance cannot finish without Drakath the Eternal. "
+            .. "Continuing with the remaining materials. Check the earlier "
+            .. "Drakath prerequisite messages.")
+        print(LABEL .. ": \"Drakath Armor\": x"
+            .. bot.inventory.count("Drakath Armor")
+            .. ", \"Dage's Scroll Fragment\" x"
+            .. bot.inventory.count("Dage's Scroll Fragment")
+            .. ", \"Drakath the Eternal\" x"
+            .. bot.inventory.count("Drakath the Eternal"))
+    end
+
+    -- One daily step; a refusal just means today is already done,
+    -- and the 7165 gate below decides the armor buy either way.
+    LordOfOrder.getLoO()
+
+    if not bot.inventory.owns(23689) then
+        Shared.withdrawBank(23689)
+    end
+    if not bot.inventory.owns(23689) then
+        if not runQuest(3485, {
+            { map = "towerofdoom10", monster = "Slugbutter",
+                item = 23677, qty = 1 },
+        }) then
+            return false
+        end
+    end
+
+    local q, acceptErr = Shared.acceptQuest(8741, { skip_once = true })
+    if not q then
+        if acceptErr then
+            print(LABEL .. ": quest 8741 did not accept: " .. tostring(acceptErr))
+            return false
+        end
+        print(LABEL .. ": Enhancement Unlocked: Hero's Valiance")
+        return true
+    end
+
+    ok, err = SepulchuresHelm.ensureDoomFireToken()
+    if not ok then
+        return false, "Gravelyn's DoomFire Token: " .. tostring(err)
+    end
+    if not ArchPaladin.main() then
+        return false, "ArchPaladin acquire failed"
+    end
+    if not completedBefore(7165) then
+        print(LABEL .. ": Lord of Order final quest 7165 is not complete; "
+            .. "ArchPaladin Armor buy skipped (the daily chain advances tomorrow)")
+        return false
+    end
+    ok, err = buyItem(1303, "darkthronehub", "ArchPaladin Armor", 1)
+    if not ok then return false, err end
+
+    if eternalOk and bot.inventory.owns("Drakath the Eternal") then
+        local turned, turnErr = Shared.turnIn(q, { register_rewards = true })
+        if not turned then
+            print(LABEL .. ": quest 8741 turn-in failed: " .. tostring(turnErr))
+            return false
+        end
+        print(LABEL .. ": Enhancement Unlocked: Hero's Valiance")
+        return true
+    end
+    print(LABEL .. ": Hero's Valiance was not completed because Drakath the Eternal "
+        .. "is missing. Check the earlier Drakath prerequisite messages before "
+        .. "farming more daily fragments.")
+    return false
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -723,7 +822,6 @@ function M.lament()
 end
 
 local NOT_PORTED = {
-    ["Hero's Valiance"] = true,
     ["Arcana's Concerto"] = true,
     ["Acheron"] = true,
     ["Elysium"] = true,
@@ -757,6 +855,7 @@ function M.main()
         ok = M.lacerate() and ok
         ok = M.smite() and ok
         ok = M.praxis() and ok
+        ok = M.herosValiance() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
     elseif weapon == "Lacerate" then
@@ -765,6 +864,8 @@ function M.main()
         ok = M.smite() and ok
     elseif weapon == "Praxis" then
         ok = M.praxis() and ok
+    elseif weapon == "Hero's Valiance" then
+        ok = M.herosValiance() and ok
     elseif NOT_PORTED[weapon] then
         ok = notPorted(weapon) and ok
     end

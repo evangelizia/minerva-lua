@@ -240,6 +240,12 @@ local function gravelynToken()
     return true
 end
 
+-- The DoomFire Token alone, for Hero's Valiance (8741): the same
+-- farm getOriginalHelm runs before its turn-in.
+function M.ensureDoomFireToken()
+    return gravelynToken()
+end
+
 function M.getOriginalHelm()
     if bot.inventory.owns(HELM) then
         print("SepulchuresOriginalHelm: already owned")

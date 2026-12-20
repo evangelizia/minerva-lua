@@ -877,7 +877,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "409b5d8a63a60bbd69f16664fa1d630d6c03a499b75031eec71e4f5ac90b9fd7"
+    "sha256": "251f8b0ef2642c77b1bf1aabb72566c54e37f677886ef9aadfd9d5fcb40315f2"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -2471,7 +2471,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e84264981c92666190360042f4f1cfdcd5f06266cd77a72a083d705260617187"
+    "sha256": "2b3fb432cf6cf8d8afd74e6e6e144b5802a3f4828c05174b6aec7c7cfcb1ac9a"
   },
   {
     "path": "bots/items/shadow-reaper-of-doom.lua",
