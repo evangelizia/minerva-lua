@@ -501,7 +501,8 @@ function M.huntItem(map, need, opts)
     end
     if opts.hunt_first then
         local ok, err = bot.hunt(need.item, need.qty,
-            { map = map, monster = need.monster, timeout = opts.timeout })
+            { map = map, monster = need.monster, timeout = opts.timeout,
+                quest = opts.quest })
         if ok then return true end
         if not need.monster then return false, err end
         local killed, killErr = M.huntMonster(map, need.monster, need.item,

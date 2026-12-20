@@ -4166,7 +4166,9 @@ end
 -- next unscanned cell when the dropper is not found yet. Drop rate only
 -- changes the kill count, never the outcome; respawns, cleared cells and a
 -- death's walk back are picked up on the next pass. opts: monster (pin one),
--- map (join it first), timeout (overall ms, false for none). Answers true, or
+-- map (join it first), timeout (overall ms, false for none), quest (the
+-- quest object feeding the hunt; the hunt stops if it is no longer
+-- accepted). Answers true, or
 -- false and a reason: an incomplete scan in a cell, nothing obtainable
 -- dropping it anywhere in the room (the quest may not be accepted), a pinned
 -- monster that does not drop it, or a timeout.
@@ -4213,6 +4215,16 @@ function bot.hunt(drop, qty, opts)
     while true do
         local have = hunt_count(drop)
         if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
+        -- A quest-gated drop only lands while its quest is accepted. When
+        -- the quest goes away mid-hunt (a cutscene or dialogue can turn it
+        -- in itself), the count can never rise, so stop instead of
+        -- grinding respawns forever.
+        if opts.quest and opts.quest.isAccepted
+            and not opts.quest.isAccepted() then
+            return finish(false, "quest " .. tostring(opts.quest.id)
+                .. " is no longer accepted, so " .. tostring(drop)
+                .. " cannot drop")
+        end
         if timeout and engine.now() - started >= timeout then
             return finish(false, "hunt timed out: " .. tostring(drop)
                 .. " at " .. have .. "/" .. target)
