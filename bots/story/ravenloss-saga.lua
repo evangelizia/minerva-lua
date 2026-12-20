@@ -72,10 +72,12 @@ local function mapItemQuest(id, map, send)
 end
 
 -- A Weaver War town: the clue map item first, then six of the town
--- monster's slain item. The hunt finds the monster's cell and pad itself:
--- Skua's pinned Spawn pad drops the avatar at the cell center, clipped
--- into the buildings, where the resolver's placement pads do not.
-local function weaverWarQuest(id, monster, send)
+-- monster's slain item in the town's own cell. The drops are cell-specific
+-- (the same monster in another town's cell drops nothing for this quest),
+-- so the cell is pinned as Skua pins it; the pads are the resolver's
+-- placement pads, not Skua's Spawn, which drops the avatar at the cell
+-- center clipped into the buildings.
+local function weaverWarQuest(id, cell, pad, monster, send)
     local clue, kills
     for _, need in ipairs(turninNeeds(id)) do
         if (need.qty or 1) > 1 then kills = need else clue = need end
@@ -86,7 +88,8 @@ local function weaverWarQuest(id, monster, send)
     end
     completeQuest(id, "weaverwar", {
         { collect = { { send = send, item = clue.item, qty = 1 } } },
-        { monster = monster, item = kills.item, qty = kills.qty },
+        { cell = cell, pad = pad, monster = monster,
+            item = kills.item, qty = kills.qty },
     })
 end
 
@@ -100,16 +103,16 @@ local function weaverWar()
 
     twilightEdge()
 
-    weaverWarQuest(3429, "Weaver Queen's Hound", 2578)
-    weaverWarQuest(3430, "ChaosWeaver Mage", 2579)
-    weaverWarQuest(3431, "Dread Arysa", 2580)
-    weaverWarQuest(3432, "Weaver Queen's Hound", 2581)
-    weaverWarQuest(3433, "ChaosWeaver Mage", 2582)
-    weaverWarQuest(3434, "Evolved Dreadspider", 2583)
-    weaverWarQuest(3435, "Dread Arysa", 2584)
-    weaverWarQuest(3436, "ChaosWeaver Mage", 2585)
-    weaverWarQuest(3437, "ChaosWeaver Mage", 2586)
-    weaverWarQuest(3438, "Evolved Dreadspider", 2587)
+    weaverWarQuest(3429, "s1", "Right", "Weaver Queen's Hound", 2578)
+    weaverWarQuest(3430, "f1", "Right", "ChaosWeaver Mage", 2579)
+    weaverWarQuest(3431, "d1", "Left", "Dread Arysa", 2580)
+    weaverWarQuest(3432, "do1", "Left", "Weaver Queen's Hound", 2581)
+    weaverWarQuest(3433, "fr1", "Right", "ChaosWeaver Mage", 2582)
+    weaverWarQuest(3434, "n1", "Left", "Evolved Dreadspider", 2583)
+    weaverWarQuest(3435, "b1", "Right", "Dread Arysa", 2584)
+    weaverWarQuest(3436, "g1", "Right", "ChaosWeaver Mage", 2585)
+    weaverWarQuest(3437, "sl1", "Right", "ChaosWeaver Mage", 2586)
+    weaverWarQuest(3438, "ba1", "Left", "Evolved Dreadspider", 2587)
 
     killQuest(3439, "twilightedge", "ChaosWeaver Warrior")
 end

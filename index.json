@@ -6024,7 +6024,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "be60dbec63e287ca647be96ec7b841a20c34cc2c27df9c427993f072c6c569bb"
+    "sha256": "d9b513230d0462bdac31e6444fd35aca7cfebad2079c47e5e082c4e5700c634f"
   },
   {
     "path": "bots/story/sepulchure-saga/00-sepulchure-saga.lua",
