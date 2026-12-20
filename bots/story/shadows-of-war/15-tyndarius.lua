@@ -4,11 +4,19 @@
 -- Tyndarius, ported from CoreSoW.Tyndarius.
 -- Quests 8125-8243 fight through the Fire Plane war, the invasion
 -- of Swordhaven, War Training and the Fire Avatar.
+--
+-- Running this chapter alone first runs Shadows of War chapters
+-- 1-14 (completed chapters skip), the way Skua's Tyndarius()
+-- calls InnerShadows() before its own quests. Without it, an
+-- account that has not done the earlier chapters can stall or
+-- refuse deep in the chapter with nothing in the console but
+-- the first failed quest.
 
 local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
+local SoWStory = require("bots.story.shadows-of-war.00-shadows-of-war")
 
 local MAP_ITEM_TIMEOUT = 120000
 local MAP_ITEM_PACE = 1000
@@ -99,6 +107,15 @@ local function run()
     if completedBefore(8243) then
         print("Tyndarius: already complete")
         return
+    end
+
+    local called, result = pcall(function() return SoWStory.through(14) end)
+    if not called then
+        error("Tyndarius: Shadows of War chapters 1-14 did not complete: "
+            .. tostring(result), 0)
+    end
+    if result == false then
+        error("Tyndarius: Shadows of War chapters 1-14 did not complete", 0)
     end
 
     killQuest(8125, "fireplanewar", {
