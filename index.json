@@ -1805,6 +1805,26 @@
     "sha256": "271269b1a153c2fcccbd41c8454c0dcf12de7fcdf07f3f62c795748f185c1a57"
   },
   {
+    "path": "bots/farm/merges/hollowborn.lua",
+    "kind": "bots",
+    "name": "Hollowborn Merge",
+    "keywords": [
+      "hollowborn",
+      "merge",
+      "hollowborn challenge",
+      "hbchallenge",
+      "executioner",
+      "hollowborn druid",
+      "hollowborn spirit",
+      "hollowborn spite",
+      "l'dia",
+      "shadow rider"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "05ffe2c218ebea94b23287da7d360894c86f80235bcbb533f85d48b08f196ee7"
+  },
+  {
     "path": "bots/farm/merges/kathools-chest.lua",
     "kind": "bots",
     "name": "Kathool's Chest Merge",
