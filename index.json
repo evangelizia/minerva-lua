@@ -895,6 +895,25 @@
     "sha256": "885563ba35accf5224580f16f33f5f95da7cb831ee04810bd62c8dfcb84fb421"
   },
   {
+    "path": "bots/farm/dages-favor.lua",
+    "kind": "bots",
+    "name": "Dage's Favor",
+    "keywords": [
+      "dage's favor",
+      "dages favor",
+      "favor",
+      "dage's approval",
+      "underworld",
+      "legion",
+      "material",
+      "mats",
+      "dage"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "26c6392733295f7657dd26d89477edfa220dec996b997c4f3bec233dbee2c5a2"
+  },
+  {
     "path": "bots/farm/gold-farm.lua",
     "kind": "bots",
     "name": "Gold Farm",
@@ -1875,6 +1894,25 @@
     "class": [],
     "autoload": [],
     "sha256": "00880d5751b9d9319cc7ee4fb2b6e6af71b4aeb48978d0378d8ec6f5123bb2e9"
+  },
+  {
+    "path": "bots/farm/nation/archfiends-favor.lua",
+    "kind": "bots",
+    "name": "Archfiend's Favor",
+    "keywords": [
+      "archfiend's favor",
+      "archfiends favor",
+      "favor",
+      "nulgath's approval",
+      "evilwarnul",
+      "nation",
+      "material",
+      "mats",
+      "archfiend"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a152dde383042593a8f056b6a1a16214bb60919a7ff4d118c0854352d635480c"
   },
   {
     "path": "bots/farm/nation/crag-bamboozle.lua",
