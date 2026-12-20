@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Void Highlord"],
+  "class": ["Void Highlord", "Void Highlord (Class)", "Void HighLord (IoDA)", "Void Highlord (IoDA)", "Void Highlord (IoDA) (Class)"],
   "name": "Void Highlord",
   "rules": [
     {

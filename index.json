@@ -8380,12 +8380,20 @@
     "name": "Void Highlord",
     "keywords": [],
     "class": [
-      "Void Highlord"
+      "Void Highlord",
+      "Void Highlord (Class)",
+      "Void HighLord (IoDA)",
+      "Void Highlord (IoDA)",
+      "Void Highlord (IoDA) (Class)"
     ],
     "autoload": [
-      "Void Highlord"
+      "Void Highlord",
+      "Void Highlord (Class)",
+      "Void HighLord (IoDA)",
+      "Void Highlord (IoDA)",
+      "Void Highlord (IoDA) (Class)"
     ],
-    "sha256": "7a738f8ded750b0718cac163e166e756f1cef232e3560446a84b3e6de366c034"
+    "sha256": "5e6f365c25333fdd88ecd3d3c0500afe6cadbc52fc589ba40817812719e2a5f2"
   },
   {
     "path": "skills/warrior.json",
