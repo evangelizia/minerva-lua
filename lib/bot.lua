@@ -4197,7 +4197,8 @@ end
 -- death's walk back are picked up on the next pass. opts: monster (pin one),
 -- map (join it first), timeout (overall ms, false for none), quest (the
 -- quest object feeding the hunt; the hunt stops if it is no longer
--- accepted). Answers true, or
+-- accepted). A room that vanishes mid-hunt (its placements empty out) is
+-- rejoined a few times before the hunt gives up. Answers true, or
 -- false and a reason: an incomplete scan in a cell, nothing obtainable
 -- dropping it anywhere in the room (the quest may not be accepted), a pinned
 -- monster that does not drop it, or a timeout.
@@ -4242,6 +4243,7 @@ function bot.hunt(drop, qty, opts)
     end
     local searched_area, searched, unreachable = nil, {}, {}
     local travel_fails = {}
+    local room_retries = 0
     while true do
         local have = hunt_count(drop)
         if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
@@ -4265,6 +4267,7 @@ function bot.hunt(drop, qty, opts)
             searched = {}
             unreachable = {}
             travel_fails = {}
+            room_retries = 0
         end
         local acted = false
         local here = bot.cell()
@@ -4348,19 +4351,33 @@ function bot.hunt(drop, qty, opts)
                     end
                 end
                 if next_cell == nil then
-                    if opts.monster then
+                    -- No placements (or the wrong map entirely) means the
+                    -- room itself went away mid-hunt: the host client
+                    -- dropped back to the login screen, or a cutscene
+                    -- blanked the map. That is not a searched room coming
+                    -- up empty, so rejoin the hunt's map and look again a
+                    -- few times before reporting that nothing drops here.
+                    if opts.map and room_retries < 3
+                        and (#monster_cells() == 0
+                            or not sameMap(engine.player.map, opts.map)) then
+                        room_retries = room_retries + 1
+                        pcall(bot.travel, opts.map)
+                        engine.wait(250)
+                    elseif opts.monster then
                         return finish(false, "hunt " .. tostring(drop) .. ": "
                             .. tostring(opts.monster) .. " does not drop it in this room")
+                    else
+                        return finish(false, "hunt " .. tostring(drop)
+                            .. ": nothing obtainable drops it anywhere in this room (quest accepted?)")
                     end
-                    return finish(false, "hunt " .. tostring(drop)
-                        .. ": nothing obtainable drops it anywhere in this room (quest accepted?)")
                 end
                 -- Walking there is what lets the next pass scan it: the cell
                 -- is only marked searched once its scan is done, so a move
                 -- that fails is retried instead of skipped.
                 acted = true
                 local map = opts.map or engine.player.map
-                if map == nil or bot.travel(map, next_cell) == false then
+                if next_cell ~= nil
+                    and (map == nil or bot.travel(map, next_cell) == false) then
                     travel_fails[next_cell] = (travel_fails[next_cell] or 0) + 1
                     if travel_fails[next_cell] >= TRAVEL_FAIL_LIMIT then
                         unreachable[next_cell] = true

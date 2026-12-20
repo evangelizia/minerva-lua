@@ -41,6 +41,11 @@
 -- item before the room is called broken.
 local COLLECT_TIMEOUT = 20000
 local COLLECT_PACE = 1000
+-- Rounds that fail after their quest was accepted (a hunt that lost its
+-- room, a travel the client refused) are retried this many times before the
+-- phase is dropped: one transient failure must not blacklist a farmable
+-- quest for the rest of the run.
+local ROUND_FAIL_LIMIT = 3
 
 local M = {}
 local Shared = require("lib.shared")
@@ -111,7 +116,9 @@ end
 -- One round: accept what the phase can take, collect, buy and hunt what those
 -- quests ask for, and turn in whatever is ready. A quest the account cannot
 -- take yet is left out instead of ending the run. Answers the turn-ins done,
--- or nil and the first reason when none of the quests could be taken.
+-- or nil and the first reason. When no quest could be taken the third value
+-- is true (the farm drops that phase for good); a round that fails after
+-- accepting leaves it nil, so the farm retries the round instead.
 local function round(label, phase, faction, target)
     local taken, failed = {}, nil
     for _, entry in ipairs(entries(phase)) do
@@ -130,7 +137,7 @@ local function round(label, phase, faction, target)
             failed = tostring(err)
         end
     end
-    if #taken == 0 then return nil, failed end
+    if #taken == 0 then return nil, failed, true end
     for _, entry in ipairs(taken) do
         local collected, collect_err = collect(phase, entry)
         if not collected then return nil, collect_err end
@@ -144,7 +151,8 @@ local function round(label, phase, faction, target)
         end
         for _, need in ipairs(entry.items) do
             local hunted, hunt_err = bot.hunt(need[1], need[2],
-                { map = need[4] or phase.map, monster = need[3] })
+                { map = need[4] or phase.map, monster = need[3],
+                    quest = entry.quest })
             if not hunted then return nil, hunt_err end
         end
         local bought, buy_err = buy(entry)
@@ -237,6 +245,7 @@ function M.farm(opts)
     end
     bot.checkpoint()
     local skipped = {}
+    local round_fails = {}
     local stalls = 0
     while bot.faction(faction).rank < target do
         local phase
@@ -258,13 +267,29 @@ function M.farm(opts)
             return false
         end
         local before = bot.faction(faction).rep
-        local turned, err = round(opts.name, phase, faction, target)
-        if turned == nil then
+        local turned, err, refused = round(opts.name, phase, faction, target)
+        if turned == nil and refused then
             -- The quest this phase farms is refused outright: drop it and let
             -- the next phase down try rather than ending the run.
             skipped[phase] = true
             print(opts.name .. ": quest " .. entries(phase)[1].id .. " refused, "
                 .. tostring(err))
+        elseif turned == nil then
+            -- The quest was accepted but the round broke anyway (the hunt
+            -- lost its room, the client dropped): retry the round a few
+            -- times, since the accepted quest and everything already
+            -- gathered are still good, before dropping the phase.
+            round_fails[phase] = (round_fails[phase] or 0) + 1
+            print(opts.name .. ": quest " .. entries(phase)[1].id
+                .. " round failed: " .. tostring(err) .. " (retry "
+                .. round_fails[phase] .. "/" .. ROUND_FAIL_LIMIT .. ")")
+            if round_fails[phase] >= ROUND_FAIL_LIMIT then
+                skipped[phase] = true
+                print(opts.name .. ": quest " .. entries(phase)[1].id
+                    .. " kept failing, dropping it: " .. tostring(err))
+            else
+                bot.wait(1000)
+            end
         elseif bot.faction(faction).rep == before then
             stalls = stalls + 1
             if stalls >= 3 then
@@ -273,6 +298,7 @@ function M.farm(opts)
             end
         else
             stalls = 0
+            round_fails[phase] = nil
         end
     end
     print(opts.name .. ": rank " .. target .. " reached")
