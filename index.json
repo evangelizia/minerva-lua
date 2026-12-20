@@ -1627,6 +1627,25 @@
     "sha256": "9ad8f513792553d493accb37825ebeb1285c4d975cc85fe03583559f4f153122"
   },
   {
+    "path": "bots/farm/merges/dawn-fortress.lua",
+    "kind": "bots",
+    "name": "Dawn Fortress Merge",
+    "keywords": [
+      "dawn fortress",
+      "dawn vindicators fortress",
+      "neofortress",
+      "merge",
+      "dawn vindicator general",
+      "dawn vindicator archer",
+      "bright bow of the dawn",
+      "blessed shield of vindication",
+      "grace orb"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "490eb1f6cc32fe63cb07409ba67b85d2c64319103741a4798d5bd938c6bb6c7d"
+  },
+  {
     "path": "bots/farm/merges/deadlines.lua",
     "kind": "bots",
     "name": "Dead Lines Merge",
@@ -2003,6 +2022,25 @@
     "sha256": "43ca1584dbb649717fde67ac19ccaf4d87119a422ce2da13b96c1816784e417a"
   },
   {
+    "path": "bots/farm/merges/shadowrealm.lua",
+    "kind": "bots",
+    "name": "Shadowrealm Merge",
+    "keywords": [
+      "shadowrealm",
+      "shadow realm",
+      "merge",
+      "hollowborn reaper",
+      "hollowborn battlemage",
+      "hollowborn ranger",
+      "hollow soul",
+      "kasebel",
+      "lae"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1b9cf56a0173d7727477b39e38ad12630af7d9026ccf9c06370b61e832c42767"
+  },
+  {
     "path": "bots/farm/merges/spoils-of-light.lua",
     "kind": "bots",
     "name": "Spoils of Light Merge",
@@ -2200,6 +2238,25 @@
     "class": [],
     "autoload": [],
     "sha256": "00880d5751b9d9319cc7ee4fb2b6e6af71b4aeb48978d0378d8ec6f5123bb2e9"
+  },
+  {
+    "path": "bots/farm/merges/yulgar-undine.lua",
+    "kind": "bots",
+    "name": "Yulgar's Undine Merge",
+    "keywords": [
+      "yulgar undine",
+      "undine merge",
+      "sunlightzone",
+      "merge",
+      "poisonous rogue",
+      "nightshade thorn assasasin",
+      "reversed blade of thorns",
+      "envenomed gauntlet",
+      "venomous rose"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ad48efbb9d03316e45d099ef8d20a3c3ddbdbfe52e79f6fe62e61ccfff437da9"
   },
   {
     "path": "bots/farm/nation/archfiends-favor.lua",
