@@ -75,6 +75,11 @@ local function runQuest(id, steps, opts)
     return Class.runQuest(id, steps, opts)
 end
 
+-- A synced lib predating Class.useSet has no swap to make; skip it there.
+local function useSet(role)
+    if Class.useSet then return Class.useSet(role) end
+end
+
 local function ensureBoneSigil()
     if Shared.ensureBag("Bone Sigil", 1) then return true end
     local ok, err = runQuest(6739, {
@@ -114,7 +119,7 @@ end
 local function ensureBlademasterScroll()
     if Shared.ensureBag("Blademaster Sword Scroll", 1) then return true end
     print(LABEL .. ": farming Blademaster Sword Scroll (Legion path)")
-    Class.useSet("solo")
+    useSet("solo")
     local ok, err = runQuest(7443, {
         { map = "frozenlair", cell = "r3", pad = "Left",
           monster = "Legion Lich Lord", item = "Sapphire Orb", qty = 13 },
@@ -132,7 +137,7 @@ end
 
 local function ensureYami(quant)
     local stalls = 0
-    Class.useSet("farm")
+    useSet("farm")
     while total("Yami") < quant do
         bot.drop.add("Yami")
         local ok, err = runQuest(7409, {
@@ -186,7 +191,7 @@ end
 local function ensureFoldedSteel()
     if Shared.ensureBag("Folded Steel", 1) then return true end
     print(LABEL .. ": farming Folded Steel")
-    Class.useSet("solo")
+    useSet("solo")
     local ok, err = runQuest(7444, {
         { map = "fotia", monster = "Amia the Cult Leader",
             item = "Eternity Flame", qty = 1 },
@@ -227,7 +232,7 @@ end
 local function ensureYokaiScroll()
     if Shared.ensureBag("Yokai Sword Scroll", 1) then return true end
     print(LABEL .. ": farming Yokai Sword Scroll")
-    Class.useSet("farm")
+    useSet("farm")
     local ok, err = runQuest(7445, {
         { map = "shadowfortress", cell = "r12", pad = "Top",
           item = "Perfect Orochi Scales", qty = 888 },

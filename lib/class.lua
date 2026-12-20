@@ -145,14 +145,27 @@ function M.equipClass(name, itemId)
 end
 
 -- Equips the class saved for role ("farm", "solo", "dodge") in MISC -> SETS.
--- Unset or unavailable roles log a note and keep the current class.
+-- Unset or unavailable roles log a note and keep the current class. A client
+-- built before engine.sets() has no class sets at all; the swap is skipped
+-- there instead of failing the script.
 function M.useSet(role)
     local key = tostring(role or ""):lower()
     if key == "" then
         print("class set: empty role, keeping current class")
         return true
     end
-    local sets = engine.sets and engine.sets() or {}
+    if type(engine.sets) ~= "function" then
+        print("class set '" .. key .. "' skipped: this client has no class "
+            .. "sets, keeping "
+            .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return true
+    end
+    local calledSets, sets = pcall(engine.sets)
+    if not calledSets or type(sets) ~= "table" then
+        print("class set '" .. key .. "' skipped: class sets unavailable, keeping "
+            .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return true
+    end
     local entry = sets[key]
     if not entry or entry.name == nil or entry.name == "" then
         print("class set '" .. key .. "' is unset, keeping "
