@@ -71,6 +71,7 @@ end
 
 local function runQuest(id, steps, opts)
     opts = opts or {}
+    if opts.skipCompleted == nil then opts.skipCompleted = false end
     if opts.register_rewards == nil then opts.register_rewards = true end
     return Class.runQuest(id, steps, opts)
 end
