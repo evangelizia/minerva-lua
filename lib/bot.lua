@@ -2977,9 +2977,24 @@ end
 function Shop:open()
     local locations = self:locations()
     assert(locations, "bot.shop(" .. self.id .. "): pass the map the shop lives in")
-    if not in_locations(engine.player.map, locations) then
-        engine.log("shop " .. self.id .. ": travelling to " .. locations[1])
-        bot.travel(locations[1])
+    local here = engine.player.map
+    if not in_locations(here, locations)
+        and not (self.map and same_name(here, self.map)) then
+        -- "Menu" is not a map: menu shops list it as their location and
+        -- live on the map the caller named (or the first real location).
+        local target = self.map
+        if not target then
+            for _, location in ipairs(locations) do
+                if not same_name(location, "Menu") then
+                    target = location
+                    break
+                end
+            end
+        end
+        if target then
+            engine.log("shop " .. self.id .. ": travelling to " .. target)
+            bot.travel(target)
+        end
     end
     if self:info() then return true end
     -- One send is not enough: the client's own loadShop cooldown (3 s) can
