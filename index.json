@@ -1072,6 +1072,24 @@
     "sha256": "e8afed456487b6f50257c91d4eca5652c7d59bfed655ca19ddb2fadc91371ce7"
   },
   {
+    "path": "bots/farm/materials/amalthea-moonstone.lua",
+    "kind": "bots",
+    "name": "Amalthea Moonstone",
+    "keywords": [
+      "amalthea moonstone",
+      "moonstone",
+      "capella peak",
+      "capella wardrobe",
+      "what remains of amalthea",
+      "aurigas lance",
+      "black ice spine",
+      "frostval"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "58a56e8ab12b2e57b5e2905e2f33e3efba007764e35d6e074a7bcc914d67ab79"
+  },
+  {
     "path": "bots/farm/materials/ancient-remnant.lua",
     "kind": "bots",
     "name": "Ancient Remnant",
