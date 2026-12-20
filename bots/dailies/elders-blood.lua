@@ -13,6 +13,13 @@
 -- when the bag and bank together fall short. When the daily is already
 -- done, it answers false with a third value of true, so callers can
 -- stop for today instead of failing.
+--
+-- Run standalone, main() is the daily itself, not ensure(): it farms
+-- today's daily whenever the bag (after withdrawing the bank) is under
+-- the 20 stack, even when 1+ are already held, so running it each day
+-- stockpiles Elders' Blood the way Skua's EldersBlood does (which only
+-- skips at a full 20). It stops capped when today's daily is already
+-- done, leaving the stockpile to grow tomorrow.
 
 local IS_MAIN = bot.isMain()
 
@@ -21,6 +28,7 @@ local Shared = require("lib.shared")
 
 local ELDERS_BLOOD = "Elders' Blood"
 local QUEST = 802
+local MAX_STACK = 20
 
 local dailyRun = false
 
@@ -87,7 +95,13 @@ M.ensure = ensureEldersBlood
 M.farm = ensureEldersBlood
 
 function M.main()
-    local ok, err, capped = M.ensure()
+    if Shared.ensureBag(ELDERS_BLOOD, MAX_STACK) then
+        print("Elders' Blood: ready (" .. bot.inventory.count(ELDERS_BLOOD)
+            .. " in the bag, stack maxed)")
+        return true
+    end
+    local target = bot.inventory.count(ELDERS_BLOOD) + 1
+    local ok, err, capped = M.ensure(target)
     if not ok then
         print("Elders' Blood: " .. tostring(err))
         return capped == true
