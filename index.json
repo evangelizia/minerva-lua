@@ -7006,6 +7006,24 @@
     "sha256": "10ec5a60f3a3108282394839ee5bd3cd04d01f1ae6f5c7faea9cee1a9ad19af5"
   },
   {
+    "path": "bots/wheel-of-doom.lua",
+    "kind": "bots",
+    "name": "Wheel of Doom",
+    "keywords": [
+      "wheel of doom",
+      "doom spin",
+      "doom",
+      "daily",
+      "weekly",
+      "battleon",
+      "gear of doom",
+      "treasure potion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "08212eae25a23beed6b55e28758e36d96436be18a46d1048b940fa07b1cb1ccb"
+  },
+  {
     "path": "skills/abyssalangel.json",
     "kind": "skills",
     "name": "Abyssal Angel",
