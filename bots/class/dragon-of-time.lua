@@ -14,7 +14,9 @@
 -- Loremaster rank 4 (bots/rep/loremaster), Darkon's Receipts
 -- (lib/darkon), The Reshaper and Shifting Pyramid (their story
 -- modules, pcall-wrapped because they raise on failure), the
--- Collector storyline (bots/story/collector), the Golden Blade of
+-- Collector storyline (bots/story/collector), the CruxShip storyline
+-- (bots/story/cruxship, run before 7716: completing 4613 is what
+-- keeps the mummies map open), the Golden Blade of
 -- Fate, Pink Blade of Destruction, Mysterious Egg and Blade of Awe
 -- item modules, the Borgars storyline (bots/story/borgars), and the
 -- class rank-up (bots/farm/rank-up-class). Chain rewards are banked
@@ -46,6 +48,7 @@ local Reshaper = require("bots.story.queen-of-monsters.07-the-reshaper")
 local ShiftingPyramid = require("bots.story.throne-of-darkness.09-shifting-pyramid")
 local Collector = require("bots.story.collector")
 local Borgars = require("bots.story.borgars")
+local Cruxship = require("bots.story.cruxship")
 local BoA = require("bots.items.blade-of-awe")
 local Egg = require("bots.items.mysterious-egg")
 local GBoF = require("bots.items.golden-blade-of-fate")
@@ -189,6 +192,10 @@ local function ensureShiftingPyramid()
     return sagaMain(ShiftingPyramid, "Shifting Pyramid")
 end
 
+local function ensureCruxShip()
+    return sagaMain(Cruxship, "Crux Ship")
+end
+
 local function ensureFeather()
     if bot.inventory.count("Semiramis Feather") >= 1 then return true end
     local ok, err = runQuest(6286, {
@@ -231,7 +238,7 @@ local function huntConqueredPast()
 end
 
 local QUESTS = {
-    { id = 7716, steps = {
+    { id = 7716, pre = ensureCruxShip, steps = {
         { run = function() return Shared.updateChain(4614) end },
         { map = "mummies", cell = "Enter", pad = "Spawn",
             item = "Lost Hieroglyphic", qty = 30 },
