@@ -16,6 +16,11 @@
 -- Retrieve Void Auras tops each essence up to the quest's requirement of 20
 -- and turns in as soon as the set is complete. Essence already above 20 is
 -- left alone and the surplus covers later turn-ins.
+--
+-- Hunts never time out and harvest/turn-in failures retry after a rest,
+-- so a backgrounded host client (frozen SWF: casts and travel fail)
+-- pauses the farm instead of ending it; it resumes when the client
+-- comes forward. The retry counter bounds genuinely broken setups.
 
 local IS_MAIN = bot.isMain()
 
@@ -25,6 +30,7 @@ local VOID_AURA = "Void Aura"
 local DOOM_KNIGHT_ARMOR = 14474
 local EVIL_RANK = 10
 local ESSENCE_QTY = 20
+local MAX_TRANSIENT_FAILS = 60
 
 local Evil = require("bots.rep.evil")
 local Shared = require("lib.shared")
@@ -59,12 +65,15 @@ local function hunt(label, item, qty, req)
             .. " " .. tostring(item) .. ", skipping")
         return true
     end
+    -- Hunts never time out: a backgrounded host client's frozen SWF
+    -- fails casts and travel for as long as it stays backgrounded, and
+    -- a timed-out hunt would end the farm instead of pausing it.
     local ok, err = Shared.huntWithCheckpoint({
         item = item,
         qty = qty,
         map = req.map,
         monster = req.monster,
-        timeout = req.timeout,
+        timeout = false,
     })
     if not ok then
         print("Void Aura (" .. label .. "): hunt " .. tostring(item) .. " failed: " .. tostring(err))
@@ -80,6 +89,7 @@ local function farmQuest(label, questId, quant, harvest)
         return false
     end
     local stalls = 0
+    local fails = 0
     while auras() < quant do
         local accepted, acceptErr = q.accept()
         if not accepted then
@@ -88,46 +98,63 @@ local function farmQuest(label, questId, quant, harvest)
             return false
         end
         local harvested, harvestErr = harvest()
-        if not harvested then
-            print("Void Aura (" .. label .. "): " .. tostring(harvestErr))
-            return false
-        end
-        local times = q.maxTurnIns()
-        if times < 1 then
-            print("Void Aura (" .. label .. "): quest " .. questId .. " is not ready to turn in")
-            return false
-        end
-        local before = auras()
-        local turned, turnErr = q.turnIn(nil, times)
-        -- A lost reply (no answer after hundreds of clean turn-ins) is
-        -- not a refusal: resend only while nothing was consumed (quest
-        -- still accepted, items still in the bag). If the aura count
-        -- already rose, the server processed it and the reply was lost.
-        local attempts = 0
-        while not turned and auras() <= before and attempts < 3 do
-            attempts = attempts + 1
-            if not q.isAccepted() or not q.isReady(times) then break end
-            print("Void Aura (" .. label .. "): quest " .. questId
-                .. " turn-in got no answer, retrying")
-            bot.wait(1250)
-            turned, turnErr = q.turnIn(nil, times)
-        end
-        if not turned and auras() <= before then
-            print("Void Aura (" .. label .. "): quest " .. questId .. " turn-in failed: "
-                .. tostring(turnErr))
-            return false
-        end
-        if not Shared.waitFor(VOID_AURA, before + 1, { timeout = 5000 }) then
-            stalls = stalls + 1
-            if stalls >= 3 then
-                print("Void Aura (" .. label .. "): no progress at " .. auras() .. "/" .. quant
-                    .. ", giving up")
+        local times = harvested and q.maxTurnIns() or 0
+        if not harvested or times < 1 then
+            -- A backgrounded host client fails hunts while its SWF is
+            -- frozen; that is a pause, not a dead farm, so rest and
+            -- harvest again instead of ending the run.
+            local why = harvestErr and tostring(harvestErr)
+                or ("quest " .. questId .. " is not ready to turn in")
+            fails = fails + 1
+            if fails >= MAX_TRANSIENT_FAILS then
+                print("Void Aura (" .. label .. "): " .. why
+                    .. ", giving up after " .. fails .. " failed cycles")
                 return false
             end
+            print("Void Aura (" .. label .. "): " .. why .. ", retrying")
+            bot.wait(5000)
         else
-            stalls = 0
+            local before = auras()
+            local turned, turnErr = q.turnIn(nil, times)
+            -- A lost reply (no answer after hundreds of clean turn-ins) is
+            -- not a refusal: resend only while nothing was consumed (quest
+            -- still accepted, items still in the bag). If the aura count
+            -- already rose, the server processed it and the reply was lost.
+            local attempts = 0
+            while not turned and auras() <= before and attempts < 3 do
+                attempts = attempts + 1
+                if not q.isAccepted() or not q.isReady(times) then break end
+                print("Void Aura (" .. label .. "): quest " .. questId
+                    .. " turn-in got no answer, retrying")
+                bot.wait(1250)
+                turned, turnErr = q.turnIn(nil, times)
+            end
+            if not turned and auras() <= before then
+                fails = fails + 1
+                if fails >= MAX_TRANSIENT_FAILS then
+                    print("Void Aura (" .. label .. "): quest " .. questId
+                        .. " turn-in failed: " .. tostring(turnErr)
+                        .. ", giving up after " .. fails .. " failed cycles")
+                    return false
+                end
+                print("Void Aura (" .. label .. "): quest " .. questId
+                    .. " turn-in failed: " .. tostring(turnErr) .. ", retrying")
+                bot.wait(5000)
+            else
+                fails = 0
+                if not Shared.waitFor(VOID_AURA, before + 1, { timeout = 5000 }) then
+                    stalls = stalls + 1
+                    if stalls >= 3 then
+                        print("Void Aura (" .. label .. "): no progress at " .. auras() .. "/" .. quant
+                            .. ", giving up")
+                        return false
+                    end
+                else
+                    stalls = 0
+                end
+                print("Void Aura (" .. label .. "): " .. auras() .. "/" .. quant)
+            end
         end
-        print("Void Aura (" .. label .. "): " .. auras() .. "/" .. quant)
     end
     print("Void Aura (" .. label .. "): " .. auras() .. "/" .. quant .. " reached")
     return true

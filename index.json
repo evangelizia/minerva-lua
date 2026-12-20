@@ -2349,7 +2349,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "396779a3d9061cc777bdef5f1d57cf3bfae2e64c0fee056dbb2660b06255ec61"
+    "sha256": "f1d02553ababbf03320819950b18b373c6ea6e4289ac34f8cb65d998a7c3e4c9"
   },
   {
     "path": "bots/items/arch-doomknight.lua",

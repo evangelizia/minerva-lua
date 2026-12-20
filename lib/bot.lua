@@ -4166,6 +4166,12 @@ end
 -- Hunting
 
 local HUNT_TIMEOUT = 600000
+-- A failed travel is retried this many passes before its cell counts as
+-- unreachable. One failure proves nothing about the cell: a backgrounded
+-- host client fails every travel while its SWF is frozen, and marking the
+-- cell unreachable on the first failure ends hunts that a retry would
+-- have carried through once the client comes back.
+local TRAVEL_FAIL_LIMIT = 3
 
 -- Bag count of one drop, by item id or exact name. Temporary quest items are
 -- bag rows too, so one count covers temp and counted drops.
@@ -4227,6 +4233,7 @@ function bot.hunt(drop, qty, opts)
         end
     end
     local searched_area, searched, unreachable = nil, {}, {}
+    local travel_fails = {}
     while true do
         local have = hunt_count(drop)
         if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
@@ -4249,6 +4256,7 @@ function bot.hunt(drop, qty, opts)
             searched_area = area
             searched = {}
             unreachable = {}
+            travel_fails = {}
         end
         local acted = false
         local here = bot.cell()
@@ -4290,9 +4298,13 @@ function bot.hunt(drop, qty, opts)
                 local stuck = map ~= nil and bot.cell() ~= chosen.cell
                     and bot.travel(map, chosen.cell) == false
                 if stuck then
-                    -- A cell the walk and the transfer both refuse: stop
-                    -- ranking it so the search moves on instead of retrying.
-                    unreachable[chosen.cell] = true
+                    -- A cell the walk and the transfer both refuse: retry
+                    -- a few passes first (a frozen host client fails every
+                    -- travel), then stop ranking it so the search moves on.
+                    travel_fails[chosen.cell] = (travel_fails[chosen.cell] or 0) + 1
+                    if travel_fails[chosen.cell] >= TRAVEL_FAIL_LIMIT then
+                        unreachable[chosen.cell] = true
+                    end
                     engine.wait(250)
                 else
                     local target_name = nil
@@ -4341,7 +4353,10 @@ function bot.hunt(drop, qty, opts)
                 acted = true
                 local map = opts.map or engine.player.map
                 if map == nil or bot.travel(map, next_cell) == false then
-                    unreachable[next_cell] = true
+                    travel_fails[next_cell] = (travel_fails[next_cell] or 0) + 1
+                    if travel_fails[next_cell] >= TRAVEL_FAIL_LIMIT then
+                        unreachable[next_cell] = true
+                    end
                 end
             end
         end
