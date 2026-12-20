@@ -28,6 +28,11 @@
       "note": "Heals over 6 seconds and has a 50% chance for a 65% damage barrier; the heal grows with Chaos Affliction stacks."
     },
     {
+      "skill": "Chaorruption",
+      "when": { "self_aura_missing": "Chaorrupted" },
+      "note": "Skill 1 kept up: Chaorrupted adds 10% crit and hit chance for 15 seconds and swaps Chaos Blade to Chaos Blight stacks, at the cost of the skills' area of effect."
+    },
+    {
       "skill": "Enigma",
       "note": "Rolls the chaos debuffs on up to 6 targets; it goes before Pandemonium so there is something to upgrade."
     },

@@ -2675,7 +2675,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2b3fb432cf6cf8d8afd74e6e6e144b5802a3f4828c05174b6aec7c7cfcb1ac9a"
+    "sha256": "b9ef66170530c5de9f7c1ff00f4e2268c51959ec98c1ec189a5dd6f9ed666366"
   },
   {
     "path": "bots/items/shadow-reaper-of-doom.lua",
@@ -7287,7 +7287,7 @@
       "Chaos Champion Prime (Class)",
       "Dark Chaos Berserker"
     ],
-    "sha256": "590b98ca4ecadc10863aaaf5e25dc879dc27d4b7602bd7c2c351654c64be52ae"
+    "sha256": "3fbae5c726e2fde682b61fcd9f28dee0b199ed4f9ef058ce1b64acbd46a9ddb2"
   },
   {
     "path": "skills/chronoassassin.json",
