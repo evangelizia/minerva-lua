@@ -287,6 +287,7 @@ M.acquire = M.getYamiNoRonin
 -- Exported for Praxis (bots/enhancement/00-unlock-forge-enchantment),
 -- which needs 3 Yami for quest 9171.
 M.ensureYami = ensureYami
+M.ensureBlademasterScroll = ensureBlademasterScroll
 
 function M.main()
     local ok, err = M.getYamiNoRonin({

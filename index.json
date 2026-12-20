@@ -780,7 +780,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a6e5dedcd370b5f1e0846c10c73ccbce20a5f88e7bd976e96bfea74450f687ad"
+    "sha256": "35ffa03ee90d6c4dfc2c8f6feee3f3430edd26a07e4d96bdcd68ddfdb83bfaab"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -947,7 +947,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ddf7e55c395b881505de78a99c6ae1d845cd9a98247b005ed0ea2954f95ffad9"
+    "sha256": "5abf8e5f2adea62726cf9f77597b862718ff1eafc9bc946ea2bd2bd5932e878c"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -2930,7 +2930,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "76e2a294e4e2928451d2b0989e0b66e5a882b82dd079f2d11a5f9751decd2160"
+    "sha256": "e4d1b561096fb9de84e09d1bdef48450ac5fa13c6ca7214b4b65987aac5bdbc6"
   },
   {
     "path": "bots/items/pink-blade-of-destruction.lua",

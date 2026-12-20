@@ -458,6 +458,7 @@ function M.getNBOD(opts)
 end
 
 M.acquire = M.getNSOD
+M.bonesVoidRealm = bonesVoidRealm
 
 function M.main()
     local ok, err, capped = M.getNSOD({

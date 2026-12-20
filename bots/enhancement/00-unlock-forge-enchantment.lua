@@ -70,10 +70,18 @@
 -- 5757, shop 1381), the Tyndarius chapter, The Power of
 -- Darkness (shop 1380), 20 Dark Potion off 5710 turn-ins and
 -- The Mortal Coil off Nulgath.
+-- Elysium (8821) farms its four turn-ins before accepting
+-- (Awescended is an accept-side requirement): 15 Bones from
+-- the Void Realm (exported from necrotic-sword-of-doom), the
+-- Blademaster Sword Scroll (exported from yami-no-ronin),
+-- 3 Archfiend Essence Fragments (Nulgath Demands Work) and
+-- the Awescended set (bots/items/awe-ascension). The Divine
+-- Will off Azalith is not soloable -- Skua stops there asking
+-- for a manual kill, and so does this port; rerunning resumes.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Elysium (Awescended, Azalith's Divine
--- Will), Dauntless (Malgor's Armor set, insignia totals).
+-- with their missing prerequisites: Dauntless (Malgor's Armor
+-- set, insignia totals).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -114,6 +122,9 @@ local EternalDrakath = require("bots.items.eternal-drakath-set")
 local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
 local PrimeFiendShard = require("bots.story.nation.prime-fiend-shard")
 local Tyndarius = require("bots.story.shadows-of-war.15-tyndarius")
+local NecroticSwordOfDoom = require("bots.items.necrotic-sword-of-doom")
+local AweAscension = require("bots.items.awe-ascension")
+local NDW = require("bots.farm.nation.nulgath-demands-work")
 local ElegyOfMadness = require("bots.story.elegy-of-madness.00-elegy-of-madness")
 local GoldFarm = require("bots.farm.gold-farm")
 local AMelody = require("bots.farm.materials.a-melody")
@@ -1009,6 +1020,73 @@ function M.acheron()
     return true
 end
 
+function M.elysium()
+    if completedBefore(8821) then
+        print(LABEL .. ": Elysium already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Elysium")
+    if not blacksmithing(10) then return false end
+
+    local ok, err = NecroticSwordOfDoom.bonesVoidRealm(15)
+    if not ok then
+        print(LABEL .. ": Bones from the Void Realm: " .. tostring(err))
+        return false
+    end
+    local ensured = Shared.ensureBag("Bones from the Void Realm", 15)
+    if not ensured then
+        print(LABEL .. ": Bones from the Void Realm is not in the bag")
+        return false
+    end
+
+    ok, err = YamiNoRonin.ensureBlademasterScroll()
+    if not ok then
+        print(LABEL .. ": Blademaster Sword Scroll: " .. tostring(err))
+        return false
+    end
+
+    ok, err = NDW.quest("Archfiend Essence Fragment", 3)
+    if not ok then
+        print(LABEL .. ": Archfiend Essence Fragment: " .. tostring(err))
+        return false
+    end
+
+    ok, err = AweAscension.getAwescended()
+    if not ok then
+        print(LABEL .. ": Awescended: " .. tostring(err))
+        return false
+    end
+    ensured = Shared.ensureBag("Awescended", 1)
+    if not ensured then
+        print(LABEL .. ": Awescended is not in the bag")
+        return false
+    end
+
+    Shared.withdrawBank("The Divine Will")
+    if bot.inventory.count("The Divine Will") < 1 then
+        print(LABEL .. ": \"Azalith\" is not Soloable, please go kill it"
+            .. " otherwise for the Drop \"The Divine Will\", and return"
+            .. " here and re-run the script.")
+        return false
+    end
+
+    ensured = Shared.ensureBag("Archfiend Essence Fragment", 3)
+        and Shared.ensureBag("Blademaster Sword Scroll", 1)
+        and Shared.ensureBag("The Divine Will", 1)
+    if not ensured then
+        print(LABEL .. ": an Elysium turn-in item is not in the bag")
+        return false
+    end
+
+    ok, err = Class.runQuest(8821, {})
+    if not ok then
+        print(LABEL .. ": quest 8821 turn-in failed: " .. tostring(err))
+        return false
+    end
+    print(LABEL .. ": Enhancement Unlocked: Elysium")
+    return true
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -1262,7 +1340,6 @@ function M.lament()
 end
 
 local NOT_PORTED = {
-    ["Elysium"] = true,
     ["Dauntless"] = true,
 }
 
@@ -1295,6 +1372,7 @@ function M.main()
         ok = M.herosValiance() and ok
         ok = M.arcanaConcerto() and ok
         ok = M.acheron() and ok
+        ok = M.elysium() and ok
         ok = M.ravenous() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
@@ -1310,6 +1388,8 @@ function M.main()
         ok = M.arcanaConcerto() and ok
     elseif weapon == "Acheron" then
         ok = M.acheron() and ok
+    elseif weapon == "Elysium" then
+        ok = M.elysium() and ok
     elseif weapon == "Ravenous" then
         ok = M.ravenous() and ok
     elseif NOT_PORTED[weapon] then
