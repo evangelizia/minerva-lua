@@ -393,8 +393,10 @@ local CHAINED_RUNE = { kind = "hunt", map = "archportal",
 
 local INGREDIENTS = {
     ["Staff of Inversion"] = { kind = "farm", farm = staffOfInversion },
+    -- the 100k gold row in shop 749 (Skua's shopItemID 12773);
+    -- the AC row shares the name and item, so buy by shop row
     ["BattleMage Armor"] = { kind = "buy", shopId = 749, map = "castleroof",
-        id = 12773 },
+        shopItemId = 12773 },
     ["Nightlocke War Staff"] = { map = "aqw3d", cell = "r13", pad = "Left",
         monster = "Nightlocke Staff" },
     ["Calamitous Warlic's Tome"] = { map = "ruinedcrown", cell = "r10",

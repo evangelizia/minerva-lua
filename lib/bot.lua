@@ -3382,6 +3382,22 @@ function Shop:buyId(item_id, qty, opts)
     return party_shop.buy(self, row, { row }, qty, opts)
 end
 
+-- Buys the shop row with this shop item id, where several rows
+-- grant the same item id under one name (the gold and AC
+-- BattleMage Armor rows in shop 749): buyId would take the
+-- first matching row, this takes the row Skua's shopItemID names.
+function Shop:buyShopItemId(shop_item_id, qty, opts)
+    qty = qty or 1
+    self:open()
+    local info = self:info()
+    local row
+    for _, candidate in ipairs(info.items) do
+        if candidate.shop_item_id == shop_item_id then row = candidate break end
+    end
+    if not row then return false, "no shop row: " .. tostring(shop_item_id) end
+    return party_shop.buy(self, row, { row }, qty, opts)
+end
+
 function Shop:merge(name, qty)
     return self:buy(name, qty)
 end

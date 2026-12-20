@@ -1286,7 +1286,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d26f2062d8ee1273e5c8cc9b2e7e8d04205906b260d766b053acdfed1617e50e"
+    "sha256": "fe62f08a3abe569013503fa6e11943c2cbeff551032ab1f6b00569537c9b8552"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -2157,7 +2157,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7b9cc1acb8543090fc3e966f836976998c48341dbbc6f8fb0e9dbe2c6bf66fea"
+    "sha256": "7b32de1f39e4d8225a5e3b13193e13af34e2038af53d7648417d95a03ebfa3bf"
   },
   {
     "path": "bots/farm/rank-up-class.lua",

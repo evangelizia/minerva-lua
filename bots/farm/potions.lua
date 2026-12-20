@@ -148,7 +148,7 @@ local function stockReagent(name, want, buyReagents)
     if buyMode then
         local shopId, shopItemId = src.buy[1], src.buy[2]
         local bought, buyErr = bot.shop(shopId, SHOP_MAP)
-            :buyId(shopItemId, want - have)
+            :buyShopItemId(shopItemId, want - have)
         if not bought then
             return false, "could not buy " .. name .. ": " .. tostring(buyErr)
         end

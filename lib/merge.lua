@@ -40,8 +40,9 @@
 --   merge   buy through a merge shop: shop = <module with buy> for another
 --           shop, omitted merges through this shop's own row
 --   voucher buy a Gold Voucher size with held gold (size = "100k")
---   buy     buy outright from another shop: shopId, map, and id when the
---           name alone would pick the wrong row
+--   buy     buy outright from another shop: shopId, map, and id (item
+--           id) or shopItemId (shop row id, when rows share a name
+--           and item, like the gold and AC BattleMage Armor rows)
 --   farm    farm = function(item, quant) returning true/false: anything else
 -- A spec may also be such a function directly.
 --
@@ -339,6 +340,10 @@ function M.create(spec)
         local before = bot.inventory.count(item)
         local buyOpts = { coins = opts and opts.coins }
         local called, bought, err = pcall(function()
+            if ingredient.shopItemId then
+                return shop:buyShopItemId(ingredient.shopItemId, missing,
+                    buyOpts)
+            end
             if ingredient.id then
                 return shop:buyId(ingredient.id, missing, buyOpts)
             end
