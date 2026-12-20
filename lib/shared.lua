@@ -337,6 +337,17 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     end
     local arrived = bot.travel(map, cell, pad)
     if arrived == false then
+        -- A slow map load can fail the first entry (the walk is refused
+        -- while the client SWF is still loading, then the transfer hits
+        -- "already in room"); by a retry the frame has settled. Three
+        -- tries, like ensureInCell below, before giving up on the join.
+        for _ = 1, 3 do
+            bot.wait(1000)
+            arrived = bot.travel(map, cell, pad)
+            if arrived then break end
+        end
+    end
+    if arrived == false then
         return finish(false, "could not join " .. tostring(map))
     end
     if engine.player.map == nil or name_key(engine.player.map) ~= name_key(map) then

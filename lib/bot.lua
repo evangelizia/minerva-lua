@@ -1072,7 +1072,14 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
     while spent < 10000 and bot.cell() ~= cell do
         if cancel and cancel() then return false end
         local warning = travel_warning.fresh(warn_before)
-        if warning then
+        -- A transfer to the area just joined is refused as "already in
+        -- room", but the join already placed the avatar there; only the
+        -- client frame lags while the map SWF loads. Keep waiting for
+        -- the frame instead of failing the entry on that warning.
+        local already_in = warning
+            and warning:lower():find("already in", 1, true)
+            and sameMap(engine.player.area, area)
+        if warning and not already_in then
             note("entering " .. cell .. ": refused: " .. warning)
             return false
         end
