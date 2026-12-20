@@ -4,7 +4,8 @@
 --
 --   local Class = require("lib.class")
 --   Class.runQuest(id, steps, opts)
---   Class.equipClass(name)
+--   Class.equipClass(name, itemId?)
+--   Class.useSet(role)
 --   Class.wornClassName()
 --
 -- runQuest runs one quest: accept, then its steps in order (hunts,
@@ -36,10 +37,29 @@ function M.wornClassName()
     return name
 end
 
-local function isWornClass(name)
-    if nameKey(bot.player.class) == nameKey(name) then return true end
-    local wornName = M.wornClassName()
-    return wornName ~= nil and nameKey(wornName) == nameKey(name)
+local function isWornClass(name, itemId)
+    if itemId then
+        local worn = engine.inventory.equipped["ar"]
+        if worn and worn.item_id == itemId then return true end
+    end
+    if name ~= nil and name ~= "" then
+        if nameKey(bot.player.class) == nameKey(name) then return true end
+        local wornName = M.wornClassName()
+        if wornName ~= nil and nameKey(wornName) == nameKey(name) then return true end
+    end
+    return false
+end
+
+local function waitOutOfCombat(timeout)
+    local waited = 0
+    local limit = timeout or 15000
+    while engine.player.state == 2 do
+        if waited >= limit then
+            return false, "still in combat"
+        end
+        waited = waited + bot.wait(250)
+    end
+    return true
 end
 
 function M.runQuest(id, steps, opts)
@@ -95,29 +115,71 @@ function M.runQuest(id, steps, opts)
     return true
 end
 
--- Equips a named class (in the bag, or banked: banked copies are drawn
--- first) and waits until it is the worn class.
-function M.equipClass(name)
-    if isWornClass(name) then return true end
-    if bot.inventory.count(name) == 0 then
+-- Equips a named class (optional itemId avoids name collisions) and waits
+-- until it is the worn class. Classes cannot be banked in current AQW, but the
+-- bank lookup remains as a fallback if a server ever carries one there.
+function M.equipClass(name, itemId)
+    if isWornClass(name, itemId) then return true end
+    local target = itemId or name
+    if bot.inventory.count(target) == 0 then
         bot.inventory.ensureBank()
-        if bot.inventory.count(name, "bank") > 0 then
-            Shared.withdrawBank(name)
+        if bot.inventory.count(target, "bank") > 0 then
+            Shared.withdrawBank(target)
         end
     end
-    local called, ok, err = pcall(bot.inventory.equip, name)
+    local called, ok, err = pcall(bot.inventory.equip, target)
     if not called then
-        return false, "could not equip " .. name .. ": " .. tostring(ok)
+        return false, "could not equip " .. tostring(name) .. ": " .. tostring(ok)
     end
     if ok == false then
-        return false, "could not equip " .. name .. ": " .. tostring(err)
+        return false, "could not equip " .. tostring(name) .. ": " .. tostring(err)
     end
     local spent = 0
-    while not isWornClass(name) do
+    while not isWornClass(name, itemId) do
         if spent >= 10000 then
-            return false, name .. " did not become the equipped class"
+            return false, tostring(name) .. " did not become the equipped class"
         end
         spent = spent + bot.wait(250)
+    end
+    return true
+end
+
+-- Equips the class saved for role ("farm", "solo", "dodge") in MISC -> SETS.
+-- Unset or unavailable roles log a note and keep the current class.
+function M.useSet(role)
+    local key = tostring(role or ""):lower()
+    if key == "" then
+        print("class set: empty role, keeping current class")
+        return true
+    end
+    local sets = engine.sets and engine.sets() or {}
+    local entry = sets[key]
+    if not entry or entry.name == nil or entry.name == "" then
+        print("class set '" .. key .. "' is unset, keeping "
+            .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return true
+    end
+    if isWornClass(entry.name, entry.item_id) then
+        return true
+    end
+    local target = entry.item_id or entry.name
+    if bot.inventory.count(target) == 0 then
+        print("class set '" .. key .. "' (" .. tostring(entry.name)
+            .. ") is not in bag, keeping "
+            .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return false, entry.name .. " is not in bag"
+    end
+    local calm, calmErr = waitOutOfCombat(15000)
+    if not calm then
+        print("class set '" .. key .. "': " .. tostring(calmErr)
+            .. ", keeping " .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return false, calmErr
+    end
+    local ok, err = M.equipClass(entry.name, entry.item_id)
+    if not ok then
+        print("class set '" .. key .. "': " .. tostring(err)
+            .. ", keeping " .. tostring(M.wornClassName() or bot.player.class or "current class"))
+        return false, err
     end
     return true
 end

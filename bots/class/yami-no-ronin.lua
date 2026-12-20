@@ -28,9 +28,8 @@
 -- Yokai reputation farm (bots/rep/yokai), the gold farm
 -- (bots/farm/gold-farm) for the Platinum Paragon Medals, merge
 -- buys (lib/shared), and the class rank-up farm
--- (bots/farm/rank-up-class). Skua's Solo/Farm/Dodge class swaps
--- are not ported: fights use the equipped class, so bring
--- solo-capable classes for the boss hunts.
+-- (bots/farm/rank-up-class). Solo/Farm swaps call Class.useSet
+-- from MISC -> SETS (unset roles keep the equipped class).
 --
 -- M.getYamiNoRonin(opts) is exported for scripts that need the
 -- class (the Praxis forge enhancement unlock); opts.rankUp
@@ -115,6 +114,7 @@ end
 local function ensureBlademasterScroll()
     if Shared.ensureBag("Blademaster Sword Scroll", 1) then return true end
     print(LABEL .. ": farming Blademaster Sword Scroll (Legion path)")
+    Class.useSet("solo")
     local ok, err = runQuest(7443, {
         { map = "frozenlair", cell = "r3", pad = "Left",
           monster = "Legion Lich Lord", item = "Sapphire Orb", qty = 13 },
@@ -132,6 +132,7 @@ end
 
 local function ensureYami(quant)
     local stalls = 0
+    Class.useSet("farm")
     while total("Yami") < quant do
         bot.drop.add("Yami")
         local ok, err = runQuest(7409, {
@@ -185,6 +186,7 @@ end
 local function ensureFoldedSteel()
     if Shared.ensureBag("Folded Steel", 1) then return true end
     print(LABEL .. ": farming Folded Steel")
+    Class.useSet("solo")
     local ok, err = runQuest(7444, {
         { map = "fotia", monster = "Amia the Cult Leader",
             item = "Eternity Flame", qty = 1 },
@@ -225,6 +227,7 @@ end
 local function ensureYokaiScroll()
     if Shared.ensureBag("Yokai Sword Scroll", 1) then return true end
     print(LABEL .. ": farming Yokai Sword Scroll")
+    Class.useSet("farm")
     local ok, err = runQuest(7445, {
         { map = "shadowfortress", cell = "r12", pad = "Top",
           item = "Perfect Orochi Scales", qty = 888 },
