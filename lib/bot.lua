@@ -2929,8 +2929,17 @@ local BUY_COOLDOWN = 1000
 local SELL_COOLDOWN = 1000
 local last_shop_open = -SHOP_COOLDOWN
 
+-- Server names are not perfectly trimmed (shop 2434's first row
+-- is "1 - The Magician's Desire " with a trailing space), so
+-- matching ignores surrounding and repeated whitespace, the
+-- way the native inventory counts do.
 local function same_name(a, b)
-    return a ~= nil and b ~= nil and a:lower() == b:lower()
+    if a == nil or b == nil then return false end
+    local function norm(text)
+        return tostring(text):lower():gsub("^%s+", ""):gsub("%s+$", "")
+            :gsub("%s+", " ")
+    end
+    return norm(a) == norm(b)
 end
 
 local function in_locations(map, locations)
