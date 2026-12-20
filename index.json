@@ -4379,6 +4379,135 @@
     "sha256": "9c7f87e2aa56641958320d174a409c2c413cf3ce62109a2bb8dfa8221ade2742"
   },
   {
+    "path": "bots/story/hollowborn/00-hollowborn-saga.lua",
+    "kind": "bots",
+    "name": "Hollowborn Saga",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "complete",
+      "all",
+      "trygve",
+      "neo fortress",
+      "shadowslayer d",
+      "shadowrealm",
+      "neo tower",
+      "dawn sanctum",
+      "gramiel"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "410d274825835514ac2dcdc630bf600c83549c3c179edfc8c54cc174bf5b4d44"
+  },
+  {
+    "path": "bots/story/hollowborn/01-trygve.lua",
+    "kind": "bots",
+    "name": "Trygve",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "trygve",
+      "vindicator",
+      "gramiel"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bfd2b3580c89120e03fadeb1f85f15b0ce495d10b7b88a4f0d55a27fa8cc0e90"
+  },
+  {
+    "path": "bots/story/hollowborn/02-neo-fortress.lua",
+    "kind": "bots",
+    "name": "Neo Fortress",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "neo fortress",
+      "neofortress",
+      "vindicator"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5bd29bcc9a01723272a1ea802fae8e024f9ff765e19b6d6294f515de3bdf38f6"
+  },
+  {
+    "path": "bots/story/hollowborn/03-shadowslayer-d.lua",
+    "kind": "bots",
+    "name": "Shadowslayer D",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "shadowslayer d",
+      "shadowslayer",
+      "hbchallenge",
+      "hollowborn vampire",
+      "hollowborn lycan"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e3d6ea8caf0767901886896325ad2ddc0096108bc0ec42dd572aa9b12da8d921"
+  },
+  {
+    "path": "bots/story/hollowborn/04-shadowrealm.lua",
+    "kind": "bots",
+    "name": "Shadowrealm",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "shadowrealm",
+      "bonecastle",
+      "lycan",
+      "umbral",
+      "shadowrise",
+      "dagerecruit",
+      "darkally",
+      "yasaris",
+      "wrath",
+      "greed"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9fe50d46c2f38edf3d2292b68189f89833e8504ba2bce2efbaacfa9e8e71fc5c"
+  },
+  {
+    "path": "bots/story/hollowborn/05-neo-tower.lua",
+    "kind": "bots",
+    "name": "Neo Tower",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "neo tower",
+      "neotower",
+      "vindicator",
+      "gramiel"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9be60ff71eab2d2ac0ac2545dff38495cfc29f357e89aceb0d0926159f08eac9"
+  },
+  {
+    "path": "bots/story/hollowborn/06-dawn-sanctum.lua",
+    "kind": "bots",
+    "name": "Dawn Sanctum",
+    "keywords": [
+      "story",
+      "hollowborn",
+      "hollowborn saga",
+      "dawn sanctum",
+      "dawnsanctum",
+      "gramiel",
+      "vindicator"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8040c57767fd94c460dbc563d05a3b257acb8d4f2a76f6c5517d1a41c2436ccc"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
