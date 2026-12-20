@@ -5,6 +5,7 @@
 --- select[Helm Enhancement]: None, All, Forge Helm Enhancement, Vim, Examen, Anima, Pneuma
 --- select[Sell quest class]: No, Yes
 --- select[Use insignias for Arcana's Concerto]: Yes, No
+--- select[Use insignias for Dauntless]: Yes, No
 
 -- Unlock Forge Enchantments, ported from
 -- Enhancement/UnlockForgeEnhancements.cs (ForgeUnlocks): the forge
@@ -78,10 +79,19 @@
 -- the Awescended set (bots/items/awe-ascension). The Divine
 -- Will off Azalith is not soloable -- Skua stops there asking
 -- for a manual kill, and so does this port; rerunning resumes.
+-- Dauntless (9172) closes the weapon chain: Shadows of War
+-- core chapters, Malgor's Armor Set, ShadowFlame Blade prep
+-- (Elemental Core x20 through mana-cradle's 9126 spec, then
+-- the Dragon Blade off Titan Shadow Dragonlord) and Infernal
+-- Flame Pyromancer prep (Tyndarius, Fire Avatar's Favor x75
+-- through fire-avatar's taught 8244 farm), insignia buys at
+-- ultraspeaker 2248 / fireavatar 2038 when enabled, and the
+-- turn-in's Malgor Insignia x5 + Avatar Tyndarius Insignia
+-- x10. Malgor Insignia cannot be farmed (Ultra Malgor);
+-- Avatar insignia tops up through the 8245 daily farm.
 -- The other enhancements are listed in the selects but not ported
--- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Dauntless (Malgor's Armor
--- set, insignia totals).
+-- yet; selecting one stops with a not-ported line. All weapon,
+-- cape and helm enhancements are now ported.
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -125,6 +135,10 @@ local Tyndarius = require("bots.story.shadows-of-war.15-tyndarius")
 local NecroticSwordOfDoom = require("bots.items.necrotic-sword-of-doom")
 local AweAscension = require("bots.items.awe-ascension")
 local NDW = require("bots.farm.nation.nulgath-demands-work")
+local ShadowsOfWar = require("bots.story.shadows-of-war.00-shadows-of-war")
+local MalgorsSet = require("bots.items.malgors-armor-set")
+local ManaCradleMerge = require("bots.farm.merges.mana-cradle")
+local FireAvatarMerge = require("bots.farm.merges.fire-avatar")
 local ElegyOfMadness = require("bots.story.elegy-of-madness.00-elegy-of-madness")
 local GoldFarm = require("bots.farm.gold-farm")
 local AMelody = require("bots.farm.materials.a-melody")
@@ -1087,6 +1101,146 @@ function M.elysium()
     return true
 end
 
+local DAUNTLESS_ITEMS = {
+    "ShadowLord's Helm", "Malgor the ShadowLord",
+    "Malgor's ShadowFlame Blade", "Infernal Flame Pyromancer",
+}
+
+local function useInsigniasDauntless()
+    local value = MINERVA.inputs["Use insignias for Dauntless"]
+    return value ~= "No"
+end
+
+local function dauntlessHeld()
+    for _, name in ipairs(DAUNTLESS_ITEMS) do
+        if bot.inventory.count(name) < 1 then return false end
+    end
+    return true
+end
+
+local function sagaCall(fn, label)
+    local called, result = pcall(fn)
+    if not called then
+        return false, label .. " failed: " .. tostring(result)
+    end
+    if result == false then
+        return false, label .. " did not complete"
+    end
+    return true
+end
+
+function M.dauntless()
+    if completedBefore(9172) then
+        print(LABEL .. ": Dauntless already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Dauntless")
+    if not blacksmithing(10) then return false end
+    print(LABEL .. ": The only items the bot can get are:"
+        .. " \"Malgor the ShadowLord\" and \"ShadowLord's Helm\"")
+
+    local malgorTotal, avatarTotal = 5, 10
+
+    if not dauntlessHeld() then
+        local ok, err = sagaCall(function()
+            return ShadowsOfWar.through(14)
+        end, "Shadows of War core story")
+        if not ok then
+            print(LABEL .. ": " .. tostring(err))
+            return false
+        end
+
+        ok, err = MalgorsSet.getSet()
+        if not ok then
+            print(LABEL .. ": Malgor's Armor Set: " .. tostring(err))
+            return false
+        end
+
+        if bot.inventory.count("Malgor's ShadowFlame Blade") < 1 then
+            if not ManaCradleMerge.farmIngredient("Elemental Core", 20) then
+                print(LABEL .. ": Elemental Core farm failed")
+                return false
+            end
+            if bot.inventory.count("ShadowFlame Dragon Blade") < 1 then
+                local hunted, huntErr = Shared.huntMonster("shadowgrove",
+                    "Titan Shadow Dragonlord", "ShadowFlame Dragon Blade",
+                    1, { timeout = false })
+                if not hunted then
+                    print(LABEL .. ": ShadowFlame Dragon Blade hunt failed: "
+                        .. tostring(huntErr))
+                    return false
+                end
+            end
+        end
+
+        if bot.inventory.count("Infernal Flame Pyromancer") < 1 then
+            ok, err = sagaCall(function() return Tyndarius.main() end,
+                "Tyndarius story")
+            if not ok then
+                print(LABEL .. ": " .. tostring(err))
+                return false
+            end
+            if not FireAvatarMerge.farmIngredient("Fire Avatar's Favor", 75) then
+                print(LABEL .. ": Fire Avatar's Favor farm failed")
+                return false
+            end
+        end
+
+        if useInsigniasDauntless() then
+            Shared.withdrawBank("Malgor Insignia")
+            Shared.withdrawBank("Avatar Tyndarius Insignia")
+            if bot.inventory.count("Malgor's ShadowFlame Blade") < 1
+                and bot.inventory.count("Malgor Insignia") >= 20 then
+                local bought = Shared.buyAndWait(2248, "ultraspeaker",
+                    "Malgor's ShadowFlame Blade")
+                if not bought then malgorTotal = malgorTotal + 20 end
+            else
+                malgorTotal = malgorTotal + 20
+            end
+            if bot.inventory.count("Infernal Flame Pyromancer") < 1
+                and bot.inventory.count("Avatar Tyndarius Insignia") >= 20 then
+                local bought = Shared.buyAndWait(2038, "fireavatar",
+                    "Infernal Flame Pyromancer")
+                if not bought then avatarTotal = avatarTotal + 20 end
+            else
+                avatarTotal = avatarTotal + 20
+            end
+        end
+    end
+
+    Shared.withdrawBank("Avatar Tyndarius Insignia")
+    if bot.inventory.count("Avatar Tyndarius Insignia") < 10 then
+        FireAvatarMerge.farmInsignia(10)
+    end
+    Shared.withdrawBank("Malgor Insignia")
+    Shared.withdrawBank("Avatar Tyndarius Insignia")
+    for _, name in ipairs(DAUNTLESS_ITEMS) do
+        Shared.ensureBag(name, 1)
+    end
+
+    if dauntlessHeld()
+        and bot.inventory.count("Malgor Insignia") >= 5
+        and bot.inventory.count("Avatar Tyndarius Insignia") >= 10 then
+        local ok, err = Class.runQuest(9172, {})
+        if not ok then
+            print(LABEL .. ": quest 9172 turn-in failed: " .. tostring(err))
+            return false
+        end
+        print(LABEL .. ": Enhancement Unlocked: Dauntless")
+        return true
+    end
+
+    print(LABEL .. ": Items still needed(the bot cannot farm these):")
+    for _, name in ipairs(DAUNTLESS_ITEMS) do
+        if bot.inventory.count(name) < 1 then
+            print(LABEL .. ": Missing \"" .. name .. "\" x1")
+        end
+    end
+    print(LABEL .. ": Missing \"Malgor Insignia\" x " .. malgorTotal)
+    print(LABEL .. ": Missing \"Avatar Tyndarius Insignia\" x " .. avatarTotal)
+    return false
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -1339,9 +1493,7 @@ function M.lament()
     return ok
 end
 
-local NOT_PORTED = {
-    ["Dauntless"] = true,
-}
+local NOT_PORTED = {}
 
 local function notPorted(name)
     print(LABEL .. ": " .. name .. " is not ported yet")
@@ -1373,6 +1525,7 @@ function M.main()
         ok = M.arcanaConcerto() and ok
         ok = M.acheron() and ok
         ok = M.elysium() and ok
+        ok = M.dauntless() and ok
         ok = M.ravenous() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
@@ -1390,6 +1543,8 @@ function M.main()
         ok = M.acheron() and ok
     elseif weapon == "Elysium" then
         ok = M.elysium() and ok
+    elseif weapon == "Dauntless" then
+        ok = M.dauntless() and ok
     elseif weapon == "Ravenous" then
         ok = M.ravenous() and ok
     elseif NOT_PORTED[weapon] then
