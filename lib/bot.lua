@@ -3024,8 +3024,16 @@ function Shop:open()
 end
 
 -- Rows can share a name (the same costume on gold and AC); the cheapest wins.
+-- A number resolves by item id instead, so buy-by-id callers (the class
+-- scripts' CLASS_ITEM buys through Shared.buyAndWait) find their row.
 function Shop:row(name)
     local info = self:info()
+    if type(name) == "number" then
+        for _, row in ipairs(info and info.items or {}) do
+            if row.item_id == name then return row, { row } end
+        end
+        return nil, {}
+    end
     local rows = {}
     for _, row in ipairs(info.items) do
         if same_name(row.name, name) then rows[#rows + 1] = row end
