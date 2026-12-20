@@ -1600,6 +1600,40 @@
     "sha256": "36913f9ef771ac406dcb9a97b62f80835ed3a0c99e36e2664de61a562976207e"
   },
   {
+    "path": "bots/farm/merges/dilligas.lua",
+    "kind": "bots",
+    "name": "Dilligas Merge",
+    "keywords": [
+      "dilligas merge",
+      "ancient shogun armor",
+      "crypt soldier",
+      "crypt knight",
+      "crypt samurai",
+      "crypt rogue",
+      "skullborne"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "16efce4c2119214dbbf95efa262c3ed389c5528915c5081c97e5256a3c91c0f8"
+  },
+  {
+    "path": "bots/farm/merges/dirtlickers.lua",
+    "kind": "bots",
+    "name": "Dirtlickers Merge",
+    "keywords": [
+      "dirtlickers merge",
+      "iron dreadsaw",
+      "raw dreadsaw",
+      "shadow legacy",
+      "nulgath nation house",
+      "pink star diamond",
+      "musgravite"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c10588a781f813e994fe966bf6ee67ae1dc0bcdce4fa5298bd04a79d991da7bf"
+  },
+  {
     "path": "bots/farm/merges/doom-legacy.lua",
     "kind": "bots",
     "name": "DoomLegacy Merge",
@@ -1779,6 +1813,25 @@
     "sha256": "8e24ddbcd64502cc1e616339dafbddd85ffd44ab0cffbaac01ee65f2f897ab8f"
   },
   {
+    "path": "bots/farm/merges/nulgath-diamond.lua",
+    "kind": "bots",
+    "name": "Nulgath Diamond Merge",
+    "keywords": [
+      "nulgath diamond merge",
+      "abyssal priest",
+      "storm knight",
+      "blood ranger",
+      "golden hanzo void",
+      "evilwarnul merge",
+      "oversoul",
+      "formal nation",
+      "warlord of nulgath"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2c719059d423ba889c438c1e443de5ffe0a2c0993930b317620a4b75a3dcfe76"
+  },
+  {
     "path": "bots/farm/merges/seaview-souvenirs.lua",
     "kind": "bots",
     "name": "Seaview Souvenirs Merge",
@@ -1917,6 +1970,22 @@
     "sha256": "967526f4e0fa6b5d41af2533856a44953a7bcadc66130041637cca1cd4a8b374"
   },
   {
+    "path": "bots/farm/merges/temple-delve.lua",
+    "kind": "bots",
+    "name": "Temple Delve Merge",
+    "keywords": [
+      "temple delve merge",
+      "templedelve merge",
+      "void nation caster",
+      "nation ritualist",
+      "doomed extract",
+      "nation caster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "65df2a8ddae12f30deebb4255edbbac63a9e3da9c01697e52053e5ea38887823"
+  },
+  {
     "path": "bots/farm/merges/termina-temple.lua",
     "kind": "bots",
     "name": "Termina Temple Merge",
@@ -2016,6 +2085,23 @@
     "class": [],
     "autoload": [],
     "sha256": "1281ed5a18a945690c81c53b53e1e983207ada33583f02d164d808e372da5955"
+  },
+  {
+    "path": "bots/farm/merges/void-refuge.lua",
+    "kind": "bots",
+    "name": "Void Refuge Merge",
+    "keywords": [
+      "void refuge merge",
+      "envenomed edge",
+      "venomous fang blade",
+      "betrayal blade",
+      "fiendish remains",
+      "carnage",
+      "void betrayer"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d5e29a17b27d71a97d815165da670cd77480924f1fcc87e75461f79133d046e6"
   },
   {
     "path": "bots/farm/merges/worlds-core.lua",
@@ -2606,7 +2692,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0d27f33d9970d047841b58bc641a2457df0ce618cb00447ae931964d2102b026"
+    "sha256": "f304ed21a9692f6479acd0908a4de883ff32ee51fc8deb8e1fe2cab6a0d6ce47"
   },
   {
     "path": "bots/items/eternal-drakath-set.lua",

@@ -125,16 +125,12 @@ local function material(item, qty, boss)
     return Supplies.ensureMaterial(item, qty, boss)
 end
 
-function M.getENNH(opts)
-    opts = opts or {}
-    local boss = opts.boss or "Escherion"
-
-    if bot.inventory.owns(ENCHANTED) then
-        print("EnchantedNulgathNationHouse: already owned")
-        return true
-    end
-
-    if not bot.inventory.owns(BASE_HOUSE) then
+-- The base Nulgath Nation House turn-in (quest 4779) behind the
+-- enchanted buy, exported for Dirtlickers, whose Iron Dreadsaw
+-- row spends the base house itself.
+local function ensureBaseHouse(boss)
+    if bot.inventory.owns(BASE_HOUSE) then return true end
+    do
         local ok, err, capped = runSteps({
             function() return material("Unidentified 10", 400, boss) end,
             function()
@@ -229,8 +225,22 @@ function M.getENNH(opts)
             return false, BASE_HOUSE .. " did not arrive after quest 4779"
         end
     end
+    return true
+end
 
-    local ok, err, capped = runSteps({
+function M.getENNH(opts)
+    opts = opts or {}
+    local boss = opts.boss or "Escherion"
+
+    if bot.inventory.owns(ENCHANTED) then
+        print("EnchantedNulgathNationHouse: already owned")
+        return true
+    end
+
+    local ok, err, capped = ensureBaseHouse(boss)
+    if not ok then return false, err, capped end
+
+    ok, err, capped = runSteps({
         function() return material("Receipt of Swindle", 6, boss) end,
         function()
             return Shared.buyAndWait(1951, "tercessuinotlim",
@@ -249,6 +259,11 @@ function M.getENNH(opts)
 end
 
 M.acquire = M.getENNH
+
+function M.getNationHouse(opts)
+    opts = opts or {}
+    return ensureBaseHouse(opts.boss or "Escherion")
+end
 
 function M.main()
     local ok, err, capped = M.getENNH({
