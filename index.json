@@ -7240,6 +7240,22 @@
     "sha256": "a2714466a6f80103480a7a5ff164ee03ff55da3455e9d76cea0c5c9f3a88926a"
   },
   {
+    "path": "bots/story/underground-lab.lua",
+    "kind": "bots",
+    "name": "UnderGround Lab Story",
+    "keywords": [
+      "story",
+      "underground lab",
+      "undergroundlab",
+      "undergroundlabb",
+      "brutal intruder",
+      "ultra brutalcorn"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5c63e756c9cafed765390238227f6fd2dcb50b9b4d756a26698c3fc5a2c008fc"
+  },
+  {
     "path": "bots/story/yokai/00-yokai.lua",
     "kind": "bots",
     "name": "Yokai Story",
