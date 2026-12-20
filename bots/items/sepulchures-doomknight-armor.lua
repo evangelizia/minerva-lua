@@ -407,6 +407,10 @@ end
 function upgradeMetal(metalName)
     local spec = METALS[metalName]
     if not spec then return false, "unknown metal " .. tostring(metalName) end
+    -- A resumed run may hold the full or partial metal in the
+    -- bank; draw it into the bag so the checks below see it.
+    Shared.ensureBag(spec.full, 1)
+    Shared.ensureBag(spec.partial, 1)
     if have(spec.full) and Shared.chainCompleted(bot.quest(spec.forgeQuest))
         and bot.quest(2144).isUnlocked() then
         return true
@@ -761,20 +765,32 @@ function M.getSDKA(opts)
     if not ok then return false, err, capped end
 
     -- Skua banks the day's metal for the first missing weapon
-    -- chain before building; a spent daily stops here for today.
+    -- chain before building, but only when that tier has none of
+    -- its metal yet. After an interrupt the spent daily is already
+    -- invested in the raw, partial or full metal, so banking it
+    -- again would cap the run before the build can resume.
     local metal = nil
+    local candidate = nil
     if not bot.inventory.owns("Daggers of Destruction")
         and not bot.inventory.owns("Shadow Daggers of Destruction")
         and not bot.inventory.owns("Necrotic Daggers of Destruction") then
-        metal = "Arsenic"
+        candidate = "Arsenic"
     elseif not bot.inventory.owns("Broadsword of Bane")
         and not bot.inventory.owns("Shadow Broadsword of Bane")
         and not bot.inventory.owns("Necrotic Broadsword of Bane") then
-        metal = "Chromium"
+        candidate = "Chromium"
     elseif not bot.inventory.owns("Bow to the Shadows")
         and not bot.inventory.owns("ShadowBow of the Shadows")
         and not bot.inventory.owns("Necrotic Bow of the Shadow") then
-        metal = "Rhodium"
+        candidate = "Rhodium"
+    end
+    if candidate then
+        local spec = METALS[candidate]
+        if not bot.inventory.owns(candidate)
+            and not bot.inventory.owns(spec.partial)
+            and not bot.inventory.owns(spec.full) then
+            metal = candidate
+        end
     end
     if metal then
         print("SepulchuresDoomKnightArmor: banking today's " .. metal
