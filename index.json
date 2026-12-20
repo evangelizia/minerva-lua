@@ -268,7 +268,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "163e24f728ab1b2d184535e66dcb5a0bf039d9e10ff15172bec4622bec004f05"
+    "sha256": "ab0d1f109de737970794fb6a7d0f5d2d10450d39b5d2eb24a017d28b7bed495c"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -5990,6 +5990,64 @@
     "class": [],
     "autoload": [],
     "sha256": "bf999d8d259a351b49f18a8e7c718b2d59bc5dd58caca1444720cb9e22f8f38a"
+  },
+  {
+    "path": "bots/story/temple-delve/00-temple-delve.lua",
+    "kind": "bots",
+    "name": "Temple Delve",
+    "keywords": [
+      "story",
+      "temple delve",
+      "templedelve",
+      "temple siege",
+      "templesiege",
+      "siegefortress",
+      "nulgath",
+      "seasonal",
+      "birthday",
+      "dage the evil",
+      "complete",
+      "all"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "07f755213c3f8425b2986af7c222009ac4af76e8a8c25ed0dd0c1af10673033a"
+  },
+  {
+    "path": "bots/story/temple-delve/01-temple-siege.lua",
+    "kind": "bots",
+    "name": "Temple Siege",
+    "keywords": [
+      "story",
+      "temple delve",
+      "temple siege",
+      "templesiege",
+      "nulgath",
+      "seasonal",
+      "birthday"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e4f081630d492b03ddf626368e94784a75b5a2ff983d7bcff5079514bd7c0b97"
+  },
+  {
+    "path": "bots/story/temple-delve/02-temple-delve.lua",
+    "kind": "bots",
+    "name": "Temple Delve",
+    "keywords": [
+      "story",
+      "temple delve",
+      "templedelve",
+      "temple siege",
+      "siegefortress",
+      "nulgath",
+      "seasonal",
+      "birthday",
+      "dage the evil"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e8d60d0249e8b0937ec59a42f641f06ce385081fe5e437e2a7472adef7fb7a56"
   },
   {
     "path": "bots/story/third-spell.lua",
