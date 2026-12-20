@@ -5,26 +5,29 @@
   "name": "Void Highlord",
   "rules": [
     {
-      "skill": "Shackle",
+      "skill": "a1",
       "when": { "hp_below": 0.35, "self_aura_missing": "Shackled" },
-      "note": "Below a third health the defensive mode takes the slot: half the damage taken, kept up until health recovers."
+      "note": "Shackle by action ref (exact name spelling cannot miss it): below a third health the defensive mode takes the slot, half the damage taken for 15 seconds, kept up until health recovers."
     },
     {
-      "skill": "Unshackle",
+      "skill": "a3",
       "when": [
         { "self_aura_missing": "Unshackled" },
         { "self_aura_missing": "Shackled" }
       ],
-      "note": "The offensive mode otherwise: half again the outgoing damage for 15 seconds."
+      "note": "Unshackle by action ref: the offensive mode otherwise, half again the outgoing damage for 15 seconds."
     },
     {
-      "skill": "Highlord's Gaze",
-      "note": "Heals, can stun, and leaves Congealed on the target."
+      "skill": "a2",
+      "note": "Highlord's Gaze by action ref: heals, can stun, and leaves Congealed on the target. The apostrophe in its name is what name-matching can miss on, so the slot is cast directly."
     },
     {
-      "skill": "Armageddon",
-      "note": "The nuke, and it carries its own crit damage and damage reduction for 12 seconds."
+      "skill": "a4",
+      "note": "Armageddon by action ref: the nuke, and it carries its own crit damage and damage reduction for 12 seconds."
     },
-    { "skill": "aa" }
+    {
+      "skill": "aa",
+      "note": "Contract: Soul Breach stacks under Unshackled, Soul Fend stacks under Shackled."
+    }
   ]
 }
