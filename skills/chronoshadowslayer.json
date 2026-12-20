@@ -16,13 +16,13 @@
     },
     {
       "skill": "Silver Bullet",
-      "when": { "self_aura": "Chaos Rift" },
-      "note": "The finisher after the stance: it scales with damage recorded under a rift, blinds the target, and spends every Chaos Rift."
+      "when": { "self_aura_stacks": { "Bang": 5, "Temporal Rift": 4 } },
+      "note": "The 4-4-4-4-4-5-2 combo finisher: after five FMJ shots (five Bang, four Temporal Rift banked) Silver Bullet spends the rifts and cylinder on damage recorded in the last 10 seconds, then Reload refills."
     },
     {
-      "skill": "Reload",
-      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
-      "note": "At four Temporal Rift, reloading trades them for Gunslinger Stance instead of letting them expire."
+      "skill": "Silver Bullet",
+      "when": { "self_aura": "Chaos Rift" },
+      "note": "The finisher after the stance: it scales with damage recorded under a rift, blinds the target, and spends every Chaos Rift."
     },
     {
       "skill": "Tracer Rounds",
@@ -36,7 +36,7 @@
     },
     {
       "skill": "FMJ Rounds",
-      "note": "The offensive rounds: a stronger shot, 25% more physical damage until reload, a Temporal Rift, and Shredded's defense cut."
+      "note": "The combo opener, pressed five times (4-4-4-4-4): each shot builds Bang toward five, Temporal Rift toward four, plus 25% physical damage until reload and Shredded's defense cut."
     },
     {
       "skill": "aa",
