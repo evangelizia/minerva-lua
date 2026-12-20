@@ -11,7 +11,7 @@
 -- it already turned in. Items and quantities come from the quest
 -- definitions. The Emblem of Gravelyn and Diamond Token of Dage
 -- farms in the same Skua file are nation materials (Diamond
--- Token of Dage is farmed by bots/farm/legion-token), not story.
+-- Token of Dage is farmed by bots/farm/legion/legion-token), not story.
 
 local IS_MAIN = bot.isMain()
 

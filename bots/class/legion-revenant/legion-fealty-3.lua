@@ -24,7 +24,7 @@ local DARK = "Dark Token"
 local JoinLegion = require("bots.join-legion")
 local Fealty2 = require("bots.class.legion-revenant.legion-fealty-2")
 local SeraphicWar = require("bots.story.legion.seraphic-war")
-local LegionToken = require("bots.farm.legion-token")
+local LegionToken = require("bots.farm.legion.legion-token")
 local Shared = require("lib.shared")
 
 local MEDALS = {

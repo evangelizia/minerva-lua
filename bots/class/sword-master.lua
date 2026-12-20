@@ -12,7 +12,7 @@
 -- Ronin's Meditation quests treat the two variants side by side.
 --
 -- Reused instead of reimplemented: the Legion Token farm
--- (bots/farm/legion-token, which joins the Legion first), the
+-- (bots/farm/legion/legion-token, which joins the Legion first), the
 -- merge buy (lib/shared), and the class rank-up farm
 -- (bots/farm/rank-up-class). Skua enhances the class Lucky
 -- before ranking; there is no Lua enhance verb, so that step is
@@ -28,7 +28,7 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local Shared = require("lib.shared")
-local LegionToken = require("bots.farm.legion-token")
+local LegionToken = require("bots.farm.legion.legion-token")
 local RankUp = require("bots.farm.rank-up-class")
 
 local CLASS = "SwordMaster"

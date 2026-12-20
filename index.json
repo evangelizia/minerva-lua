@@ -489,7 +489,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "86507a14404490d2dba0b4c29b0ab322dc116fd296298a72fd8875beb08cd5fa"
+    "sha256": "7b330cbfe41b8b3e5bf5eee45394c7f4d856942b6d915d148c0c71098afc78a9"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -654,7 +654,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "42908fa09c113230e46848d7efa4935e55bfb33a65df78eee7ca72f128c7960b"
+    "sha256": "0e39e265ac0b1a1cd582fede93c68c5b61f0a0e36b1f9f628d896a12875ff2cc"
   },
   {
     "path": "bots/class/thief-of-hours.lua",
@@ -732,7 +732,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "be11414c814e4fdc73b5c5a08bd9b56bb6647e7a08c78e150effefa77674bc19"
+    "sha256": "a6e5dedcd370b5f1e0846c10c73ccbce20a5f88e7bd976e96bfea74450f687ad"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -895,7 +895,24 @@
     "sha256": "885563ba35accf5224580f16f33f5f95da7cb831ee04810bd62c8dfcb84fb421"
   },
   {
-    "path": "bots/farm/dages-favor.lua",
+    "path": "bots/farm/gold-farm.lua",
+    "kind": "bots",
+    "name": "Gold Farm",
+    "keywords": [
+      "gold",
+      "farm",
+      "honor hall",
+      "honorhall",
+      "battlegrounde",
+      "money",
+      "million"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fc1b088f2c819c745a804766ab2b4b19128828be2164225183f418f105c77829"
+  },
+  {
+    "path": "bots/farm/legion/dages-favor.lua",
     "kind": "bots",
     "name": "Dage's Favor",
     "keywords": [
@@ -914,24 +931,7 @@
     "sha256": "26c6392733295f7657dd26d89477edfa220dec996b997c4f3bec233dbee2c5a2"
   },
   {
-    "path": "bots/farm/gold-farm.lua",
-    "kind": "bots",
-    "name": "Gold Farm",
-    "keywords": [
-      "gold",
-      "farm",
-      "honor hall",
-      "honorhall",
-      "battlegrounde",
-      "money",
-      "million"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "fc1b088f2c819c745a804766ab2b4b19128828be2164225183f418f105c77829"
-  },
-  {
-    "path": "bots/farm/legion-token.lua",
+    "path": "bots/farm/legion/legion-token.lua",
     "kind": "bots",
     "name": "Legion Token",
     "keywords": [
@@ -944,6 +944,30 @@
     "class": [],
     "autoload": [],
     "sha256": "5c2db10a29f418a4a89d8c9ef640f7b5f8b0bd82b5c3927c5fb04a42931fd444"
+  },
+  {
+    "path": "bots/farm/legion/seven-circles-war.lua",
+    "kind": "bots",
+    "name": "Seven Circles War XP + Gold",
+    "keywords": [
+      "seven",
+      "7",
+      "circles",
+      "war",
+      "gold",
+      "xp",
+      "exp",
+      "experience",
+      "farm",
+      "max",
+      "100",
+      "level",
+      "leveling",
+      "legion"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ea8622efa47f3ff39917c59535771efa61112a0c21141a8c8d4fe713b6776cd9"
   },
   {
     "path": "bots/farm/leveling.lua",
@@ -2215,30 +2239,6 @@
     "sha256": "6b4a776c0968e25f70c2c5ea685d9f727308512b5c23ba71ba67aac3ef040629"
   },
   {
-    "path": "bots/farm/seven-circles-war.lua",
-    "kind": "bots",
-    "name": "Seven Circles War XP + Gold",
-    "keywords": [
-      "seven",
-      "7",
-      "circles",
-      "war",
-      "gold",
-      "xp",
-      "exp",
-      "experience",
-      "farm",
-      "max",
-      "100",
-      "level",
-      "leveling",
-      "legion"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "ea8622efa47f3ff39917c59535771efa61112a0c21141a8c8d4fe713b6776cd9"
-  },
-  {
     "path": "bots/farm/shadowbattleon-leveling.lua",
     "kind": "bots",
     "name": "ShadowBattleon Leveling",
@@ -2495,7 +2495,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7aab4bb5d4f4acd9ded4f99d0aa5d553062dbeadf585169232d3a4256203a588"
+    "sha256": "e3a7457ac1a93d7443d8e160c57dcc58317cdb7889d3de9096add8579b91352a"
   },
   {
     "path": "bots/items/malgors-armor-set.lua",
@@ -5222,7 +5222,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1bc1c724c7b9b7fb8791a90ad84e412d3a53410cf5622c8ae54d8be5baf47778"
+    "sha256": "0b227771ea704b8c2577b45a309b9d974142069c699294831dac6514f12bcc79"
   },
   {
     "path": "bots/story/nation/terces-archive.lua",

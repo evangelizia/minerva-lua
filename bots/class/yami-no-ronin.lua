@@ -21,7 +21,7 @@
 --
 -- Reused instead of reimplemented: the Dark Ally story chapter
 -- (bots/story/shadows-of-war/12-dark-ally) the way Skua calls
--- SOW.DarkAlly, the Legion Token farm (bots/farm/legion-token,
+-- SOW.DarkAlly, the Legion Token farm (bots/farm/legion/legion-token,
 -- which joins the Legion), SwordMaster (bots/class/sword-master)
 -- for the Meditation fallback, SoulForge Hammer
 -- (bots/items/soulforge-hammer) for SoulForge shop access, the
@@ -42,7 +42,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 local Class = require("lib.class")
-local LegionToken = require("bots.farm.legion-token")
+local LegionToken = require("bots.farm.legion.legion-token")
 local RankUp = require("bots.farm.rank-up-class")
 local SwordMaster = require("bots.class.sword-master")
 local SoulForgeHammer = require("bots.items.soulforge-hammer")

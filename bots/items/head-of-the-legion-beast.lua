@@ -6,7 +6,7 @@
 -- Legion/HeadOfTheLegionBeast.cs: run the Seven Circles War story
 -- (bots/story/legion/seven-circles-war), farm the six Circle Helms
 -- into Helms of the Seven Circles, Penance x30 and Indulgence x30,
--- Legion Tokens to 15000 (bots/farm/legion-token) and Beast Soul
+-- Legion Tokens to 15000 (bots/farm/legion/legion-token) and Beast Soul
 -- x15 off The Beast in sevencircleswar r17, then buy the head at
 -- shop 1984. Merge costs cross-checked against the wiki (Head of
 -- the Legion Beast page). The optional badge step turns in quest
@@ -33,7 +33,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 
 local Shared = require("lib.shared")
-local LegionToken = require("bots.farm.legion-token")
+local LegionToken = require("bots.farm.legion.legion-token")
 local SevenCirclesWar = require("bots.story.legion.seven-circles-war")
 
 local LABEL = "HeadOfTheLegionBeast"
