@@ -388,6 +388,20 @@ function doomKnightWK(item, quant)
     end)
 end
 
+-- The three kit farms, exported for standalone kit farming
+-- (bots/items/doomknight-weapon-kit).
+function M.ensureDoomSquireWeaponKit(quant)
+    return doomSquireWK(quant)
+end
+
+function M.ensureDoomSoldierWeaponKit(quant)
+    return doomSoldierWK(quant)
+end
+
+function M.ensureDoomKnightWeaponKit(quant)
+    return doomKnightWK("DoomKnight Weapon Kit", quant)
+end
+
 -- Metal upgrades (hex quests 2110-2116, forge keys 2137-2143)
 
 function upgradeMetal(metalName)

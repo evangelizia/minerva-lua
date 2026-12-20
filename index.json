@@ -2236,6 +2236,22 @@
     "sha256": "d90bf0e572757a649c5d95786f40fc8426c941ad7a5834cf49b91803601e8794"
   },
   {
+    "path": "bots/items/doomknight-weapon-kit.lua",
+    "kind": "bots",
+    "name": "DoomKnight Weapon Kit",
+    "keywords": [
+      "doomknight weapon kit",
+      "doomsquire weapon kit",
+      "doomsoldier weapon kit",
+      "weapon kit",
+      "sdka",
+      "doom merge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "744c7271d914a3ce4618817dc8d9deadbb14c0af3eec7ba23cdc2580efc0be7e"
+  },
+  {
     "path": "bots/items/dragonblade-of-nulgath.lua",
     "kind": "bots",
     "name": "DragonBlade of Nulgath",
@@ -2452,7 +2468,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7ca8e5aaefa48a7dd4e2d9f2c422494ed7c2f1097dbc0046f3877f7009c08527"
+    "sha256": "65ae7a2586259f14627e47096af8904a74b0fe6cec47ae498aae2da110cfb10a"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",
