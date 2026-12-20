@@ -4,9 +4,10 @@
 -- Combat Trophy farm: a port of CoreFarms.BludrutBrawlBoss from the Skua
 -- scripts (the Farm/CombatTrophy.cs standalone). Each round joins the
 -- private room bludrutbrawl-999999, walks the transfer chain straight to
--- Captain1, clears whatever stands there and leaves to battleon-999999.
--- The intermediate rooms and the healers are skipped: the room is won on
--- arrival and the trophy comes either way, so killing the crew on the way
+-- Captain1, kills the captain there and leaves to battleon-999999. The
+-- intermediate rooms, their brawlers (Morale1A-C, monsters 13-15) and the
+-- healers are all skipped: live, the trophies (x3) only drop after the
+-- Captain1 captain (monster 16) dies, and killing the crew on the way
 -- only costs time. Runs until the bag holds quant trophies (default 5000,
 -- Skua's default); quest 792 in bots/join-legion.lua only needs 200.
 
@@ -188,18 +189,38 @@ local function pvpMove(mtcid, cell, x, y)
     return here() == cell
 end
 
--- Kill everything alive in the cell, the way PVPKilling does.
-local function pvpKilling()
-    for _ = 1, 25 do
-        if not alive() then
-            waitAlive()
-            return false
-        end
-        local target = bot.monster(function() return true end)
-        if not target then return true end
-        bot.kill(target, { timeout = 120000 })
+-- The Captain1 boss: Team B Captain, MonMapID 16, the only monster placed
+-- in that cell. The trophies drop only once it dies, so the round targets
+-- it by id instead of killing whatever happens to read alive first: a
+-- generic sweep returns success at once when nothing reads alive yet
+-- (the roster lagging the transfer), and leaves without a kill.
+local CAPTAIN_ID = 16
+local CAPTAIN_CELL = "Captain1"
+
+local function killCaptain()
+    local waited = 0
+    local target
+    while waited < 30000 do
+        target = bot.monster(CAPTAIN_ID, CAPTAIN_CELL)
+        if target then break end
+        if not alive() then waitAlive() end
+        waited = waited + bot.wait(500)
     end
-    return alive()
+    if not target then
+        print("Combat Trophy: captain (m" .. CAPTAIN_ID .. ") never appeared in "
+            .. CAPTAIN_CELL .. " (here " .. here() .. ", engine "
+            .. tostring(engine.player.cell) .. ")")
+        return false
+    end
+    print("Combat Trophy: captain " .. tostring(target.name) .. " (m" .. target.id
+        .. ") hp " .. tostring(target.hp) .. "/" .. tostring(target.hp_max))
+    local result = bot.kill(target, { timeout = 120000 })
+    print("Combat Trophy: captain fight: " .. tostring(result))
+    if result ~= "killed" then
+        if not alive() then waitAlive() end
+        return false
+    end
+    return true
 end
 
 local function equipAmulet()
@@ -248,9 +269,9 @@ local function round(before)
     if not move(25, "Morale1C", 802, 865, 264, 286) then return false end
     if not move(28, "Captain1", 430, 537, 254, 255) then return false end
 
-    -- The round is already won; whatever stands in the room is fought for the
-    -- trophies it drops, captain or not.
-    if not pvpKilling() then return false end
+    -- Only the captain has to die: the brawlers in Morale1A-C and the
+    -- healers are skipped on the way in.
+    if not killCaptain() then return false end
 
     bot.drop.pickup({ ITEM })
     -- A round can end without a trophy (a lost match, a late reward); that is
