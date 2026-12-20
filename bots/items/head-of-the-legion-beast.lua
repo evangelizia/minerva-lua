@@ -326,12 +326,39 @@ local function badgeQuest()
     Shared.withdrawBank(HEAD)
     local q, acceptErr = accept(8082)
     if not q then return false, acceptErr end
-    local ok, huntErr = Shared.huntInCell(WAR_MAP, "r17", "Left",
-        "The Beast", "Beast Slain", 1, { timeout = false, quest = q })
-    if not ok then
-        print(LABEL .. ": Beast Slain hunt failed: " .. tostring(huntErr))
-        return false, huntErr
+    -- Solo boss hunt, not Shared.huntInCell: that hunt only ends once
+    -- every party member also holds the drop, but members cannot accept
+    -- 8082 without owning the head helm themselves (and may never land
+    -- a Beast Slain), so the host would kill The Beast forever and
+    -- never reach the turn-in. Skua's badge step hunts solo too.
+    if bot.travel(WAR_MAP, "r17", "Left") == false then
+        return false, "could not join " .. WAR_MAP
     end
+    bot.checkpoint()
+    bot.drop.add("Beast Slain")
+    while count("Beast Slain") < 1 do
+        if not q.isAccepted() then
+            bot.checkpoint(nil)
+            -- A death cutscene can finish the quest itself; the
+            -- turn-in below then reads as already completed.
+            if q.status() == "completed" then break end
+            return false, "quest 8082 is no longer accepted, so"
+                .. " Beast Slain cannot drop"
+        end
+        if bot.monster("The Beast") then
+            local result = bot.kill("The Beast", { timeout = 600000 })
+            bot.drop.pickup({ "Beast Slain" })
+            if result ~= "killed" then bot.wait(500) end
+        else
+            bot.wait(500)
+        end
+        local cell = bot.cell()
+        if not cell or cell:lower() ~= "r17" then
+            bot.travel(WAR_MAP, "r17", "Left")
+            bot.checkpoint()
+        end
+    end
+    bot.checkpoint(nil)
     local turned, turnErr = Shared.turnIn(q, { register_rewards = true })
     if not turned then
         print(LABEL .. ": quest 8082 turn-in failed: " .. tostring(turnErr))
