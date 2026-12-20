@@ -6947,12 +6947,14 @@
     "name": "Chronomancer",
     "keywords": [],
     "class": [
-      "Chronomancer"
+      "Chronomancer",
+      "Chronomancer Prime"
     ],
     "autoload": [
-      "Chronomancer"
+      "Chronomancer",
+      "Chronomancer Prime"
     ],
-    "sha256": "10c5732a99bd4e4afabb09b4f71ad08d6363a6073329082a1ea7852a7843c36c"
+    "sha256": "40faa63ab376bf288bcab63d204f39b7c282be0829cda5b54b3b74fc2573fdee"
   },
   {
     "path": "skills/chronoshadowslayer.json",
@@ -7108,6 +7110,29 @@
       "Enforcer"
     ],
     "sha256": "de123274e939ae6820b4c8600b75a1a58df56eecc28d6835629662af9b868a7c"
+  },
+  {
+    "path": "skills/eternalchronomancer.json",
+    "kind": "skills",
+    "name": "Eternal Chronomancer",
+    "keywords": [],
+    "class": [
+      "Eternal Chronomancer",
+      "Eternal Chronomancer (Class)",
+      "Empyrean Chronomancer",
+      "Immortal Chronomancer",
+      "Immortal Chronomancer (Class) (AC)",
+      "Immortal Chronomancer (Class) (Special)"
+    ],
+    "autoload": [
+      "Eternal Chronomancer",
+      "Eternal Chronomancer (Class)",
+      "Empyrean Chronomancer",
+      "Immortal Chronomancer",
+      "Immortal Chronomancer (Class) (AC)",
+      "Immortal Chronomancer (Class) (Special)"
+    ],
+    "sha256": "12916f31fd2e6b07cd3b485fe662e0e9182b3621b86e2ef2ea5534cae255abf9"
   },
   {
     "path": "skills/eternalinversionist.json",
@@ -7584,6 +7609,42 @@
     "sha256": "24e9bf4c53a7b435b6e7126fc4ad6c23bdb395f7be38b7c55e7c67b02ddaf1b0"
   },
   {
+    "path": "skills/paladinchronomancer.json",
+    "kind": "skills",
+    "name": "Paladin Chronomancer",
+    "keywords": [],
+    "class": [
+      "Paladin Chronomancer",
+      "Paladin Chronomancer (Class)",
+      "Obsidian Paladin Chronomancer",
+      "Obsidian Paladin Chronomancer (Class)"
+    ],
+    "autoload": [
+      "Paladin Chronomancer",
+      "Paladin Chronomancer (Class)",
+      "Obsidian Paladin Chronomancer",
+      "Obsidian Paladin Chronomancer (Class)"
+    ],
+    "sha256": "88715f6ace4f2ecb91b6d99307595e56c9c1436dedcf3a186ec27844a346af84"
+  },
+  {
+    "path": "skills/phantomchronomancer.json",
+    "kind": "skills",
+    "name": "Phantom Chronomancer",
+    "keywords": [],
+    "class": [
+      "Phantom Chronomancer",
+      "Phantom Chronomancer (Class)",
+      "Phantasm Chronomancer"
+    ],
+    "autoload": [
+      "Phantom Chronomancer",
+      "Phantom Chronomancer (Class)",
+      "Phantasm Chronomancer"
+    ],
+    "sha256": "f8328c9b171c51f7a74cc011f857392cf4925b1096b5cf469258a30a1e955e50"
+  },
+  {
     "path": "skills/pirate.json",
     "kind": "skills",
     "name": "Pirate",
@@ -7610,6 +7671,25 @@
       "Pyromancer"
     ],
     "sha256": "99415a2e4bbb5560d2c755c16deef91c818c5140bfbb3772aaa004e2b34bf889"
+  },
+  {
+    "path": "skills/quantumchronomancer.json",
+    "kind": "skills",
+    "name": "Quantum Chronomancer",
+    "keywords": [],
+    "class": [
+      "Quantum Chronomancer",
+      "Quantum Chronomancer (Class)",
+      "Continuum Chronomancer",
+      "Continuum Chronomancer (Class)"
+    ],
+    "autoload": [
+      "Quantum Chronomancer",
+      "Quantum Chronomancer (Class)",
+      "Continuum Chronomancer",
+      "Continuum Chronomancer (Class)"
+    ],
+    "sha256": "af2f0641ad6c887b18b120499ceba15aac63e2dfb13aaea4e18d03f895046813"
   },
   {
     "path": "skills/ranger.json",
@@ -7722,6 +7802,37 @@
       "SwordMaster (Class) (Merge)"
     ],
     "sha256": "4bf6667df1f35ca102abbe8306587716250dd7d10473891f5aca30e536943df9"
+  },
+  {
+    "path": "skills/timelesschronomancer.json",
+    "kind": "skills",
+    "name": "Timeless Chronomancer",
+    "keywords": [],
+    "class": [
+      "Timeless Chronomancer",
+      "Timeless Chronomancer (Class) (AC)",
+      "Timeless Chronomancer (Class) (Merge)",
+      "Corrupted Chronomancer",
+      "Corrupted Chronomancer (Class)",
+      "Overworld Chronomancer",
+      "Overworld Chronomancer (AC)",
+      "Overworld Chronomancer (Merge)",
+      "Underworld Chronomancer",
+      "Underworld Chronomancer (Class)"
+    ],
+    "autoload": [
+      "Timeless Chronomancer",
+      "Timeless Chronomancer (Class) (AC)",
+      "Timeless Chronomancer (Class) (Merge)",
+      "Corrupted Chronomancer",
+      "Corrupted Chronomancer (Class)",
+      "Overworld Chronomancer",
+      "Overworld Chronomancer (AC)",
+      "Overworld Chronomancer (Merge)",
+      "Underworld Chronomancer",
+      "Underworld Chronomancer (Class)"
+    ],
+    "sha256": "51e746e94eaf57a5ed7f1d4841b09bacc01e6905a9c4ddb576062978cbcb855a"
   },
   {
     "path": "skills/vampirelord.json",

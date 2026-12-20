@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Chronomancer"],
+  "class": ["Chronomancer", "Chronomancer Prime"],
   "name": "Chronomancer",
   "rules": [
     {

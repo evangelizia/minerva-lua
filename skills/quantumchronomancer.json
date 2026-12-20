@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Quantum Chronomancer", "Quantum Chronomancer (Class)", "Continuum Chronomancer", "Continuum Chronomancer (Class)"],
+  "name": "Quantum Chronomancer",
+  "rules": [
+    {
+      "skill": "Quantum Shift",
+      "when": { "self_aura_missing": "Quantum Shift" },
+      "note": "The party buff on cooldown: +30% crit chance and defense and +10% outgoing damage for 10 seconds."
+    },
+    {
+      "skill": "Quantum Convergence",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while Rift was active, plus a heavy 10 second DoT."
+    },
+    {
+      "skill": "Quantum Restructure",
+      "when": { "hp_below": 0.7 },
+      "note": "The defensive weave when hurt: +80% dodge and 20% less incoming damage for 2 seconds, while Quantum Rupture makes the target take 20% more."
+    },
+    {
+      "skill": "Quantum Fracture",
+      "when": { "target_aura_missing": "Quantum Fracturing" },
+      "note": "Quantum Fracturing and Fragmenting DoTs that also cut the target's defense and dodge by 30% for 10 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "Quantum Rift: builds Temporal Rift, stacking to four over 30 seconds for Quantum Convergence."
+    }
+  ]
+}

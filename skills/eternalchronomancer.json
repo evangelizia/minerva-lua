@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Eternal Chronomancer", "Eternal Chronomancer (Class)", "Empyrean Chronomancer", "Immortal Chronomancer", "Immortal Chronomancer (Class) (AC)", "Immortal Chronomancer (Class) (Special)"],
+  "name": "Eternal Chronomancer",
+  "rules": [
+    {
+      "skill": "Taking Eternity",
+      "when": { "self_aura_missing": "Taking Eternity" },
+      "note": "The stance on cooldown: 30% less damage taken and 20% more damage and crit damage for 15 seconds, healing over 10 seconds while Temporal Rift is up."
+    },
+    {
+      "skill": "Taking Eternity",
+      "when": [
+        { "hp_below": 0.6 },
+        { "self_aura": "Temporal Rift" }
+      ],
+      "note": "While hurt with Rift stacks up, the recast also heals over 10 seconds based on those stacks."
+    },
+    {
+      "skill": "Speed Abrasion",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them all for damage based on the last 10 seconds dealt while Rift was active."
+    },
+    {
+      "skill": "The Fourth Dimension",
+      "when": { "self_aura_stacks": { "Deadlock": 8 } },
+      "note": "At eight Deadlock this cast consumes seven for The Fourth Dimension's 20% physical damage for 3 seconds, and still adds Rift and Deadlock."
+    },
+    {
+      "skill": "Eternal Deadlock",
+      "when": { "target_aura_missing": "Infinite Hit" },
+      "note": "Infinite Hit cuts the target's dodge by 25% for 5 seconds, and the cast stacks Deadlock toward the Fourth Dimension payoff above."
+    },
+    {
+      "skill": "The Fourth Dimension",
+      "note": "Stacks Temporal Rift and Deadlock for Speed Abrasion and the payoff casts."
+    },
+    { "skill": "aa" }
+  ]
+}

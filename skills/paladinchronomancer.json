@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Paladin Chronomancer", "Paladin Chronomancer (Class)", "Obsidian Paladin Chronomancer", "Obsidian Paladin Chronomancer (Class)"],
+  "name": "Paladin Chronomancer",
+  "rules": [
+    {
+      "skill": "Divine Retribution",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while Rift was active, and Spirits Within restores 45 mana over 5 seconds."
+    },
+    {
+      "skill": "Divine Intervention",
+      "when": { "hp_below": 0.35 },
+      "note": "The emergency heal: massively heals the party, applies Indomitable's 400% endurance for 5 seconds and Guardian Angel, whose next Holy Vow becomes Intervention's massive HoT."
+    },
+    {
+      "skill": "Holy Vow",
+      "when": { "hp_below": 0.7 },
+      "note": "Heals the party and applies Holy Shield's 33% defense and 10% haste for 15 seconds; consumes Guardian Angel into Intervention when present."
+    },
+    {
+      "skill": "Radiant Rift",
+      "note": "Builds Temporal Rift to four, and stacks Ascendancy and Reprisal to cut the target's dodge, haste, crit, damage and defense. Under Indomitable it also applies Radiant Light."
+    },
+    {
+      "skill": "aa",
+      "note": "Hammer of Virtue: damage based on your current health, so it hits hardest while healthy."
+    }
+  ]
+}

@@ -14,7 +14,6 @@
 - [ ] Chrono DragonKnight
 - [ ] ChronoCommander
 - [ ] ChronoCorruptor
-- [ ] Chronomancer Prime
 - [ ] Classic Alpha Pirate
 - [ ] Classic Barber
 - [ ] Classic Defender
@@ -28,8 +27,6 @@
 - [ ] Classic Pirate
 - [ ] Classic Soul Cleaver
 - [ ] ClawSuit
-- [ ] Continuum Chronomancer
-- [ ] Corrupted Chronomancer
 - [ ] Dark Cryomancer
 - [ ] Dark Harbinger
 - [ ] Dark Legendary Hero
@@ -50,9 +47,7 @@
 - [ ] Drakel Warlord
 - [ ] Drakkar Knight
 - [ ] Elemental Dracomancer
-- [ ] Empyrean Chronomancer
 - [ ] Enchanted Vampire Lord
-- [ ] Eternal Chronomancer
 - [ ] Evolved ClawSuit
 - [ ] Exalted Harbinger
 - [ ] FireLord Summoner
@@ -72,7 +67,6 @@
 - [ ] Hollowborn No-Class
 - [ ] Hollowborn Vindicator Member Preview
 - [ ] Horc Evader
-- [ ] Immortal Chronomancer
 - [ ] Infinity Hero
 - [ ] Infinity Knight
 - [ ] Infinity Titan
@@ -101,13 +95,8 @@
 - [ ] NOT A MOD
 - [ ] Nu Metal Necro
 - [ ] Obsidian No Class
-- [ ] Obsidian Paladin Chronomancer
-- [ ] Overworld Chronomancer
-- [ ] Paladin Chronomancer
 - [ ] Paladin Highlord
 - [ ] PaladinSlayer
-- [ ] Phantasm Chronomancer
-- [ ] Phantom Chronomancer
 - [ ] Pink Romancer
 - [ ] Pinkomancer
 - [ ] Prismatic ClawSuit
@@ -115,7 +104,6 @@
 - [ ] Psionic MindBreaker
 - [ ] PvP Test - Bard
 - [ ] PvP Test - Healer
-- [ ] Quantum Chronomancer
 - [ ] Renegade
 - [ ] Royal Vampire Lord
 - [ ] Sakura Cryomancer
@@ -140,7 +128,6 @@
 - [ ] Thief of Hours
 - [ ] TimeKeeper
 - [ ] TimeKiller
-- [ ] Timeless Chronomancer
 - [ ] Troll Spellsmith
 - [ ] Troubador of Love
 - [ ] Ultra Elemental Warrior
@@ -151,7 +138,6 @@
 - [ ] Undead Goat
 - [ ] Undead Leperchaun
 - [ ] UndeadSlayer
-- [ ] Underworld Chronomancer
 - [ ] Unlucky Leperchaun
 - [ ] Unundead Goat
 - [ ] Vampire

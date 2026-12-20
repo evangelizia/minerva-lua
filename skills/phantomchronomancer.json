@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Phantom Chronomancer", "Phantom Chronomancer (Class)", "Phantasm Chronomancer"],
+  "name": "Phantom Chronomancer",
+  "rules": [
+    {
+      "skill": "Final Hours",
+      "when": { "self_aura_stacks": { "Seconds to Midnight": 4 } },
+      "note": "At four Seconds to Midnight: unavoidable damage, +40% dodge and a heal over time, and Death Sentence's 40% crit while the next skill cashes it in."
+    },
+    {
+      "skill": "Reaping Rift",
+      "when": { "self_aura": "Death Sentence" },
+      "note": "Cashes Death Sentence into Guillotine's 45% physical and magical resistance cut for 12 seconds, and builds Temporal Rift."
+    },
+    {
+      "skill": "Time of Death",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "The execution at four Temporal Rift: consumes them for damage based on the last 10 seconds dealt while Rift was active, and halves mana costs for 3 seconds."
+    },
+    {
+      "skill": "The Clock Strikes Midnight",
+      "note": "Builds Seconds to Midnight toward Final Hours, its damage rising with each stack to four. If Death Sentence is up it cashes it for Impalement instead."
+    },
+    {
+      "skill": "Reaping Rift",
+      "note": "Builds Temporal Rift to four for Time of Death."
+    },
+    {
+      "skill": "aa",
+      "note": "The Clock is Ticking: unavoidable damage that scales with Seconds to Midnight stacks, and No Escape From Death cuts the target's dodge, damage and crit."
+    }
+  ]
+}

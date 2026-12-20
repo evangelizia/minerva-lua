@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Timeless Chronomancer", "Timeless Chronomancer (Class) (AC)", "Timeless Chronomancer (Class) (Merge)", "Corrupted Chronomancer", "Corrupted Chronomancer (Class)", "Overworld Chronomancer", "Overworld Chronomancer (AC)", "Overworld Chronomancer (Merge)", "Underworld Chronomancer", "Underworld Chronomancer (Class)"],
+  "name": "Timeless Chronomancer",
+  "rules": [
+    {
+      "skill": "a2",
+      "when": [
+        { "hp_below": 0.6 },
+        { "self_aura": "Temporal Rift" }
+      ],
+      "note": "Hourglass Inversion (Hourglass Reversal on Overworld/Underworld): reverses time to heal, stronger per Temporal Rift stack, and consumes them. Action refs cover both skins' names."
+    },
+    {
+      "skill": "a4",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "Temporal Collapse: at four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while Rift was active."
+    },
+    {
+      "skill": "a3",
+      "note": "Corruption Through Time (Distortion through Time on Overworld/Underworld): +20% all damage for 10 seconds, recast on cooldown to keep it up."
+    },
+    {
+      "skill": "a1",
+      "note": "Sand Rift (Timeless Rift on Overworld/Underworld): applies Temporal Rift, stacking to four for the heal and Temporal Collapse."
+    },
+    { "skill": "aa" }
+  ]
+}
