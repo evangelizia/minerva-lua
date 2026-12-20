@@ -88,7 +88,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3258bbb63cb830787759cf743603c1dab3d73c1f3d2f3f87b5bef88a303c23c6"
+    "sha256": "9bc62f23126f5cd2b0f68334e0d5494c9d24a1d2068307cfdc019aa7fd1db335"
   },
   {
     "path": "bots/class/arcana-invoker.lua",
