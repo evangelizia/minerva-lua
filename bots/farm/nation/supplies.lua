@@ -1,6 +1,6 @@
 --- name: Supplies to Spin the Wheel
 --- keywords: supplies, swindle, swindle's return policy, nation, nulgath, escherion, ultra chaos alteon, hydra
---- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Essence of Nulgath
+--- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Unidentified 21, Essence of Nulgath
 --- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Return during Supplies]: Yes, No
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
@@ -36,6 +36,7 @@ local SUPPLIES_TARGETS = {
     { name = "Voucher of Nulgath (non-mem)", max = 1 },
     { name = "Gem of Nulgath", max = 1000 },
     { name = "Unidentified 10", max = 1000 },
+    { name = "Unidentified 21", max = 1 },
     { name = "Essence of Nulgath", max = 100 },
 }
 

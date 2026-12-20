@@ -1,0 +1,301 @@
+--- name: Prime Fiend Shard Storyline
+--- keywords: prime fiend shard, fiend shard storyline, ravenous, 9555, 9556, 9557, 9558, 9559, gluttonous maw
+
+-- Prime Fiend Shard storyline, ported from
+-- Nation/Various/PrimeFiendShard.cs (Storyline): Void Highlord
+-- first, 10 Roentgenium of Nulgath checked, the Prime Fiend
+-- Shard bought with one Essence of Nulgath, then quests
+-- 9555-9559 (slot 544) fed, grown, evolved, demanded and
+-- finales. Every turn-in is an item farmed or merged from the
+-- prerequisite modules; the finale burns 13 Unidentified 13,
+-- 750 Tainted Gem, 400 Dark Crystal Shard, 1000 Diamond,
+-- 60 Totem, 300 Gem, 100 Blood Gem and 10 Roentgenium. The
+-- Roentgenium/Elders' Blood daily gate can stop the finale
+-- short -- rerunning resumes at 9559. Ravenous (9560) turns in
+-- the Gluttonous Maw in the forge unlock script after this.
+
+local IS_MAIN = bot.isMain()
+
+local M = {}
+local LABEL = "PrimeFiendShard"
+
+local Shared = require("lib.shared")
+local Class = require("lib.class")
+local Supplies = require("bots.farm.nation.supplies")
+local Uni13 = require("bots.farm.nation.unidentified-13")
+local Totem = require("bots.farm.nation.totem-of-nulgath")
+local Gem = require("bots.farm.nation.gem-of-nulgath")
+local Roentgenium = require("bots.farm.nation.roentgenium-of-nulgath")
+local VoidHighlord = require("bots.class.void-highlord")
+local VoidPaladin = require("bots.class.void-paladin")
+local TempleDelveMerge = require("bots.farm.merges.temple-delve")
+local DirtlickersMerge = require("bots.farm.merges.dirtlickers")
+local NulgathDiamondMerge = require("bots.farm.merges.nulgath-diamond")
+local VoidRefugeMerge = require("bots.farm.merges.void-refuge")
+local DilligasMerge = require("bots.farm.merges.dilligas")
+local VoidSpartan = require("bots.items.void-spartan")
+local SwirlingAbyss = require("bots.items.swirling-the-abyss")
+local EnchantedOrbs = require("bots.items.archfiend-enchanted-orbs")
+local VoidAvenger = require("bots.items.void-avenger-scythe")
+local DeathLord = require("bots.items.archfiend-deathlord")
+local Wrath = require("bots.items.wrath-of-nulgath")
+local NDW = require("bots.farm.nation.nulgath-demands-work")
+
+local BOSS = "Escherion"
+local SHARD = "Prime Fiend Shard"
+
+local function chainDone(questId)
+    return Shared.chainCompleted(bot.quest(questId))
+end
+
+local function runQuest(questId, steps)
+    local ok, err = Class.runQuest(questId, steps)
+    if not ok then return false, err end
+    return true
+end
+
+local function matStep(item, quant)
+    return function()
+        return Supplies.ensureMaterial(item, quant, BOSS)
+    end
+end
+
+local function bagStep(item, qty)
+    return function()
+        local ok, err = Shared.ensureBag(item, qty or 1)
+        if not ok then return false, err end
+        return true
+    end
+end
+
+local function unequipStep(names)
+    return function()
+        for _, name in ipairs(names) do
+            if bot.inventory.count(name, "equipped") > 0 then
+                local ok, err = bot.inventory.unequip(name)
+                if not ok then
+                    return false, "could not unequip " .. name
+                        .. ": " .. tostring(err)
+                end
+                local spent = 0
+                while bot.inventory.count(name, "equipped") > 0
+                    and spent < 5000 do
+                    spent = spent + bot.wait(100)
+                end
+                if bot.inventory.count(name, "equipped") > 0 then
+                    return false, name .. " is still equipped"
+                end
+            end
+        end
+        return true
+    end
+end
+
+local function mergeBuyStep(module, item)
+    return function()
+        if bot.inventory.count(item) >= 1 then return true end
+        local ok = module.buy(item, 1)
+        if not ok then
+            return false, item .. " merge buy failed"
+        end
+        return Shared.ensureBag(item, 1)
+    end
+end
+
+local function ensureDragonboneAxe()
+    local axe = "Dual Dragonbone Axe of Nulgath"
+    if Shared.ensureBag(axe, 1) then return true end
+    bot.drop.add(axe)
+    local ok, err = runQuest(629, {
+        { run = function()
+            return Supplies.spinFor("Unidentified 21", 1, BOSS)
+        end },
+        { run = matStep("Diamond of Nulgath", 7) },
+        { run = matStep("Dark Crystal Shard", 13) },
+        { run = matStep("Tainted Gem", 13) },
+        { run = function() return Uni13.farmUni13(1) end },
+        { map = "evilmarsh", monster = "Tainted Elemental",
+            item = "Tainted Rune of Evil", qty = 1 },
+    })
+    if not ok then return false, err end
+    if not Shared.waitFor(axe, 1, { timeout = 10000 }) then
+        return false, axe .. " did not arrive after quest 629"
+    end
+    return Shared.ensureBag(axe, 1)
+end
+
+local function ensureShard()
+    if Shared.ensureBag(SHARD, 1) then return true end
+    local ok, err = Supplies.ensureMaterial("Essence of Nulgath", 1, BOSS)
+    if not ok then return false, err end
+    local bought, buyErr = Shared.buyAndWait(2410, "voidchasm", SHARD)
+    if not bought then
+        return false, SHARD .. " buy failed: " .. tostring(buyErr)
+    end
+    return Shared.ensureBag(SHARD, 1)
+end
+
+local function ensureRoentgeniums(quant)
+    if bot.inventory.count("Roentgenium of Nulgath") >= quant then
+        return true
+    end
+    local ok, err, capped = Roentgenium.farm(quant, { boss = BOSS })
+    if not ok and not capped then return false, err end
+    if bot.inventory.count("Roentgenium of Nulgath") < quant then
+        return false, "not enough Roentgeniums ("
+            .. bot.inventory.count("Roentgenium of Nulgath") .. "/" .. quant
+            .. "): the Elders' Blood daily gate stops the farm -- "
+            .. "rerun tomorrow"
+    end
+    return true
+end
+
+local function run()
+    if chainDone(9559) then
+        print(LABEL .. ": already complete")
+        return true
+    end
+    print(LABEL .. ": if you plan to spend insignias on"
+        .. " Roentgeniums, do it before starting -- the finale"
+        .. " stops without 10 held")
+
+    local ok, err = VoidHighlord.getVoidHighlord()
+    if not ok then return false, "Void Highlord: " .. tostring(err) end
+
+    ok, err = ensureRoentgeniums(10)
+    if not ok then return false, err end
+
+    ok, err = ensureShard()
+    if not ok then return false, err end
+
+    ok, err = runQuest(9555, {
+        { run = ensureDragonboneAxe },
+        { run = function() return Uni13.farmUni13(13) end },
+        { run = matStep("Essence of Nulgath", 20) },
+        { run = mergeBuyStep(TempleDelveMerge, "Void Nation Caster") },
+        { run = mergeBuyStep(DirtlickersMerge, "Iron Dreadsaw") },
+        { run = function()
+            if bot.inventory.count(3615) >= 1 then return true end
+            local bought, buyErr = Shared.buyAndWait(1206, "shadowblast", 3615)
+            if not bought then
+                return false, "Nation Soulstealer buy failed: "
+                    .. tostring(buyErr)
+            end
+            return true
+        end },
+        { run = bagStep("Dual Dragonbone Axe of Nulgath") },
+        { run = bagStep("Nation Soulstealer") },
+    })
+    if not ok then return false, err end
+
+    ok, err = runQuest(9556, {
+        { run = matStep("Essence of Nulgath", 40) },
+        { run = mergeBuyStep(NulgathDiamondMerge, "Abyssal Priest of Nulgath") },
+        { run = mergeBuyStep(NulgathDiamondMerge, "Storm Knight") },
+        { run = function()
+            local got, gotErr = VoidPaladin.getVoidPaladin()
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Void Paladin", 1)
+        end },
+        { run = function()
+            local got, gotErr = VoidSpartan.getVoidSpartan()
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Void Spartan", 1)
+        end },
+        { run = unequipStep({ "Void Paladin", "Void Spartan" }) },
+    })
+    if not ok then return false, err end
+
+    ok, err = runQuest(9557, {
+        { run = function()
+            local got, gotErr = SwirlingAbyss.getVoidSoulOfNulgath()
+            if not got then return false, gotErr end
+            return true
+        end },
+        { run = function()
+            local got, gotErr = EnchantedOrbs.getArchfiendEnchantedOrbs(BOSS)
+            if not got then return false, gotErr end
+            return Shared.ensureBag("ArchFiend Enchanted Orbs", 1)
+        end },
+        { run = mergeBuyStep(NulgathDiamondMerge, "Blood Ranger") },
+        { run = mergeBuyStep(VoidRefugeMerge, "Envenomed Edge of Nulgath") },
+        { run = matStep("Essence of Nulgath", 60) },
+        { run = unequipStep({ "Envenomed Edge of Nulgath", "Blood Ranger" }) },
+    })
+    if not ok then return false, err end
+
+    ok, err = runQuest(9558, {
+        { run = function()
+            local got, gotErr = VoidAvenger.getVoidAvengerScythe()
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Void Avenger Scythe", 1)
+        end },
+        { run = function()
+            local got, gotErr = NDW.quest("Doomblade of Destruction", 1, BOSS)
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Doomblade of Destruction", 1)
+        end },
+        { run = function()
+            local got, gotErr = DeathLord.getArchfiendDeathLord(BOSS)
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Archfiend DeathLord", 1)
+        end },
+        { run = function()
+            local got, gotErr = Wrath.getWrathOfNulgath(BOSS)
+            if not got then return false, gotErr end
+            return Shared.ensureBag("Wrath of Nulgath", 1)
+        end },
+        { run = mergeBuyStep(DilligasMerge, "Ancient Shogun Armor") },
+        { run = unequipStep({
+            "Void Avenger Scythe", "Doomblade of Destruction",
+            "Archfiend DeathLord", "Wrath of Nulgath",
+            "Ancient Shogun Armor",
+        }) },
+    })
+    if not ok then return false, err end
+
+    ok, err = runQuest(9559, {
+        { run = function() return Uni13.farmUni13(13) end },
+        { run = matStep("Tainted Gem", 750) },
+        { run = matStep("Dark Crystal Shard", 400) },
+        { run = matStep("Diamond of Nulgath", 1000) },
+        { run = function()
+            local got, gotErr = Totem.farm(60, {})
+            if not got then
+                return false, "Totem of Nulgath: " .. tostring(gotErr)
+            end
+            return true
+        end },
+        { run = function()
+            local got, gotErr = Gem.farm(300, {})
+            if not got then
+                return false, "Gem of Nulgath: " .. tostring(gotErr)
+            end
+            return true
+        end },
+        { run = matStep("Blood Gem of the Archfiend", 100) },
+        { run = function() return ensureRoentgeniums(10) end },
+        { run = bagStep("Unidentified 13", 13) },
+        { run = bagStep("Roentgenium of Nulgath", 10) },
+    })
+    if not ok then return false, err end
+
+    print(LABEL .. ": complete")
+    return true
+end
+
+function M.storyline()
+    local ok, err = run()
+    if not ok then
+        print(LABEL .. ": " .. tostring(err))
+    end
+    return ok
+end
+
+M.main = M.storyline
+
+if IS_MAIN then
+    M.main()
+end
+
+return M

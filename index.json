@@ -750,6 +750,20 @@
     "sha256": "4032a6fa200ba6e0d2e1127d2c1f5ea2a3a37cb85971e175201dc5a060c2578a"
   },
   {
+    "path": "bots/class/void-paladin.lua",
+    "kind": "bots",
+    "name": "Void Paladin",
+    "keywords": [
+      "void paladin",
+      "paladin class",
+      "deeper and deeper into darkness",
+      "void aura"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "35306924b5fb048dd84187785b00c0c43b8b2527fab487d57b9c06b47bf0fcc9"
+  },
+  {
     "path": "bots/class/yami-no-ronin.lua",
     "kind": "bots",
     "name": "Yami no Ronin Class",
@@ -933,7 +947,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "251f8b0ef2642c77b1bf1aabb72566c54e37f677886ef9aadfd9d5fcb40315f2"
+    "sha256": "e3a792dd19a0aa5677688d05671f66ce187a5a1d96e334c49a9b9551e0081f89"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -2321,7 +2335,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e64973ca2c14b9045f3d88c4d89345f46c672fdbb144f5efc3a3e51510fd4212"
+    "sha256": "9b5a6b08578b6e769933ed2538ecb3d1fc5e5d6fe801e44b53a79ecdaee4bb0c"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",
@@ -2507,6 +2521,36 @@
     "class": [],
     "autoload": [],
     "sha256": "65f83c4833356f6c86f49fb441dcea6824c729f0e907af3c474407eb0a839e22"
+  },
+  {
+    "path": "bots/items/archfiend-deathlord.lua",
+    "kind": "bots",
+    "name": "Archfiend DeathLord",
+    "keywords": [
+      "archfiend deathlord",
+      "archfiend death lord",
+      "deathlord armor",
+      "7900"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ad4b60bdc443acbccce3989fc75445b3b6f1bb6de190a7006250a04f23dc403f"
+  },
+  {
+    "path": "bots/items/archfiend-enchanted-orbs.lua",
+    "kind": "bots",
+    "name": "Archfiend Enchanted Orbs",
+    "keywords": [
+      "archfiend enchanted orbs",
+      "enchanted orbs",
+      "hollowborn trading",
+      "fresh soul",
+      "unidentified 25",
+      "unidentified 36"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c5ce526832ae2e137f54de4c76baebce2330eba4550c4f02e20927e53891d496"
   },
   {
     "path": "bots/items/awe-ascension.lua",
@@ -3027,6 +3071,67 @@
     "class": [],
     "autoload": [],
     "sha256": "14507359168ec6b186c0409569e2f08ad4c5efe021d5ee5d1cf8d23dc4ab17be"
+  },
+  {
+    "path": "bots/items/swirling-the-abyss.lua",
+    "kind": "bots",
+    "name": "Swirling the Abyss",
+    "keywords": [
+      "swirling the abyss",
+      "void soul of nulgath",
+      "sta",
+      "7899",
+      "deathlord armet"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3641b3aa8b051bd0dc2a8873e3405894f9d5dd68b9e8f0c6405ffec1b8266e20"
+  },
+  {
+    "path": "bots/items/void-avenger-scythe.lua",
+    "kind": "bots",
+    "name": "Void Avenger Scythe",
+    "keywords": [
+      "void avenger scythe",
+      "scythe",
+      "sisyphean",
+      "batwing",
+      "eternal rest",
+      "5025",
+      "ungodly reavers"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "80828df8f77992f056262107635b0ae7be157e1c2e65810f3a0d8eefde99576e"
+  },
+  {
+    "path": "bots/items/void-spartan.lua",
+    "kind": "bots",
+    "name": "Void Spartan",
+    "keywords": [
+      "void spartan",
+      "spartan",
+      "zee's red jasper",
+      "fiend cloak",
+      "pyrewatch"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c776a89ec3df54af8577a42555c361eb8b5406f62151fe28260d4c0af878234d"
+  },
+  {
+    "path": "bots/items/wrath-of-nulgath.lua",
+    "kind": "bots",
+    "name": "Wrath of Nulgath",
+    "keywords": [
+      "wrath of nulgath",
+      "wrath sword",
+      "darkwarnation",
+      "overfiend blade"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "df43f7416505a7196cf54a79611f337ed8320721ecb3c1ed5948aa543e0b1868"
   },
   {
     "path": "bots/join-legion.lua",
@@ -5578,6 +5683,25 @@
     "class": [],
     "autoload": [],
     "sha256": "57dc91484594d760a2ee9d83328897a2ff376547bf52c45af5352f544f898c6c"
+  },
+  {
+    "path": "bots/story/nation/prime-fiend-shard.lua",
+    "kind": "bots",
+    "name": "Prime Fiend Shard Storyline",
+    "keywords": [
+      "prime fiend shard",
+      "fiend shard storyline",
+      "ravenous",
+      "9555",
+      "9556",
+      "9557",
+      "9558",
+      "9559",
+      "gluttonous maw"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "53265aec4ef90cc83c5ebaa1ad308af557f513d15f0ab5643ed01abfdd700805"
   },
   {
     "path": "bots/story/nation/shadowblast-arena.lua",

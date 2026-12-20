@@ -46,14 +46,19 @@
 -- Slugbutter), the DoomFire Token (Sepulchure's Original Helm's
 -- ensureDoomFireToken) and ArchPaladin for the armor turn-in. The
 -- 8741 turn-in only runs once Drakath the Eternal is owned.
+-- Ravenous (9560) runs the Prime Fiend Shard storyline
+-- (bots/story/nation/prime-fiend-shard, quests 9555-9559),
+-- then buys the Gluttonous Maw at the Fiend Shard shop (2411)
+-- for the turn-in. The Maw wants another 10 Roentgenium of
+-- Nulgath behind the Elders' Blood daily gate, so a shortfall
+-- stops with Skua's retry-tomorrow message.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
 -- with their missing prerequisites: Arcana's Concerto
 -- (Prince Darkon's Poleaxe pre-reqs, Darkon debris, ultra-boss
 -- insignias Skua itself cannot farm), Acheron (Dark Box/Key and
 -- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
--- Will), Dauntless (Malgor's Armor set, insignia totals), Ravenous
--- (Prime Fiend Shard storyline).
+-- Will), Dauntless (Malgor's Armor set, insignia totals).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
 -- class swaps and GearStore saves (fights use the equipped class,
@@ -92,6 +97,7 @@ local ArchPaladin = require("bots.class.archpaladin")
 local FireChampionsArmor = require("bots.items.fire-champions-armor")
 local EternalDrakath = require("bots.items.eternal-drakath-set")
 local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
+local PrimeFiendShard = require("bots.story.nation.prime-fiend-shard")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -569,6 +575,33 @@ function M.herosValiance()
     return false
 end
 
+function M.ravenous()
+    if completedBefore(9560) then
+        print(LABEL .. ": Ravenous already unlocked")
+        return true
+    end
+    print(LABEL .. ": unlocking Enhancement: Ravenous")
+    if not experience(100) then return false end
+    if not PrimeFiendShard.storyline() then return false end
+    if not bot.inventory.owns("Gluttonous Maw") then
+        local bought = Shared.buyAndWait(2411, bot.player.map,
+            "Gluttonous Maw")
+        if not bought or not bot.inventory.owns("Gluttonous Maw") then
+            print(LABEL .. ": Cannot complete Ravenous: requires"
+                .. " Gluttonous Maw, which needs 10 Roentgeniums"
+                .. " of Nulgath (daily). Try again tomorrow.")
+            return false
+        end
+    end
+    local ok, err = Class.runQuest(9560, {})
+    if not ok then
+        print(LABEL .. ": quest 9560 turn-in failed: " .. tostring(err))
+        return false
+    end
+    print(LABEL .. ": Enhancement Unlocked: Ravenous")
+    return true
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -826,7 +859,6 @@ local NOT_PORTED = {
     ["Acheron"] = true,
     ["Elysium"] = true,
     ["Dauntless"] = true,
-    ["Ravenous"] = true,
 }
 
 local function notPorted(name)
@@ -856,6 +888,7 @@ function M.main()
         ok = M.smite() and ok
         ok = M.praxis() and ok
         ok = M.herosValiance() and ok
+        ok = M.ravenous() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
     elseif weapon == "Lacerate" then
@@ -866,6 +899,8 @@ function M.main()
         ok = M.praxis() and ok
     elseif weapon == "Hero's Valiance" then
         ok = M.herosValiance() and ok
+    elseif weapon == "Ravenous" then
+        ok = M.ravenous() and ok
     elseif NOT_PORTED[weapon] then
         ok = notPorted(weapon) and ok
     end
