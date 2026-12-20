@@ -62,10 +62,17 @@
 -- Darkon ultra bosses cannot be killed by bots, so their
 -- insignias must already be held. Every spend checks the
 -- count first.
+-- Acheron (8820) needs Dark Box + Dark Key owned before it
+-- starts (monthly chest rares; the script logs a checklist
+-- and stops without them), then Blacksmithing rank 8, the
+-- Void Lodestone (??? off quest 5710, the Ebony Chest keys
+-- 5723 with the house-shop Golden Key buy, Mercury Elixir
+-- 5757, shop 1381), the Tyndarius chapter, The Power of
+-- Darkness (shop 1380), 20 Dark Potion off 5710 turn-ins and
+-- The Mortal Coil off Nulgath.
 -- The other enhancements are listed in the selects but not ported
 -- yet; selecting one stops with a not-ported line. Still to port,
--- with their missing prerequisites: Acheron (Dark Box/Key and
--- Void Lodestone chain), Elysium (Awescended, Azalith's Divine
+-- with their missing prerequisites: Elysium (Awescended, Azalith's Divine
 -- Will), Dauntless (Malgor's Armor set, insignia totals).
 --
 -- Not ported, matching the other ports: Skua's Solo/Farm/Dodge
@@ -106,6 +113,7 @@ local FireChampionsArmor = require("bots.items.fire-champions-armor")
 local EternalDrakath = require("bots.items.eternal-drakath-set")
 local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
 local PrimeFiendShard = require("bots.story.nation.prime-fiend-shard")
+local Tyndarius = require("bots.story.shadows-of-war.15-tyndarius")
 local ElegyOfMadness = require("bots.story.elegy-of-madness.00-elegy-of-madness")
 local GoldFarm = require("bots.farm.gold-farm")
 local AMelody = require("bots.farm.materials.a-melody")
@@ -830,6 +838,177 @@ function M.arcanaConcerto()
     return true
 end
 
+local DARK_BOX_ID = 38566
+local DARK_KEY_ID = 38567
+local QUESTION_MARK_ID = 38565
+
+local function darkGemMap()
+    return engine.player.upgraded and "ruins" or "darkfortress"
+end
+
+local function turnDarkBoxQuest()
+    local q, err = Shared.acceptQuest(5710)
+    if not q then
+        return false, "quest 5710 did not accept: " .. tostring(err)
+    end
+    local ok, huntErr = Shared.huntMonster(darkGemMap(), "Dark Elemental",
+        "Dark Gem", 1, { timeout = false, quest = q })
+    if not ok then return false, huntErr end
+    local turned, turnErr = Shared.turnIn(q, { register_rewards = false })
+    if not turned then
+        return false, "quest 5710 turn-in failed: " .. tostring(turnErr)
+    end
+    return true
+end
+
+local function ensureQuestionMark()
+    if bot.inventory.owns(QUESTION_MARK_ID) then return true end
+    bot.drop.add(QUESTION_MARK_ID)
+    bot.drop.add("Dark Potion")
+    while not bot.inventory.owns(QUESTION_MARK_ID) do
+        local ok, err = turnDarkBoxQuest()
+        if not ok then return false, err end
+        if not bot.inventory.owns(QUESTION_MARK_ID) then
+            Shared.waitFor(QUESTION_MARK_ID, 1, { timeout = 5000 })
+        end
+    end
+    return true
+end
+
+local function buyGoldenKey()
+    if bot.inventory.count("Golden Key") >= 1 then return true end
+    engine.send("house", 1, engine.player.name)
+    bot.wait(5000)
+    local called, bought, err = pcall(function()
+        return bot.shop(336, bot.player.map):buy("Golden Key")
+    end)
+    if not called then
+        return false, "Golden Key buy failed: " .. tostring(bought)
+    end
+    if not bought then
+        return false, "Golden Key buy failed: " .. tostring(err)
+    end
+    local spent = 0
+    while bot.inventory.count("Golden Key") < 1 and spent < 5000 do
+        spent = spent + bot.wait(250)
+    end
+    return bot.inventory.count("Golden Key") >= 1
+end
+
+local function ensureArcaneLodestone()
+    if bot.inventory.owns("Arcane Lodestone") then
+        return Shared.ensureBag("Arcane Lodestone", 1)
+    end
+    local ok, err = ensureQuestionMark()
+    if not ok then return false, err end
+    if not bot.inventory.owns(QUESTION_MARK_ID) then
+        print(LABEL .. ": Cannot Accept Quest Without Item \"???\"")
+        return false
+    end
+    ok, err = Class.runQuest(5723, {
+        { map = "dreadfire", monster = "Stray Mana",
+            item = "Bronze Key", qty = 1 },
+        { map = "dreadfire", monster = "Living Brimstone",
+            item = "Silver Key", qty = 1 },
+        { run = buyGoldenKey },
+    })
+    if not ok then return false, err end
+    return Shared.ensureBag("Arcane Lodestone", 1)
+end
+
+local function ensureVoidLodestone()
+    if bot.inventory.owns("Void Lodestone") then
+        return Shared.ensureBag("Void Lodestone", 1)
+    end
+    local ok, err = ensureArcaneLodestone()
+    if not ok then return false, err end
+    if not bot.inventory.owns("Mercury Elixir") then
+        ok, err = Class.runQuest(5757, {
+            { map = "battleunderb", monster = "The Lost",
+                item = "Mercury Elixir", qty = 1 },
+        })
+        if not ok then return false, err end
+        if not Shared.waitFor("Mercury Elixir", 1, { timeout = 10000 }) then
+            return false, "Mercury Elixir did not arrive after quest 5757"
+        end
+    end
+    local bought, buyErr = Shared.buyAndWait(1381, "doomwood", "Void Lodestone")
+    if not bought then
+        return false, "Void Lodestone buy failed: " .. tostring(buyErr)
+    end
+    return Shared.ensureBag("Void Lodestone", 1)
+end
+
+local function ensureDarkPotions(quant)
+    bot.drop.add("Dark Potion")
+    while bot.inventory.count("Dark Potion") < quant do
+        local ok, err = turnDarkBoxQuest()
+        if not ok then return false, err end
+    end
+    return true
+end
+
+function M.acheron()
+    local hasBox = bot.inventory.owns(DARK_BOX_ID)
+    local hasKey = bot.inventory.owns(DARK_KEY_ID)
+    if completedBefore(8820) then
+        print(LABEL .. ": Skipped: \"Acheron\" (8820) is already completed.")
+        return true
+    end
+    if not hasBox or not hasKey then
+        print(LABEL .. ": Skipped: Required items (Dark Box, Dark Key)"
+            .. " are missing from inventory.")
+        print(LABEL .. ": Dark Key: " .. (hasKey and "✔️" or "❌"))
+        print(LABEL .. ": Dark Box: " .. (hasBox and "✔️" or "❌"))
+        return false
+    end
+    print(LABEL .. ": unlocking Enhancement: Acheron")
+    if not blacksmithing(8) then return false end
+
+    local ok, err = ensureVoidLodestone()
+    if not ok then
+        print(LABEL .. ": " .. tostring(err))
+        return false
+    end
+
+    local called, result = pcall(function() return Tyndarius.main() end)
+    if not called then
+        print(LABEL .. ": Tyndarius story failed: " .. tostring(result))
+        return false
+    end
+    if result == false then
+        print(LABEL .. ": Tyndarius story did not complete")
+        return false
+    end
+
+    if bot.inventory.count("The Power of Darkness") < 1 then
+        local bought, buyErr = Shared.buyAndWait(1380, "doomwood",
+            "The Power of Darkness")
+        if not bought then
+            print(LABEL .. ": The Power of Darkness buy failed: "
+                .. tostring(buyErr))
+            return false
+        end
+    end
+
+    ok, err = ensureDarkPotions(20)
+    if not ok then
+        print(LABEL .. ": " .. tostring(err))
+        return false
+    end
+
+    ok, err = Class.runQuest(8820, {
+        { map = "tercessuinotlim", monster = "Nulgath",
+            item = "The Mortal Coil", qty = 1 },
+    })
+    if not ok then
+        print(LABEL .. ": quest 8820 turn-in failed: " .. tostring(err))
+        return false
+    end
+    print(LABEL .. ": Enhancement Unlocked: Acheron")
+    return true
+end
+
 -- Vim, Examen, Anima and Pneuma chain in order (each calls the
 -- previous one, as in Skua): own and rank the base class, then
 -- hunt Ethereal Essence off anything in towerofdoom10 r8.
@@ -1083,7 +1262,6 @@ function M.lament()
 end
 
 local NOT_PORTED = {
-    ["Acheron"] = true,
     ["Elysium"] = true,
     ["Dauntless"] = true,
 }
@@ -1116,6 +1294,7 @@ function M.main()
         ok = M.praxis() and ok
         ok = M.herosValiance() and ok
         ok = M.arcanaConcerto() and ok
+        ok = M.acheron() and ok
         ok = M.ravenous() and ok
     elseif weapon == "Forge Weapon Enhancement" then
         ok = M.forgeWeaponEnhancement() and ok
@@ -1129,6 +1308,8 @@ function M.main()
         ok = M.herosValiance() and ok
     elseif weapon == "Arcana's Concerto" then
         ok = M.arcanaConcerto() and ok
+    elseif weapon == "Acheron" then
+        ok = M.acheron() and ok
     elseif weapon == "Ravenous" then
         ok = M.ravenous() and ok
     elseif NOT_PORTED[weapon] then
