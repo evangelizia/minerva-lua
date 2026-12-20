@@ -4458,6 +4458,155 @@
     "sha256": "c9b862e14d493dae8e60151373e74c5351eb7a56a43fde76e99485ac0d8cb414"
   },
   {
+    "path": "bots/story/fire-island/00-fire-island.lua",
+    "kind": "bots",
+    "name": "Fire Island",
+    "keywords": [
+      "story",
+      "fire island",
+      "fireisland",
+      "embersea",
+      "pyrewatch",
+      "feverfew",
+      "phoenixrise",
+      "fireforge",
+      "lavarun",
+      "brimstone",
+      "nightmare",
+      "complete",
+      "all",
+      "tyndarius"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d8b6a95c34cec9d6c61601b9b68d0df70168fe996ee080ae2628a7c7d973b619"
+  },
+  {
+    "path": "bots/story/fire-island/01-embersea.lua",
+    "kind": "bots",
+    "name": "Embersea",
+    "keywords": [
+      "story",
+      "fire island",
+      "embersea",
+      "heat of battle",
+      "light the flame",
+      "kill it with fire"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7b98beec842210d2afe3607e038e65c5e8ce7aafcc07a8d1a35247f23362b04c"
+  },
+  {
+    "path": "bots/story/fire-island/02-pyrewatch.lua",
+    "kind": "bots",
+    "name": "Pyrewatch",
+    "keywords": [
+      "story",
+      "fire island",
+      "pyrewatch",
+      "flee the flames",
+      "spreading like wildfire"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "71e9834880f19c4456c7c2906dbae9604df4d07a38d5bc6e3a95ceac5d37310b"
+  },
+  {
+    "path": "bots/story/fire-island/03-feverfew.lua",
+    "kind": "bots",
+    "name": "Feverfew",
+    "keywords": [
+      "story",
+      "fire island",
+      "feverfew",
+      "parting the waters",
+      "tiger tiger burning bright"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2e638b77c162e09ead0c5536cec5fd37bc1e206556d14a78b5d31690f5d670d5"
+  },
+  {
+    "path": "bots/story/fire-island/04-phoenixrise.lua",
+    "kind": "bots",
+    "name": "Phoenixrise",
+    "keywords": [
+      "story",
+      "fire island",
+      "phoenixrise",
+      "cinderclaw",
+      "rescue run"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2b6546e68789b1d81197c59434bdbc9a4e42d6735edd32e975e3f4239d1755d3"
+  },
+  {
+    "path": "bots/story/fire-island/05-fireforge.lua",
+    "kind": "bots",
+    "name": "Fireforge",
+    "keywords": [
+      "story",
+      "fire island",
+      "fireforge",
+      "firestorm forge",
+      "tyndarius tigermaster",
+      "flamewing"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8787cf0761345a00bdb075aea7e714ac5e1d7ecd7ca0948f1da3c953570ee7f7"
+  },
+  {
+    "path": "bots/story/fire-island/06-lavarun.lua",
+    "kind": "bots",
+    "name": "Lavarun",
+    "keywords": [
+      "story",
+      "fire island",
+      "lavarun",
+      "phedra",
+      "mega tyndarius"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f1e64c13f3dc6acac8d09cdc1f7c9db6881554f27d0c361c9d774c6c3160b65e"
+  },
+  {
+    "path": "bots/story/fire-island/07-brimstone.lua",
+    "kind": "bots",
+    "name": "Brimstone",
+    "keywords": [
+      "story",
+      "fire island",
+      "brimstone",
+      "member",
+      "chief talmin",
+      "kyron"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d35379210090eaa8bc327b53c2ebfa311d45b71ccead0bb339513f568d4611f7"
+  },
+  {
+    "path": "bots/story/fire-island/08-nightmare.lua",
+    "kind": "bots",
+    "name": "Nightmare",
+    "keywords": [
+      "story",
+      "fire island",
+      "nightmare",
+      "member",
+      "memet",
+      "fear of clowns",
+      "devourax"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f9ace73c4f0c2a83b06e321903e4ebf5c56b7c09ca69c9dd12397b547531b1aa"
+  },
+  {
     "path": "bots/story/glacera/00-glacera.lua",
     "kind": "bots",
     "name": "Glacera",
