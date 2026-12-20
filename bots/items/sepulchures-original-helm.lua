@@ -9,15 +9,15 @@
 -- Dungeon story, and the 13 Lords of Chaos finale, then
 -- Gravelyn's DoomFire Token (quest 5461), the Royal ShadowScythe
 -- Blade (1,000,000 gold, shadowfall 1639) and Lore's Champion
--- Seal (shop 993, bookoflore) for the turn-in at quest 6555. The
+-- Seal (shop 993, a menu shop) for the turn-in at quest 6555. The
 -- Royal Blade is sold back after, the way Skua sells it.
 -- Token, blade and seal roles cross-checked on their wiki pages
 -- (tools/aqw-wiki).
 --
 -- Gravelyn's Blessing branches on what the account owns: the
 -- Necrotic Sword of Doom (quest 5455), Sepulchure's DoomKnight
--- Armor (5456), or neither (5457, Essence of the Doomlord from
--- necrodungeon's ninth placement). The token chain's temporary
+-- Armor (5456), or neither (5457, the Essence of the Doomlord
+-- dropper in necrodungeon). The token chain's temporary
 -- hunted items and quantities come from each quest's turn-in
 -- definition at runtime.
 --
@@ -148,14 +148,10 @@ local function gravelynToken()
                     .. "via Essence of the Doomlord (quest 5457)")
                 ok, err = tempQuest(5457, "Gravelyn's Blessing", function(q)
                     local need = turninNeed(q)
-                    local row = engine.placements()[9]
-                    if not row then
-                        return false, "no ninth placement in necrodungeon"
-                    end
-                    local hunted, huntErr = Shared.huntInCell("necrodungeon",
-                        row.cell, nil, 9,
+                    local hunted, huntErr = bot.hunt(
                         need and need.item or "Essence of the Doomlord",
-                        need and need.qty or 1, { timeout = false, quest = q })
+                        need and need.qty or 1,
+                        { map = "necrodungeon", timeout = false, quest = q })
                     if not hunted then return false, huntErr end
                     return true
                 end)
@@ -302,7 +298,9 @@ function M.getOriginalHelm()
         end
 
         if not bot.inventory.owns(SEAL_NAME) then
-            ok, err = Shared.buyAndWait(993, "bookoflore", SEAL_NAME)
+            -- Shop 993 is a menu shop: it loads from the current map, the
+            -- way Skua buys it from Bot.Map.Name after the blade.
+            ok, err = Shared.buyAndWait(993, bot.player.map, SEAL_NAME)
             if not ok then return false, err end
         end
     end
