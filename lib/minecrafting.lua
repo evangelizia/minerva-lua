@@ -90,16 +90,17 @@ function M.farmSpiritOrbs(qty)
                 return false, "quest " .. need.id .. " did not accept: "
                     .. tostring(acceptErr)
             end
-            local target = bot.inventory.count(need.item) + need.qty
-            print("MineCrafting: hunting " .. need.item .. " to " .. target
-                .. " in battleunderb (quest " .. need.id .. ")")
-            -- Placement-based hunt: warriors are not pinned to the
-            -- Enter cell, and the quest stall guard stops a dry
-            -- hunt instead of waiting in an empty cell forever.
-            local ok, err = Shared.huntMonster("battleunderb",
-                "Skeleton Warrior", need.item, target,
-                { timeout = false, quest = q })
-            if not ok then return false, err end
+            if bot.inventory.count(need.item) < need.qty then
+                print("MineCrafting: hunting " .. need.item .. " to "
+                    .. need.qty .. " in battleunderb (quest " .. need.id .. ")")
+                -- Placement-based hunt: warriors are not pinned to the
+                -- Enter cell, and the quest stall guard stops a dry
+                -- hunt instead of waiting in an empty cell forever.
+                local ok, err = Shared.huntMonster("battleunderb",
+                    "Skeleton Warrior", need.item, need.qty,
+                    { timeout = false, quest = q })
+                if not ok then return false, err end
+            end
             local before = bot.inventory.count(SPIRIT_ORB)
             -- No choice: 2082/2083 grant Spirit Orbs at random.
             local turned, turnErr = Shared.turnIn(q, {
