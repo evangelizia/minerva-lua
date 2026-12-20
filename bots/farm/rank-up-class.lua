@@ -76,6 +76,16 @@ M.farm = M.rankUpClass
 
 function M.main()
     local name = bot.player.class
+    if name == nil or name == "" or not bot.inventory.owns(name) then
+        -- bot.player.class can name another player's class (or nothing)
+        -- when the engine has not established ours yet; a class we do
+        -- not own cannot be the one worn, so fall back to the worn
+        -- class item in our own inventory.
+        local wornName = Class.wornClassName()
+        if wornName ~= nil then
+            name = wornName
+        end
+    end
     if name == nil or name == "" then
         print("Rank Up Class: no class equipped")
         return false

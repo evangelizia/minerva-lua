@@ -5,6 +5,7 @@
 --   local Class = require("lib.class")
 --   Class.runQuest(id, steps, opts)
 --   Class.equipClass(name)
+--   Class.wornClassName()
 --
 -- runQuest runs one quest: accept, then its steps in order (hunts,
 -- collects, or a `run` function), then turn it in. Hunts never time out:
@@ -23,6 +24,22 @@ local M = {}
 
 local function nameKey(text)
     return tostring(text or ""):lower()
+end
+
+-- The worn class item's name, from our own inventory. This is the class
+-- actually worn, even before bot.player.class has been established.
+function M.wornClassName()
+    local worn = engine.inventory.equipped["ar"]
+    if not worn then return nil end
+    local name = engine.inventory.nameOf(worn.item_id)
+    if name == nil or name == "" then return nil end
+    return name
+end
+
+local function isWornClass(name)
+    if nameKey(bot.player.class) == nameKey(name) then return true end
+    local wornName = M.wornClassName()
+    return wornName ~= nil and nameKey(wornName) == nameKey(name)
 end
 
 function M.runQuest(id, steps, opts)
@@ -81,7 +98,7 @@ end
 -- Equips a named class (in the bag, or banked: banked copies are drawn
 -- first) and waits until it is the worn class.
 function M.equipClass(name)
-    if nameKey(bot.player.class) == nameKey(name) then return true end
+    if isWornClass(name) then return true end
     if bot.inventory.count(name) == 0 then
         bot.inventory.ensureBank()
         if bot.inventory.count(name, "bank") > 0 then
@@ -96,7 +113,7 @@ function M.equipClass(name)
         return false, "could not equip " .. name .. ": " .. tostring(err)
     end
     local spent = 0
-    while nameKey(bot.player.class) ~= nameKey(name) do
+    while not isWornClass(name) do
         if spent >= 10000 then
             return false, name .. " did not become the equipped class"
         end
