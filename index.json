@@ -509,6 +509,35 @@
     "sha256": "24131a632c91c6b59b90e01418f96d0c26685750de75928e73d813a769d586f8"
   },
   {
+    "path": "bots/class/light-mage.lua",
+    "kind": "bots",
+    "name": "LightMage Class",
+    "keywords": [
+      "lightmage",
+      "class",
+      "celestial realm",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9182178e28bfc63e73abdf57d599b38f61da55b91c9b58e514fd8db483f4b9f2"
+  },
+  {
+    "path": "bots/class/lightcaster.lua",
+    "kind": "bots",
+    "name": "LightCaster Class",
+    "keywords": [
+      "lightcaster",
+      "class",
+      "aranx",
+      "celestial arena",
+      "lightmage"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3b38da8112a35c342c32593e5a1e107f3023c9a69e63f7a36d8e5eea277bcaf2"
+  },
+  {
     "path": "bots/class/lord-of-order.lua",
     "kind": "bots",
     "name": "Lord of Order Class",
