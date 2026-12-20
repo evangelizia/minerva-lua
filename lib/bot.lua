@@ -415,6 +415,21 @@ function bot.quest(id)
             engine.send("acceptQuest", id)
         end
         local accepted, reason = await_reply(q, before, q.isAccepted)
+        -- A lost reply is not a refusal (the turn-in path resends the same
+        -- way): the accept may have landed after the wait gave up, or the
+        -- client may have dispatched nothing at all. Resend the packet
+        -- directly once and wait again; a late first reply still answers
+        -- the second wait, and an accepted quest ends it at once.
+        if not accepted and reason == "no answer from the server"
+            and not q.isAccepted() then
+            local retry_wait = ACCEPT_COOLDOWN - (engine.now() - last_accept)
+            if retry_wait > 0 then engine.wait(retry_wait) end
+            local retry_reply = quest_reply(id)
+            local retry_before = retry_reply and retry_reply.seq or 0
+            last_accept = engine.now()
+            engine.send("acceptQuest", id)
+            accepted, reason = await_reply(q, retry_before, q.isAccepted)
+        end
         if accepted and is_host() then party_quest_start(id) end
         return accepted, reason
     end
