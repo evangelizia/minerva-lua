@@ -98,9 +98,12 @@ end
 
 local function ensureDragonScales()
     if bot.inventory.count(11475) >= 30 then return true end
+    Shared.withdrawBank(11475)
     bot.drop.add(11475)
     print(LABEL .. ": farming 30 Dragon Scale in lair")
-    local ok, err = Shared.huntInCell("lair", "Center", nil, "Hole", 11475, 30,
+    -- Skua hunts KillMonster("lair", "Hole", "Center", "*"): cell Hole,
+    -- pad Center, any monster in the cell.
+    local ok, err = Shared.huntInCell("lair", "Hole", "Center", nil, 11475, 30,
         { timeout = false })
     if not ok then
         return false, "Dragon Scale hunt failed: " .. tostring(err)
