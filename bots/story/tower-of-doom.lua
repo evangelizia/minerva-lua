@@ -288,6 +288,16 @@ function M.main(opts)
     return M.towerProgress(floor)
 end
 
+-- Walks a fresh host route to a floor's boss cell (screens cleared
+-- in order), for callers that need the boss cell without running the
+-- floor quest itself (Dragon of Time's Dread Fang / Slugbutter hunts).
+function M.walkToBoss(floor)
+    local entry = FLOORS[floor]
+    if not entry then return false, "no tower floor " .. tostring(floor) end
+    clearedScreens = {}
+    return walkToBossCell(entry)
+end
+
 if IS_MAIN then
     M.main()
 end

@@ -49,6 +49,7 @@ local ShiftingPyramid = require("bots.story.throne-of-darkness.09-shifting-pyram
 local Collector = require("bots.story.collector")
 local Borgars = require("bots.story.borgars")
 local Cruxship = require("bots.story.cruxship")
+local TowerOfDoom = require("bots.story.tower-of-doom")
 local BoA = require("bots.items.blade-of-awe")
 local Egg = require("bots.items.mysterious-egg")
 local GBoF = require("bots.items.golden-blade-of-fate")
@@ -113,13 +114,52 @@ local function updateSlotForward(slot, value)
         spent = spent + bot.wait(250)
     end
     -- The server refuses some slot jumps outright (slot 159 ignores
-    -- updateQuest entirely on this account), but the gated maps still
-    -- open -- towerofdoom9 joins fine at slot 0. Warn and continue,
-    -- like Shared.updateChain, instead of aborting the whole class.
+    -- updateQuest entirely on this account). Warn and continue, like
+    -- Shared.updateChain, instead of aborting the whole class: the
+    -- boss hunts below walk the tower screens on the host either way.
     if bot.questValue(slot) < value then
         print("DragonOfTime: chain slot " .. slot .. " did not reach "
             .. value .. " (continuing)")
     end
+    return true
+end
+
+-- towerofdoom9/10 r10 is a locked screen on the host: a generic hunt
+-- transfer there is refused and the slot move above does not open
+-- it. Walk the screens clear via the Tower of Doom module, then farm
+-- the boss in its cell until the item count lands.
+local function huntTowerBoss(floor, monsterName, item, qty)
+    bot.drop.add(item)
+    local stalls, lastCount = 0, bot.inventory.count(item)
+    local bossCell
+    while bot.inventory.count(item) < qty do
+        if bossCell == nil or bot.cell() ~= bossCell then
+            local walked, cellOrErr = TowerOfDoom.walkToBoss(floor)
+            if not walked then return false, cellOrErr end
+            bossCell = cellOrErr
+        end
+        bot.checkpoint()
+        local monster = bot.monster(monsterName)
+        if monster then
+            local result = bot.kill(monster, { timeout = 600000 })
+            bot.drop.pickup({ item })
+            local nowCount = bot.inventory.count(item)
+            if nowCount > lastCount then
+                lastCount = nowCount
+                stalls = 0
+            elseif result == "killed" then
+                stalls = stalls + 1
+                if stalls >= 200 then
+                    bot.checkpoint(nil)
+                    return false, "no progress after " .. stalls
+                        .. " kills hunting " .. item
+                end
+            end
+        else
+            bot.wait(500)
+        end
+    end
+    bot.checkpoint(nil)
     return true
 end
 
@@ -337,8 +377,9 @@ local QUESTS = {
         { map = "chaoskraken", monster = "Chaos Kraken",
             item = "Chaotic Invertebrae", qty = 20 },
         { run = function() return updateSlotForward(159, 9) end },
-        { map = "towerofdoom9", monster = "Dread Fang",
-            item = "Cryostatic Essence", qty = 20 },
+        { run = function()
+            return huntTowerBoss(9, "Dread Fang", "Cryostatic Essence", 20)
+        end },
         { map = "castleroof", monster = "Ultra Chaos Dragon",
             item = "Salvaged Chaos Dragon Biomass", qty = 20 },
     }, opts = { bank = { "Dragon of Time Reaper", "Dragon of Time WingBlade" } } },
@@ -358,8 +399,9 @@ local QUESTS = {
             { run = function() return Egg.main() end },
             { run = huntConqueredPast },
             { run = function() return updateSlotForward(159, 10) end },
-            { map = "towerofdoom10", monster = "Slugbutter",
-                item = "Slugbutter Trophy", qty = 100 },
+            { run = function()
+                return huntTowerBoss(10, "Slugbutter", "Slugbutter Trophy", 100)
+            end },
             { map = "icewing", monster = "Warlord Icewing",
                 item = "Icewing's Laurel", qty = 30 },
         },
