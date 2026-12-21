@@ -129,6 +129,13 @@ end
 -- it. Walk the screens clear via the Tower of Doom module, then farm
 -- the boss in its cell until the item count lands.
 local function huntTowerBoss(floor, monsterName, item, qty)
+    if bot.inventory.count(item) >= qty then return true end
+    -- On the host the tower entry (Prison) only opens to the next
+    -- floor's accepted quest, and slot 159 only advances through
+    -- real floor turn-ins, so play the story up to this floor first
+    -- (completed floors skip). The walk below then reaches r10.
+    local progressed, progressErr = TowerOfDoom.towerProgress(floor)
+    if not progressed then return false, progressErr end
     bot.drop.add(item)
     local stalls, lastCount = 0, bot.inventory.count(item)
     local bossCell
