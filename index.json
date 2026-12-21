@@ -7264,7 +7264,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ecded3bd7bf9b7e176711279744313e911882dacecc67407459a779f72aa04a2"
+    "sha256": "95a2f7a5429c26a092b0746075f644ccd94a24362b6bf7bd75f4999d5a2c3fee"
   },
   {
     "path": "bots/story/temple-delve/00-temple-delve.lua",

@@ -9,6 +9,19 @@
 -- with the equipped class; Skua's Farm/Solo swaps are not
 -- ported, so bring a solo-capable class for Prime Dominus and
 -- Final.
+--
+-- These quests are slotless and repeatable (once=false), so
+-- the engine cannot tell a turned-in quest from an untouched
+-- one after a restart: its completed status only comes from
+-- live turn-in replies. Progress instead reads off the Nova
+-- Badge chain itself -- each quest consumes the previous badge
+-- and rewards the next -- so a rerun resumes at the quest whose
+-- badge the bag, bank or house already holds, instead of
+-- redoing the chain from 4400. Quest 4408 hunts its temp key
+-- by item id (30591): the turn-in rewards a real item also
+-- named Guard's Key (30631), and counting the hunt by name
+-- would take that leftover reward for the temp key and skip
+-- the farm.
 
 local IS_MAIN = bot.isMain()
 
@@ -92,48 +105,98 @@ local function mapItemQuest(id, map, sends)
     turnIn(q)
 end
 
+-- The badge each quest rewards, in quest order; step i+1 is
+-- the quest that consumes badge i.
+local BADGES = {
+    "Nova Badge 1.0", "Nova Badge 2.0", "Nova Badge 3.0",
+    "Nova Badge 4.0", "Nova Badge 5.0", "Nova Badge 6.0",
+    "Nova Badge 7.0", "Nova Badge 8.0", "Nova Badge 9.0",
+    "Nova Badge 10.0", "Nova Badge 11.0",
+}
+
+local STEPS = {
+    function()
+        huntQuest(4400, "starsinc", {
+            { monster = "Star Sprites", item = "Stardust", qty = 15 },
+        })
+    end,
+    function()
+        huntQuest(4401, "starsinc", {
+            { monster = "Star Sprites", item = "Sprite Magic Essence", qty = 7 },
+        })
+    end,
+    function() mapItemQuest(4402, "starsinc", { 3607 }) end,
+    function() mapItemQuest(4403, "starsinc", { 3608 }) end,
+    function()
+        huntQuest(4404, "starsinc", {
+            { monster = "Infernal Imp", item = "Darkness Fragment", qty = 5 },
+            { monster = "Living Star", item = "Light Fragment", qty = 5 },
+        })
+    end,
+    function()
+        huntQuest(4405, "watchtower", {
+            { cell = "Frame2", pad = "Left", monster = "Chaos Spider",
+              item = "Chaos Fragment", qty = 10 },
+        })
+    end,
+    function()
+        huntQuest(4406, "starsinc", {
+            { monster = "Star Sprites", item = "Monster Killed", qty = 15 },
+        })
+    end,
+    function()
+        huntQuest(4407, "starsinc", {
+            { monster = "Fortress Guard", item = "Guard Slain", qty = 5 },
+        })
+    end,
+    function()
+        -- By item id, not name: see the header. 30591 is the
+        -- temp key the turn-in consumes; 30631 is the real
+        -- Guard's Key the turn-in rewards.
+        huntQuest(4408, "starsinc", {
+            { monster = "Fortress Guard", item = 30591, qty = 1 },
+        })
+    end,
+    function()
+        huntQuest(4409, "starsinc", {
+            { monster = "Prime Dominus", item = "Prime Defeated", qty = 1 },
+        })
+    end,
+    function() mapItemQuest(4410, "starsinc", { 3609 }) end,
+    function()
+        huntQuest(4412, "starsinc", {
+            { cell = "r15", pad = "Left", monster = "Final",
+              item = "Final Defeated", qty = 1 },
+        })
+    end,
+}
+
+-- The first step to run: just past the highest badge already
+-- owned (drawn into the bag first, as the next quest's accept
+-- and turn-in need it there), or the first quest with none.
+local function resumeStep()
+    for i = #BADGES, 1, -1 do
+        if bot.inventory.owns(BADGES[i]) then
+            Shared.withdrawBank(BADGES[i])
+            return i + 1
+        end
+    end
+    return 1
+end
+
 local function run()
     if bot.inventory.owns("SuperNova Badge") then
         print(LABEL .. ": already complete")
         return true
     end
 
-    huntQuest(4400, "starsinc", {
-        { monster = "Star Sprites", item = "Stardust", qty = 15 },
-    })
-    huntQuest(4401, "starsinc", {
-        { monster = "Star Sprites", item = "Sprite Magic Essence", qty = 7 },
-    })
-    mapItemQuest(4402, "starsinc", { 3607 })
-    mapItemQuest(4403, "starsinc", { 3608 })
-    huntQuest(4404, "starsinc", {
-        { monster = "Infernal Imp", item = "Darkness Fragment", qty = 5 },
-        { monster = "Living Star", item = "Light Fragment", qty = 5 },
-    })
-    huntQuest(4405, "watchtower", {
-        { cell = "Frame2", pad = "Left", monster = "Chaos Spider",
-          item = "Chaos Fragment", qty = 10 },
-    })
-    huntQuest(4406, "starsinc", {
-        { monster = "Star Sprites", item = "Monster Killed", qty = 15 },
-    })
-    huntQuest(4407, "starsinc", {
-        { monster = "Fortress Guard", item = "Guard Slain", qty = 5 },
-    })
-    huntQuest(4408, "starsinc", {
-        { monster = "Fortress Guard", item = "Guard's Key", qty = 1 },
-    })
-    huntQuest(4409, "starsinc", {
-        { monster = "Prime Dominus", item = "Prime Defeated", qty = 1 },
-    })
-    bot.travel("whitemap")
-    mapItemQuest(4410, "starsinc", { 3609 })
-    bot.travel("whitemap")
-    huntQuest(4412, "starsinc", {
-        { cell = "r15", pad = "Left", monster = "Final",
-          item = "Final Defeated", qty = 1 },
-    })
-    bot.travel("whitemap")
+    for i = resumeStep(), #STEPS do
+        -- Fresh room before the beacon nodes (4410) and the
+        -- Final fight (4412), as the whitemap resets did.
+        if i == 11 or i == 12 then bot.travel("whitemap") end
+        STEPS[i]()
+        if i == 12 then bot.travel("whitemap") end
+    end
     print(LABEL .. ": complete")
     return true
 end
