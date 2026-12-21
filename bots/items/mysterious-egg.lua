@@ -16,6 +16,7 @@ local M = {}
 
 local Class = require("lib.class")
 local Shared = require("lib.shared")
+local Envy = require("bots.story.seven-deadly-dragons.06-envy")
 
 local EGG = "Mysterious Egg"
 local SUIT_TEMP = "Hazmat Suit (Temp)"
@@ -65,7 +66,18 @@ local STEPS = {
         item = "Key of Greed", qty = 1 },
     { run = ensureSlothKey },
     { map = "lust", monster = "Lascivia", item = "Key of Lust", qty = 1 },
-    { run = function() return Shared.updateChain(6000) end },
+    -- Maloth does not spawn until the Envy chain (slot 246) opens
+    -- maloth, and updateChain(6000) is refused by the server on
+    -- accounts that have not played it (the slot never moves), so
+    -- play the Envy chapter instead: its turn-ins advance the slot
+    -- for real. pcall because chapters raise on failure.
+    { run = function()
+        local called, result = pcall(function() return Envy.main() end)
+        if not called then
+            return false, "Envy chapter: " .. tostring(result)
+        end
+        return result ~= false
+    end },
     { map = "maloth", monster = "Maloth", item = "Key of Envy", qty = 1 },
     { map = "wrath", monster = "Gorgorath", item = "Key of Wrath", qty = 1 },
 }
