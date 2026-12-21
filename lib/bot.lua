@@ -2082,6 +2082,8 @@ party_quest_start = function(quest_id)
     party_quest_host_session = spec.id
     engine.log("party quest " .. tostring(quest_id) .. ": sharing with "
         .. table.concat(members, ", "))
+    party_quest_write_sig = nil
+    if bot.party.quest.publishHost then bot.party.quest.publishHost(spec) end
 end
 
 party_quest_touch = function()
@@ -2102,6 +2104,7 @@ party_quest_touch = function()
     party_quest_last_touch = now
     spec.touched = now
     engine.shared.set(PARTY_QUEST, spec)
+    if bot.party.quest.publishHost then bot.party.quest.publishHost(spec) end
 end
 
 local function party_quest_requirement_for_drop(spec, drop)
@@ -2285,6 +2288,91 @@ local function party_quest_write(spec, me, state, reason, items, names, signatur
     if items then record.items = items end
     if names then record.names = names end
     engine.shared.set(party_quest_key(spec.id, me), record)
+end
+
+-- The host's own state for a shared quest, in the same terms members
+-- report: working while its turn-in items are short, ready once they are
+-- full, helper when the quest is already finished for good. Answers the
+-- state, a reason, its item counts and names, and a dedup signature, or
+-- nil when the quest data has not loaded yet.
+function bot.party.quest.selfState(spec)
+    local q = bot.quest(spec.quest)
+    local data = q.data()
+    if not data then return nil end
+    local items, names, sigparts = {}, {}, {}
+    local complete = true
+    for _, need in ipairs(data.turnin or {}) do
+        local item = engine.inventory.lookup(need.item, "bag")
+        local count = item and (item.qty or 0) or 0
+        local name = (item and item.name) or engine.inventory.nameOf(need.item)
+        local key = tostring(need.item)
+        items[key] = count
+        if name then names[key] = name end
+        sigparts[#sigparts + 1] = key .. ":" .. count .. ":" .. tostring(name or "")
+        if count < need.qty * (spec.turnin_times or 1) then complete = false end
+    end
+    local repeatable = not data.once and data.field == nil
+    local status = q.status()
+    local state, reason
+    if status == "completed" and not repeatable then
+        state, reason = "helper", "already completed"
+    elseif status ~= "accepted" or not complete then
+        state = "working"
+    else
+        state = "ready"
+    end
+    return state, reason, items, names,
+        state .. "|" .. tostring(reason or "") .. "||" .. table.concat(sigparts, ",")
+end
+
+-- Publishes the host's own quest record, so members (and the host's own
+-- combat gate) can tell a working host from a finished one.
+bot.party.quest.publishHost = function(spec)
+    if not bot.isLeader() or type(spec) ~= "table" or spec.host ~= engine.player.name then
+        return
+    end
+    local state, reason, items, names, signature = bot.party.quest.selfState(spec)
+    if not state then return end
+    party_quest_write(spec, engine.player.name, state, reason, items, names, signature)
+end
+
+-- An account that no longer needs this quest's drops (ready, done or
+-- helper, the host included) holds its casts while a member that still
+-- needs them has not engaged this monster yet, so the unfinished
+-- accounts get their hit in before finished accounts' damage ends the
+-- fight and the drop with it. Working accounts cast freely, and once
+-- every working member is on the monster everyone joins in. Explicit
+-- party phases keep their own contract and are not gated.
+function bot.party.quest.attackBlocked(monster)
+    if not monster or type(monster.id) ~= "number" then return false end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return false end
+    local spec = party_quest_read()
+    if not spec then return false end
+    local me = engine.player.name
+    if type(me) ~= "string" or me == "" then return false end
+    local own
+    if bot.isLeader() then
+        own = bot.party.quest.selfState(spec)
+    else
+        local record = engine.shared.get(party_quest_key(spec.id, me))
+        own = type(record) == "table" and record.state or nil
+    end
+    if own == nil or own == "working" then return false end
+    local rows = party_rows()
+    local me_lower = me:lower()
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= me_lower then
+            local record = engine.shared.get(party_quest_key(spec.id, member))
+            if type(record) == "table" and record.state == "working" then
+                local row = rows[tostring(member):lower()]
+                if row and row.online and row.status ~= "offline"
+                    and row.target ~= monster.id then
+                    return true
+                end
+            end
+        end
+    end
+    return false
 end
 
 local function party_quest_alive(spec)
@@ -5305,6 +5393,10 @@ function bot.combat.fight(target, rotation, opts)
         end
         if blocked then
             engine.wait(opts.tick)
+        elseif bot.party.quest.attackBlocked(monster) then
+            -- A finished quest account waits for the members still
+            -- farming this quest to engage the monster first.
+            engine.wait(opts.tick)
         elseif engine.now() < hold_until then
             engine.wait(math.min(hold_until - engine.now(), opts.tick))
         else
@@ -5412,6 +5504,7 @@ function bot.partyAttack()
     if not monster then return false end
     local hp = engine.player.hp
     if hp ~= nil and hp <= 0 then return false end
+    if bot.party.quest.attackBlocked(monster) then return false end
     -- Reactions registered for this monster run here. Blockers do not,
     -- except entries opted in with party = true: a follower mirrors the
     -- host's target, so it never pulls a monster the host has not
