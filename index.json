@@ -569,7 +569,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8430f90bcd5f57c07b36cb5bf42650935bb6a17f70a0f08999f4eb837f13144c"
+    "sha256": "efee1ea3d1f345b5ce6198f7276608e83684f5fa57d9467532995e9bdb7b3c26"
   },
   {
     "path": "bots/class/lycan.lua",
@@ -1234,6 +1234,23 @@
     "sha256": "1c9153a975628cb893638e69a7cff9bbbaf7f0be5684bac43f0c6bc7e3725cc0"
   },
   {
+    "path": "bots/farm/materials/bounty-hunter-dubloon.lua",
+    "kind": "bots",
+    "name": "Bounty Hunter Dubloon",
+    "keywords": [
+      "bounty hunter dubloon",
+      "dubloon",
+      "material",
+      "very trobblesome",
+      "dreadspace",
+      "deep trobble",
+      "higure"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1047e772e499ae283b07c241d8c72e332ee165cb38231b9380d4f4cb2dddda41"
+  },
+  {
     "path": "bots/farm/materials/dark-spirit-orb.lua",
     "kind": "bots",
     "name": "Dark Spirit Orb",
@@ -1661,6 +1678,24 @@
     "sha256": "9ad8f513792553d493accb37825ebeb1285c4d975cc85fe03583559f4f153122"
   },
   {
+    "path": "bots/farm/merges/darkon-ultra.lua",
+    "kind": "bots",
+    "name": "Darkon Ultra Merge",
+    "keywords": [
+      "darkon ultra",
+      "ultra darkon",
+      "merge",
+      "empowered higure",
+      "higure",
+      "insignia",
+      "king drago insignia",
+      "darkon insignia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a9f0048be66d83876a4b1df11ccc6defef85b599eb253a94caa0019a97fd7242"
+  },
+  {
     "path": "bots/farm/merges/dawn-fortress.lua",
     "kind": "bots",
     "name": "Dawn Fortress Merge",
@@ -1694,6 +1729,23 @@
     "class": [],
     "autoload": [],
     "sha256": "36913f9ef771ac406dcb9a97b62f80835ed3a0c99e36e2664de61a562976207e"
+  },
+  {
+    "path": "bots/farm/merges/deep-trobble.lua",
+    "kind": "bots",
+    "name": "Deep Trobble Merge",
+    "keywords": [
+      "deep trobble",
+      "trobble",
+      "merge",
+      "pirates",
+      "higure",
+      "dubloon",
+      "darkon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bea798f8e20244187ad75a8231e0759267fdd8f44013f6d0dfe6ba935c70a1d9"
   },
   {
     "path": "bots/farm/merges/dilligas.lua",

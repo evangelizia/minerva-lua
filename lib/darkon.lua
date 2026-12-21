@@ -13,6 +13,7 @@
 --   Darkon.ancientRemnant(qty)    -- quest 8641, default 300
 --   Darkon.wheelOfFortune(flowerQty, scaleQty) -- quest 8688, 1000/1000
 --   Darkon.unfinishedMusicalScore(qty)         -- theworld drop, 300
+--   Darkon.farmDubloon(qty)                    -- quest 9394, default 222
 --
 -- Every material quest is repeatable and shares its chain
 -- value with the chapter-final quest before it, so the loops
@@ -282,6 +283,16 @@ function M.unfinishedMusicalScore(qty)
     print("Darkon: farming " .. item .. " x" .. qty .. " off Encore Darkon")
     return Shared.huntMonster("theworld", "Encore Darkon", item, qty,
         { timeout = false })
+end
+
+function M.farmDubloon(qty)
+    return farm("Bounty Hunter Dubloon", 9394, "Bounty Hunter Dubloon",
+        qty or 222, {
+        map = "dreadspace",
+        needs = {
+            { mapId = 48, item = "Trobble Captured", qty = 1 },
+        },
+    })
 end
 
 return M
