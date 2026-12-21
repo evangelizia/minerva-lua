@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Thief of Hours", "Thief of Hours (AC)", "Thief of Hours (0 AC)"],
+  "name": "Thief of Hours",
+  "rules": [
+    {
+      "skill": "Temporal Insanity",
+      "when": { "target_aura_missing": "Temporal Insanity" },
+      "note": "The opener on its 20 second cooldown: the target hits itself instead of you for 6 seconds. Immune targets get Temporal Bubble's dodge and resistance instead."
+    },
+    {
+      "skill": "Sonic Piledriver",
+      "when": { "self_aura_stacks": { "Deadlock": 4 } },
+      "note": "At four Deadlock this cast consumes them for Reverse Time's heal over time, and can't miss."
+    },
+    {
+      "skill": "Timestream",
+      "note": "Stacks Time Ripple and Time Fracture: +5% crit chance and +15% crit damage each, to three stacks for 15 seconds."
+    },
+    {
+      "skill": "Steal Seconds",
+      "note": "Keeps Accelerating haste and Stolen Life dodge up, stacking dodge to three for 10 seconds."
+    },
+    {
+      "skill": "Sonic Piledriver",
+      "note": "Builds Deadlock toward the Reverse Time heal above; can't miss."
+    },
+    { "skill": "aa" }
+  ]
+}

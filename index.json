@@ -2589,7 +2589,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9b5a6b08578b6e769933ed2538ecb3d1fc5e5d6fe801e44b53a79ecdaee4bb0c"
+    "sha256": "1e902d5f6f52ea9944f84516b8aced0369e4e9b9d93bdb07370108ed58febae5"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",
@@ -2773,7 +2773,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8c67b1d5f7dfd201d5397c0fb4f4cdd109e7944a3934fcec6352cff0dac1ba36"
+    "sha256": "d2a6012baff07f49cfe88adc5d6fae5cf3712df2374285f51e0e2b7654ee7c4c"
   },
   {
     "path": "bots/items/arch-doomknight.lua",
@@ -3077,7 +3077,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2e5cd81e0a210f5640609e7aa2762c8bd3e3ce7d63a450deb7101293e3f1f9eb"
+    "sha256": "6c57618fc316685485fd49f8ce15fa52e702a5a20278e8ccd521e11775f99eb9"
   },
   {
     "path": "bots/items/fortitude-and-hubris.lua",
@@ -7613,7 +7613,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3f87c5d1fbe8b10b341956702346fa9e5e0afc14e063f7dbe87f5cbb8630ce2d"
+    "sha256": "05635ef8a560b77a387178b693f656bdb26865761844ebeaf12606f66a95d080"
   },
   {
     "path": "bots/story/yokai/02-shinrin-grove.lua",
@@ -7633,7 +7633,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8f8f49a6f8e31aba6ecebcf5d5f83d223ef5825c04227502b73b9ad5d8e201cc"
+    "sha256": "dfee8c1bf348946c3e4d91a9ba50465d79e621eb2891568a67293571b62385a3"
   },
   {
     "path": "bots/story/yokai/03-shadowfortress.lua",
@@ -7654,7 +7654,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "bcbb9999290b45fa76574a7dc16724185d09871aa65306fdd53bbc1c8bc374e1"
+    "sha256": "6050ebcb785edc9c975050938778c1bc766210e7ab80575a885fc25302f29dcd"
   },
   {
     "path": "bots/test/class-use-set.lua",
@@ -9046,6 +9046,23 @@
       "SwordMaster (Class) (Merge)"
     ],
     "sha256": "4bf6667df1f35ca102abbe8306587716250dd7d10473891f5aca30e536943df9"
+  },
+  {
+    "path": "skills/thiefofhours.json",
+    "kind": "skills",
+    "name": "Thief of Hours",
+    "keywords": [],
+    "class": [
+      "Thief of Hours",
+      "Thief of Hours (AC)",
+      "Thief of Hours (0 AC)"
+    ],
+    "autoload": [
+      "Thief of Hours",
+      "Thief of Hours (AC)",
+      "Thief of Hours (0 AC)"
+    ],
+    "sha256": "1c40871be727a4df3378574262cca98cfaf5de16c370396647a7702201f15a56"
   },
   {
     "path": "skills/timelesschronomancer.json",

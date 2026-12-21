@@ -125,7 +125,6 @@
 - [ ] Star Captain
 - [ ] StarLord
 - [ ] The Collector
-- [ ] Thief of Hours
 - [ ] TimeKeeper
 - [ ] TimeKiller
 - [ ] Troll Spellsmith
