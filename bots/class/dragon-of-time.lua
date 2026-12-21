@@ -200,30 +200,34 @@ local function ensureCruxShip()
     return sagaMain(Cruxship, "Crux Ship")
 end
 
-local function ensureFeather()
-    if bot.inventory.count("Semiramis Feather") >= 1 then return true end
-    local ok, err = runQuest(6286, {
-        { map = "guardiantree", cell = "r12", pad = "Left",
-            monster = "Terrane", item = "Terrane Defeated", qty = 1 },
-    })
+-- The feather and singularity are repeatable-quest rewards (itemsS)
+-- that 7721 consumes, so a copy already earned in an earlier run may
+-- be long gone while the chain slot still reads complete. Skua
+-- re-accepts and re-completes 6286/5186 unconditionally; forcing the
+-- run (skipCompleted = false) matches that, and ensureBag withdraws
+-- a banked copy first when one is still around.
+local function ensureRewardQuestReward(item, questId, steps)
+    if Shared.ensureBag(item, 1) then return true end
+    local ok, err = runQuest(questId, steps, { skipCompleted = false })
     if not ok then return false, err end
-    if not Shared.waitFor("Semiramis Feather", 1, { timeout = 10000 }) then
-        return false, "Semiramis Feather did not arrive after quest 6286"
+    if not Shared.waitFor(item, 1, { timeout = 10000 }) then
+        return false, item .. " did not arrive after quest " .. questId
     end
     return true
 end
 
+local function ensureFeather()
+    return ensureRewardQuestReward("Semiramis Feather", 6286, {
+        { map = "guardiantree", cell = "r12", pad = "Left",
+            monster = "Terrane", item = "Terrane Defeated", qty = 1 },
+    })
+end
+
 local function ensureSingularity()
-    if bot.inventory.count("Starlight Singularity") >= 1 then return true end
-    local ok, err = runQuest(5186, {
+    return ensureRewardQuestReward("Starlight Singularity", 5186, {
         { map = "whitehole", monster = "Mehensi Serpent",
             item = "Mehen Slain", qty = 1 },
     })
-    if not ok then return false, err end
-    if not Shared.waitFor("Starlight Singularity", 1, { timeout = 10000 }) then
-        return false, "Starlight Singularity did not arrive after quest 5186"
-    end
-    return true
 end
 
 -- 7724's Conquered Past only drops with the chaos chain opened at
@@ -362,10 +366,12 @@ local QUESTS = {
 local function farmBurgerBuns()
     bot.drop.add(BUNS)
     while bot.inventory.count(BUNS) < BUNS_QTY do
+        -- 7522's own turn-in advances slot 353 to its value, so every
+        -- round after the first needs the forced re-run too.
         local ok, err = runQuest(7522, {
             { map = "borgars", monster = "Burglinster",
                 item = "Burglinster Cured", qty = 1 },
-        })
+        }, { skipCompleted = false })
         if not ok then return false, err end
         print("DragonOfTime: Burger Buns " .. bot.inventory.count(BUNS)
             .. "/" .. BUNS_QTY)
