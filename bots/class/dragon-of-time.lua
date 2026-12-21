@@ -112,8 +112,13 @@ local function updateSlotForward(slot, value)
     while bot.questValue(slot) < value and spent < 3000 do
         spent = spent + bot.wait(250)
     end
+    -- The server refuses some slot jumps outright (slot 159 ignores
+    -- updateQuest entirely on this account), but the gated maps still
+    -- open -- towerofdoom9 joins fine at slot 0. Warn and continue,
+    -- like Shared.updateChain, instead of aborting the whole class.
     if bot.questValue(slot) < value then
-        return false, "chain slot " .. slot .. " did not reach " .. value
+        print("DragonOfTime: chain slot " .. slot .. " did not reach "
+            .. value .. " (continuing)")
     end
     return true
 end
