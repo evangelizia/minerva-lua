@@ -686,12 +686,18 @@ local last_join = -JOIN_COOLDOWN
 -- room. One number per run, so leaving and re-entering a map returns to the
 -- same room.
 local private_room = nil
+-- Set only when a private join fails and join_map rotates to a fresh
+-- suffix (that instance may be wedged or full, and every retry with
+-- the run's one number would hit it again). Overrides the engine's
+-- party number for this VM from then on; followers join the host's
+-- exact area either way.
+local private_room_override = nil
 
 local function private_area(map)
     if not (MINERVA and MINERVA.privateRoom) then return map end
     -- One number for the whole party when the engine hands one down, so
     -- every account joins the same private instance; per-run otherwise.
-    private_room = private_room
+    private_room = private_room_override or private_room
         or (MINERVA.privateRoomNum ~= nil and MINERVA.privateRoomNum ~= "" and MINERVA.privateRoomNum)
         or tostring(math.random(10000, 99999))
     return map .. "-" .. private_room
@@ -1032,7 +1038,23 @@ local function join_area(area, map, note, cell, pad, cancel)
 end
 
 local function join_map(map)
-    return join_area(private_area(map), map)
+    local area = private_area(map)
+    local ok, err = pcall(join_area, area, map)
+    if ok then return true end
+    -- A wedged or full private instance refuses every retry under the
+    -- run's one number (shop 1415 opens in bookoflore died exactly
+    -- this way). Rotate to a fresh suffix and keep it for the run;
+    -- permanent refusals (locked, member-only, no such map) keep the
+    -- original error instead of burning another join cycle.
+    if MINERVA and MINERVA.privateRoom and area ~= map
+        and not (err and travel_warning.permanent(tostring(err))) then
+        private_room_override = tostring(math.random(10000, 99999))
+        private_room = private_room_override
+        engine.log("travel " .. area .. ": private room did not join, "
+            .. "retrying in " .. map .. "-" .. private_room_override)
+        return join_area(map .. "-" .. private_room_override, map)
+    end
+    error(err, 0)
 end
 
 -- The map name arrives with moveToArea before the client has processed the
@@ -1170,25 +1192,25 @@ end
 -- Joins at the entry cell the server expects, for maps whose normal
 -- Enter/Spawn entry is not enough.
 function bot.joinArea(map, cell, pad)
-    local area = private_area(map)
     cell = cell or ENTRY_CELL
     pad = pad or ENTRY_PAD
     if not bot.inArea(map) then
-        join_area(area, map, nil, cell, pad)
+        join_area(private_area(map), map, nil, cell, pad)
         wait_map_entered()
     end
-    return enter_cell(area, cell, pad)
+    -- Recompute after the join: a rotated private suffix (join_map)
+    -- would leave the pre-join area stale for enter_cell's transfer.
+    return enter_cell(private_area(map), cell, pad)
 end
 
 function bot.travel(map, cell, pad)
-    local area = private_area(map)
     if not bot.inArea(map) then
         -- Join the map alone: a cell without its pad drops the avatar at
         -- stage center, which is often clipped.
         join_map(map)
         wait_map_entered()
     end
-    return enter_cell(area, cell, pad)
+    return enter_cell(private_area(map), cell, pad)
 end
 
 -- Following the host, steered by the account's live role (`engine.role()`,
