@@ -1,10 +1,16 @@
 --- name: Relic of Chaos
---- keywords: relic of chaos, relic, chaos, escherion, ultra chaos alteon, hydra, nation, nulgath, material
+--- keywords: relic of chaos, relic, chaos, escherion, ultra chaos alteon, hydra, nation, nulgath, material, tainted core, bamboozle vs drudgen, versus, 609
 --- select[Boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
+--- select[Source]: Auto, Boss, Bamboozle vs Drudgen
 --- input[Quantity]: number, 13
 
--- Relic of Chaos is a temporary item for Supplies (2857). The standalone run
--- keeps Supplies accepted and farms the selected boss.
+-- Relic of Chaos stacks to 13 and turns in for Supplies (2857). The Boss
+-- source keeps Supplies accepted and hunts the selected boss. The
+-- Bamboozle vs Drudgen source instead turns in quest 609: one Tainted Core
+-- from the Tainted Elemental in evilmarsh buys one Relic, no boss fight.
+-- It needs the Crag & Bamboozle pet in the bag (a banked copy is drawn
+-- in), so Auto tries Versus first and falls back to the boss when the
+-- pet is unusable or a Versus turn-in fails.
 
 local IS_MAIN = bot.isMain()
 
@@ -13,6 +19,9 @@ local Shared = require("lib.shared")
 
 local RELIC = "Relic of Chaos"
 local SUPPLIES_QUEST = 2857
+local VERSUS_QUEST = 609
+local TAINTED_CORE = "Tainted Core"
+local CRAG_PET = 4845
 
 M.STACK = 13
 
@@ -99,12 +108,81 @@ function M.farm(boss, qty, opts)
     return M.hunt(source, qty, opts)
 end
 
+-- The Crag & Bamboozle pet gates quest 609. A copy in the bank can be drawn
+-- into the bag; one in house storage cannot, so Versus stays unusable then.
+local function cragPetUsable()
+    if bot.inventory.count(CRAG_PET) > 0 then return true end
+    if bot.inventory.owns(CRAG_PET) then
+        Shared.ensureBag(CRAG_PET, 1)
+    end
+    return bot.inventory.count(CRAG_PET) > 0
+end
+
+function M.cragPetUsable()
+    return cragPetUsable()
+end
+
+local function farmOneVersusRelic()
+    local q, err = Shared.acceptQuest(VERSUS_QUEST)
+    if not q then return false, err end
+    local hunted, huntErr = Shared.huntInCell(
+        "evilmarsh", "End", "Left", "Tainted Elemental", TAINTED_CORE, 1,
+        { quest = q })
+    if not hunted then return false, huntErr end
+    local before = bot.inventory.count(RELIC)
+    local turned, turnErr = Shared.turnIn(q, { wait_rewards = false })
+    if not turned then
+        return false, "quest " .. VERSUS_QUEST .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    local spent = 0
+    while bot.inventory.count(RELIC) <= before and spent < 5000 do
+        spent = spent + bot.wait(100)
+    end
+    if bot.inventory.count(RELIC) <= before then
+        return false, RELIC .. " did not arrive after quest "
+            .. VERSUS_QUEST
+    end
+    return true
+end
+
+-- Farms Relic of Chaos to qty in the bag through Bamboozle vs Drudgen
+-- (609), one Tainted Core from the Tainted Elemental in evilmarsh per
+-- turn-in. Fails before travelling when the Crag & Bamboozle pet is not
+-- usable; a failure part-way keeps the Relics already farmed, so a caller
+-- can top up from a boss.
+function M.farmVersus(qty)
+    qty = math.floor(tonumber(qty) or 1)
+    if qty < 1 then qty = 1 end
+    if qty > M.STACK then
+        return false, RELIC .. " stacks to " .. M.STACK
+            .. ", cannot reach " .. qty
+    end
+    if not cragPetUsable() then
+        if bot.inventory.count(CRAG_PET, "house") > 0 then
+            return false, "move the Crag & Bamboozle pet to your inventory"
+        end
+        return false, "Crag & Bamboozle pet required in the bag or bank"
+    end
+    while bot.inventory.count(RELIC) < qty do
+        local ok, err = farmOneVersusRelic()
+        if not ok then return false, err end
+    end
+    return true
+end
+
 function M.main()
     local boss = input("Boss", "Escherion")
+    local source = input("Source", "Auto")
     local quantity = math.floor(tonumber(input("Quantity", "13")) or 13)
     if quantity < 1 then quantity = 1 end
     if quantity > M.STACK then quantity = M.STACK end
-    if not M.bosses[boss] then
+    if source ~= "Boss" and source ~= "Bamboozle vs Drudgen"
+        and source ~= "Auto" then
+        print("Relic of Chaos: unknown Source: " .. source)
+        return false
+    end
+    if source ~= "Bamboozle vs Drudgen" and not M.bosses[boss] then
         print("Relic of Chaos: unknown Boss: " .. boss)
         return false
     end
@@ -114,9 +192,27 @@ function M.main()
         print("Relic of Chaos: already have " .. have .. "/" .. quantity)
         return true
     end
-    print("Relic of Chaos: " .. boss .. ", " .. have .. "/" .. quantity)
+    if source == "Bamboozle vs Drudgen" then
+        print("Relic of Chaos: Bamboozle vs Drudgen, "
+            .. have .. "/" .. quantity)
+    else
+        print("Relic of Chaos: " .. source .. " (" .. boss .. "), "
+            .. have .. "/" .. quantity)
+    end
 
-    local ok, err = M.farm(boss, quantity)
+    local ok, err
+    if source == "Bamboozle vs Drudgen" then
+        ok, err = M.farmVersus(quantity)
+    elseif source == "Auto" then
+        ok, err = M.farmVersus(quantity)
+        if not ok then
+            print("Relic of Chaos: Versus unavailable ("
+                .. tostring(err) .. "), falling back to " .. boss)
+            ok, err = M.farm(boss, quantity)
+        end
+    else
+        ok, err = M.farm(boss, quantity)
+    end
     if not ok then
         print("Relic of Chaos: " .. tostring(err))
         return false

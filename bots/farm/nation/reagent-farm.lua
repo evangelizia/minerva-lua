@@ -31,7 +31,6 @@ local Shared = require("lib.shared")
 local Supplies = require("bots.farm.nation.supplies")
 local Relic = require("bots.farm.materials.relic-of-chaos")
 
-local VERSUS_QUEST = 609
 local WHEEL_QUEST = 2857
 local DRUDGEN_QUEST = 5816
 local SEAL_QUEST = 3826
@@ -39,8 +38,6 @@ local SEAL_CHAIN_QUEST = 3824
 local FIEND_SEAL_QUEST = 4748
 
 local RELIC = "Relic of Chaos"
-local TAINTED_CORE = "Tainted Core"
-local CRAG_PET = 4845
 local DRUDGEN_PET = "Drudgen the Assistant"
 local TENDURRR = "Tendurrr The Assistant"
 local TWIN_BLADE = "Twin Blade of Nulgath"
@@ -181,52 +178,15 @@ local function ensureQuest(id)
     return q
 end
 
--- The Crag & Bamboozle pet gates quest 609. A copy in the bank can be drawn
--- into the bag; one in house storage cannot, so Versus stays unusable then.
-local function cragUsable()
-    if bot.inventory.count(CRAG_PET) > 0 then return true end
-    if bot.inventory.owns(CRAG_PET) then
-        Shared.ensureBag(CRAG_PET, 1)
-    end
-    return bot.inventory.count(CRAG_PET) > 0
-end
-
-local function farmVersusRelic()
-    local q, err = Shared.acceptQuest(VERSUS_QUEST)
-    if not q then return false, err end
-    local hunted, huntErr = Shared.huntInCell(
-        "evilmarsh", "End", "Left", "Tainted Elemental", TAINTED_CORE, 1,
-        { quest = q })
-    if not hunted then return false, huntErr end
-    local before = bot.inventory.count(RELIC)
-    local turned, turnErr = Shared.turnIn(q, { wait_rewards = false })
-    if not turned then
-        return false, "quest " .. VERSUS_QUEST .. " turn-in failed: "
-            .. tostring(turnErr)
-    end
-    local spent = 0
-    while bot.inventory.count(RELIC) <= before and spent < 5000 do
-        spent = spent + bot.wait(100)
-    end
-    if bot.inventory.count(RELIC) <= before then
-        return false, RELIC .. " did not arrive after quest "
-            .. VERSUS_QUEST
-    end
-    return true
-end
-
 -- Stacks Relics for the Wheel: Versus turn-ins while the Crag pet works,
 -- then the selected boss for whatever is still missing.
 local function getRelics(boss, state)
-    if not state.versusBlocked and cragUsable() then
-        while bot.inventory.count(RELIC) < Relic.STACK do
-            local ok, err = farmVersusRelic()
-            if not ok then
-                state.versusBlocked = true
-                print("Reagent Farm: Versus unavailable ("
-                    .. tostring(err) .. "), falling back to " .. boss)
-                break
-            end
+    if not state.versusBlocked and Relic.cragPetUsable() then
+        local ok, err = Relic.farmVersus(Relic.STACK)
+        if not ok then
+            state.versusBlocked = true
+            print("Reagent Farm: Versus unavailable ("
+                .. tostring(err) .. "), falling back to " .. boss)
         end
         if bot.inventory.count(RELIC) > 0 then return true end
     end
@@ -550,7 +510,7 @@ function M.farm(opts)
     local counts = bagCounts()
     print("Reagent Farm: " .. progress(targets, counts)
         .. " | Relic from " .. boss
-        .. (cragUsable() and ", Versus when the Crag pet is held" or ""))
+        .. (Relic.cragPetUsable() and ", Versus when the Crag pet is held" or ""))
 
     local lastSnapshot = nil
     local stallCycles = 0

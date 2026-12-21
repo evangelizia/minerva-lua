@@ -307,7 +307,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7f4f5d8f8189dbf215b33e8741670a060367ab6b568baac908e8e9b26caf34c3"
+    "sha256": "7c34494e59e498574803be1aef46172153a5da4e588802512e11a4ba6cda1b31"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -1412,11 +1412,15 @@
       "hydra",
       "nation",
       "nulgath",
-      "material"
+      "material",
+      "tainted core",
+      "bamboozle vs drudgen",
+      "versus",
+      "609"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8a6ed36ccfae54eb323ffbbb47b22446fdff72196fddc75032c31d6883aa4d36"
+    "sha256": "29161b6aa835356fb52ec87e920d9a96d0d7b5dd690bc69062ba4f0494101094"
   },
   {
     "path": "bots/farm/materials/spirit-orb.lua",
@@ -2590,7 +2594,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a8da18e9a79953fd2bb40bf140bca2ee7b5ece30457a61c153e922735e56a2ab"
+    "sha256": "15af7b3deed0039067130a93c2bcc7e7046b20eca897c10ad420a94f8bad3adb"
   },
   {
     "path": "bots/farm/nation/roentgenium-of-nulgath.lua",
@@ -6402,6 +6406,26 @@
     "sha256": "6f4f660c200e9d5fb99a532f7aca3c25ae5f6657a702219bda1a594a7c0c0ab6"
   },
   {
+    "path": "bots/story/queen-of-monsters/13-living-dungeon.lua",
+    "kind": "bots",
+    "name": "Living Dungeon",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "living dungeon",
+      "livingdungeon",
+      "tree titan",
+      "treetitanbattle",
+      "summer 2015",
+      "extra",
+      "drayko",
+      "dakka"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "81c742a3314363976ac078bdfa274d83b7a989ed308a95c44fade8d05b83de14"
+  },
+  {
     "path": "bots/story/ravenloss-saga.lua",
     "kind": "bots",
     "name": "Ravenloss Saga",
@@ -7610,7 +7634,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a2714466a6f80103480a7a5ff164ee03ff55da3455e9d76cea0c5c9f3a88926a"
+    "sha256": "1d3c12f8e581d8003a93acb5b59ee641ea34b6af748afd921909d3413d856198"
   },
   {
     "path": "bots/story/underground-lab.lua",
