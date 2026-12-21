@@ -197,13 +197,18 @@ local function cycleQuest(questId, reward, quant, choice, harvest)
 end
 
 -- Finding Fragments (quests 2174-2179): 10 fragments a turn-in,
--- the aura is the reward choice. Skua sells held fragments first
--- (a stale stack can stick the quest counter): with a permanent
--- stack left in the bag, new drops land as temporary progress the
--- tracker counts to 10/10 but the turn-in cannot spend, so the
--- server answers "Missing Required Item". The sell is therefore
--- verified here, and the hunt goals on the permanent stack reaching
--- 10 (Skua's isTemp:false), never on the temporary-inclusive count.
+-- the aura is the reward choice. Two server checks hide behind the
+-- tracker: the quest chain slot must be unlocked (2163 completed,
+-- gated in farmFindingFrag below; a bypassed accept turn-ins answer
+-- "Missing Quest Progress"), and the raw quest data lists the
+-- Blinding weapon itself as a required item (2174 reqd: Blinding Bow
+-- of Destiny x1) that must be in the bag at turn-in, or the server
+-- answers "Missing Required Item" at 10/10 fragments. Fragments
+-- drop permanent (raw oItems bTemp:false, live-verified). Skua sells
+-- held fragments first (a stale stack can stick the quest counter)
+-- and calls GetBlindingWeapon before farming, which buys the weapon
+-- from the final shop when only the token is owned; both steps are
+-- mirrored here, verified instead of best-effort.
 local FRAGMENTS = "Blinding Light Fragments"
 
 local function permanentFragments()
@@ -246,7 +251,68 @@ local function sellHeldFragments()
     return true
 end
 
-local function harvestFragments(q)
+-- The quest reqd weapon must be in hand: bagged, banked (drawn in),
+-- or equipped (harvestFragments moves it to the bag for the turn-in).
+-- A token-only owner gets the weapon bought from the final shop,
+-- the way getBlindingWeapon's token path below does.
+local function ensureFragmentWeapon(weaponName)
+    if have(weaponName) then return true end
+    if Shared.ensureBag(weaponName, 1) then return true end
+    if bot.inventory.count(weaponName, "equipped") > 0 then return true end
+    if bot.inventory.owns(TOKEN_ID) then
+        if not Shared.ensureBag(TOKEN_ID, 1) then
+            return false, weaponName .. " required in hand for Finding "
+                .. "Fragments, and the shop token could not be drawn "
+                .. "from the bank"
+        end
+        local ok, err = Shared.buyAndWait(FINAL_SHOP, FINAL_MAP, weaponName)
+        if not ok then return false, err end
+        pcall(function() bot.inventory.bankDeposit(TOKEN_ID) end)
+        if have(weaponName) then return true end
+        return false, weaponName .. " did not arrive after buying it "
+            .. "with the shop token"
+    end
+    return false, weaponName .. " required in hand for Finding "
+        .. "Fragments (quest reqd item); build or buy it, or move it "
+        .. "to the bag from equipped, bank or house storage, then rerun"
+end
+
+local function waitForCount(item, scope, qty)
+    local spent = 0
+    while bot.inventory.count(item, scope) < qty and spent < 5000 do
+        spent = spent + bot.wait(100)
+    end
+    return bot.inventory.count(item, scope) >= qty
+end
+
+local function equipFragmentWeapon(weaponName)
+    if bot.inventory.count(weaponName, "equipped") > 0 then return true end
+    if not have(weaponName) then return false end
+    local called, ok = pcall(bot.inventory.equip, weaponName)
+    if not called or not ok then return false end
+    return waitForCount(weaponName, "equipped", 1)
+end
+
+local function bagFragmentWeapon(weaponName)
+    if have(weaponName) then return true end
+    if bot.inventory.count(weaponName, "equipped") <= 0 then return false end
+    local called, ok = pcall(bot.inventory.unequip, "Weapon")
+    if not called or not ok then return false end
+    return waitForCount(weaponName, "bag", 1)
+end
+
+local function restoreWeapon(itemId)
+    if not itemId then return end
+    if bot.inventory.count(itemId, "equipped") > 0 then return end
+    if bot.inventory.count(itemId) < 1 then return end
+    pcall(bot.inventory.equip, itemId)
+end
+
+local function harvestFragments(weaponName, q)
+    if not equipFragmentWeapon(weaponName) then
+        return false, "could not equip " .. weaponName
+            .. " for the fragment hunt"
+    end
     while permanentFragments() < 10 do
         local permBefore = permanentFragments()
         local target = bot.inventory.count(FRAGMENTS) + 10
@@ -262,11 +328,20 @@ local function harvestFragments(q)
                 .. "progress is stuck, and rerun"
         end
     end
+    if not bagFragmentWeapon(weaponName) then
+        return false, weaponName .. " must be in the bag to turn in "
+            .. "the fragment quest (reqd item); unequip it and rerun"
+    end
     return true
 end
 
 function findingFragments(weapon, item, quant)
     if have(item, quant) then return true end
+    local weaponName = "Blinding " .. weapon .. " of Destiny"
+    local worn = engine.inventory.equipped["Weapon"]
+    local wornItemId = worn and worn.item_id or nil
+    local ensured, ensureErr = ensureFragmentWeapon(weaponName)
+    if not ensured then return false, ensureErr end
     local sold, sellErr = sellHeldFragments()
     if not sold then return false, sellErr end
     bot.drop.add(FRAGMENTS)
@@ -277,13 +352,18 @@ function findingFragments(weapon, item, quant)
     local questId = WEAPONS[weapon].fragmentQuest
     print("BlindingLightOfDestiny: finding fragments for " .. item
         .. " (" .. bot.inventory.count(item) .. "/" .. quant .. ")")
-    return cycleQuest(questId, item, quant, item, function()
-        return harvestFragments(bot.quest(questId))
+    local ok, err, capped = cycleQuest(questId, item, quant, item, function()
+        return harvestFragments(weaponName, bot.quest(questId))
     end)
+    restoreWeapon(wornItemId)
+    return ok, err, capped
 end
 
 -- The fragment shortcut needs quest 2163 ever completed and the
--- matching Blinding weapon (or the shop token) owned, as in Skua.
+-- matching Blinding weapon (or the shop token) owned, as in Skua;
+-- findingFragments turns a token-only owner into a weapon owner by
+-- buying the weapon from the final shop, since the turn-in needs
+-- the weapon itself in the bag (its reqd item).
 function farmFindingFrag(weapon, item, quant)
     if have(item, quant) then return true end
     if not Shared.chainCompleted(bot.quest(2163)) then return true end
