@@ -126,10 +126,13 @@ local function run()
         { monster = "Knight's Reflection",
           item = "Knight's Reflection Dispersed", qty = 1 },
     })
+    -- The goblin and minotaur hunts pin the placements Skua
+    -- uses (HuntMonsterMapID 48 and 20): the maze reuses both
+    -- names across its cells.
     mapItemQuest(5299, "hedgemaze", { 4679 }, {
         { monster = "Mirrored Shard", item = "Mirror Shard Slain", qty = 4 },
-        { item = "Hedge Goblin Slain", qty = 4 },
-        { item = "Minotaur Slain", qty = 3 },
+        { monster = 48, item = "Hedge Goblin Slain", qty = 4 },
+        { monster = 20, item = "Minotaur Slain", qty = 3 },
     })
     killQuest(5300, "hedgemaze", {
         { monster = "Knight's Reflection", item = 'Knights "Questioned"', qty = 5 },
