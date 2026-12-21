@@ -2076,7 +2076,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2ffe8df05bdc6f4ca10474dff724ba9936e634e475d242915f4302b9711e3b31"
+    "sha256": "8a5c74f845991ee05ada46d2773303574da4dc3005b6ba3aa5fb2618b6a3cc95"
   },
   {
     "path": "bots/farm/merges/seavoice-merge.lua",
@@ -2757,6 +2757,23 @@
     "class": [],
     "autoload": [],
     "sha256": "f1d02553ababbf03320819950b18b373c6ea6e4289ac34f8cb65d998a7c3e4c9"
+  },
+  {
+    "path": "bots/farm/void-lodestone.lua",
+    "kind": "bots",
+    "name": "Void Lodestone",
+    "keywords": [
+      "void lodestone",
+      "lodestone",
+      "arcane lodestone",
+      "mercury elixir",
+      "acheron",
+      "forge",
+      "doomwood"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "8c67b1d5f7dfd201d5397c0fb4f4cdd109e7944a3934fcec6352cff0dac1ba36"
   },
   {
     "path": "bots/items/arch-doomknight.lua",
