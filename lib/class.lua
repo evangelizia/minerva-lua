@@ -81,6 +81,10 @@ function M.runQuest(id, steps, opts)
         return true
     end
     q = accepted
+    if accepted.isAccepted and not accepted.isAccepted() then
+        return false, "quest " .. id
+            .. " accept did not stick (not accepted server-side)"
+    end
     for _, step in ipairs(steps or {}) do
         local ok, err
         if step.run then
@@ -88,7 +92,13 @@ function M.runQuest(id, steps, opts)
         elseif step.collect then
             ok, err = Shared.collectMapItems(step.map, step.collect)
         else
-            ok, err = Shared.huntItem(step.map, step, { timeout = false })
+            -- Pass the quest like Shared.completeQuest does: hunts never
+            -- time out here, so without it a quest that leaves the
+            -- accepted state mid-hunt (turned in, completed) would grind
+            -- its respawn forever waiting for a temp item that can no
+            -- longer drop.
+            ok, err = Shared.huntItem(step.map, step,
+                { timeout = false, quest = q, max_stalls = opts.max_stalls })
         end
         if not ok then
             return false, "quest " .. id .. " " .. tostring(err or "step failed")
