@@ -1448,23 +1448,19 @@ function M.avarice()
 end
 
 -- Night Mare Scythe is quest 3270's reward (Yulgar's Lost Scythe
--- off Binky in doomvault r5); the loop repeats until it lands,
--- as Skua's does.
+-- off Binky in doomvault r5), but only on a roll (50% in the
+-- quest definition), so cycles repeat until it lands, as
+-- Skua's loop does. The old single-cycle wait failed the whole
+-- Penitence step on the first missed roll.
 local function ensureNightMareScythe()
+    if bot.inventory.owns("Night Mare Scythe") then return true end
     bot.drop.add("Night Mare Scythe")
-    while not bot.inventory.owns("Night Mare Scythe") do
-        local ok = runQuest(3270, {
-            { map = "doomvault", cell = "r5", pad = "Left",
-              monster = "Binky", item = "Yulgar's Lost Scythe", qty = 1 },
-        })
-        if not ok then return false end
-        if not bot.inventory.owns("Night Mare Scythe") then
-            if not Shared.waitFor("Night Mare Scythe", 1, { timeout = 5000 }) then
-                print(LABEL .. ": Night Mare Scythe did not arrive after quest 3270")
-                return false, "Night Mare Scythe did not arrive"
-            end
-        end
-    end
+    local ok, err = Shared.cycleQuest(3270, "Night Mare Scythe", 1,
+        nil, function()
+            return Shared.huntInCell("doomvault", "r5", "Left",
+                "Binky", "Yulgar's Lost Scythe", 1, { timeout = false })
+        end, { maxStalls = 40 })
+    if not ok then return false, err end
     return true
 end
 
