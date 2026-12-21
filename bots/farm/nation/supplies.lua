@@ -146,16 +146,28 @@ end
 -- 2857/7551 turn-ins sent from the boss cell (ultraalteon r10,
 -- possibly dead from the hunt) get no answer from the server.
 -- Turn in alive at Swindle's map instead, where both quests
--- are handed in.
+-- are handed in. Yokai also drops turn-ins intermittently
+-- (first run fine, later runs silent, same code path), so a
+-- silent attempt re-travels and retries after a settle wait
+-- instead of stopping the farm.
 local function turnInAtSwindle(q, opts)
-    if not bot.revive() then
-        return false, "player dead before turn-in"
+    local lastErr
+    for _ = 1, 4 do
+        if not bot.revive() then
+            return false, "player dead before turn-in"
+        end
+        local arrived = bot.travel("tercessuinotlim")
+        if arrived == false then
+            return false, "could not reach tercessuinotlim to turn in"
+        end
+        bot.wait(2000)
+        local turned, err = Shared.turnIn(q, opts)
+        if turned or q.status() == "completed" then return true end
+        lastErr = err
+        if not q.isAccepted() then break end
+        bot.wait(3000)
     end
-    local arrived = bot.travel("tercessuinotlim")
-    if arrived == false then
-        return false, "could not reach tercessuinotlim to turn in"
-    end
-    return Shared.turnIn(q, opts)
+    return false, lastErr
 end
 
 local function farmSupplies(source, maxStackRelic)
