@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Horc Evader", "Horc Evader (AC)", "Horc Evader (0 AC)"],
+  "name": "Horc Evader",
+  "rules": [
+    {
+      "skill": "Whistle",
+      "note": "The rage buff on cooldown: +50% outgoing damage for 12 seconds, at +15% incoming damage."
+    },
+    {
+      "skill": "Hunter's Call",
+      "when": { "target_aura_stacks": { "Blood Trail": 4 } },
+      "note": "At four Blood Trail stacks it deals damage per stack, can't miss, and Hunter's Call adds 30% haste for 12 seconds."
+    },
+    {
+      "skill": "Blood Trail",
+      "note": "The stacker: pet DoT stacking to four and cutting the target's crit chance. Also feeds Evader Daggers damage."
+    },
+    {
+      "skill": "Take Cover",
+      "when": { "hp_below": 0.5 },
+      "note": "The defensive reset when hurt: +25% dodge and crit for 20 seconds and 45 mana back, clearing Blood Trail stacks after Hunter's Call has cashed them."
+    },
+    {
+      "skill": "Take Cover",
+      "when": { "mp_below": 0.2 },
+      "note": "Out of mana: Take Cover restores 45 mana, so it beats firing dry."
+    },
+    {
+      "skill": "aa",
+      "note": "Evader Daggers: damage grows with Blood Trail stacks on the target."
+    }
+  ]
+}

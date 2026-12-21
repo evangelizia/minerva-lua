@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Troll Spellsmith", "Troll Spellsmith (AC)", "Troll Spellsmith (0 AC)"],
+  "name": "Troll Spellsmith",
+  "rules": [
+    {
+      "skill": "Sigil Overload",
+      "when": { "self_aura_stacks": { "Spellsmith Shield": 5 } },
+      "note": "At five Spellsmith Shield stacks it consumes them for Sigil Overload's +10% outgoing damage for 15 seconds."
+    },
+    {
+      "skill": "Spellsmith Sigil",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal when hurt, and it rebuilds Sigil stacks: +5% crit chance each and stronger skills per stack, plus Spellsmith Shield's damage resistance."
+    },
+    {
+      "skill": "Frostflame",
+      "when": { "target_aura_missing": "Seared" },
+      "note": "Chilled stuns for 2 seconds and Seared cuts the target's outgoing damage by 20% for 10 seconds."
+    },
+    {
+      "skill": "Energy Arc",
+      "when": { "target_aura_missing": "Energy Arc" },
+      "note": "Arcs to 4 targets; Energy Arc stacks haste cuts to 3 for 10 seconds."
+    },
+    {
+      "skill": "Spellsmith Sigil",
+      "note": "Builds Sigil and Spellsmith Shield toward five for Sigil Overload, and heals a little each cast."
+    },
+    {
+      "skill": "aa",
+      "note": "Spellsmith Blade: damage based on your Sigil stacks."
+    }
+  ]
+}

@@ -307,7 +307,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ab0d1f109de737970794fb6a7d0f5d2d10450d39b5d2eb24a017d28b7bed495c"
+    "sha256": "7f4f5d8f8189dbf215b33e8741670a060367ab6b568baac908e8e9b26caf34c3"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -8618,6 +8618,23 @@
     "sha256": "b21e18531baa8d5e5b2fc77864c7a8738777b619b2eed6de50fecad0ad0182cb"
   },
   {
+    "path": "skills/horcevader.json",
+    "kind": "skills",
+    "name": "Horc Evader",
+    "keywords": [],
+    "class": [
+      "Horc Evader",
+      "Horc Evader (AC)",
+      "Horc Evader (0 AC)"
+    ],
+    "autoload": [
+      "Horc Evader",
+      "Horc Evader (AC)",
+      "Horc Evader (0 AC)"
+    ],
+    "sha256": "7cabe80e617791ee244768f2708a6c50be5d3d4c7a5077cae76af39f830f2511"
+  },
+  {
     "path": "skills/imperialchunin.json",
     "kind": "skills",
     "name": "Imperial Chunin",
@@ -9151,6 +9168,23 @@
       "Underworld Chronomancer (Class)"
     ],
     "sha256": "51e746e94eaf57a5ed7f1d4841b09bacc01e6905a9c4ddb576062978cbcb855a"
+  },
+  {
+    "path": "skills/trollspellsmith.json",
+    "kind": "skills",
+    "name": "Troll Spellsmith",
+    "keywords": [],
+    "class": [
+      "Troll Spellsmith",
+      "Troll Spellsmith (AC)",
+      "Troll Spellsmith (0 AC)"
+    ],
+    "autoload": [
+      "Troll Spellsmith",
+      "Troll Spellsmith (AC)",
+      "Troll Spellsmith (0 AC)"
+    ],
+    "sha256": "37ad3d753345674fa36153094e3df004f31d41c793673a1a6de28a28f974bd93"
   },
   {
     "path": "skills/vampirelord.json",

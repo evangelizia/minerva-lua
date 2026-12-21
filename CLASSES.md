@@ -66,7 +66,6 @@
 - [ ] Hobo Highlord
 - [ ] Hollowborn No-Class
 - [ ] Hollowborn Vindicator Member Preview
-- [ ] Horc Evader
 - [ ] Infinity Hero
 - [ ] Infinity Knight
 - [ ] Infinity Titan
@@ -127,7 +126,6 @@
 - [ ] The Collector
 - [ ] TimeKeeper
 - [ ] TimeKiller
-- [ ] Troll Spellsmith
 - [ ] Troubador of Love
 - [ ] Ultra Elemental Warrior
 - [ ] Ultra OmniKnight
