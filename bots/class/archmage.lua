@@ -3,7 +3,7 @@
 --- select[Rank up to 10]: Yes, No
 --- select[Lumina Elementi (Providence)]: No, Yes
 --- select[Get Cosmetics]: No, Yes
---- select[Army mode]: No, Yes
+--- select[Party mode]: No, Yes
 
 -- ArchMage class unlock, ported from
 -- Other/Classes/ArchMage/CoreArchMage.cs (GetAM) in
@@ -31,7 +31,8 @@
 -- and Void Essentia (direct Flibbitiestgibbet drop, as the
 -- Necrotic Sword port hunts it) are solo hunts. Divine Will,
 -- Insatiable Hunger, Undying Resolve and Elemental Binding
--- are army-gated as in Skua: held copies pass, Army mode hunts
+-- are party-gated as in Skua's army mode: held copies pass,
+-- Party mode hunts
 -- them, otherwise the run stops with Skua's message.
 -- Calamitous Ruin is gated the same way with no hunt: the
 -- Dark Carnax solo farm (untargeted attacks, zone movement)
@@ -49,8 +50,11 @@
 -- (default false) also does quest 8919 for Providence.
 -- opts.cosmetics (default false) redoes book/finale quests
 -- until every cosmetic reward is owned (banked after each).
--- opts.army (default false) hunts the army-gated boss items
--- instead of stopping for them.
+-- opts.party (default false) hunts the party-gated boss items
+-- instead of stopping for them. Party helpers in follow role
+-- mirror the host's target on their own (bot.partyAttack), so
+-- Party mode is Minerva's army: bring headless accounts in
+-- follow role and they join the hunt automatically.
 
 local IS_MAIN = bot.isMain()
 
@@ -380,10 +384,14 @@ end
 
 -- Boss items
 
-local function gatedItem(item, quant, hunt, army)
+local function gatedItem(item, quant, hunt, party)
     Shared.withdrawBank(item)
     if Shared.ensureBag(item, quant) then return true end
-    if army and hunt then
+    if party and hunt then
+        if #bot.party.members() < 2 then
+            print(LABEL .. ": no party members online, attempting "
+                .. item .. " solo")
+        end
         local ok, err = huntOne(hunt.map, hunt.cell, hunt.pad, hunt.monster,
             item, quant)
         if not ok then return false, err end
@@ -392,15 +400,15 @@ local function gatedItem(item, quant, hunt, army)
     local where = hunt and (" from \"" .. tostring(hunt.monster)
         .. "\" in /" .. tostring(hunt.map):lower()) or ""
     return false, item .. " x" .. quant .. " not found, it can be farmed"
-        .. " (with an army)" .. where
+        .. " (with a party)" .. where
 end
 
-local function bossItemCheck(item, quant, army)
+local function bossItemCheck(item, quant, party)
     quant = quant or 1
     if Shared.ensureBag(item, quant) then return true end
     if item == "Void Essentia" then
         print(LABEL .. ": hunting Flibbitiestgibbet for Void Essentia"
-            .. " (bring an army or a strong solo class)")
+            .. " (bring a party or a strong solo class)")
         bot.drop.add(item)
         local ok, err = huntOne("voidflibbi", nil, nil, "Flibbitiestgibbet",
             item, quant)
@@ -426,25 +434,25 @@ local function bossItemCheck(item, quant, army)
         return Shared.ensureBag(item, quant)
     elseif item == "The Divine Will" then
         return gatedItem(item, quant,
-            { map = "celestialpast", monster = "Azalith" }, army)
+            { map = "celestialpast", monster = "Azalith" }, party)
     elseif item == "Insatiable Hunger" then
         return gatedItem(item, quant,
-            { map = "voidnightbane", monster = "Nightbane" }, army)
+            { map = "voidnightbane", monster = "Nightbane" }, party)
     elseif item == "Undying Resolve" then
-        if army then Shared.updateChain(8732) end
+        if party then Shared.updateChain(8732) end
         return gatedItem(item, quant,
-            { map = "theworld", monster = "Encore Darkon" }, army)
+            { map = "theworld", monster = "Encore Darkon" }, party)
     elseif item == "Elemental Binding" then
         return gatedItem(item, quant,
-            { map = "archmage", monster = "Prismata" }, army)
+            { map = "archmage", monster = "Prismata" }, party)
     elseif item == "Calamitous Ruin" then
         return gatedItem(item, quant, nil, false)
     end
     return false, "unknown boss item " .. tostring(item)
 end
 
-local function bossCheckStep(item, army)
-    return function() return bossItemCheck(item, 1, army) end
+local function bossCheckStep(item, party)
+    return function() return bossItemCheck(item, 1, party) end
 end
 
 -- Books (quests 8913-8917)
@@ -546,7 +554,7 @@ local function getBook(spec, opts)
         end }
     end
     for _, item in ipairs(spec.bossItems or {}) do
-        steps[#steps + 1] = { run = bossCheckStep(item, opts.army) }
+        steps[#steps + 1] = { run = bossCheckStep(item, opts.party) }
     end
     steps[#steps + 1] = { run = function()
         return buyScroll(spec.scrollQuest, spec.scrollName, spec.ink, 50)
@@ -599,7 +607,7 @@ local function luminaElementi(opts)
     if not questUnlocked(LUMINA_QUEST) then
         local ok, err = M.getArchMage({
             rankUp = false, lumina = false,
-            cosmetics = opts.cosmetics, army = opts.army,
+            cosmetics = opts.cosmetics, party = opts.party,
         })
         if not ok then return false, err end
     end
@@ -609,7 +617,7 @@ local function luminaElementi(opts)
         if not ok then return false, err end
         ok, err = getBook(BOOKS[5], opts)
         if not ok then return false, err end
-        ok, err = bossItemCheck(BINDING, 2500, opts.army)
+        ok, err = bossItemCheck(BINDING, 2500, opts.party)
         if not ok then return false, err end
         ok, err = prismaticSeams(2000)
         if not ok then return false, err end
@@ -706,7 +714,7 @@ function M.getArchMage(opts)
     opts.rankUp = opts.rankUp ~= false
     opts.lumina = opts.lumina == true
     opts.cosmetics = opts.cosmetics == true
-    opts.army = opts.army == true
+    opts.party = opts.party == true
 
     if ownedAll(CLASS)
         and (not opts.lumina or ownedAll(PROVIDENCE))
@@ -728,7 +736,7 @@ function M.getArchMage(opts)
             ok, err = getBook(spec, opts)
             if not ok then return false, err end
         end
-        ok, err = bossItemCheck(BINDING, 250, opts.army)
+        ok, err = bossItemCheck(BINDING, 250, opts.party)
         if not ok then return false, err end
         for _, spec in ipairs(BOOKS) do
             if not Shared.ensureBag(spec.book, 1) then
@@ -769,7 +777,7 @@ function M.main()
         rankUp = input("Rank up to 10", "Yes") == "Yes",
         lumina = input("Lumina Elementi (Providence)", "No") == "Yes",
         cosmetics = input("Get Cosmetics", "No") == "Yes",
-        army = input("Army mode", "No") == "Yes",
+        party = input("Party mode", "No") == "Yes",
     })
     if not ok then
         print(LABEL .. ": " .. tostring(err))
