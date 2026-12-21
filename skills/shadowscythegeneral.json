@@ -6,8 +6,13 @@
   "rules": [
     {
       "skill": "Undead Rebirth",
-      "when": { "hp_below": 0.6 },
-      "note": "The heal when hurt: a 4 second HoT, a decay aura stopping enemies healing, and Shadow Seal blocking common light-blessing auras."
+      "when": { "hp_below": 0.85 },
+      "note": "The big heal, used early: a 4 second HoT plus a decay aura stopping enemies healing. The class is tanky enough to sit above 60% HP, so waiting for 60% meant it almost never fired."
+    },
+    {
+      "skill": "Undead Rebirth",
+      "when": { "self_aura_missing": "Shadow Seal" },
+      "note": "Keeps Shadow Seal up between heals, blocking common light-blessing auras; its 10 second duration matches the cooldown, so this also ticks the HoT regularly."
     },
     {
       "skill": "Shadow Void",
