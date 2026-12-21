@@ -421,6 +421,28 @@
     "sha256": "300b9e4478cb4c6d4c2053702ba2c63253a05b481dc6779660571d6d7a534543"
   },
   {
+    "path": "bots/class/hollowborn-vindicator.lua",
+    "kind": "bots",
+    "name": "Hollowborn Vindicator Class",
+    "keywords": [
+      "hollowborn vindicator",
+      "hbv",
+      "class",
+      "condensed grace",
+      "gramiel",
+      "weekly",
+      "insignia",
+      "hollowborn",
+      "vindicator badge",
+      "vindicator crest",
+      "grace orb",
+      "trial of the vessel"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "37ed714d8a3f9fe1450eb5e6f07bd7fa9837974c6c8a815241db0ca7e5ded04f"
+  },
+  {
     "path": "bots/class/horc-evader.lua",
     "kind": "bots",
     "name": "Horc Evader Class",
