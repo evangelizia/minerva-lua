@@ -62,17 +62,7 @@ local function waitMapArea(map, area)
 end
 
 local function setClientQuestValue(slot, value)
-    if not bot.isHost() then return true end
-    local lastErr
-    for _ = 1, 3 do
-        local ok, err = pcall(engine.call, "call", "world.setQuestValue",
-            { slot, value })
-        if ok and bot.questValue(slot) == value then return true end
-        lastErr = err or ("client quest slot " .. tostring(slot)
-            .. " did not reach " .. tostring(value))
-        bot.wait(100)
-    end
-    return false, lastErr
+    return bot.setQuestValue(slot, value)
 end
 
 local function withClientQuestValues(values, fn)

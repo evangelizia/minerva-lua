@@ -328,6 +328,29 @@ function bot.questValue(slot)
     return engine.questSlots()[slot] or 0
 end
 
+-- Sets a quest chain slot on the host client only (`world.setQuestValue`):
+-- no server packet, so a temporarily faked slot never becomes real
+-- progress and can just as well be set back. The client world is briefly
+-- absent while a map or an external SWF loads after a transfer or a
+-- turn-in, and the bridge answers "null owner" for the call then, so
+-- retry until the value reads back instead of failing the run on the
+-- first try. Answers true, or false and why. A headless account has no
+-- client to set and answers true without sending anything.
+function bot.setQuestValue(slot, value, timeout)
+    if not is_host() then return true end
+    local limit = timeout or 15000
+    local spent = 0
+    local last_err
+    while true do
+        local called, err = host_call("world.setQuestValue", { slot, value })
+        if called and bot.questValue(slot) == value then return true end
+        last_err = err or ("client quest slot " .. tostring(slot)
+            .. " did not reach " .. tostring(value))
+        if spent >= limit then return false, last_err end
+        spent = spent + engine.wait(250)
+    end
+end
+
 function bot.quest(id)
     local q = { id = id }
 
