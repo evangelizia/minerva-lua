@@ -2854,7 +2854,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9bea48273412c6e7f5062dd610a2df89c892263a78be33da5ca42a564de04437"
+    "sha256": "421bb510f612c00cefa8bed75838f10c9ab542b15a4b144f58c7f695bfc8b9f9"
   },
   {
     "path": "bots/items/burning-blade-of-abezeth.lua",

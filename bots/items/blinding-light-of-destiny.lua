@@ -134,6 +134,15 @@ local function have(item, qty)
     return bot.inventory.count(item) >= (qty or 1)
 end
 
+-- isUnlocked reads the loaded quest definition, so load it
+-- first; an unloaded quest reads as locked and would send the
+-- unlock branches below after quests that are already done.
+local function questUnlocked(id)
+    local q = bot.quest(id)
+    if not q.ensureKnown() then return false end
+    return q.isUnlocked()
+end
+
 local function runSteps(steps)
     for _, step in ipairs(steps) do
         local ok, err, capped = step()
@@ -234,7 +243,7 @@ end
 
 function farmUltimateWK(item, quant)
     if have(item, quant) then return true end
-    if not bot.quest(2163).isUnlocked() then return true end
+    if not questUnlocked(2163) then return true end
     return ultimateWK(item, quant)
 end
 
@@ -243,7 +252,7 @@ end
 function basicWK(quant)
     quant = quant or 1
     if have("Basic Weapon Kit", quant) then return true end
-    if not bot.quest(2136).isUnlocked() then
+    if not questUnlocked(2136) then
         print("BlindingLightOfDestiny: unlocking Basic Weapon Kit quest")
         local metal = "Aluminum"
         for _, name in ipairs({ "Aluminum", "Barium", "Gold", "Iron",
@@ -269,7 +278,7 @@ function basicWK(quant)
                     monster = "Scarecrow", item = "Burlap Cloth", qty = 4 },
             }))
             if not ok then return false, err, capped end
-            if not bot.quest(4614).isUnlocked() then
+            if not questUnlocked(4614) then
                 Shared.updateChain(4614)
             end
             return runSteps(huntSteps({
@@ -288,7 +297,7 @@ end
 function advancedWK(quant)
     quant = quant or 1
     if have("Advanced Weapon Kit", quant) then return true end
-    if not bot.quest(2162).isUnlocked() then
+    if not questUnlocked(2162) then
         print("BlindingLightOfDestiny: unlocking Advanced Weapon Kit quest")
         local ok, err, capped = basicWK(1)
         if not ok then return false, err, capped end
@@ -325,7 +334,7 @@ function ultimateWK(item, quant)
     item = item or "Ultimate Weapon Kit"
     quant = quant or 1
     if have(item, quant) then return true end
-    if not bot.quest(2163).isUnlocked() then
+    if not questUnlocked(2163) then
         print("BlindingLightOfDestiny: unlocking Ultimate Weapon Kit quest")
         local ok, err, capped = advancedWK(1)
         if not ok then return false, err, capped end
@@ -492,12 +501,17 @@ function upgradeMetal(metalName)
         if not ok then return false, err, capped end
     end
 
-    if not bot.quest(2136).isUnlocked() then
+    if not questUnlocked(2136) then
         print("BlindingLightOfDestiny: unlocking Basic Weapon Kit "
             .. "with the " .. spec.forgeQuest .. " forge key")
         bot.drop.add(spec.full)
-        local q, acceptErr = Shared.acceptQuest(spec.forgeQuest)
+        local q, acceptErr = Shared.acceptQuest(spec.forgeQuest,
+            { skip_once = true })
         if not q then
+            -- The forge key quest is one-time: already completed
+            -- on an earlier run. That completion is what unlocks
+            -- 2136, so recheck instead of stopping here.
+            if questUnlocked(2136) then return true end
             return false, "quest " .. spec.forgeQuest .. " did not accept: "
                 .. tostring(acceptErr)
         end
