@@ -759,6 +759,23 @@
     "sha256": "0e39e265ac0b1a1cd582fede93c68c5b61f0a0e36b1f9f628d896a12875ff2cc"
   },
   {
+    "path": "bots/class/the-collector.lua",
+    "kind": "bots",
+    "name": "The Collector Class",
+    "keywords": [
+      "the collector",
+      "collector class",
+      "class",
+      "token of collection",
+      "terrarium",
+      "collection",
+      "daily"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "70cd3bb2d18fccc0ae8047a00d71771c9729e309b0904fcbbd236b8cfb4cab9e"
+  },
+  {
     "path": "bots/class/thief-of-hours.lua",
     "kind": "bots",
     "name": "Thief of Hours Class",
@@ -4751,7 +4768,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a42dfc3ccf472651186fc1578ecc37c004a4cc17a18a1f68ed7f6a177fbab2e0"
+    "sha256": "afd177cbba400912df12032005b0b7bae48df8c04e96d1f7bd5c267061e8cc47"
   },
   {
     "path": "bots/story/chaos-lords/05-kimberly.lua",
@@ -4781,7 +4798,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0049754626a89f72cede16f2e383a8e4a4f06c3f49d5e3d042308f7525a75297"
+    "sha256": "b2b5f6b2e24be6f7cadaa0ddd4ddbf293c015041bdc9ae704267cbad6f5814fe"
   },
   {
     "path": "bots/story/chaos-lords/07-tibicenas.lua",
@@ -4796,7 +4813,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b1d81be7ae3dc2abb50f6b6c17b361afefd842d38fcd7113808480fca3aa1fec"
+    "sha256": "114ce1340c1717ba7100901da9f04ffdd89da364eff4c226b8b844558d3aeaee"
   },
   {
     "path": "bots/story/chaos-lords/08-khasaanda.lua",
@@ -5707,7 +5724,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ce24647343ac532d115c4f1041d0ddccbefd0fcc9d6b09baf74386c0b4391b9a"
+    "sha256": "4a30268886dccd6956a30dcbc33434eb856bf50bd9cab9738c7be3c496846fa8"
   },
   {
     "path": "bots/story/legion/dark-war-legion.lua",
