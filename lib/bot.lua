@@ -7,6 +7,32 @@ local function is_host()
     return engine.player.mode == "host"
 end
 
+-- Party leader helpers, backward-compatible with APKs built before
+-- `engine.leader()` and `row.is_leader` exist. Keep `is_host()` strictly for
+-- Flash/SWF bridge access.
+function bot.rowIsLeader(account)
+    if not account then return false end
+    if account.is_leader ~= nil then return account.is_leader == true end
+    return account.mode == "host"
+end
+
+function bot.isLeader()
+    if type(engine.leader) == "function" then
+        local lid = engine.leader()
+        local me = engine.player.name
+        if type(me) == "string" and me ~= "" then
+            local me_lower = me:lower()
+            for _, account in ipairs(engine.party()) do
+                if account.id == lid then
+                    return account.name ~= nil and tostring(account.name):lower() == me_lower
+                end
+            end
+            return false
+        end
+    end
+    return is_host()
+end
+
 local function pauses_for_host_cutscene()
     if is_host() then return true end
     local role = engine.role()
@@ -383,7 +409,7 @@ function bot.quest(id)
     -- a reason instead of raising.
     function q.accept()
         if q.isAccepted() then
-            if is_host() then party_quest_start(id) end
+            if bot.isLeader() then party_quest_start(id) end
             return true
         end
         local ok, err = q.ensureKnown()
@@ -430,7 +456,7 @@ function bot.quest(id)
             engine.send("acceptQuest", id)
             accepted, reason = await_reply(q, retry_before, q.isAccepted)
         end
-        if accepted and is_host() then party_quest_start(id) end
+        if accepted and bot.isLeader() then party_quest_start(id) end
         return accepted, reason
     end
 
@@ -455,7 +481,7 @@ function bot.quest(id)
         local problem = turn_in_count_problem(data, times) or turn_in_problem(id, times or 1)
         if problem then return false, problem end
         local auto_session
-        if is_host() then
+        if bot.isLeader() then
             auto_session = party_quest_turn_in(id, choice_id, times or 1)
         end
         local wait = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
@@ -1166,7 +1192,7 @@ local hold_until = 0
 
 local function host_row()
     for _, account in ipairs(engine.party()) do
-        if account.mode == "host" then return account end
+        if bot.rowIsLeader(account) then return account end
     end
 end
 
@@ -1287,7 +1313,7 @@ function follower.other_rings(host, area, cell, scale)
                 x = account.x,
                 y = account.y,
                 r = follower.ring_radius(account.name, area, cell, scale),
-                is_host = account.mode == "host",
+                is_host = bot.rowIsLeader(account),
             }
         end
     end
@@ -1530,7 +1556,7 @@ function bot.follow()
         follower.clear()
         return false
     end
-    if is_host() then
+    if bot.isLeader() then
         follower.clear()
         return false
     end
@@ -1816,7 +1842,7 @@ function bot.party.members()
     local members = {}
     for _, account in ipairs(engine.party()) do
         local role = account.role
-        if account.name and (account.mode == "host"
+        if account.name and (bot.rowIsLeader(account)
             or (account.online and (role == "follow" or role == "quest"))) then
             members[#members + 1] = account.name
         end
@@ -1934,7 +1960,7 @@ local function party_quest_read()
     if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
     if type(spec.touched) == "number"
         and engine.now() - spec.touched > PARTY_QUEST_EXPIRE_MS then
-        if not is_host() then party_quest_clear(spec) end
+        if not bot.isLeader() then party_quest_clear(spec) end
         return nil
     end
     return spec
@@ -1945,7 +1971,7 @@ local function party_shared_members()
     if type(host) ~= "string" or host == "" then return nil end
     local members = { host }
     for _, account in ipairs(engine.party()) do
-        if account.mode ~= "host" and account.name and account.online
+        if not bot.rowIsLeader(account) and account.name and account.online
             and account.role == "quest" then
             members[#members + 1] = account.name
         end
@@ -1990,7 +2016,7 @@ local function party_quest_log(spec)
 end
 
 party_quest_start = function(quest_id)
-    if not is_host() then return end
+    if not bot.isLeader() then return end
     if engine.shared.get(PARTY_PHASE) ~= nil then return end
     local members = party_shared_members()
     if not members then return end
@@ -2036,7 +2062,7 @@ party_quest_start = function(quest_id)
 end
 
 party_quest_touch = function()
-    if not is_host() or party_quest_host_session == nil then return end
+    if not bot.isLeader() or party_quest_host_session == nil then return end
     local now = engine.now()
     if now - party_quest_last_touch < 1000 then return end
     local spec = engine.shared.get(PARTY_QUEST)
@@ -2095,7 +2121,7 @@ local function party_quest_requirement_for_drop(spec, drop)
 end
 
 party_quest_hunt_done = function(drop, target)
-    if not is_host() then return true end
+    if not bot.isLeader() then return true end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name then return true end
     local need = party_quest_requirement_for_drop(spec, drop)
@@ -2108,7 +2134,7 @@ party_quest_hunt_done = function(drop, target)
         if tostring(member):lower() ~= host then
             local row = rows[tostring(member):lower()]
             if row and row.online and row.status ~= "offline"
-                and (row.mode == "host" or row.role == "quest") then
+                and (bot.rowIsLeader(row) or row.role == "quest") then
                 local record = engine.shared.get(party_quest_key(spec.id, member))
                 if type(record) == "table" then
                     if record.state == "working" or record.state == "ready" then
@@ -2145,7 +2171,7 @@ end
 -- party quest spec, so quest accounts collect the same map items
 -- alongside the host. Answers whether a spec took the plan.
 bot.party.collectStart = function(map, items, sends, pace)
-    if not is_host() then return false end
+    if not bot.isLeader() then return false end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name then return false end
     local collects = { map = map, pace = pace or 1000 }
@@ -2160,7 +2186,7 @@ bot.party.collectStart = function(map, items, sends, pace)
 end
 
 party_quest_turn_in = function(quest_id, choice_id, times)
-    if not is_host() then return nil end
+    if not bot.isLeader() then return nil end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
     if type(choice_id) == "number" and choice_id > 0 then
@@ -2181,7 +2207,7 @@ party_quest_turn_in = function(quest_id, choice_id, times)
             if tostring(member):lower() ~= host then
                 local row = rows[tostring(member):lower()]
                 if row and row.online and row.status ~= "offline"
-                    and (row.mode == "host" or row.role == "quest") then
+                    and (bot.rowIsLeader(row) or row.role == "quest") then
                     local record = engine.shared.get(party_quest_key(spec.id, member))
                     local state = type(record) == "table" and record.state or nil
                     if state == nil or state == "working" or state == "ready" then
@@ -2427,7 +2453,7 @@ end
 
 local function party_quest_tick()
     local spec = party_quest_read()
-    if not spec or is_host() then
+    if not spec or bot.isLeader() then
         party_preparing, party_help_phase = false, false
         return
     end
@@ -2484,7 +2510,7 @@ bot.party.hunt.read = function()
     if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
     if type(spec.touched) == "number"
         and engine.now() - spec.touched > bot.party.hunt.EXPIRE_MS then
-        if not is_host() then bot.party.hunt.clear(spec) end
+        if not bot.isLeader() then bot.party.hunt.clear(spec) end
         return nil
     end
     return spec
@@ -2523,7 +2549,7 @@ bot.party.hunt.log = function(spec)
 end
 
 bot.party.hunt.touch = function()
-    if not is_host() or bot.party.hunt.host_session == nil then return end
+    if not bot.isLeader() or bot.party.hunt.host_session == nil then return end
     local now = engine.now()
     if now - bot.party.hunt.last_touch < 1000 then return end
     local spec = engine.shared.get(bot.party.hunt.KEY)
@@ -2543,7 +2569,7 @@ bot.party.hunt.touch = function()
 end
 
 bot.party.hunt.start = function(drop, qty)
-    if not is_host() then return nil end
+    if not bot.isLeader() then return nil end
     if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
     qty = tonumber(qty) or 0
     if qty <= 0 then return nil end
@@ -2576,7 +2602,7 @@ bot.party.hunt.start = function(drop, qty)
 end
 
 bot.party.hunt.finish = function(session_id)
-    if not is_host() or session_id == nil then return end
+    if not bot.isLeader() or session_id == nil then return end
     local spec = engine.shared.get(bot.party.hunt.KEY)
     if type(spec) == "table" and spec.id == session_id
         and spec.host == engine.player.name then
@@ -2591,7 +2617,7 @@ end
 -- rank-up) rather than per drop. The session uses the hunt table, so
 -- the usual touch and expiry apply.
 bot.party.fightStart = function()
-    if not is_host() then return nil end
+    if not bot.isLeader() then return nil end
     if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
     local members = party_shared_members()
     if not members then return nil end
@@ -2619,7 +2645,7 @@ bot.party.fightFinish = function(session_id)
 end
 
 bot.party.hunt.done = function(drop, qty)
-    if not is_host() then return true end
+    if not bot.isLeader() then return true end
     local spec = bot.party.hunt.read()
     if not spec or spec.host ~= engine.player.name then return true end
     local key = bot.party.hunt.key_for(drop)
@@ -2632,7 +2658,7 @@ bot.party.hunt.done = function(drop, qty)
         if tostring(member):lower() ~= host then
             local row = rows[tostring(member):lower()]
             if row and row.online and row.status ~= "offline"
-                and (row.mode == "host" or row.role == "quest") then
+                and (bot.rowIsLeader(row) or row.role == "quest") then
                 local record = engine.shared.get(bot.party.hunt.key(spec.id, member))
                 if type(record) == "table" then
                     if record.state == "working" or record.state == "ready" then
@@ -2706,7 +2732,7 @@ end
 
 bot.party.huntTick = function()
     local spec = bot.party.hunt.read()
-    if not spec or is_host() then return end
+    if not spec or bot.isLeader() then return end
     local me = engine.player.name
     if type(me) == "string" and type(spec.members) == "table" then
         for _, member in ipairs(spec.members) do
@@ -3136,7 +3162,7 @@ party_shop.read = function()
     if type(spec) ~= "table" or type(spec.id) ~= "string" then return nil end
     if type(spec.touched) == "number"
         and engine.now() - spec.touched > party_shop.EXPIRE_MS then
-        if not is_host() then party_shop.clear(spec) end
+        if not bot.isLeader() then party_shop.clear(spec) end
         return nil
     end
     return spec
@@ -3172,7 +3198,7 @@ party_shop.log = function(spec)
 end
 
 party_shop.touch = function()
-    if not is_host() or party_shop.host_session == nil then return end
+    if not bot.isLeader() or party_shop.host_session == nil then return end
     local now = engine.now()
     if now - party_shop.last_touch < 1000 then return end
     local spec = engine.shared.get(party_shop.KEY)
@@ -3187,7 +3213,7 @@ party_shop.touch = function()
 end
 
 party_shop.start = function(shop, row, qty, opts)
-    if not is_host() then return nil end
+    if not bot.isLeader() then return nil end
     if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
     local members = party_shared_members()
     if not members then return nil end
@@ -3325,7 +3351,7 @@ end
 
 party_shop.tick = function()
     local spec = party_shop.read()
-    if not spec or is_host() then return end
+    if not spec or bot.isLeader() then return end
     local me = engine.player.name
     if type(me) == "string" and type(spec.members) == "table" then
         for _, member in ipairs(spec.members) do
@@ -3350,7 +3376,7 @@ party_shop.wait = function(spec)
             if tostring(member):lower() ~= host then
                 local row = rows[tostring(member):lower()]
                 if row and row.online and row.status ~= "offline"
-                    and (row.mode == "host" or row.role == "quest") then
+                    and (bot.rowIsLeader(row) or row.role == "quest") then
                     local record = engine.shared.get(party_shop.key(spec.id, member))
                     local state = type(record) == "table" and record.state or nil
                     if state == nil or state == "working" then
@@ -4790,7 +4816,7 @@ function bot.party.elect(classes)
                 end
             end
             if rank then
-                local isHost = account.mode == "host"
+                local isHost = bot.rowIsLeader(account)
                 if not best or rank < bestRank
                     or (rank == bestRank and isHost and not bestHost)
                     or (rank == bestRank and isHost == bestHost
@@ -5350,7 +5376,7 @@ end
 -- out the global cooldown. A send that fails is reported once and never
 -- unloads the loop, so a dropped connection costs one console line.
 function bot.partyAttack()
-    if is_host() then return false end
+    if bot.isLeader() then return false end
     if host_in_cutscene() then return false end
     local role = engine.role()
     if role ~= "follow" and not (role == "quest" and party_help_phase) then
