@@ -54,6 +54,20 @@ end
 
 local function ensureQuestionMark()
     if bot.inventory.owns(QUESTION_MARK_ID) then return true end
+    -- 5710's turn-in rechecks its Dark Box + Dark Key accept
+    -- requirements server-side (member monthly chest items
+    -- from quest 1238): without both, every turn-in refuses
+    -- with "Missing Required Item" even holding the Dark Gem.
+    local hasBox = bot.inventory.owns(38566)
+    local hasKey = bot.inventory.owns(38567)
+    if not hasBox or not hasKey then
+        print(LABEL .. ": Required items (Dark Box, Dark Key)"
+            .. " are missing from inventory.")
+        print(LABEL .. ": Dark Key: " .. (hasKey and "✔️" or "❌"))
+        print(LABEL .. ": Dark Box: " .. (hasBox and "✔️" or "❌"))
+        return false, "Dark Box and Dark Key are required to turn in"
+            .. " quest 5710 (member monthly chest items from quest 1238)"
+    end
     bot.drop.add(QUESTION_MARK_ID)
     bot.drop.add("Dark Potion")
     while not bot.inventory.owns(QUESTION_MARK_ID) do

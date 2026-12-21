@@ -97,7 +97,8 @@ local QUESTS = {
             item = "Onryo Slain", qty = 1 },
     } },
     { id = 6485, steps = {
-        { map = "shadowfortress", monster = "Restless Spirit",
+        { map = "shadowfortress", cell = "r2", pad = "Left",
+            monster = "Restless Spirit",
             item = "Restless Spirit Calmed", qty = 8 },
     } },
     { id = 6486, steps = {
@@ -167,6 +168,18 @@ function M.main()
     end
     for _, entry in ipairs(QUESTS) do
         local ok, err = Class.runQuest(entry.id, entry.steps, entry.opts)
+        -- The shadowfortress map SWF fetch fails intermittently
+        -- (pad resolution dies with "map not loaded"), which
+        -- looks exactly like a join failure here. One fresh
+        -- travel attempt usually loads it fine.
+        local attempts = 0
+        while not ok and attempts < 2 do
+            attempts = attempts + 1
+            print("Shadowfortress: quest " .. entry.id .. " retry "
+                .. attempts .. ": " .. tostring(err))
+            bot.wait(3000)
+            ok, err = Class.runQuest(entry.id, entry.steps, entry.opts)
+        end
         if not ok then
             print("Shadowfortress: " .. tostring(err))
             print("Shadowfortress: not complete")
