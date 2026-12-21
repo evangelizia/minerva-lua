@@ -238,11 +238,36 @@ local function sellQuestClass(shopId, className, previousClass)
     end
 end
 
--- Buy a base class at Classhalla and rank it to 10, the Vim-line
--- quests' accept requirement. Returns true, or false and why.
-local function buyAndRankQuestClass(shopId, className)
+-- Buy a base class at Classhalla and rank it to 10, as Skua does
+-- around the Vim-line quests. Their definitions only require
+-- OWNING the class to accept (the Rogue/Healer/Warrior/Mage row
+-- at qty 0, no class-point requirement), and Skua turns in
+-- wearing its farm class, so rank 10 worn is not the gate; the
+-- rank-up stays because an unworn class-point check at turn-in
+-- cannot be ruled out from the quest data alone. CP only reads
+-- for the worn class, so an already-rank-10 class still costs
+-- one equip to prove it: put the previously worn class straight
+-- back on, so the essence hunt fights with it instead of the
+-- quest class. Returns true, or false and why.
+local function buyAndRankQuestClass(shopId, className, previousClass)
     local bought, buyErr = buyItem(shopId, "classhalla", className, 1)
     if not bought then return false, buyErr end
+    local function alreadyRank10()
+        if tostring(bot.player.class):lower() ~= className:lower() then
+            local equipped = Class.equipClass(className)
+            if not equipped then return false end
+        end
+        return (bot.player.cp or 0) >= 302500
+    end
+    if alreadyRank10() then
+        print(LABEL .. ": " .. className .. " already rank 10")
+        if previousClass ~= nil and previousClass ~= ""
+            and tostring(bot.player.class):lower() ~= previousClass:lower()
+            and bot.inventory.owns(previousClass) then
+            Class.equipClass(previousClass)
+        end
+        return true
+    end
     if not RankUp.rankUpClass(className, { label = LABEL }) then
         return false, className .. " rank 10 not reached"
     end
@@ -1253,7 +1278,7 @@ function M.vim()
     print(LABEL .. ": unlocking Enhancement: Vim")
     local previousClass = bot.player.class
     if not blacksmithing(7) then return false end
-    local bought, buyErr = buyAndRankQuestClass(172, "Rogue")
+    local bought, buyErr = buyAndRankQuestClass(172, "Rogue", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
         return false
@@ -1276,7 +1301,7 @@ function M.examen()
     if not M.vim() then return false end
     print(LABEL .. ": unlocking Enhancement: Examen")
     local previousClass = bot.player.class
-    local bought, buyErr = buyAndRankQuestClass(176, "Healer")
+    local bought, buyErr = buyAndRankQuestClass(176, "Healer", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
         return false
@@ -1299,7 +1324,7 @@ function M.anima()
     if not M.examen() then return false end
     print(LABEL .. ": unlocking Enhancement: Anima")
     local previousClass = bot.player.class
-    local bought, buyErr = buyAndRankQuestClass(170, "Warrior")
+    local bought, buyErr = buyAndRankQuestClass(170, "Warrior", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
         return false
@@ -1322,7 +1347,7 @@ function M.pneuma()
     if not M.anima() then return false end
     print(LABEL .. ": unlocking Enhancement: Pneuma")
     local previousClass = bot.player.class
-    local bought, buyErr = buyAndRankQuestClass(174, "Mage")
+    local bought, buyErr = buyAndRankQuestClass(174, "Mage", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
         return false
