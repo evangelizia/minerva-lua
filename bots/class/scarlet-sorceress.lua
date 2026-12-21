@@ -21,7 +21,11 @@
 --
 -- The Blood Sorceress is ranked to 10 before the turn-in, as in
 -- Skua (its stack must reach 302,500 CP), regardless of the Rank
--- up to 10 option, which ranks the Scarlet Sorceress itself.
+-- up to 10 option, which ranks the Scarlet Sorceress itself. The
+-- rank-up leaves it worn and an equipped requirement cannot
+-- turn in, so it comes off by swapping to another owned class:
+-- the server refuses to unequip the only armor to naked, which
+-- is what Skua's gear restore after its rank-up achieves.
 --
 -- Not ported: Skua's Lucky enhancements of both classes and its
 -- relogin around the Blood Sorceress enhancement. Enhancement is
@@ -66,19 +70,40 @@ end
 
 -- A turn-in refuses equipped requirements, and the Blood
 -- Sorceress rank-up leaves the base class worn, so take it off
--- before quest 6236.
-local function unequipBaseClass()
-    if bot.inventory.count(BASE_CLASS, "equipped") == 0 then return true end
-    local ok, err = bot.inventory.unequip(BASE_CLASS)
-    if not ok then return false, err end
-    local spent = 0
-    while bot.inventory.count(BASE_CLASS, "equipped") > 0 and spent < 5000 do
-        spent = spent + bot.wait(250)
+-- before quest 6236. An armor class cannot be unequipped to
+-- naked (the server refuses it), so swap to the class worn
+-- before the Blood Sorceress step, or any other owned class.
+local function baseClassOff(previousClass)
+    local function off()
+        return bot.inventory.count(BASE_CLASS, "equipped") == 0
     end
-    if bot.inventory.count(BASE_CLASS, "equipped") > 0 then
-        return false, BASE_CLASS .. " is still equipped"
+    local function waitOff()
+        local spent = 0
+        while not off() and spent < 5000 do
+            spent = spent + bot.wait(250)
+        end
+        return off()
     end
-    return true
+    if off() then return true end
+    bot.inventory.unequip(BASE_CLASS)
+    if waitOff() then return true end
+    local candidates = {}
+    if previousClass ~= nil and previousClass ~= ""
+        and previousClass ~= BASE_CLASS then
+        candidates[#candidates + 1] = previousClass
+    end
+    for _, name in ipairs({ "Warrior", "Mage", "Rogue", "Healer",
+        "Guardian", "No Class" }) do
+        candidates[#candidates + 1] = name
+    end
+    for _, name in ipairs(candidates) do
+        if bot.inventory.owns(name) then
+            local equipped = Class.equipClass(name)
+            if equipped and waitOff() then return true end
+        end
+    end
+    return false, BASE_CLASS .. " is still equipped; equip any "
+        .. "other class and rerun"
 end
 
 function M.getScarletSorceress(opts)
@@ -94,6 +119,7 @@ function M.getScarletSorceress(opts)
         return true
     end
 
+    local previousClass = bot.player.class
     local ok, err = BloodSorceress.getBloodSorceress({
         story = opts.story,
         rankUp = true,
@@ -108,7 +134,7 @@ function M.getScarletSorceress(opts)
         end
     end
 
-    ok, err = unequipBaseClass()
+    ok, err = baseClassOff(previousClass)
     if not ok then return false, err end
 
     local arrived = bot.travel(QUEST_MAP)

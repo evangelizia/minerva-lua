@@ -709,7 +709,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9dad61724d01e8ccc7dc29e35fb15a85fb36b166fed2f9796c80b3a52fdde262"
+    "sha256": "591b1d536aa3c5aedf17f19dcb25bed64c5754e99e939b09919d849f9c0fa8da"
   },
   {
     "path": "bots/class/shaman.lua",
