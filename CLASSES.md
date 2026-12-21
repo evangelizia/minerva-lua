@@ -112,7 +112,6 @@
 - [ ] Shadow Ripper
 - [ ] Shadow Rocker
 - [ ] ShadowFlame DragonLord
-- [ ] ShadowScythe General
 - [ ] ShadowWalker of Time
 - [ ] ShadowWeaver of Time
 - [ ] Simple Class

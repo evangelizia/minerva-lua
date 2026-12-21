@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ShadowScythe General", "ShadowScythe General (Class) (AC)", "ShadowScythe General (Class) (Merge)"],
+  "name": "ShadowScythe General",
+  "rules": [
+    {
+      "skill": "Undead Rebirth",
+      "when": { "hp_below": 0.6 },
+      "note": "The heal when hurt: a 4 second HoT, a decay aura stopping enemies healing, and Shadow Seal blocking common light-blessing auras."
+    },
+    {
+      "skill": "Shadow Void",
+      "when": { "self_aura_stacks": { "Consuming Shadows": 4 } },
+      "note": "The nuke at four plus Consuming Shadows: massive damage that always crits and can't miss, scaled by the stacks it consumes, plus Crippling Fear's dodge and hit cut."
+    },
+    {
+      "skill": "Shadow Blast",
+      "note": "Hits up to 6 targets, a Consuming Shadows stack per target hit, plus Rush of Unlife's 40% haste for 8 seconds."
+    },
+    {
+      "skill": "Bone Picker",
+      "note": "Hits up to 6 targets for another Consuming Shadows stack, and stacks Undead Assembly's +10% damage and healing to four."
+    },
+    {
+      "skill": "Shadow Slam",
+      "note": "The single-target stacker while Shadow Void waits for four stacks, and Overwhelming Shadows cuts the target's haste and damage."
+    },
+    { "skill": "aa" }
+  ]
+}

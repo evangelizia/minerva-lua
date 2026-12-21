@@ -9066,6 +9066,23 @@
     "sha256": "05b5b4e8008956d02f9aecc3dd2b96dc874f77e445578046db22006b1e57cde3"
   },
   {
+    "path": "skills/shadowscythegeneral.json",
+    "kind": "skills",
+    "name": "ShadowScythe General",
+    "keywords": [],
+    "class": [
+      "ShadowScythe General",
+      "ShadowScythe General (Class) (AC)",
+      "ShadowScythe General (Class) (Merge)"
+    ],
+    "autoload": [
+      "ShadowScythe General",
+      "ShadowScythe General (Class) (AC)",
+      "ShadowScythe General (Class) (Merge)"
+    ],
+    "sha256": "8a20995f86c3867146b538ac6b7dc3c96c19378e760f1b1755fd1f38516948ab"
+  },
+  {
     "path": "skills/shadowstalkeroftime.json",
     "kind": "skills",
     "name": "ShadowStalker of Time",
