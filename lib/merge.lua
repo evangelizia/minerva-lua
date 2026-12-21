@@ -435,15 +435,55 @@ function M.create(spec)
         return true
     end
 
+    -- Several rows can grant the same item under different
+    -- recipes (the Arcana resources also merge from Arcana's
+    -- Debris): prefer the first whose turn-ins all resolve to
+    -- a taught ingredient or a same-shop row, so an unknown
+    -- alternative recipe does not block a farmable one. The
+    -- caller buys the picked row by shop_item_id, since the
+    -- name/id lookups would re-pick the cheapest/first row.
+    local function resolvableRow(shop, row)
+        for _, need in ipairs(row.turnin or {}) do
+            if not (byId[need.item_id]
+                or byName[nameKey(nameFor(need.item_id))]
+                or rowById(shop, need.item_id)) then
+                return false
+            end
+        end
+        return true
+    end
+
+    local function pickRow(shop, item, fallback)
+        if not fallback or resolvableRow(shop, fallback) then
+            return fallback
+        end
+        local info = shop:info()
+        for _, row in ipairs(info and info.items or {}) do
+            local match
+            if type(item) == "number" then
+                match = row.item_id == item
+            else
+                match = row.name ~= nil
+                    and nameKey(row.name) == nameKey(item)
+            end
+            if match and resolvableRow(shop, row) then return row end
+        end
+        return fallback
+    end
+
     local function farmTurnin(item, qty, opts, depth)
         local display = displayName(item)
         local shop = bot.shop(spec.shop, spec.map)
         local called, row = pcall(function()
             shop:open()
+            local found
             if type(item) == "number" then
-                return rowById(shop, item) or shop:row(display)
+                found = rowById(shop, item) or shop:row(display)
+            else
+                found = shop:row(item)
             end
-            return shop:row(item)
+            if not found then return nil end
+            return pickRow(shop, item, found)
         end)
         if not called then
             say("shop " .. spec.shop .. " failed: " .. tostring(row))
@@ -501,7 +541,7 @@ function M.create(spec)
                 return false
             end
         end
-        return true
+        return true, row
     end
 
     buyInternal = function(item, qty, opts, depth)
@@ -523,7 +563,8 @@ function M.create(spec)
             say("not bought: " .. display)
             return false
         end
-        if not farmTurnin(item, qty, opts, depth) then
+        local farmed, chosenRow = farmTurnin(item, qty, opts, depth)
+        if not farmed then
             say("not bought: " .. display)
             return false
         end
@@ -534,6 +575,10 @@ function M.create(spec)
         local before = bot.inventory.count(item)
         local called, bought, err = pcall(function()
             local shop = bot.shop(spec.shop, spec.map)
+            if chosenRow and chosenRow.shop_item_id then
+                return shop:buyShopItemId(chosenRow.shop_item_id, qty,
+                    { coins = opts.coins })
+            end
             if type(item) == "number" then
                 return shop:buyId(item, qty, { coins = opts.coins })
             end
