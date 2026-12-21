@@ -127,6 +127,29 @@
     "sha256": "a1aa84dd74107fd66fdbefb15b4c8f25755aa7732e8491326b02ae1009d2a481"
   },
   {
+    "path": "bots/class/archmage.lua",
+    "kind": "bots",
+    "name": "ArchMage Class",
+    "keywords": [
+      "archmage",
+      "arch mage",
+      "class",
+      "book of magus",
+      "book of fire",
+      "book of ice",
+      "book of aether",
+      "book of arcana",
+      "lumina elementi",
+      "providence",
+      "unbound tome",
+      "archmage ink",
+      "scroll"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "a0171c6a6aed795f8931c2273d9fedb3e30bdb1dba4d6735784bdd94027d9a15"
+  },
+  {
     "path": "bots/class/archpaladin.lua",
     "kind": "bots",
     "name": "ArchPaladin Class",
@@ -1497,7 +1520,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fe62f08a3abe569013503fa6e11943c2cbeff551032ab1f6b00569537c9b8552"
+    "sha256": "e2c4a7a75052d939f040de58f731f2d8f6fcad7cf3bc6014b858c41688624f47"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -2854,7 +2877,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "421bb510f612c00cefa8bed75838f10c9ab542b15a4b144f58c7f695bfc8b9f9"
+    "sha256": "70e281ad14a91b8d9485b6b03b2695ba8153047238a11808a891957252e53da5"
   },
   {
     "path": "bots/items/burning-blade-of-abezeth.lua",

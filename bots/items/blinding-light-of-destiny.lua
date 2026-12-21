@@ -678,6 +678,12 @@ function M.getSanctified(opts)
     return true
 end
 
+-- Single-weapon and aura steps, exported for scripts that need
+-- one Blinding weapon or aura without the full finale (the
+-- ArchMage Book of Magus wants the Mace and 200 Brilliant Aura).
+M.getBlindingWeapon = getBlindingWeapon
+M.brilliantAura = brilliantAura
+
 M.acquire = M.getBLoD
 
 function M.main()
