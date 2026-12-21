@@ -611,14 +611,39 @@ end
 -- Repeats one quest cycle (accept, harvest, turn in) until the
 -- reward reaches quant in the bag. harvest answers ok, err, capped;
 -- choice is the turn-in reward pick (name or id), nil for the
--- quest's first offered choice.
-function M.cycleQuest(questId, reward, quant, choice, harvest)
+-- quest's first offered choice. A reward granted by roll
+-- (itemsR/itemsrand, e.g. Bright Aura off quest 2163) misses
+-- most turn-ins: those cycles repeat the harvest instead of
+-- stopping, up to opts.maxStalls missed turn-ins in a row
+-- (defaults: 3 for a guaranteed reward, 40 for a roll).
+function M.cycleQuest(questId, reward, quant, choice, harvest, opts)
+    opts = opts or {}
     local q = bot.quest(questId)
     local known, why = q.ensureKnown()
     if not known then
         return false, "quest " .. questId .. " did not load: "
             .. tostring(why)
     end
+    -- Guaranteed rewards arrive with the turn-in (itemsS, or the
+    -- picked itemsC); roll rewards land only sometimes, so a
+    -- dry turn-in there is expected, not fatal. Roll arrivals
+    -- land with the turn-in reply, so the wait only needs to
+    -- cover that settling (and floor pickups on the wait ticks).
+    local function matches(row)
+        if type(reward) == "number" then return row.item_id == reward end
+        return row.name ~= nil
+            and row.name:lower() == tostring(reward):lower()
+    end
+    local rewards = q.data() and q.data().reward_items or {}
+    local guaranteed = false
+    for _, kind in ipairs({ "itemsS", "itemsC" }) do
+        for _, row in ipairs(rewards[kind] or {}) do
+            if matches(row) then guaranteed = true end
+        end
+    end
+    local stallLimit = opts.maxStalls or (guaranteed and 3 or 40)
+    local rewardWaitMs = guaranteed and 5000 or 1000
+    local stalls = 0
     while bot.inventory.count(reward) < quant do
         local accepted, acceptErr = M.acceptQuest(questId)
         if not accepted then
@@ -636,9 +661,16 @@ function M.cycleQuest(questId, reward, quant, choice, harvest)
             return false, "quest " .. questId .. " turn-in failed: "
                 .. tostring(turnErr)
         end
-        if not M.waitFor(reward, before + 1, { timeout = 5000 }) then
-            return false, tostring(reward) .. " did not arrive after quest "
-                .. questId .. " turn-in"
+        if M.waitFor(reward, before + 1, { timeout = rewardWaitMs }) then
+            stalls = 0
+        else
+            stalls = stalls + 1
+            if stalls >= stallLimit then
+                return false, tostring(reward)
+                    .. " did not arrive after quest " .. questId
+                    .. " turn-in (stopping at "
+                    .. bot.inventory.count(reward) .. "/" .. quant .. ")"
+            end
         end
     end
     return true
