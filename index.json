@@ -7597,6 +7597,25 @@
     "sha256": "bcbb9999290b45fa76574a7dc16724185d09871aa65306fdd53bbc1c8bc374e1"
   },
   {
+    "path": "bots/test/class-use-set.lua",
+    "kind": "bots",
+    "name": "Class Use Set Test",
+    "keywords": [
+      "test",
+      "class",
+      "useset",
+      "use set",
+      "class set",
+      "sets",
+      "farm",
+      "solo",
+      "dodge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ad680040eeb2a08e39ed4010f5f85492914cb8159fdfdd6aaf2552ff51b6291d"
+  },
+  {
     "path": "bots/test/quest-two-items.lua",
     "kind": "bots",
     "name": "Quest Party Test (Two Items)",
