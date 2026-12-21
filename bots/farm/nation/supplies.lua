@@ -252,7 +252,7 @@ local function farmReturnPolicy(selected, targets)
         return false, "quest " .. RETURN_QUEST .. " turn-in failed: "
             .. tostring(turnErr)
     end
-    print("Swindle's Return: " .. choice .. " | " .. progress(targets))
+    print("Swindle's Return: " .. choice .. " | " .. progress(targets, bagCounts()))
     return true
 end
 
