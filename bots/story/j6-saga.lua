@@ -128,9 +128,30 @@ local function joinMapArea(map, cell, pad)
     return true
 end
 
+-- The coordinates the hyperium send uses are learned from the
+-- J6 quiz node in the saloon (Skua's hyperium join collects it
+-- before sending): quest 674's turn-in needs no items, so
+-- turning it in alone never teaches them and the server
+-- refuses the send. Click the node first, every time: accounts
+-- that already turned 674 in without it are stuck in exactly
+-- that state, and the click is harmless once known.
+local function learnHyperiumCoords()
+    bot.quest(674).accept()
+    local arrived = bot.travel("saloon", "R7", "Left")
+    if arrived == false then return false end
+    for _ = 1, 3 do
+        engine.send("getMapItem", 109)
+        bot.wait(1000)
+    end
+    return true
+end
+
 local function joinHyperium()
     local area = bot.privateArea("hyperium")
     if bot.inArea("hyperium") then return true end
+    if not learnHyperiumCoords() then
+        return false, "could not reach saloon for the hyperium quiz"
+    end
     for attempt = 1, 2 do
         bot.prepareTransfer()
         engine.send("serverUseItem", "+", 5041, "525,275", area)
