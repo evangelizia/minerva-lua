@@ -101,6 +101,13 @@ function M.runQuest(id, steps, opts)
                 { timeout = false, quest = q, max_stalls = opts.max_stalls })
         end
         if not ok then
+            -- A cutscene or dialogue can finish the quest mid-step (the
+            -- Citadel bosses do this, and Nagami does it for 6472): the
+            -- temp item stops dropping once the quest is gone, so the
+            -- hunt aborts, but the quest is done and needs no turn-in.
+            if q.isCompleted() or Shared.chainCompleted(q) then
+                return true
+            end
             return false, "quest " .. id .. " " .. tostring(err or "step failed")
         end
     end
@@ -112,6 +119,13 @@ function M.runQuest(id, steps, opts)
         register_rewards = opts.register_rewards,
     })
     if not turned then
+        -- The turn-in itself landed but a reward never showed in the bag
+        -- (a full bag keeps equipment rewards out): when the quest reads
+        -- completed anyway, the step is done and the reward wait is the
+        -- only thing that failed.
+        if q.isCompleted() or Shared.chainCompleted(q) then
+            return true
+        end
         return false, "quest " .. id .. " turn-in failed: " .. tostring(turnErr)
     end
     if opts.afterTurnIn then opts.afterTurnIn(q, choice) end
