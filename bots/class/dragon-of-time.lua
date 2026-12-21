@@ -183,13 +183,25 @@ local function buyById(shop, map, itemId, name)
     if bot.inventory.count(itemId) >= 1 then return true end
     if Shared.ensureBag(itemId, 1) then return true end
     local before = bot.inventory.count(itemId)
-    local called, bought, err = pcall(function()
-        return bot.shop(shop, map):buyId(itemId, 1)
-    end)
-    if not called then
-        return false, "shop " .. shop .. " failed: " .. tostring(bought)
+    -- A lost shop reply fails the buy without consuming anything;
+    -- retry before giving up, checking the bag between attempts so
+    -- a buy that did land is never spent twice.
+    local bought, err = false, nil
+    for _ = 1, 3 do
+        if bot.inventory.count(itemId) > before then bought = true break end
+        local called
+        called, bought, err = pcall(function()
+            return bot.shop(shop, map):buyId(itemId, 1)
+        end)
+        if not called then
+            bought, err = false, bought
+        end
+        if bought then break end
+        bot.wait(1000)
     end
-    if not bought then return false, "could not buy " .. name .. ": " .. tostring(err) end
+    if not bought and bot.inventory.count(itemId) <= before then
+        return false, "could not buy " .. name .. ": " .. tostring(err)
+    end
     if not Shared.waitFor(itemId, before + 1, { timeout = 5000 }) then
         return false, name .. " did not arrive after buying it"
     end
