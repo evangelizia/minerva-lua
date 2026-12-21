@@ -166,11 +166,15 @@ local function killTrigoras()
 end
 
 local function ensureCodex()
-    if bot.inventory.count("Chronomancer's Codex") >= 1 then return true end
-    local ok, err = Shared.huntItem("mqlesson", {
-        monster = "Dragonoid", item = "Dragonoid of Hours", qty = 1,
-    }, { timeout = false })
-    if not ok then return false, err end
+    if Shared.ensureBag("Chronomancer's Codex", 1) then return true end
+    -- Dragonoid of Hours is a legendary-rarity drop players bank for
+    -- years: a banked copy counts, or the hunt below grinds a second.
+    if not Shared.ensureBag("Dragonoid of Hours", 1) then
+        local ok, err = Shared.huntItem("mqlesson", {
+            monster = "Dragonoid", item = "Dragonoid of Hours", qty = 1,
+        }, { timeout = false })
+        if not ok then return false, err end
+    end
     return Shared.huntItem("timespace", {
         monster = "Chaos Lord Iadoa", item = "Chronomancer's Codex", qty = 1,
     }, { timeout = false })
