@@ -143,6 +143,21 @@ local function ensureQuest(id)
     return q
 end
 
+-- 2857/7551 turn-ins sent from the boss cell (ultraalteon r10,
+-- possibly dead from the hunt) get no answer from the server.
+-- Turn in alive at Swindle's map instead, where both quests
+-- are handed in.
+local function turnInAtSwindle(q, opts)
+    if not bot.revive() then
+        return false, "player dead before turn-in"
+    end
+    local arrived = bot.travel("tercessuinotlim")
+    if arrived == false then
+        return false, "could not reach tercessuinotlim to turn in"
+    end
+    return Shared.turnIn(q, opts)
+end
+
 local function farmSupplies(source, maxStackRelic)
     local q, err = ensureQuest(SUPPLIES_QUEST)
     if not q then return false, err end
@@ -159,7 +174,7 @@ local function farmSupplies(source, maxStackRelic)
     -- registering them all picks up every drop (including unique items
     -- already in the bank, whose refused pickups spam chat). This
     -- script registers only the rewards it actually tracks.
-    local turned, turnErr = Shared.turnIn(q, { times = times,
+    local turned, turnErr = turnInAtSwindle(q, { times = times,
         wait_rewards = false, register_rewards = false })
     if not turned then
         return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
@@ -226,7 +241,7 @@ local function farmReturnPolicy(selected, targets)
         return false, "Dark Makai Rune hunt failed: " .. tostring(huntErr)
     end
     local choice = pickReturnChoice(selected, targets, bagCounts())
-    local turned, turnErr = Shared.turnIn(q, { choice = choice,
+    local turned, turnErr = turnInAtSwindle(q, { choice = choice,
         wait_rewards = false, register_rewards = false })
     if not turned then
         return false, "quest " .. RETURN_QUEST .. " turn-in failed: "
@@ -254,7 +269,7 @@ function M.spinFor(item, qty, boss)
         local hunted, huntErr = Relic.hunt(source, 1)
         if not hunted then return false, huntErr end
         local before = bot.inventory.count(item)
-        local turned, turnErr = Shared.turnIn(q, { times = 1,
+        local turned, turnErr = turnInAtSwindle(q, { times = 1,
             wait_rewards = false, register_rewards = false })
         if not turned then
             return false, "quest " .. SUPPLIES_QUEST .. " turn-in failed: "
