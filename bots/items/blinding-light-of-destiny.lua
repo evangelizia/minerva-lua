@@ -63,7 +63,6 @@ local LIGHT_MAP = "necropolis"
 local FORGE_SHOP = 434
 local FORGE_MAP = "dwarfhold"
 local FINAL_SHOP = 1415
-local FINAL_MAP = "bookoflore"
 
 local WEAPONS = {
     Bow = { metal = "Silver", fragmentQuest = 2174 },
@@ -192,6 +191,15 @@ local function lightMerge(item, qty)
     return Shared.buyAndWait(LIGHT_SHOP, LIGHT_MAP, item, qty)
 end
 
+-- Shop 1415 is a Book of Lore menu shop, not a place: the wiki lists
+-- the Book of Lore under the toolbar button (plus Newbie/Stryche/
+-- Wedding), and there is no /join bookoflore map to travel to --
+-- travelling there just times out every attempt. Like Skua's
+-- BuyItem(Bot.Map.Name, 1415, ...), buy from the current map.
+local function finalShopBuy(item)
+    return Shared.buyAndWait(FINAL_SHOP, bot.player.map, item)
+end
+
 local function cycleQuest(questId, reward, quant, choice, harvest)
     return Shared.cycleQuest(questId, reward, quant, choice, harvest)
 end
@@ -265,7 +273,7 @@ local function ensureFragmentWeapon(weaponName)
                 .. "Fragments, and the shop token could not be drawn "
                 .. "from the bank"
         end
-        local ok, err = Shared.buyAndWait(FINAL_SHOP, FINAL_MAP, weaponName)
+        local ok, err = finalShopBuy(weaponName)
         if not ok then return false, err end
         pcall(function() bot.inventory.bankDeposit(TOKEN_ID) end)
         if have(weaponName) then return true end
@@ -727,7 +735,7 @@ function getBlindingWeapon(weapon)
     if bot.inventory.owns(TOKEN_ID) then
         local ok, err = Shared.ensureBag(TOKEN_ID, 1)
         if ok then
-            ok, err = Shared.buyAndWait(FINAL_SHOP, FINAL_MAP, blindingName)
+            ok, err = finalShopBuy(blindingName)
             if not ok then return false, err end
             pcall(function() bot.inventory.bankDeposit(TOKEN_ID) end)
             return true
@@ -778,7 +786,7 @@ function M.getBLoD(opts)
             return false, TOKEN_NAME .. " did not arrive after quest 2180"
         end
     end
-    ok, err = Shared.buyAndWait(FINAL_SHOP, FINAL_MAP, BLOD_AXE)
+    ok, err = finalShopBuy(BLOD_AXE)
     if not ok then return false, err end
     pcall(function() bot.inventory.bankDeposit(TOKEN_ID) end)
     print("BlindingLightOfDestiny: acquired")

@@ -2083,7 +2083,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8e24ddbcd64502cc1e616339dafbddd85ffd44ab0cffbaac01ee65f2f897ab8f"
+    "sha256": "eb00676abe72d05f7ba5a02271f49211bdf0ed677ced482c626d410918a7cfac"
   },
   {
     "path": "bots/farm/merges/nulgath-diamond.lua",
@@ -2961,7 +2961,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "749dd7ae72aac9a16eb206e94f6f84996ccde659f38e4cdc48fa6a456872119f"
+    "sha256": "ea9ae1603be3fd3059df4811bb6c69b211118d4e9b22abb84d34d556ce0fb307"
   },
   {
     "path": "bots/items/burning-blade-of-abezeth.lua",

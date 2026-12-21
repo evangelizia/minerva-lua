@@ -1042,8 +1042,8 @@ local function join_map(map)
     local ok, err = pcall(join_area, area, map)
     if ok then return true end
     -- A wedged or full private instance refuses every retry under the
-    -- run's one number (shop 1415 opens in bookoflore died exactly
-    -- this way). Rotate to a fresh suffix and keep it for the run;
+    -- run's one number, so every later travel to that map fails too.
+    -- Rotate to a fresh suffix and keep it for the run;
     -- permanent refusals (locked, member-only, no such map) keep the
     -- original error instead of burning another join cycle.
     if MINERVA and MINERVA.privateRoom and area ~= map

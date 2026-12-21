@@ -9,7 +9,10 @@
 -- chain (Moonlit -> Great -> Lunar -> Stellar -> Celestial)
 -- merges through this shop's own rows. Skua passes the
 -- current map as the shop map; the wiki locates the shop
--- at the Khopesh of Dreams in the Book of Lore. Runs the
+-- at the Khopesh of Dreams in the Book of Lore -- a toolbar
+-- menu, not a joinable map (there is no /join bookoflore),
+-- so the current map is passed here too and the menu shop
+-- opens from wherever the player stands. Runs the
 -- Crux Ship storyline first, as Skua does.
 
 local IS_MAIN = bot.isMain()
@@ -29,7 +32,7 @@ end
 local M = require("lib.merge").create({
     label = "Moonlight Khopesh Merge",
     shop = 1175,
-    map = "bookoflore",
+    map = bot.player.map or "battleon",
     defaultItem = "Celestial Khopesh",
     prerequisites = prerequisites,
     ingredients = {
