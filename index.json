@@ -307,7 +307,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7c34494e59e498574803be1aef46172153a5da4e588802512e11a4ba6cda1b31"
+    "sha256": "cc3ec9de48644f67f6362451d89243fe3f8cecd7a8c729c674d5905c54821321"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -2961,7 +2961,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "70e281ad14a91b8d9485b6b03b2695ba8153047238a11808a891957252e53da5"
+    "sha256": "aa6a1abc4ad89994623d6d9e6ac630935c60a4a55c69f54a3581bf6ae60296a1"
   },
   {
     "path": "bots/items/burning-blade-of-abezeth.lua",
@@ -3257,7 +3257,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cf8a1aff64ce772647cab8a54f018336c50ad5ef1162d66080906316aa5ab087"
+    "sha256": "2fec3dfa622824c451ffe1d2bb350c2273e511302223f002686523da7514637d"
   },
   {
     "path": "bots/items/necrotic-blade-of-doom.lua",

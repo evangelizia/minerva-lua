@@ -198,18 +198,78 @@ end
 
 -- Finding Fragments (quests 2174-2179): 10 fragments a turn-in,
 -- the aura is the reward choice. Skua sells held fragments first
--- (a stale stack can stick the quest counter), best effort here.
+-- (a stale stack can stick the quest counter): with a permanent
+-- stack left in the bag, new drops land as temporary progress the
+-- tracker counts to 10/10 but the turn-in cannot spend, so the
+-- server answers "Missing Required Item". The sell is therefore
+-- verified here, and the hunt goals on the permanent stack reaching
+-- 10 (Skua's isTemp:false), never on the temporary-inclusive count.
+local FRAGMENTS = "Blinding Light Fragments"
+
+local function permanentFragments()
+    return bot.inventory.count(FRAGMENTS)
+        - bot.inventory.count(FRAGMENTS, { temp = true })
+end
+
+local function sellHeldFragments()
+    local _, withdrawErr = Shared.withdrawBank(FRAGMENTS)
+    if withdrawErr then return false, withdrawErr end
+    if permanentFragments() <= 0 then return true end
+    local opened, openErr = pcall(function()
+        bot.shop(276, "doomwood"):open()
+    end)
+    if not opened then
+        return false, "could not open shop 276 to sell held "
+            .. FRAGMENTS .. ": " .. tostring(openErr)
+    end
+    while permanentFragments() > 0 do
+        local before = permanentFragments()
+        local called, sold, err = pcall(bot.inventory.sell, FRAGMENTS, before)
+        if not called then
+            return false, "could not sell held " .. FRAGMENTS
+                .. ": " .. tostring(sold)
+        end
+        if not sold then
+            return false, "could not sell held " .. FRAGMENTS
+                .. ": " .. tostring(err)
+        end
+        local spent = 0
+        while permanentFragments() >= before and spent < 5000 do
+            spent = spent + bot.wait(100)
+        end
+        if permanentFragments() >= before then
+            return false, "held " .. FRAGMENTS .. " did not sell ("
+                .. before .. " permanent left); a stale stack breaks "
+                .. "fragment turn-ins, so sell them manually and rerun"
+        end
+    end
+    return true
+end
+
+local function harvestFragments(q)
+    while permanentFragments() < 10 do
+        local permBefore = permanentFragments()
+        local target = bot.inventory.count(FRAGMENTS) + 10
+        local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
+            nil, FRAGMENTS, target, { timeout = false, quest = q })
+        if not ok then return false, err end
+        if permanentFragments() <= permBefore then
+            return false, FRAGMENTS .. " are landing as temporary items "
+                .. "(permanent " .. permanentFragments() .. ", temporary "
+                .. bot.inventory.count(FRAGMENTS, { temp = true })
+                .. ") instead of permanent ones; sell any held fragments, "
+                .. "abandon the accepted fragment quest if its temporary "
+                .. "progress is stuck, and rerun"
+        end
+    end
+    return true
+end
+
 function findingFragments(weapon, item, quant)
     if have(item, quant) then return true end
-    pcall(function()
-        Shared.withdrawBank("Blinding Light Fragments")
-        local held = bot.inventory.count("Blinding Light Fragments")
-        if held > 0 then
-            bot.shop(276, "doomwood"):open()
-            bot.inventory.sell("Blinding Light Fragments", held)
-        end
-    end)
-    bot.drop.add("Blinding Light Fragments")
+    local sold, sellErr = sellHeldFragments()
+    if not sold then return false, sellErr end
+    bot.drop.add(FRAGMENTS)
     bot.drop.add(item)
     if item == "Spirit Orb" then
         bot.drop.add({ "Undead Essence", "Bone Dust" })
@@ -218,13 +278,7 @@ function findingFragments(weapon, item, quant)
     print("BlindingLightOfDestiny: finding fragments for " .. item
         .. " (" .. bot.inventory.count(item) .. "/" .. quant .. ")")
     return cycleQuest(questId, item, quant, item, function()
-        local q = bot.quest(questId)
-        local target = bot.inventory.count("Blinding Light Fragments") + 10
-        local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn",
-            nil, "Blinding Light Fragments", target,
-            { timeout = false, quest = q })
-        if not ok then return false, err end
-        return true
+        return harvestFragments(bot.quest(questId))
     end)
 end
 
