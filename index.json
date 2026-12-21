@@ -1416,6 +1416,26 @@
     "sha256": "3af23d5aa4de933bed366a1b44d0184fbc39c846485a7af9501bd98f23519733"
   },
   {
+    "path": "bots/farm/materials/super-fan-swag-token.lua",
+    "kind": "bots",
+    "name": "Super-Fan Swag Token",
+    "keywords": [
+      "super-fan swag token",
+      "swag token",
+      "token a",
+      "token b",
+      "token c",
+      "token d",
+      "collector",
+      "malorie",
+      "terrarium",
+      "collectorlab"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0308623469d2549cfd93a278f26b59652a440266dd46b55cfd3118f54a631bfe"
+  },
+  {
     "path": "bots/farm/materials/teeth.lua",
     "kind": "bots",
     "name": "Teeth",
