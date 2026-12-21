@@ -194,7 +194,7 @@ local function ouroborosScale(item, quant)
         bot.travel("camlan", "r9", "Left")
         bot.checkpoint()
         while not tempHave("Bellona's Edict of War")
-            and not tempHave("Sleih's Changeling Records") do
+            or not tempHave("Sleih's Changeling Records") do
             if bot.cell() ~= "r9" then
                 bot.travel("camlan", "r9", "Left")
             end
