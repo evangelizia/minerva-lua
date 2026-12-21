@@ -35,6 +35,7 @@ local Voucher = require("lib.gold-voucher")
 
 local ARMOR_ID = 62570
 local POLISHED_ID = 58462
+local RANK_10_CP = 302500
 local SHOP = 2035
 local MAP = "wartraining"
 local EMBLEM = "Warfury Emblem"
@@ -116,7 +117,14 @@ local function ensurePolished()
     if not Dragonslayer.main() then
         return false, "Dragonslayer unlock failed"
     end
-    if not RankUp.rankUpClass("Dragonslayer", { label = LABEL }) then
+    -- A class item's stack quantity is its class points, so a rank 10
+    -- Dragonslayer reads straight off the bag: skip the rank-up (and its
+    -- equip) entirely.
+    local dragonslayerCp = bot.inventory.count("Dragonslayer")
+    if dragonslayerCp >= RANK_10_CP then
+        print(LABEL .. ": Dragonslayer already rank 10 (" .. dragonslayerCp
+            .. " CP), not equipping it")
+    elseif not RankUp.rankUpClass("Dragonslayer", { label = LABEL }) then
         return false, "Dragonslayer rank-up failed"
     end
     local ok, err = ensureEmblems(30)
