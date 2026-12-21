@@ -150,7 +150,18 @@ local function ensureIceKatana()
 end
 
 local function ensureChaoroot()
-    return buy(1951, "tercessuinotlim", "Chaoroot", 15)
+    if bot.inventory.count("Chaoroot") >= 15 then return true end
+    -- Chaoroot merges 1 Receipt of Swindle (300k gold at this
+    -- shop) per stack of 10, and the shop only sells whole
+    -- stacks, so the missing amount rounds up to stacks whose
+    -- receipts are bought first; a direct Chaoroot buy refuses
+    -- without them.
+    Shared.withdrawBank("Receipt of Swindle")
+    local stacks = math.ceil((15 - bot.inventory.count("Chaoroot")) / 10)
+    local bought, err = buy(1951, "tercessuinotlim",
+        "Receipt of Swindle", stacks)
+    if not bought then return false, err end
+    return buy(1951, "tercessuinotlim", "Chaoroot", stacks * 10)
 end
 
 -- The 10 daily quests, in chain order. Skua pins public difficult rooms
