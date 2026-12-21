@@ -3377,7 +3377,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b9ef66170530c5de9f7c1ff00f4e2268c51959ec98c1ec189a5dd6f9ed666366"
+    "sha256": "78b100651af5f18edfbb7c39bd773debdd2c8a23523bc297e5cad8b388202438"
   },
   {
     "path": "bots/items/shadow-dragon-defender.lua",
@@ -4959,6 +4959,24 @@
     "class": [],
     "autoload": [],
     "sha256": "a718579225a222fe1cd8d6c74b8e2f4747781c2177e0ce3df24adc43f7173d55"
+  },
+  {
+    "path": "bots/story/darkthronehub.lua",
+    "kind": "bots",
+    "name": "Dark Throne Hub",
+    "keywords": [
+      "darkthronehub",
+      "dark throne hub",
+      "throne of darkness hub",
+      "gravelyn",
+      "gravelyn's blessing",
+      "doomfire token",
+      "loyal servant",
+      "necrotic sword of doom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ca5e6904f775bb250df2835e1dc1212ab4384c5950058398b5bd4c7f246b0c0d"
   },
   {
     "path": "bots/story/djinn-gate.lua",
