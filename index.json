@@ -192,6 +192,22 @@
     "sha256": "adf47edc11949e7848c6cbe27828a0f3c064be0deb381a7fd2a1d1a2f93cfdea"
   },
   {
+    "path": "bots/class/blood-sorceress.lua",
+    "kind": "bots",
+    "name": "Blood Sorceress Class",
+    "keywords": [
+      "blood sorceress",
+      "class",
+      "tower of mirrors",
+      "towerofmirrors",
+      "scarletta",
+      "throne of darkness"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "7ad070e8d3e72a88e0d0d5f1c702df427b625a7a5132b3db341f863acdf45df2"
+  },
+  {
     "path": "bots/class/chaos-slayer.lua",
     "kind": "bots",
     "name": "Chaos Slayer Class",
@@ -631,6 +647,24 @@
     "class": [],
     "autoload": [],
     "sha256": "ae5f18dbef36aac8d51a4b1b4642de18d5c4eaf7d89623643c5a2ff531e2c18c"
+  },
+  {
+    "path": "bots/class/scarlet-sorceress.lua",
+    "kind": "bots",
+    "name": "Scarlet Sorceress Class",
+    "keywords": [
+      "scarlet sorceress",
+      "scarletsorceress",
+      "class",
+      "blood sorceress",
+      "tower of mirrors",
+      "towerofmirrors",
+      "throne of darkness",
+      "quest 6236"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "9dad61724d01e8ccc7dc29e35fb15a85fb36b166fed2f9796c80b3a52fdde262"
   },
   {
     "path": "bots/class/shaman.lua",
