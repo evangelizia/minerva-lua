@@ -90,9 +90,12 @@ local QUESTS = {
 }
 
 function M.main()
+    -- 6460/6461 are repeatable and unslotted, so they never read completed;
+    -- Skua gates on 6459 alone. A later chapter's marker also proves this
+    -- one done: slot 277 clears once progress moves on to slot 278.
     if Shared.chainCompleted(bot.quest(6459))
-        and bot.quest(6460).isCompleted()
-        and bot.quest(6461).isCompleted() then
+        or Shared.chainCompleted(bot.quest(6472))
+        or Shared.chainCompleted(bot.quest(6494)) then
         print("ShogunWar: already complete")
         return true
     end

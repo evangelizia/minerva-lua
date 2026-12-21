@@ -90,8 +90,11 @@ local QUESTS = {
 }
 
 function M.main()
+    -- 6473 is repeatable and unslotted, so it never reads completed; Skua
+    -- gates on 6472 alone. Slot 278 completion supersedes this chapter
+    -- too, since slot 277 clears once progress moves on to 278.
     if Shared.chainCompleted(bot.quest(6472))
-        and bot.quest(6473).isCompleted() then
+        or Shared.chainCompleted(bot.quest(6494)) then
         print("ShinrinGrove: already complete")
         return true
     end
