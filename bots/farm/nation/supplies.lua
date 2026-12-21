@@ -1,16 +1,21 @@
 --- name: Supplies to Spin the Wheel
---- keywords: supplies, swindle, swindle's return policy, nation, nulgath, escherion, ultra chaos alteon, hydra
+--- keywords: supplies, swindle, swindle's return policy, nation, nulgath, escherion, ultra chaos alteon, hydra, relic of chaos, tainted core, bamboozle vs drudgen, versus
 --- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Unidentified 21, Essence of Nulgath
 --- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Return during Supplies]: Yes, No
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
+--- select[Source]: Auto, Boss, Bamboozle vs Drudgen
 --- select[Max Stack for Relic of Chaos]: No, Yes
 
 -- Supplies to Spin the Wheel (2857) and Swindle's Return Policy (7551):
 -- accepts Swindle's Return Policy while it is enabled, turns in the Supplies
 -- quest for Relic of Chaos, and turns in Swindle's Return Policy whenever the
 -- five Unidentified items and a Dark Makai Rune are in hand. With max stack
--- on, it hunts Relic of Chaos to its 13 stack before turning the quest in.
+-- on, it farms Relic of Chaos to its 13 stack before turning the quest in.
+-- Relics come from the Source select: the Boss source hunts the selected
+-- boss, Bamboozle vs Drudgen turns in quest 609 (one Tainted Core from the
+-- Tainted Elemental in evilmarsh per Relic, Crag & Bamboozle pet required),
+-- and Auto tries Versus when that pet is usable, then the boss.
 -- Ported from CoreNation.Supplies and SuppliesToSpinTheWheelofChance.cs.
 -- Fights with the equipped class.
 
@@ -163,14 +168,29 @@ local function turnInWithRetry(q, opts)
     return false, lastErr
 end
 
-local function farmSupplies(source, maxStackRelic)
+local function relicSourceOf(opts)
+    return opts and opts.source or "Boss"
+end
+
+local function validRelicSource(relicSource)
+    return relicSource == "Boss" or relicSource == "Auto"
+        or relicSource == "Bamboozle vs Drudgen"
+end
+
+local function farmSupplies(boss, maxStackRelic, opts)
     local q, err = ensureQuest(SUPPLIES_QUEST)
     if not q then return false, err end
     local relicTarget = maxStackRelic and Relic.STACK or 1
-    local hunted, huntErr = Relic.hunt(source, relicTarget)
+    local hunted, huntErr = Relic.farmRelics(boss, relicTarget,
+        { source = relicSourceOf(opts) })
     if not hunted then
         return false, huntErr
     end
+    -- Versus accepts quest 609 while farming, so re-ensure Supplies is
+    -- the accepted quest before turning it in, like Reagent Farm does.
+    local ensured, ensureErr = ensureQuest(SUPPLIES_QUEST)
+    if not ensured then return false, ensureErr end
+    q = ensured
     local times = maxStackRelic and q.maxTurnIns() or 1
     if times < 1 then
         return false, "quest " .. SUPPLIES_QUEST .. " has no Relic of Chaos to turn in"
@@ -258,21 +278,34 @@ end
 
 -- Spins Supplies (2857) until the bag holds qty of item, which must be one
 -- of the quest's rewards. The reward is random, so this loops turn-ins
--- until the item lands. boss is a Relic of Chaos boss name (see
--- bots.farm.materials.relic-of-chaos). Exported for other Nation farms
--- that need a single reward, like Unidentified 34.
-function M.spinFor(item, qty, boss)
+-- until the item lands. boss is a Relic of Chaos boss name or table (see
+-- bots.farm.materials.relic-of-chaos); opts.source selects where Relics
+-- come from ("Boss" default, "Auto", or "Bamboozle vs Drudgen").
+-- Exported for other Nation farms that need a single reward, like
+-- Unidentified 34.
+function M.spinFor(item, qty, boss, opts)
     qty = qty or 1
-    local source = type(boss) == "table" and boss or Relic.bosses[boss]
-    if not source then
-        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    local relicSource = relicSourceOf(opts)
+    if not validRelicSource(relicSource) then
+        return false, "unknown Relic of Chaos source: "
+            .. tostring(relicSource)
+    end
+    if relicSource ~= "Bamboozle vs Drudgen" then
+        local bossOk = type(boss) == "table" and boss or Relic.bosses[boss]
+        if not bossOk then
+            return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+        end
     end
     bot.drop.add(item)
     while bot.inventory.count(item) < qty do
         local q, err = ensureQuest(SUPPLIES_QUEST)
         if not q then return false, err end
-        local hunted, huntErr = Relic.hunt(source, 1)
+        local hunted, huntErr = Relic.farmRelics(boss, 1,
+            { source = relicSource })
         if not hunted then return false, huntErr end
+        local ensured, ensureErr = ensureQuest(SUPPLIES_QUEST)
+        if not ensured then return false, ensureErr end
+        q = ensured
         local before = bot.inventory.count(item)
         local turned, turnErr = turnInWithRetry(q, { times = 1,
             wait_rewards = false, register_rewards = false })
@@ -292,7 +325,7 @@ end
 -- holds qty of it, spinning Supplies (2857) between turn-ins until the five
 -- Unidentified items are in hand. Exported for Nation farms that need a
 -- Return reward in bulk, like Archfiend's Abyssal Star and Blood Star costs.
-function M.spinReturnFor(item, qty, boss)
+function M.spinReturnFor(item, qty, boss, opts)
     qty = qty or 1
     local valid = false
     for _, name in ipairs(RETURN_CHOICES) do
@@ -301,9 +334,17 @@ function M.spinReturnFor(item, qty, boss)
     if not valid then
         return false, "not a Swindle's Return reward: " .. tostring(item)
     end
-    local source = type(boss) == "table" and boss or Relic.bosses[boss or "Escherion"]
-    if not source then
-        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    local relicSource = relicSourceOf(opts)
+    if not validRelicSource(relicSource) then
+        return false, "unknown Relic of Chaos source: "
+            .. tostring(relicSource)
+    end
+    boss = boss or "Escherion"
+    if relicSource ~= "Bamboozle vs Drudgen" then
+        local bossOk = type(boss) == "table" and boss or Relic.bosses[boss]
+        if not bossOk then
+            return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+        end
     end
     local drops = { item, "Receipt of Swindle" }
     for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
@@ -315,7 +356,7 @@ function M.spinReturnFor(item, qty, boss)
         if ready then
             ok, err = farmReturnPolicy(item, { { name = item, max = qty } })
         else
-            ok, err = farmSupplies(source, false)
+            ok, err = farmSupplies(boss, false, opts)
         end
         if not ok then return false, err end
         bot.wait(250)
@@ -330,7 +371,9 @@ end
 -- not a Supplies reward, so it never falls back to that spin. Exported
 -- for Nation farms that need a material in bulk, like Archfiend's star
 -- costs, the Roentgenium prerequisites and the Void Crystals.
-function M.ensureMaterial(item, qty, boss)
+-- opts.source selects where spin Relics come from ("Boss" default,
+-- "Auto", or "Bamboozle vs Drudgen"; see Relic.farmRelics).
+function M.ensureMaterial(item, qty, boss, opts)
     qty = math.floor(tonumber(qty) or 1)
     if qty < 1 then qty = 1 end
     boss = boss or "Escherion"
@@ -362,7 +405,7 @@ function M.ensureMaterial(item, qty, boss)
         .. " (holding " .. bot.inventory.count(item) .. ")")
     local ok, err
     if inReturn then
-        ok, err = M.spinReturnFor(item, qty, boss)
+        ok, err = M.spinReturnFor(item, qty, boss, opts)
         if ok then return true end
         print("Supplies: Swindle's Return could not farm " .. item
             .. ": " .. tostring(err))
@@ -374,7 +417,7 @@ function M.ensureMaterial(item, qty, boss)
             .. ": " .. tostring(err))
     end
     if inSupplies then
-        ok, err = M.spinFor(item, qty, boss)
+        ok, err = M.spinFor(item, qty, boss, opts)
         if ok then return true end
     end
     return false, "could not farm " .. qty .. " " .. item
@@ -386,6 +429,7 @@ function M.main()
     local returnChoice = input("Swindle's Return reward", "All")
     local returnDuring = input("Swindle's Return during Supplies", "Yes") ~= "No"
     local boss = input("Relic of Chaos boss", "Escherion")
+    local relicSource = input("Source", "Auto")
     local maxStackRelic = input("Max Stack for Relic of Chaos", "No") == "Yes"
 
     local suppliesTargets = pickTargets(SUPPLIES_TARGETS, suppliesChoice)
@@ -398,8 +442,11 @@ function M.main()
         print("Supplies: unknown Swindle's Return reward: " .. returnChoice)
         return false
     end
-    local source = Relic.bosses[boss]
-    if not source then
+    if not validRelicSource(relicSource) then
+        print("Supplies: unknown Source: " .. relicSource)
+        return false
+    end
+    if relicSource ~= "Bamboozle vs Drudgen" and not Relic.bosses[boss] then
         print("Supplies: unknown Relic of Chaos boss: " .. boss)
         return false
     end
@@ -418,7 +465,8 @@ function M.main()
 
     print("Supplies: Supplies reward " .. suppliesChoice
         .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
-        .. ", Relic from " .. boss
+        .. ", Relic from " .. relicSource
+        .. (relicSource ~= "Bamboozle vs Drudgen" and " (" .. boss .. ")" or "")
         .. (maxStackRelic and " (max stack)" or ""))
 
     local counts = bagCounts()
@@ -438,7 +486,8 @@ function M.main()
             print("Supplies: Swindle's Return Policy accepted")
         end
 
-        local ok, err = farmSupplies(source, maxStackRelic)
+        local ok, err = farmSupplies(boss, maxStackRelic,
+            { source = relicSource })
         if not ok then
             print("Supplies: " .. tostring(err))
             return false

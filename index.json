@@ -1420,7 +1420,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "29161b6aa835356fb52ec87e920d9a96d0d7b5dd690bc69062ba4f0494101094"
+    "sha256": "4477333f5450b1fa2ee73c29d365651f10304609309ff586d152803bc76c009d"
   },
   {
     "path": "bots/farm/materials/spirit-orb.lua",
@@ -2628,11 +2628,15 @@
       "nulgath",
       "escherion",
       "ultra chaos alteon",
-      "hydra"
+      "hydra",
+      "relic of chaos",
+      "tainted core",
+      "bamboozle vs drudgen",
+      "versus"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1e902d5f6f52ea9944f84516b8aced0369e4e9b9d93bdb07370108ed58febae5"
+    "sha256": "0b331207dfe9dfb6d9693faa91705dc247be4fa5a8ac42df8dd2d9f2b1f9ac90"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",

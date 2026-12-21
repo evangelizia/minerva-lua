@@ -171,6 +171,41 @@ function M.farmVersus(qty)
     return true
 end
 
+-- Farms Relic of Chaos to qty in the bag from the source opts.source
+-- selects: "Boss" hunts boss (a boss name or a M.bosses entry, the
+-- default), "Bamboozle vs Drudgen" turns in quest 609, and "Auto" tries
+-- Versus when the Crag pet is usable and tops up from the boss when a
+-- Versus turn-in fails. Auto with no usable pet goes straight to the
+-- boss without a line, so loop callers like Supplies can ask every
+-- spin without spamming the log.
+function M.farmRelics(boss, qty, opts)
+    opts = opts or {}
+    local relicSource = opts.source or "Boss"
+    qty = math.floor(tonumber(qty) or 1)
+    if qty < 1 then qty = 1 end
+    if qty > M.STACK then
+        return false, RELIC .. " stacks to " .. M.STACK
+            .. ", cannot reach " .. qty
+    end
+    if relicSource == "Bamboozle vs Drudgen" then
+        return M.farmVersus(qty)
+    end
+    if relicSource ~= "Boss" and relicSource ~= "Auto" then
+        return false, "unknown Relic of Chaos source: "
+            .. tostring(relicSource)
+    end
+    if not resolve(boss) then
+        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+    if relicSource == "Auto" and cragPetUsable() then
+        local ok, err = M.farmVersus(qty)
+        if ok then return true end
+        print("Relic of Chaos: Versus unavailable ("
+            .. tostring(err) .. "), falling back to the boss")
+    end
+    return M.farm(boss, qty)
+end
+
 function M.main()
     local boss = input("Boss", "Escherion")
     local source = input("Source", "Auto")
@@ -200,19 +235,7 @@ function M.main()
             .. have .. "/" .. quantity)
     end
 
-    local ok, err
-    if source == "Bamboozle vs Drudgen" then
-        ok, err = M.farmVersus(quantity)
-    elseif source == "Auto" then
-        ok, err = M.farmVersus(quantity)
-        if not ok then
-            print("Relic of Chaos: Versus unavailable ("
-                .. tostring(err) .. "), falling back to " .. boss)
-            ok, err = M.farm(boss, quantity)
-        end
-    else
-        ok, err = M.farm(boss, quantity)
-    end
+    local ok, err = M.farmRelics(boss, quantity, { source = source })
     if not ok then
         print("Relic of Chaos: " .. tostring(err))
         return false
