@@ -6120,7 +6120,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e7ca12e7fe4122b9a78333a3e6367b67afc670e7f7c31c42d3deaab91f4b7cd4"
+    "sha256": "3b3d7ba5233ce1f72adfbbaa9d0335e48d6cac7c89be3e07380da04522f23afc"
   },
   {
     "path": "bots/story/nation/shadowblast-arena.lua",

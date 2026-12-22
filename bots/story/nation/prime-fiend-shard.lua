@@ -127,31 +127,46 @@ local function ensureDragonboneAxe()
 end
 
 local function ensureShard()
-    if Shared.ensureBag(SHARD, 1) then return true end
     -- Shop 2410 sits behind the Void Chasm storyline (9543-9552);
     -- Skua runs it before the buy (VoidChasmMerge.BuyAllMerge).
     if not VoidChasm.main() then
         return false, "Void Chasm storyline did not complete"
     end
+    -- The shard is a house-kind item: a stack that round-trips through
+    -- the bank lands in the house list, never the bag, so bag counts
+    -- alone miss a shard the account already has (and the shop refuses
+    -- to sell a second). Ownership anywhere is enough for the quests
+    -- ahead; draw it toward the bag best-effort and move on.
+    if bot.inventory.owns(SHARD) then
+        Shared.ensureBag(SHARD, 1)
+        return true
+    end
     -- The buy packet can be answered while the grant lands outside the
-    -- bag (a bank stack, the floor), which the arrival wait in buyAndWait
-    -- cannot see; pick it up wherever it landed and retry the buy once
-    -- before giving up. A refused buy consumes no Essence, and a landed
-    -- one is caught by the pickup/ensureBag checks, so the retry never
-    -- double-spends.
+    -- bag (a bank stack, the floor, the house list), which the arrival
+    -- wait in buyAndWait cannot see; pick it up wherever it landed and
+    -- retry the buy once before giving up. A refused buy consumes no
+    -- Essence, and a landed one is caught by the owns check, so the
+    -- retry never double-spends.
     local lastErr
     for attempt = 1, 2 do
         local ok, err = Supplies.ensureMaterial("Essence of Nulgath", 1, BOSS)
         if not ok then return false, err end
         local bought, buyErr = Shared.buyAndWait(2410, "voidchasm", SHARD)
-        if bought then return Shared.ensureBag(SHARD, 1) end
+        if bought then
+            Shared.ensureBag(SHARD, 1)
+            return true
+        end
         lastErr = buyErr
         bot.drop.pickup({ SHARD })
-        local bagged, bagErr = Shared.ensureBag(SHARD, 1)
-        if bagged then return true end
-        lastErr = bagErr or lastErr
+        if bot.inventory.owns(SHARD) then
+            Shared.ensureBag(SHARD, 1)
+            return true
+        end
         print(LABEL .. ": " .. SHARD .. " buy attempt " .. attempt
-            .. " did not land in the bag (" .. tostring(lastErr) .. ")")
+            .. " did not land (bag " .. bot.inventory.count(SHARD)
+            .. ", bank " .. bot.inventory.count(SHARD, "bank")
+            .. ", house " .. bot.inventory.count(SHARD, "house")
+            .. "; " .. tostring(lastErr) .. ")")
     end
     return false, SHARD .. " buy failed: " .. tostring(lastErr)
 end
