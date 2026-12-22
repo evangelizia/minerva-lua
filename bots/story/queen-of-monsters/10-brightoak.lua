@@ -53,6 +53,7 @@ local function completeQuest(id, map, steps)
     local ok, err = Shared.completeQuest(id, map, steps, {
         register_rewards = true,
         wait_chain = true,
+        temp = true,
     })
     if not ok then error(LABEL .. ": " .. tostring(err), 0) end
 end
@@ -93,7 +94,7 @@ local function mapItemQuest(id, map, sends, hunts)
     local q = accept(id)
     if not q then return end
     for _, need in ipairs(hunts or {}) do
-        local ok, err = Shared.huntItem(map, need)
+        local ok, err = Shared.huntItem(map, need, { temp = true })
         if not ok then
             error(LABEL .. ": quest " .. id .. " hunt " .. tostring(need.item)
                 .. " failed: " .. tostring(err), 0)
@@ -107,7 +108,7 @@ local function mapItemQuest(id, map, sends, hunts)
 end
 
 local function huntStep(map, monster, item, qty)
-    local ok, err = Shared.huntMonster(map, monster, item, qty)
+    local ok, err = Shared.huntMonster(map, monster, item, qty, { temp = true })
     if not ok then
         error(LABEL .. ": hunt " .. tostring(item) .. " failed: "
             .. tostring(err), 0)
@@ -115,7 +116,8 @@ local function huntStep(map, monster, item, qty)
 end
 
 local function huntCellStep(map, cell, pad, monster, item, qty)
-    local ok, err = Shared.huntInCell(map, cell, pad, monster, item, qty)
+    local ok, err = Shared.huntInCell(map, cell, pad, monster, item, qty,
+        { temp = true })
     if not ok then
         error(LABEL .. ": hunt " .. tostring(item) .. " failed: "
             .. tostring(err), 0)
@@ -267,7 +269,7 @@ local function ensureElixir()
     local ok, doneErr = Shared.completeQuest(820, "cloister", {
         { monster = "Acornent", item = "Wiggly Worm", qty = 15 },
         { monster = "Karasu", item = "MegaMite", qty = 10 },
-    }, { register_rewards = true })
+    }, { register_rewards = true, temp = true })
     if not ok then
         error(LABEL .. ": daily quest 820 failed: " .. tostring(doneErr), 0)
     end
@@ -514,7 +516,7 @@ local function dailyQuest(id, map, steps)
         return
     end
     for _, need in ipairs(steps) do
-        local ok, err = Shared.huntItem(map, need)
+        local ok, err = Shared.huntItem(map, need, { temp = true })
         if not ok then
             error(LABEL .. ": quest " .. id .. " hunt " .. tostring(need.item)
                 .. " failed: " .. tostring(err), 0)

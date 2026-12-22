@@ -4341,8 +4341,10 @@ local HUNT_TIMEOUT = 600000
 local TRAVEL_FAIL_LIMIT = 3
 
 -- Bag count of one drop, by item id or exact name. Temporary quest items are
--- bag rows too, so one count covers temp and counted drops.
-local function hunt_count(drop)
+-- bag rows too, so one count covers temp and counted drops; opts.temp counts
+-- only temporary rows, for quest items whose name is also a permanent item.
+local function hunt_count(drop, temp)
+    if temp then return bot.inventory.count(drop, { temp = true }) end
     return bot.inventory.count(drop)
 end
 
@@ -4370,7 +4372,7 @@ function bot.hunt(drop, qty, opts)
     local timeout = opts.timeout
     if timeout == nil then timeout = HUNT_TIMEOUT end
     local absolute = opts.absolute ~= false
-    local target = absolute and qty or hunt_count(drop) + qty
+    local target = absolute and qty or hunt_count(drop, opts.temp) + qty
     local hunt = bot.party.huntStart(drop, target)
     local function finish(ok, why)
         bot.party.huntFinish(hunt)
@@ -4378,7 +4380,7 @@ function bot.hunt(drop, qty, opts)
     end
     local started = engine.now()
     -- Already satisfied: no travel, no scan.
-    if absolute and hunt_count(drop) >= qty
+    if absolute and hunt_count(drop, opts.temp) >= qty
         and bot.party.huntDone(drop, target) then return finish(true) end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
@@ -4404,7 +4406,7 @@ function bot.hunt(drop, qty, opts)
     local travel_fails = {}
     local room_retries = 0
     while true do
-        local have = hunt_count(drop)
+        local have = hunt_count(drop, opts.temp)
         if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
         -- A quest-gated drop only lands while its quest is accepted. When
         -- the quest goes away mid-hunt (a cutscene or dialogue can turn it
@@ -4493,7 +4495,7 @@ function bot.hunt(drop, qty, opts)
                         local remaining = timeout and (timeout - (engine.now() - started)) or nil
                         local result = bot.kill(target_name, { timeout = remaining })
                         bot.drop.pickup({ drop })
-                        local now_have = hunt_count(drop)
+                        local now_have = hunt_count(drop, opts.temp)
                         if now_have > have then
                             engine.log("hunt", tostring(drop), now_have .. "/" .. target)
                         elseif result ~= "killed" then

@@ -179,7 +179,7 @@ function M.completeQuest(id, map, steps, opts)
             local need = step.kill or step
             local ok, err = M.huntItem(map, need,
                 { hunt_first = opts.hunt_first, quest = accepted,
-                    timeout = opts.timeout or false })
+                    timeout = opts.timeout or false, temp = opts.temp })
             if not ok then
                 -- A cutscene or dialogue can finish the quest mid-hunt
                 -- (the Citadel bosses do this): the temp item stops
@@ -324,6 +324,16 @@ function M.collectSends(map, sends, items, opts)
     return true
 end
 
+-- Temporary quest items can share a name with a permanent item (the
+-- alchemy reagent Trollola Nectar, say), so a quest hunt that asks for
+-- opts.temp counts only the temporary rows.
+local function bagCount(item, opts)
+    if opts and opts.temp then
+        return bot.inventory.count(item, { temp = true })
+    end
+    return bot.inventory.count(item)
+end
+
 function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     opts = opts or {}
     qty = qty or 1
@@ -332,7 +342,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         bot.party.huntFinish(session)
         return ok, why
     end
-    if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then
+    if bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
         return finish(true)
     end
     local arrived = bot.travel(map, cell, pad)
@@ -391,9 +401,9 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     -- rerun resumes with whatever temp items already landed.
     local stallLimit = opts.quest and (opts.max_stalls or 200) or nil
     local stalls = 0
-    local lastCount = bot.inventory.count(item)
+    local lastCount = bagCount(item, opts)
     while true do
-        if bot.inventory.count(item) >= qty and bot.party.huntDone(item, qty) then break end
+        if bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then break end
         -- A temp item only drops while its quest is accepted. When the
         -- quest goes away mid-hunt (a boss cutscene or dialogue can turn
         -- it in itself), the item can never land, so stop instead of
@@ -407,7 +417,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
                 .. " cannot drop (it may have completed through a"
                 .. " cutscene or dialogue)")
         end
-        local nowCount = bot.inventory.count(item)
+        local nowCount = bagCount(item, opts)
         if nowCount > lastCount then
             lastCount = nowCount
             stalls = 0
@@ -475,7 +485,7 @@ end
 function M.huntMonster(map, monster, item, qty, opts)
     -- Already holding the drop: skip the trip entirely, the way
     -- huntInCell answers its own count check before travelling.
-    if bot.inventory.count(item) >= (qty or 1)
+    if bagCount(item, opts) >= (qty or 1)
         and bot.party.huntDone(item, qty or 1) then
         return true
     end
@@ -502,7 +512,7 @@ function M.huntItem(map, need, opts)
     if opts.hunt_first then
         local ok, err = bot.hunt(need.item, need.qty,
             { map = map, monster = need.monster, timeout = opts.timeout,
-                quest = opts.quest })
+                quest = opts.quest, temp = opts.temp })
         if ok then return true end
         if not need.monster then return false, err end
         local killed, killErr = M.huntMonster(map, need.monster, need.item,
