@@ -2469,6 +2469,24 @@ function bot.party.quest.collect(spec)
     end
 end
 
+-- A member left behind on the previous quest still holds it accepted. When
+-- it is ready, turning it in advances the chain slot the current quest's
+-- accept was refused on, so the member can accept and carry on instead of
+-- staying a helper (and never attacking again) for the rest of the run.
+-- Answers whether one went in.
+local function party_quest_flush_ready()
+    for id, row in pairs(engine.quests() or {}) do
+        if row.status == "accepted" then
+            local held = bot.quest(id)
+            if held.isReady() then
+                local ok = held.turnIn(held.rewardChoice())
+                if ok then return true end
+            end
+        end
+    end
+    return false
+end
+
 local function party_quest_member(spec, me)
     if party_quest_seen_id ~= spec.id then
         party_quest_seen_id = spec.id
@@ -2546,6 +2564,10 @@ local function party_quest_member(spec, me)
         if not current then return end
         spec = current
         if party_quest_accept_refused then
+            if party_quest_flush_ready() then
+                party_quest_accept_refused = nil
+                return
+            end
             party_quest_local_final = "helper"
             party_quest_write(spec, me, "helper",
                 "cannot accept: " .. party_quest_accept_refused, nil, nil, "helper|accept")
