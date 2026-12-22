@@ -2450,6 +2450,25 @@
     "sha256": "a152dde383042593a8f056b6a1a16214bb60919a7ff4d118c0854352d635480c"
   },
   {
+    "path": "bots/farm/nation/blood-gem.lua",
+    "kind": "bots",
+    "name": "Blood Gem of the Archfiend",
+    "keywords": [
+      "blood gem",
+      "blood gem of the archfiend",
+      "bloodgem",
+      "nation",
+      "nulgath",
+      "contract exchange",
+      "drudgen the assistant",
+      "supplies",
+      "swindle's return policy"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d6ffa7e102c3343d2e8dec36666b22f195c45ab67fea2383d00e33f6f574cedb"
+  },
+  {
     "path": "bots/farm/nation/crag-bamboozle.lua",
     "kind": "bots",
     "name": "Assisting Crag and Bamboozle",
