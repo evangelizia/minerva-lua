@@ -1476,7 +1476,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0308623469d2549cfd93a278f26b59652a440266dd46b55cfd3118f54a631bfe"
+    "sha256": "b76ae29dd01aa984a0c225f78044d155c43b5f4713017526d343a94977126463"
   },
   {
     "path": "bots/farm/materials/teeth.lua",

@@ -4,19 +4,17 @@
 --- input[Quantity]: number, 1
 
 -- Super-Fan Swag Token farm, ported from CoreFarms.SwagTokenA
--- in refs/skua-scripts: accept the Collector token quests so
--- monsters drop tokens directly (members: any monster in
--- collectorlab r2 drops Token C while quests 1310/1312/1313/
--- 1314 are accepted; otherwise any monster in terrarium drops
--- Token D while 1304/1307 are accepted), then merge upward at
--- the Super Fan Token Shop (325 in collection): 10 D -> C,
--- 10 C -> B, 20 B -> A, with Skua's tier caps (C 500, B 200,
--- A 100). The selected Token input is the tier to end with;
--- Quantity is how many of it to hold in the bag.
--- Cross-checked live against shop 325's rows and QuestData
--- (8919-style itemsS merges): each buy grants one token per
--- merge. The daily Bugged by Rares! (1331) turn-in is not
--- farmed here; the monster-drop loop is the farm, as in Skua.
+-- in refs/skua-scripts: the tokens are Collector quest turn-in
+-- rewards, not monster drops. Accept the token quests, kill any
+-- monster in the farm cell (collectorlab r2 for members, quests
+-- 1310/1312/1313/1314; terrarium Enter otherwise, quests
+-- 1304/1307) so their turn-in items drop, turn each quest in the
+-- moment it is ready and re-accept it for the next cycle, then
+-- merge upward at the Super Fan Token Shop (325 in collection):
+-- 10 D -> C, 10 C -> B, 20 B -> A, with Skua's tier caps
+-- (C 500, B 200, A 100). The selected Token input is the tier to
+-- end with; Quantity is how many of it to hold in the bag.
+-- The daily Bugged by Rares! (1331) turn-in is not farmed here.
 -- Fights use the equipped class, so bring a farm-capable one.
 
 local IS_MAIN = bot.isMain()
@@ -64,23 +62,113 @@ end
 
 local function acceptTokenQuests(memberFarm)
     local quests = memberFarm and MEMBER_QUESTS or FREE_QUESTS
+    local accepted = {}
     for _, questId in ipairs(quests) do
         local q, err = Shared.acceptQuest(questId, { skip_once = true })
-        if not q and err then
+        if q then
+            accepted[#accepted + 1] = questId
+        elseif err then
             print(LABEL .. ": quest " .. questId .. " did not accept: "
                 .. tostring(err))
         end
     end
+    return accepted
 end
 
-local function farmBatch(letter, batchTarget, memberFarm)
-    bot.drop.add(TOKENS[letter])
-    if memberFarm then
-        return Shared.huntInCell("collectorlab", "r2", "Left", nil,
-            TOKENS[letter], batchTarget, { timeout = false })
+-- Turns in every accepted token quest whose turn-in items are all
+-- held, then re-accepts it (they repeat). Tokens arrive as turn-in
+-- rewards, so this loop is the farm, the way Skua's registered
+-- quests turn in inside its KillMonster loop.
+local function turnInReady(questIds)
+    for _, questId in ipairs(questIds) do
+        local q = bot.quest(questId)
+        if q.isReady() then
+            local ok, err = Shared.turnIn(q, {})
+            if ok then
+                Shared.acceptQuest(questId, { skip_once = true })
+            else
+                print(LABEL .. ": quest " .. questId
+                    .. " turn-in failed: " .. tostring(err))
+            end
+        end
     end
-    return Shared.huntInCell("terrarium", "Enter", "Spawn", nil,
-        TOKENS[letter], batchTarget, { timeout = false })
+end
+
+local function farmBatch(letter, batchTarget, memberFarm, questIds)
+    if #questIds == 0 then
+        return false, "no token quests accepted"
+    end
+    local map, cell, pad
+    if memberFarm then
+        map, cell, pad = "collectorlab", "r2", "Left"
+    else
+        map, cell, pad = "terrarium", "Enter", "Spawn"
+    end
+    if bot.travel(map, cell, pad) == false then
+        return false, "could not join " .. map .. " " .. cell
+    end
+    bot.checkpoint()
+    bot.drop.add(TOKENS[letter])
+    local function anyMonster()
+        return true
+    end
+    -- Turn-in items held across the token quests, so a long dry
+    -- stretch (quests accepted but their items not dropping)
+    -- stops instead of grinding the cell forever.
+    local needs = {}
+    for _, questId in ipairs(questIds) do
+        local q = bot.quest(questId)
+        local data = q.data()
+        for _, need in ipairs(data and data.turnin or {}) do
+            local name = need.item or engine.inventory.nameOf(need.item_id)
+            if name then needs[#needs + 1] = name end
+        end
+    end
+    local function progress()
+        local total = count(letter) * 100000
+        for _, name in ipairs(needs) do
+            total = total + bot.inventory.count(name)
+        end
+        return total
+    end
+    local lastProgress = progress()
+    local dryKills = 0
+    turnInReady(questIds)
+    while count(letter) < batchTarget do
+        if bot.monster(anyMonster) then
+            local result = bot.kill(anyMonster, {})
+            bot.drop.pickup({ TOKENS[letter] })
+            turnInReady(questIds)
+            if result == "killed" then
+                local now = progress()
+                if now ~= lastProgress then
+                    lastProgress = now
+                    dryKills = 0
+                else
+                    dryKills = dryKills + 1
+                    if dryKills >= 400 then
+                        bot.checkpoint(nil)
+                        return false, TOKENS[letter]
+                            .. " made no progress after 400 kills"
+                    end
+                end
+            else
+                bot.wait(250)
+            end
+        else
+            bot.wait(250)
+        end
+        local now = bot.cell()
+        if now and now:lower() ~= cell:lower() then
+            if bot.travel(map, cell, pad) == false then
+                bot.checkpoint(nil)
+                return false, "could not reach " .. cell
+            end
+            bot.checkpoint()
+        end
+    end
+    bot.checkpoint(nil)
+    return true
 end
 
 local function mergeTier(fromLetter, toLetter, merges)
@@ -132,7 +220,7 @@ function M.farm(token, quant)
         return true
     end
     local memberFarm = engine.player.upgraded == true and letter ~= "D"
-    acceptTokenQuests(memberFarm)
+    local questIds = acceptTokenQuests(memberFarm)
     local batchLetter = memberFarm and "C" or "D"
     local batchTarget
     if letter == batchLetter then
@@ -147,7 +235,8 @@ function M.farm(token, quant)
         local beforeScore = score()
         print(LABEL .. ": farming " .. TOKENS[letter] .. " to " .. quant
             .. " (holding " .. count(letter) .. ")")
-        local hunted, huntErr = farmBatch(batchLetter, batchTarget, memberFarm)
+        local hunted, huntErr = farmBatch(batchLetter, batchTarget,
+            memberFarm, questIds)
         if not hunted then return false, huntErr end
         bot.drop.pickup({ TOKENS[batchLetter] })
         local ok, err = mergeUp(letter, quant)
