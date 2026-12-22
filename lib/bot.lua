@@ -2392,6 +2392,13 @@ end
 -- fight and the drop with it. Working accounts cast freely, and once
 -- every working member is on the monster everyone joins in. Explicit
 -- party phases keep their own contract and are not gated.
+--
+-- Working members engage on their own (party_target's quest fallback), so
+-- the hold normally releases within a tick or two. A hold older than 10
+-- seconds expires anyway, so a stuck or lagging member stalls one monster
+-- briefly instead of the whole party standing idle forever. The hold
+-- state rides on bot.party.quest because this chunk is at the 200-local
+-- ceiling.
 function bot.party.quest.attackBlocked(monster)
     if not monster or type(monster.id) ~= "number" then return false end
     if engine.shared.get(PARTY_PHASE) ~= nil then return false end
@@ -2409,6 +2416,7 @@ function bot.party.quest.attackBlocked(monster)
     if own == nil or own == "working" then return false end
     local rows = party_rows()
     local me_lower = me:lower()
+    local blocked = false
     for _, member in ipairs(spec.members or {}) do
         if tostring(member):lower() ~= me_lower then
             local record = engine.shared.get(party_quest_key(spec.id, member))
@@ -2416,12 +2424,27 @@ function bot.party.quest.attackBlocked(monster)
                 local row = rows[tostring(member):lower()]
                 if row and row.online and row.status ~= "offline"
                     and row.target ~= monster.id then
-                    return true
+                    blocked = true
                 end
             end
         end
     end
-    return false
+    if not blocked then
+        bot.party.quest.attackHold = {}
+        return false
+    end
+    local hold = bot.party.quest.attackHold
+    if type(hold) ~= "table" then
+        hold = {}
+        bot.party.quest.attackHold = hold
+    end
+    local key = tostring(spec.id) .. ":" .. tostring(monster.id)
+    if hold.key ~= key then
+        hold.key = key
+        hold.at = engine.now()
+        return true
+    end
+    return engine.now() - hold.at < 10000
 end
 
 local function party_quest_alive(spec)
@@ -5519,7 +5542,10 @@ end
 -- first; only when the host is on nothing does a follower defend itself, and
 -- only against a monster the server says is targeting one of our accounts, so
 -- the party never pulls something the host has not engaged. A server target
--- list holds names or entity ids, so both are matched.
+-- list holds names or entity ids, so both are matched. Quest members still
+-- farming the shared quest are the exception: they engage on their own (see
+-- the fallback below) so a finished account holding its casts is never the
+-- thing blocking the fight from starting.
 local function party_target()
     local host = host_row()
     local same_area = host and host.online and sameMap(engine.player.area, host.area)
@@ -5539,6 +5565,17 @@ local function party_target()
             and not sameMap(host.cell, ENTRY_CELL) then
             return nil
         end
+    end
+    -- A quest member still farming this quest engages on its own instead
+    -- of waiting for the host to hit first: finished accounts hold their
+    -- casts until a working member is on the monster, so if nobody starts
+    -- the fight the whole party stands idle. The lowest living monster in
+    -- this cell is the pick both sides converge on when the cell holds
+    -- the quest hunt, and once it is engaged the mirror path above keeps
+    -- it on the host's target from there.
+    if engine.role() == "quest" and party_help_phase then
+        local monster = find_monster(function() return true end)
+        if monster then return monster end
     end
     local names, ids = {}, {}
     for _, account in ipairs(engine.party()) do
