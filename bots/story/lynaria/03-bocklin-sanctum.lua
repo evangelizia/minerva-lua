@@ -53,29 +53,18 @@ end
 
 -- Send the room's map items until the accepted quest has every turn-in item;
 -- map rooms hand out several quest items or changed counts. Hunts run first.
+-- Shared.collectSends publishes the sends and turn-in needs as the party
+-- collect plan, so quest accounts collect the same items alongside the host
+-- instead of waiting on an item only the host ever sends for.
 local function collectForQuest(q, map, sends)
-    local arrived, joinErr = bot.travel(map)
-    if arrived == false then
-        return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
+    local data = q.data()
+    if not data then return false, "quest data unavailable" end
+    local items = {}
+    for _, need in ipairs(data.turnin or {}) do
+        items[#items + 1] = { item = need.item, qty = need.qty }
     end
-    if bot.player.map == nil
-        or tostring(bot.player.map):lower() ~= tostring(map):lower() then
-        return false, "could not join " .. tostring(map)
-    end
-    local started = engine.now()
-    while not q.isReady() do
-        if engine.now() - started >= MAP_ITEM_TIMEOUT then
-            return false, "map items did not arrive in " .. tostring(map)
-        end
-        local problem = q.turnInProblem()
-        for _, send in ipairs(sends) do
-            if q.isReady() then return true end
-            engine.send("getMapItem", send)
-            bot.wait(MAP_ITEM_PACE)
-            if q.isReady() or q.turnInProblem() ~= problem then break end
-        end
-    end
-    return true
+    return Shared.collectSends(map, sends, items,
+        { timeout = MAP_ITEM_TIMEOUT, pace = MAP_ITEM_PACE })
 end
 
 local function mapItemQuest(id, map, sends, hunts)

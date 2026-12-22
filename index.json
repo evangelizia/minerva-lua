@@ -5874,7 +5874,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "aa41d77bd301a5bdcbe2e2162c3ae3827423764ccbcb4e11a3e8a8f64c119de3"
+    "sha256": "50b902ce125a60e84b6ad055741a4d8c1a58a9f717bf7cbd675deae2e22251b4"
   },
   {
     "path": "bots/story/lynaria/02-bocklin-castle.lua",
@@ -5889,7 +5889,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cf1f7fd8d18fee3e6feedf50eb465c3cc27fb5ad57bbbcc2b310337e8fe6c90f"
+    "sha256": "e3f808e9857225c251fe2cfa64ee00a67785f6a9db13ae4450267dcaa3a7ff25"
   },
   {
     "path": "bots/story/lynaria/03-bocklin-sanctum.lua",
@@ -5904,7 +5904,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "52ed3080702f70912dba05866af4d7ee4a0909890d978237eeaa8b25a57463e9"
+    "sha256": "e7faff880155bb361fb4e63f3d09ff508ed60dd84cfb76bb4f46ee73ada682af"
   },
   {
     "path": "bots/story/nation/bamboozle.lua",
