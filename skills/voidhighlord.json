@@ -10,20 +10,25 @@
       "note": "Shackle by action ref (exact name spelling cannot miss it): below a third health the defensive mode takes the slot, half the damage taken for 15 seconds, kept up until health recovers."
     },
     {
-      "skill": "a3",
+      "skill": "a1",
       "when": [
-        { "self_aura_missing": "Unshackled" },
-        { "self_aura_missing": "Shackled" }
+        { "self_aura_missing": "Shackled" },
+        { "self_aura_missing": "Unshackled" }
       ],
-      "note": "Unshackle by action ref: the offensive mode otherwise, half again the outgoing damage for 15 seconds."
+      "note": "Solo combo press 2 (23453): Shackle opens the loop when neither mode is active, for half damage taken and Soul Void's haste and HoT/DoT power."
     },
     {
       "skill": "a2",
-      "note": "Highlord's Gaze by action ref: heals, can stun, and leaves Congealed on the target. The apostrophe in its name is what name-matching can miss on, so the slot is cast directly."
+      "note": "Solo combo press 3: Highlord's Gaze by action ref after Shackle, healing, sometimes stunning, and leaving Congealed on the target. It is also the combo's final press after Armageddon, cycling while the nuke cools down."
+    },
+    {
+      "skill": "a3",
+      "when": { "self_aura": "Shackled" },
+      "note": "Solo combo press 4: Unshackle switches to the offensive mode, half again the outgoing damage for 15 seconds, replacing Shackled."
     },
     {
       "skill": "a4",
-      "note": "Armageddon by action ref: the nuke, and it carries its own crit damage and damage reduction for 12 seconds."
+      "note": "Solo combo press 5: Armageddon by action ref, the nuke, carrying its own crit damage and damage reduction for 12 seconds."
     },
     {
       "skill": "aa",
