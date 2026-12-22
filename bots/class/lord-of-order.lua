@@ -222,6 +222,22 @@ local QUESTS = {
             item = "Dakka's Crystal", qty = 1 },
         { map = "andre", monster = "Giant Necklace",
             item = "Andre's Necklace Fragment", qty = 1 },
+        -- Perma-aggroed mob escape (Skua's JumpWait): the Giant Fists
+        -- in r2 keep attacking after the Necklace dies, and the server
+        -- refuses the transfer while they do, so jump back to the
+        -- entry cell and let combat drop before travelling on.
+        { run = function()
+            local arrived = bot.travel("andre", "Enter", "Spawn")
+            if arrived == false then
+                return false, "could not escape andre r2"
+            end
+            local spent = 0
+            while engine.player.state == 2 and spent < 15000 do
+                spent = spent + bot.wait(250)
+            end
+            bot.wait(3000)
+            return true
+        end },
         { map = "desolich", monster = "Desolich",
             item = "Desolich's Skull", qty = 1 },
     },
