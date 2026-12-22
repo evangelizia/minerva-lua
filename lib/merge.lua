@@ -601,6 +601,18 @@ function M.create(spec)
             return true
         end
         local before = bot.inventory.count(item)
+        -- Ingredient farming may have taken the account out of the
+        -- shop's map (Supplies spins do), which drops the client-side
+        -- shop the buy handler reads its row from; the buy then
+        -- refuses silently and the arrival wait times out. Re-open
+        -- here, and on the host force the client reload past the
+        -- cached shop info Shop:open short-circuits on.
+        local shop = bot.shop(spec.shop, spec.map)
+        pcall(function() shop:open() end)
+        if bot.isHost() then
+            pcall(engine.call, "shop", "", { op = "open", id = spec.shop })
+            engine.wait(500)
+        end
         local called, bought, err = pcall(function()
             local shop = bot.shop(spec.shop, spec.map)
             if chosenRow and chosenRow.shop_item_id then

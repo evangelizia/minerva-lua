@@ -1,6 +1,6 @@
 --- name: Fire Avatar Merge
 --- keywords: fire avatar, fireavatar, merge, avatar tyndarius, tyndarius, infernal flame pyromancer, fire avatar's favor, favor, insignia
---- select[Item]: Infernal Flame Pyromancer, Infernal Flame Khopesh, Onslaught Knight's Blade, Embersea Overlord, Onslaught Knight (Armor), Embersea King's Crown, Embersea King's Crown + Morph, Embersea Overlord's Crown, Embersea Queen's Crown, Embersea Queen's Crown + Morph, Infernal Flame Hood, Infernal Flame Horns, Onslaught Knight's Helm, Embersea Overlord's Cape, Infernal Claws + Runes, Infernal Flame Claws, Infernal Flame Runes, Onslaught Knight's Cloak, Everlight Flame
+--- select[Item]: Infernal Flame Pyromancer, Infernal Flame Khopesh, Onslaught Knight's Blade, Embersea Overlord, Onslaught Knight, Embersea King's Crown, Embersea King's Crown + Morph, Embersea Overlord's Crown, Embersea Queen's Crown, Embersea Queen's Crown + Morph, Infernal Flame Hood, Infernal Flame Horns, Onslaught Knight's Helm, Embersea Overlord's Cape, Infernal Claws + Runes, Infernal Flame Claws, Infernal Flame Runes, Onslaught Knight's Cloak, Everlight Flame
 --- input[Quantity]: number, 1
 
 -- Fire Avatar merge shop (2038 in fireavatar). There is no merge

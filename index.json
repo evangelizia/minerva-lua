@@ -1958,7 +1958,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0c7962741f24625c443a33b006b495c4c4eaa2bebe8adbdfe96b44de1dc8cfdf"
+    "sha256": "bfabed4818b9ce65404e87d30eb1bbb834cf6d3c9d85e6a1f2d1cc09be908421"
   },
   {
     "path": "bots/farm/merges/goose.lua",
@@ -2275,7 +2275,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "967526f4e0fa6b5d41af2533856a44953a7bcadc66130041637cca1cd4a8b374"
+    "sha256": "797a325c9495f59a227c227c03741fdc499ed99803d109d3734a4648297eb154"
   },
   {
     "path": "bots/farm/merges/temple-delve.lua",

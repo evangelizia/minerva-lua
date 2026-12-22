@@ -1,6 +1,6 @@
 --- name: Super Slayin Merge
 --- keywords: super slayin, merge, superslayin, martial artist, ryoku, enchanted martial artist
---- select[Item]: Enchanted Martial Artist's Gi, Enchanted Ryoku's Spikes, Enchanted Master's Gi, Enchanted Super Ryoku Morph, Enchanted Super Ryoku Spikes, Squoglin Pet, Bulba Moglin, Charmoglin Pet
+--- select[Item]: Enchanted Martial Artist's Gi, Enchanted Ryoku's Spikes, Enchanted Master's Gi, Enchanted Super Ryoku Morph, Enchanted Super Ryoku Spikes, Squoglin Pet, Bulbamoglin Pet, Charmoglin Pet
 --- input[Quantity]: number, 1
 
 -- Super Slayin merge shop (2321 in superslayin), a port of
