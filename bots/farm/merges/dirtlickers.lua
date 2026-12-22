@@ -1,6 +1,6 @@
 --- name: Dirtlickers Merge
 --- keywords: dirtlickers merge, iron dreadsaw, raw dreadsaw, shadow legacy, nulgath nation house, pink star diamond, musgravite
---- select[Item]: Enchanted Nulgath Nation House, Evolved Blood Orb, Evolved Hex Orb, Evolved Shadow Orb, Evolved Soulreaper Blade of Nulgath, Raw Dreadsaw, Iron Dreadsaw, Shadow Legacy of Nulgath, Shadow Legacy Helm, Shadow Legacy Hair, Yulgath's Inn
+--- select[Item]: Enchanted Nulgath Nation House, Evolved Blood Orb, Evolved Hex Orb, Evolved Shadow Orb, Evolved Soulreaper Blade of Nulgath, Raw Dreadsaw, Iron Dreadsaw, Shadow Legacy of Nulgath, Shadow Legacy of Nulgath Helm, Shadow Legacy of Nulgath Hair, Yulgath's Inn
 --- input[Quantity]: number, 1
 
 -- Dirtlickers merge shop (1211 in archportal), ported from

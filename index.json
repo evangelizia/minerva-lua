@@ -1865,7 +1865,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c10588a781f813e994fe966bf6ee67ae1dc0bcdce4fa5298bd04a79d991da7bf"
+    "sha256": "64020f22e129cbc79e8041076cc0597e4965961bc6c59152e2538bdf1a2a75b6"
   },
   {
     "path": "bots/farm/merges/doom-legacy.lua",
@@ -2242,7 +2242,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0edf0b37455d32c7da1f1d2ab96e01afc923008e29b4ec8d3085a5844af987a3"
+    "sha256": "3daa6624866a603d86e5ef86503423d3f3953f1eb8c36155e14b54bc892bb47f"
   },
   {
     "path": "bots/farm/merges/streamwar.lua",

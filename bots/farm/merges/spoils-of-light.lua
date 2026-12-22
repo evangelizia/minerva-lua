@@ -1,6 +1,6 @@
 --- name: Spoils of Light Merge
 --- keywords: spoils of light, merge, lightguardwar, inquisitor of the light, medal of light, citadel crusader
---- select[Item]: Crusader of the Light, Furred Cape of the Light, Runed Crusader Morph, Runed Crusader Locks, High Crusader, High Crusader Morph, High Crusader Locks, High Crusader Light Blade, Blade + Ruff of the Light, Inquisitor of the Light, Inquisitor's Helm of the Light, Inquisitor's Locks of the Light, Inquisitor's Bright Blade, Ruff, Blade and Cape of the Light
+--- select[Item]: Crusader of the Light, Furred Cape of the Light, Runed Crusader Morph, Runed Crusader Locks, High Crusader, High Crusader Morph, High Crusader Locks, High Crusader Light Blade, Blade + Ruff of the Light, Inquisitor of the Light, Inquisitor's Helm of the Light, Inquisitor's Locks of the Light, Inquisitor's Bright Blade
 --- input[Quantity]: number, 1
 
 -- Spoils of Light merge shop (1643 in lightguardwar), a
@@ -12,6 +12,9 @@
 -- farms its own quest to a turn-in picking that reward
 -- (Medal of Light and the Apprentice set from 6560,
 -- Medal of Honor from 6562, Medal of Justice from 6566).
+-- "Ruff, Blade and Cape of the Light" is absent from the Item
+-- select: select lists split on commas, so the name cannot be
+-- offered there (module.buy by name still works).
 
 local IS_MAIN = bot.isMain()
 
