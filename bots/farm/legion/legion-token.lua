@@ -385,11 +385,13 @@ function M.legionCastle(quant, opts)
         })
 end
 
--- First Class Entertainment: no pet, but the boss only pays out in a full
--- party. The party only gathers in the public room, so this joins the exact
--- public area instead of the run's private room (as Skua's publicRoom join
--- does). The cascade gives up when the room has nobody (as Skua's cascade
--- does); pass { waitForParty = true } to wait for people instead.
+-- First Class Entertainment: no pet, and the boss is a full-party fight in
+-- the cascade's eyes. The party only gathers in the public room, so this
+-- joins the exact public area instead of the run's private room (as Skua's
+-- publicRoom join does). In the Auto cascade it gives up when the room has
+-- nobody (as Skua's cascade does); an explicit pick sets
+-- opts.requireParty = false and farms anyway (as Skua's standalone does),
+-- because waiting silently for strangers to show up reads as a hang.
 function M.firstClassEntertainment(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
@@ -404,8 +406,9 @@ function M.firstClassEntertainment(quant, opts)
     end
     local need = opts.partySize or 4
     if partySize() < need then
-        if opts.waitForParty then
-            while partySize() < need do bot.wait(500) end
+        if opts.requireParty == false then
+            print("Legion Token (First Class Entertainment): only " .. partySize()
+                .. " of " .. need .. " players in legionarena, farming anyway")
         else
             local waited = 0
             while partySize() < need and waited < 10000 do
@@ -501,10 +504,10 @@ local function main(quant, opts)
             return false
         end
         print("Legion Token: " .. methodName .. " method selected")
-        -- Picking a method outright is the standalone script: wait for its
-        -- party instead of the cascade's short give-up (First Class
+        -- Picking a method outright is the standalone script: farm it as
+        -- picked instead of the cascade's party give-up (First Class
         -- Entertainment is the only method that reads this).
-        opts.waitForParty = true
+        opts.requireParty = false
         method(quant, opts)
     end
     local done = tokens() >= quant
