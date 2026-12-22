@@ -1,15 +1,19 @@
 --- name: Combat Trophy
 --- keywords: combat trophy, pvp, bludrut, brawl, trophy
+--- select[Kill ads]: Yes, No
 
 -- Combat Trophy farm: a port of CoreFarms.BludrutBrawlBoss from the Skua
 -- scripts (the Farm/CombatTrophy.cs standalone). Each round joins the
--- private room bludrutbrawl-999999, walks the transfer chain straight to
--- Captain1, kills the captain there and leaves to battleon-999999. The
--- intermediate rooms, their brawlers (Morale1A-C, monsters 13-15) and the
--- healers are all skipped: live, the trophies (x3) only drop after the
--- Captain1 captain (monster 16) dies, and killing the crew on the way
--- only costs time. Runs until the bag holds quant trophies (default 5000,
--- Skua's default); quest 792 in bots/join-legion.lua only needs 200.
+-- private room bludrutbrawl-999999, walks the transfer chain and leaves
+-- to battleon-999999. With Kill ads on (the default), the round takes
+-- Skua's full route: Resource1A/B healers killed on the way in (back
+-- out through Crossupper and the bottom Crosslower door), the
+-- Morale1A-C brawlers (monsters 13-15) killed in their cells, then the
+-- Captain1 captain (monster 16) — the full clear pays the crew trophies
+-- on top of the captain's, at the cost of the longer route. Kill ads
+-- off goes straight to Captain1 for the fast captain-only round. Runs
+-- until the bag holds quant trophies (default 5000, Skua's default);
+-- quest 792 in bots/join-legion.lua only needs 200.
 
 local IS_MAIN = bot.isMain()
 
@@ -261,6 +265,33 @@ local function killCaptain()
     return true
 end
 
+-- Skua's PVPKilling: clear every living monster in the current cell
+-- (the Resource healers, the Morale brawlers). A death fails the
+-- chain so the round restarts from Enter0, the way Skua restarts
+-- on death during a KillAds round.
+local function killCell()
+    for _ = 1, 40 do
+        if not alive() then
+            waitAlive()
+            return false
+        end
+        local target = bot.monster(function() return true end, here())
+        if not target then return true end
+        local result = bot.kill(target, { timeout = 120000 })
+        if result == "player_dead" then
+            waitAlive()
+            return false
+        end
+        if result ~= "killed" and result ~= "target_lost" then
+            print("Combat Trophy: " .. tostring(target.name)
+                .. " fight: " .. tostring(result))
+            return false
+        end
+    end
+    print("Combat Trophy: too many monsters in " .. here())
+    return false
+end
+
 local function equipAmulet()
     bot.inventory.ensureBank()
     for _, amulet in ipairs(AMULETS) do
@@ -283,8 +314,10 @@ local function equipAmulet()
 end
 
 -- One pass through bludrutbrawl. True when the last room was cleared
--- and the trophy landed.
-local function round(before)
+-- and the trophy landed. killAds takes Skua's full-clear route
+-- (Resource healers in and back out, Morale brawlers down) before
+-- the captain; without it the chain goes straight to Captain1.
+local function round(before, killAds)
     local function enterBrawl()
         bot.travelExact("bludrutbrawl-999999", "Enter0", "Spawn")
         engine.waitUntil(function()
@@ -300,19 +333,31 @@ local function round(before)
     local function move(mtcid, cell, xlo, xhi, ylo, yhi)
         return pvpMove(mtcid, cell, math.random(xlo, xhi), math.random(ylo, yhi))
     end
-    -- Straight to the last room: the doors on the way are only frames, and
-    -- nothing in them has to die for the round to count. A leg that
-    -- drifts into a wrong frame (see pvpMove) restarts the whole chain
-    -- from Enter0 with fresh random door points, a few times, before
-    -- the round counts as a stall.
+    -- The transfer chain to the last room. A leg that drifts into a
+    -- wrong frame (see pvpMove) restarts the whole chain from Enter0
+    -- with fresh random door points, a few times, before the round
+    -- counts as a stall.
     local function chain()
         if not move(5, "Morale0C", 784, 862, 254, 274) then return false end
         if not move(4, "Morale0B", 786, 850, 262, 287) then return false end
         if not move(7, "Morale0A", 783, 857, 263, 293) then return false end
         if not move(9, "Crosslower", 777, 857, 254, 290) then return false end
+        if killAds then
+            if not move(14, "Crossupper", 399, 545, 255, 256) then return false end
+            if not move(18, "Resource1A", 786, 860, 255, 274) then return false end
+            if not killCell() then return false end
+            if not move(20, "Resource1B", 784, 852, 254, 293) then return false end
+            if not killCell() then return false end
+            if not move(21, "Resource1A", 123, 189, 262, 297) then return false end
+            if not move(19, "Crossupper", 122, 189, 258, 282) then return false end
+            if not move(17, "Crosslower", 439, 536, 467, 470) then return false end
+        end
         if not move(15, "Morale1A", 781, 858, 258, 290) then return false end
+        if killAds and not killCell() then return false end
         if not move(23, "Morale1B", 782, 850, 259, 276) then return false end
+        if killAds and not killCell() then return false end
         if not move(25, "Morale1C", 802, 865, 264, 286) then return false end
+        if killAds and not killCell() then return false end
         if not move(28, "Captain1", 430, 537, 254, 255) then return false end
         return true
     end
@@ -333,8 +378,6 @@ local function round(before)
         return false
     end
 
-    -- Only the captain has to die: the brawlers in Morale1A-C and the
-    -- healers are skipped on the way in.
     if not killCaptain() then return false end
 
     bot.drop.pickup({ ITEM })
@@ -354,6 +397,10 @@ end
 local function main(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
+    local killAds = opts.killAds
+    if killAds == nil then
+        killAds = (MINERVA.inputs and MINERVA.inputs["Kill ads"] or "Yes") == "Yes"
+    end
     if trophies() >= quant then
         print("Combat Trophy: already holding " .. trophies() .. " (target " .. quant .. ")")
         return true
@@ -373,13 +420,14 @@ local function main(quant, opts)
     end
     bot.drop.register({ ITEM, "The Secret 4", "Yoshino's Citrine" })
     equipAmulet()
-    print("Combat Trophy: farming to " .. quant .. " (holding " .. trophies() .. ")")
+    print("Combat Trophy: farming to " .. quant .. " (holding " .. trophies()
+        .. ")" .. (killAds and ", full clear (Kill ads)" or ", captain only"))
 
     local stalls = 0
     while trophies() < quant do
         bot.travelExact("battleon-999999")
         local before = trophies()
-        round(before)
+        round(before, killAds)
         if trophies() > before then
             stalls = 0
         else
