@@ -206,14 +206,18 @@ local function buyItem(shopId, map, item, quant)
     if have >= quant then return true end
     local missing = quant - have
     -- Merge rows can demand Gold Vouchers as turn-ins (Power Tonic
-    -- wants a 500k); buy those with held gold first, the way Skua's
-    -- voucher farm does, instead of failing the merge short.
+    -- wants 500k vouchers); buy those with held gold first, the way
+    -- Skua's voucher farm does, instead of failing the merge short.
+    -- A buy the server refuses still answers true here (the packet
+    -- went out), so arrival is proven by ownership anywhere, with
+    -- one retry, and the counts are logged when it never lands.
     local shop = bot.shop(shopId, map)
     local opened, row = pcall(function()
         shop:open()
         return shop:row(item)
     end)
-    if opened and row and row.turnin then
+    local function ensureVoucherTurnins()
+        if not (opened and row and row.turnin) then return true end
         local stack = row.qty and row.qty > 0 and row.qty or 1
         local merges = math.ceil(missing / stack)
         for _, need in ipairs(row.turnin) do
@@ -227,21 +231,37 @@ local function buyItem(shopId, map, item, quant)
                 if not bagged then return false, bagErr end
             end
         end
+        return true
     end
-    local before = bot.inventory.count(item)
-    local called, bought, err = pcall(function()
-        return bot.shop(shopId, map):buy(item, missing)
-    end)
-    if not called then
-        return false, item .. ": shop " .. shopId .. " failed: " .. tostring(bought)
+    local function counts(name)
+        return "bag " .. bot.inventory.count(name)
+            .. ", bank " .. bot.inventory.count(name, "bank")
+            .. ", house " .. bot.inventory.count(name, "house")
     end
-    if not bought then
-        return false, item .. ": " .. tostring(err)
+    for attempt = 1, 2 do
+        local vouched, voucherErr = ensureVoucherTurnins()
+        if not vouched then return false, voucherErr end
+        local before = bot.inventory.count(item)
+        local called, bought, err = pcall(function()
+            return bot.shop(shopId, map):buy(item, missing)
+        end)
+        if not called then
+            return false, item .. ": shop " .. shopId .. " failed: " .. tostring(bought)
+        end
+        if not bought then
+            return false, item .. ": " .. tostring(err)
+        end
+        if Shared.waitFor(item, before + missing, { timeout = 10000 }) then
+            return true
+        end
+        bot.drop.pickup({ item })
+        if Shared.ensureBag(item, before + missing) then return true end
+        if attempt < 2 then
+            print("buyItem: " .. item .. " attempt " .. attempt
+                .. " did not arrive (" .. counts(item) .. "); retrying")
+        end
     end
-    if not Shared.waitFor(item, before + missing, { timeout = 5000 }) then
-        return false, item .. " did not arrive after buying it"
-    end
-    return true
+    return false, item .. " did not arrive after buying it (" .. counts(item) .. ")"
 end
 
 -- Skua's optional SellQuestClass: put the class worn before the
