@@ -133,13 +133,27 @@ local function ensureShard()
     if not VoidChasm.main() then
         return false, "Void Chasm storyline did not complete"
     end
-    local ok, err = Supplies.ensureMaterial("Essence of Nulgath", 1, BOSS)
-    if not ok then return false, err end
-    local bought, buyErr = Shared.buyAndWait(2410, "voidchasm", SHARD)
-    if not bought then
-        return false, SHARD .. " buy failed: " .. tostring(buyErr)
+    -- The buy packet can be answered while the grant lands outside the
+    -- bag (a bank stack, the floor), which the arrival wait in buyAndWait
+    -- cannot see; pick it up wherever it landed and retry the buy once
+    -- before giving up. A refused buy consumes no Essence, and a landed
+    -- one is caught by the pickup/ensureBag checks, so the retry never
+    -- double-spends.
+    local lastErr
+    for attempt = 1, 2 do
+        local ok, err = Supplies.ensureMaterial("Essence of Nulgath", 1, BOSS)
+        if not ok then return false, err end
+        local bought, buyErr = Shared.buyAndWait(2410, "voidchasm", SHARD)
+        if bought then return Shared.ensureBag(SHARD, 1) end
+        lastErr = buyErr
+        bot.drop.pickup({ SHARD })
+        local bagged, bagErr = Shared.ensureBag(SHARD, 1)
+        if bagged then return true end
+        lastErr = bagErr or lastErr
+        print(LABEL .. ": " .. SHARD .. " buy attempt " .. attempt
+            .. " did not land in the bag (" .. tostring(lastErr) .. ")")
     end
-    return Shared.ensureBag(SHARD, 1)
+    return false, SHARD .. " buy failed: " .. tostring(lastErr)
 end
 
 local function ensureRoentgeniums(quant)

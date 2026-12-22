@@ -123,7 +123,10 @@ end
 function M.chainCompleted(q)
     local data = q.data()
     if not data or not data.slot or data.slot < 0 then return q.isCompleted() end
-    return bot.questValue(data.slot) >= (data.value or 0)
+    -- A nil or 0 chain value carries no slot progress (see q.isCompleted):
+    -- fall back to the quest's own completion status instead.
+    if not data.value or data.value <= 0 then return q.isCompleted() end
+    return bot.questValue(data.slot) >= data.value
 end
 
 -- Moves a quest's chain slot forward to its value (Skua's UpdateQuest):

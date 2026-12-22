@@ -408,7 +408,10 @@ function bot.quest(id)
         if q.status() == "completed" then return true end
         local data = q.data()
         if not data or not data.slot or data.slot < 0 then return false end
-        return bot.questValue(data.slot) >= (data.value or 0)
+        -- A nil or 0 chain value carries no slot progress: every slot
+        -- trivially reaches 0, so the slot alone never completes it.
+        if not data.value or data.value <= 0 then return false end
+        return bot.questValue(data.slot) >= data.value
     end
 
     -- Daily, weekly and monthly quests track completion in a client
