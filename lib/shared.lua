@@ -143,6 +143,18 @@ function M.updateChain(questId, timeout)
     if bot.questValue(data.slot) >= data.value then return true end
     engine.send("updateQuest", data.slot, data.value)
     if not q.waitChain(timeout or 3000) then
+        -- The server refuses jumps it did not earn (slot 196 stays at 1
+        -- on an account that never played Mind Games), so the packet
+        -- alone never opens hunts whose map gates on the client-side
+        -- chain value (treetitanbattle ejects the avatar until Mind
+        -- Games reads complete). Skua's UpdateQuest is a fake-complete,
+        -- so fake the host client's slot the same way when the server
+        -- did not move it; headless accounts have no client slot to
+        -- fake and keep the warning.
+        if bot.setQuestValue and bot.setQuestValue(data.slot, data.value, 5000)
+            and bot.questValue(data.slot) >= data.value then
+            return true
+        end
         return true, "quest " .. questId .. " chain value did not update"
     end
     return true

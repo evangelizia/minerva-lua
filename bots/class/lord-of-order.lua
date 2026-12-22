@@ -45,8 +45,10 @@ local LAST_QUEST = 7165
 
 local chainCompleted = Shared.chainCompleted
 
--- Skua sends UpdateQuest before the Lionfang and Gaiazor hunts so their
--- chains open; only move the chain slot forward.
+-- Skua sends UpdateQuest before the Lionfang and Dakka hunts so their
+-- chains open; only move the chain slot forward. The Dakka hunt needs
+-- it: treetitanbattle ejects the avatar until Mind Games (4361) reads
+-- complete client-side.
 local function updateChain(questId)
     local ok, err = Shared.updateChain(questId)
     if err then print("Lord of Order: " .. tostring(err)) end
