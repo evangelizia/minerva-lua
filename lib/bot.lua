@@ -2273,7 +2273,10 @@ party_quest_hunt_done = function(drop, target)
     if not spec or spec.host ~= engine.player.name then return true end
     local need = party_quest_requirement_for_drop(spec, drop)
     if not need then return true end
-    local wanted = math.max(tonumber(target) or 0, need.qty)
+    -- A published multi turn-in scales the barrier too: members must
+    -- hold the full count the turn-in will consume, not one set.
+    local wanted = math.max(tonumber(target) or 0,
+        need.qty * (spec.turnin_times or 1))
     local rows = party_rows()
     local host = tostring(engine.player.name):lower()
     local pending = {}
@@ -2479,7 +2482,8 @@ function bot.party.quest.membersHave(drop, qty)
     if not spec or spec.host ~= engine.player.name then return true end
     local need = party_quest_requirement_for_drop(spec, drop)
     if not need then return bot.party.hunt.done(drop, qty) end
-    local wanted = math.max(tonumber(qty) or 0, need.qty or 0)
+    local wanted = math.max(tonumber(qty) or 0,
+        (need.qty or 0) * (spec.turnin_times or 1))
     local rows = party_rows()
     local host = tostring(engine.player.name):lower()
     for _, member in ipairs(spec.members or {}) do
@@ -2531,6 +2535,23 @@ end
 -- moves on instead of hanging on a session nobody is driving.
 bot.party.quest.clearHelper = function(session_id)
     party_quest_turn_in_done(session_id, false)
+end
+
+-- Publishes the intended multi turn-in count into the active shared
+-- quest at hunt time, so member counts and hunt barriers scale to the
+-- full count from the start instead of learning it at turn-in, when
+-- the hunt is already over. Answers whether a spec took the count.
+bot.party.quest.publishTimes = function(quest_id, times)
+    if not bot.isLeader() or not times then return false end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then
+        return false
+    end
+    spec.turnin_times = times
+    spec.touched = engine.now()
+    engine.shared.set(PARTY_QUEST, spec)
+    party_quest_host_session = spec.id
+    return true
 end
 
 local function party_quest_write(spec, me, state, reason, items, names, signature)
@@ -2732,17 +2753,39 @@ function bot.party.quest.collect(spec)
     end
 end
 
+-- Accept refusals are retried on this pace for the window below before
+-- the member settles as a helper for the session: a transient refusal
+-- (server never answered, unlock landing a moment later) must not
+-- finalise the account as a helper on the first tick. Table fields,
+-- not chunk locals: this chunk is at the local ceiling.
+bot.party.quest.acceptRetryMs = 1000
+bot.party.quest.acceptRetryWindowMs = 30000
+
 -- A member left behind on the previous quest still holds it accepted. When
 -- it is ready, turning it in advances the chain slot the current quest's
 -- accept was refused on, so the member can accept and carry on instead of
 -- staying a helper (and never attacking again) for the rest of the run.
+-- Also the stranded case: the host's barrier timed out or its session
+-- ended while this member was still working, and the member finished
+-- the items afterwards with no session left to turn in under. The last
+-- choice and count the shared quest published for this quest win when
+-- the bag covers them; otherwise the first offered choice, one turn-in.
 -- Answers whether one went in.
 local function party_quest_flush_ready()
     for id, row in pairs(engine.quests() or {}) do
         if row.status == "accepted" then
             local held = bot.quest(id)
-            if held.isReady() then
-                local ok = held.turnIn(held.rewardChoice())
+            local stored = bot.party.quest.lastTurnIn
+            local matched = type(stored) == "table" and stored.quest == id
+            local data = held.data()
+            local choices = data and data.reward_items and data.reward_items.itemsC
+            local has_choice = choices and #choices > 0
+            local choice = (matched and has_choice and stored.choice)
+                or held.rewardChoice()
+            local times = matched and stored.times or nil
+            if times and not held.isReady(times) then times = nil end
+            if held.isReady(times) then
+                local ok = held.turnIn(choice, times)
                 if ok then return true end
             end
         end
@@ -2759,6 +2802,8 @@ local function party_quest_member(spec, me)
         party_quest_write_sig = nil
         bot.party.quest.collect_last = 0
         bot.party.quest.collect_at = 0
+        bot.party.quest.acceptRefusedAt = nil
+        bot.party.quest.acceptRefusedSince = nil
     end
     if engine.role() ~= "quest" then
         party_preparing, party_help_phase = false, false
@@ -2779,6 +2824,14 @@ local function party_quest_member(spec, me)
     local current = party_quest_alive(spec)
     if not current then return end
     spec = current
+    -- Remember the host's published choice and count for this quest:
+    -- if the session ends before this member turns in (barrier timeout,
+    -- host stopped), the stranded flush turns in the same way the host
+    -- intended instead of guessing afterwards.
+    if spec.turnin_times ~= nil then
+        bot.party.quest.lastTurnIn = { quest = spec.quest,
+            choice = spec.choice, times = spec.turnin_times }
+    end
     if party_quest_local_final then return end
     local q = bot.quest(spec.quest)
     local data = q.data()
@@ -2817,9 +2870,30 @@ local function party_quest_member(spec, me)
         return
     end
     if status ~= "accepted" then
+        -- Refusals retry on a pace for a bounded window instead of
+        -- finalising on the first failed tick: an unlock landing a
+        -- moment later (or a ready previous quest flushing below) then
+        -- still joins the session. While the window runs the member
+        -- reports as a helper, so the host's barriers never wait on an
+        -- account that may never accept; the window gives up at the
+        -- same bound the turn-in barrier uses.
+        local now = engine.now()
         if not party_quest_accept_refused then
             local ok, err = q.accept()
             if not ok then
+                party_quest_accept_refused = tostring(err or "server refused")
+                bot.party.quest.acceptRefusedAt = now
+                bot.party.quest.acceptRefusedSince = now
+            end
+        elseif now - (bot.party.quest.acceptRefusedAt or now)
+            >= bot.party.quest.acceptRetryMs then
+            local ok, err = q.accept()
+            bot.party.quest.acceptRefusedAt = now
+            if ok then
+                party_quest_accept_refused = nil
+                bot.party.quest.acceptRefusedAt = nil
+                bot.party.quest.acceptRefusedSince = nil
+            else
                 party_quest_accept_refused = tostring(err or "server refused")
             end
         end
@@ -2829,11 +2903,20 @@ local function party_quest_member(spec, me)
         if party_quest_accept_refused then
             if party_quest_flush_ready() then
                 party_quest_accept_refused = nil
+                bot.party.quest.acceptRefusedAt = nil
+                bot.party.quest.acceptRefusedSince = nil
                 return
             end
-            party_quest_local_final = "helper"
+            if now - (bot.party.quest.acceptRefusedSince or now)
+                >= bot.party.quest.acceptRetryWindowMs then
+                party_quest_local_final = "helper"
+                party_quest_write(spec, me, "helper",
+                    "cannot accept: " .. party_quest_accept_refused, nil, nil, "helper|accept")
+                return
+            end
             party_quest_write(spec, me, "helper",
-                "cannot accept: " .. party_quest_accept_refused, nil, nil, "helper|accept")
+                "cannot accept: " .. party_quest_accept_refused, nil, nil,
+                "helper|accept-pending")
             return
         end
     end
@@ -2893,8 +2976,22 @@ end
 
 local function party_quest_tick()
     local spec = party_quest_read()
-    if not spec or bot.isLeader() then
+    if bot.isLeader() then
         party_preparing, party_help_phase = false, false
+        return
+    end
+    -- No session for this account (always, or not in this spec's
+    -- snapshot): a ready quest left behind by an ended session turns
+    -- in here instead of stranding accepted-and-ready until some
+    -- later accept refusal flushes it.
+    local function flush_stranded()
+        party_preparing, party_help_phase = false, false
+        if engine.role() == "quest" and engine.player.online then
+            party_quest_flush_ready()
+        end
+    end
+    if not spec then
+        flush_stranded()
         return
     end
     local me = engine.player.name
@@ -2906,7 +3003,7 @@ local function party_quest_tick()
             end
         end
     end
-    party_preparing, party_help_phase = false, false
+    flush_stranded()
 end
 
 -- Automatic party hunts

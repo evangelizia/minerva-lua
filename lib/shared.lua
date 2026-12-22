@@ -197,6 +197,10 @@ function M.completeQuest(id, map, steps, opts)
         if accepted.isAccepted and not accepted.isAccepted() then
             return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
         end
+        -- A multi turn-in is shared from the hunt on, not learned at
+        -- turn-in: member counts and hunt barriers scale to the full
+        -- count (see bot.party.quest.publishTimes).
+        if opts.times then bot.party.quest.publishTimes(id, opts.times) end
     end
     for _, step in ipairs(steps or {}) do
         if step.collect then
@@ -248,6 +252,7 @@ function M.completeQuest(id, map, steps, opts)
         wait_rewards = opts.wait_rewards,
         register_rewards = opts.register_rewards,
         choice = opts.choice,
+        times = opts.times,
     })
     if not turned then
         -- The turn-in itself landed but a reward never showed in the bag
