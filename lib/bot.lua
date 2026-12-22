@@ -2132,6 +2132,7 @@ party_quest_start = function(quest_id)
     engine.log("party quest " .. tostring(quest_id) .. ": sharing with "
         .. table.concat(members, ", "))
     party_quest_write_sig = nil
+    bot.party.quest.fightTarget = nil
     if bot.party.quest.publishHost then bot.party.quest.publishHost(spec) end
 end
 
@@ -2383,6 +2384,18 @@ bot.party.quest.publishHost = function(spec)
     local state, reason, items, names, signature = bot.party.quest.selfState(spec)
     if not state then return end
     party_quest_write(spec, engine.player.name, state, reason, items, names, signature)
+    -- The monster the host fight is on, so working members can engage that
+    -- one on their own instead of picking whatever is nearest by id.
+    local intended = bot.party.quest.fightTarget
+    if intended then
+        local key = party_quest_key(spec.id, engine.player.name)
+        local record = engine.shared.get(key)
+        if type(record) == "table" then
+            record.target = intended.id
+            record.targetName = intended.name
+            engine.shared.set(key, record)
+        end
+    end
 end
 
 -- An account that no longer needs this quest's drops (ready, done or
@@ -5418,16 +5431,23 @@ function bot.combat.fight(target, rotation, opts)
         local monster = find_monster(match)
         if not monster then
             bot.target = nil
+            bot.party.quest.fightTarget = nil
             return seen and "killed" or "target_lost"
         end
         if spawns == nil then
             spawns = monster.respawns
         elseif monster.respawns ~= spawns then
             bot.target = nil
+            bot.party.quest.fightTarget = nil
             return "killed"
         end
         seen = true
         bot.target = monster
+        if bot.isLeader()
+            and (not bot.party.quest.fightTarget
+                or bot.party.quest.fightTarget.id ~= monster.id) then
+            bot.party.quest.fightTarget = { id = monster.id, name = monster.name }
+        end
         local hp = engine.player.hp
         if hp ~= nil and hp <= 0 then
             -- Death is a pause when a checkpoint is armed: wait out the
@@ -5569,13 +5589,24 @@ local function party_target()
     -- A quest member still farming this quest engages on its own instead
     -- of waiting for the host to hit first: finished accounts hold their
     -- casts until a working member is on the monster, so if nobody starts
-    -- the fight the whole party stands idle. The lowest living monster in
-    -- this cell is the pick both sides converge on when the cell holds
-    -- the quest hunt, and once it is engaged the mirror path above keeps
-    -- it on the host's target from there.
+    -- the fight the whole party stands idle. It engages the monster the
+    -- host fight is on (published in the host quest record), never just
+    -- the nearest living monster: an unrelated pick wastes the hold and
+    -- can pull a fight the quest does not need.
     if engine.role() == "quest" and party_help_phase then
-        local monster = find_monster(function() return true end)
-        if monster then return monster end
+        local spec = party_quest_read()
+        local record = spec and spec.host
+            and engine.shared.get(party_quest_key(spec.id, spec.host))
+        if type(record) == "table" then
+            if type(record.target) == "number" then
+                local monster = bot.monster(record.target)
+                if monster then return monster end
+            end
+            if record.targetName then
+                local monster = bot.monster(record.targetName)
+                if monster then return monster end
+            end
+        end
     end
     local names, ids = {}, {}
     for _, account in ipairs(engine.party()) do
