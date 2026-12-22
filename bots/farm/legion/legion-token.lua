@@ -361,6 +361,10 @@ function M.infernalBetrayal(quant, opts)
 end
 
 -- Legion Castle item: quests 6822/6743 pay tokens, 6742 pays Bone Sigils.
+-- Axeros' Brooch is registered like Skua's registered quest does it: the
+-- boss drops it while being killed for Legion Fiend Rider Slain, and the
+-- loop then turns 6743 in for its 120 tokens instead of leaving the brooch
+-- on the floor.
 function M.legionCastle(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
@@ -370,6 +374,7 @@ function M.legionCastle(quant, opts)
         return false
     end
     print("Legion Token: Legion Castle method")
+    bot.drop.add("Axeros' Brooch")
     return farmQuests("Legion Castle", quant,
         { { id = 6822 }, { id = 6743 }, { id = 6742, prefer = "Bone Sigil" } },
         {
@@ -381,15 +386,17 @@ function M.legionCastle(quant, opts)
 end
 
 -- First Class Entertainment: no pet, but the boss only pays out in a full
--- party. The cascade gives up when the room has nobody (as Skua's does);
--- pass { waitForParty = true } to wait for people instead.
+-- party. The party only gathers in the public room, so this joins the exact
+-- public area instead of the run's private room (as Skua's publicRoom join
+-- does). The cascade gives up when the room has nobody (as Skua's cascade
+-- does); pass { waitForParty = true } to wait for people instead.
 function M.firstClassEntertainment(quant, opts)
     quant = quant or DEFAULT_QUANT
     opts = opts or {}
     if tokens() >= quant then return true end
     if not JoinLegion.join() then return false end
     print("Legion Token: First Class Entertainment method")
-    bot.travel("legionarena", "Boss", "Left")
+    bot.travelExact("legionarena", "Boss", "Left")
     local function partySize()
         local count = 1
         for _ in pairs(engine.players() or {}) do count = count + 1 end
@@ -494,6 +501,10 @@ local function main(quant, opts)
             return false
         end
         print("Legion Token: " .. methodName .. " method selected")
+        -- Picking a method outright is the standalone script: wait for its
+        -- party instead of the cascade's short give-up (First Class
+        -- Entertainment is the only method that reads this).
+        opts.waitForParty = true
         method(quant, opts)
     end
     local done = tokens() >= quant

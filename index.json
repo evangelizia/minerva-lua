@@ -1138,7 +1138,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5c2db10a29f418a4a89d8c9ef640f7b5f8b0bd82b5c3927c5fb04a42931fd444"
+    "sha256": "1bb9adf2d4a26b74415cc99cff00ce12190c876359786811eefbfa40c58b698f"
   },
   {
     "path": "bots/farm/legion/seven-circles-war.lua",
