@@ -23,10 +23,10 @@
 -- order buys and ranks it before accepting (Skua accepts first).
 -- Absolution (8743) and Vainglory (8744) follow: Slimed Sigils
 -- and the Ascended pair from therift, then the five Awe relics
--- through bots/items/awe-gears (M.getPauldronRelic carries the
+-- through bots/items/boosted/awe-gears (M.getPauldronRelic carries the
 -- member shortcut Vainglory uses too).
 -- Avarice (8745) farms Penance and Indulgence x50 through
--- bots/items/head-of-the-legion-beast after the Seven Circles
+-- bots/items/boosted/head-of-the-legion-beast after the Seven Circles
 -- War story.
 -- Penitence (8822) farms the Night Mare Scythe (quest 3270 off
 -- Binky), Sapphire Orbs, the Boreal Cavalier Bardiche and Void
@@ -42,8 +42,8 @@
 -- Head of Orochi (quest 7924 turn-ins on Perfect Orochi Scales)
 -- for the DragonSoul Shinobi in shadowfortress.
 -- Hero's Valiance (8741) closes the weapon chain: Fire Champion's
--- Armor (bots/items/fire-champions-armor), Dragon of Time without
--- extras, the Eternal Drakath set (bots/items/eternal-drakath-set),
+-- Armor (bots/items/boosted/fire-champions-armor), Dragon of Time without
+-- extras, the Eternal Drakath set (bots/items/boosted/eternal-drakath-set),
 -- one Lord of Order daily step, the Eternity Blade (quest 3485 off
 -- Slugbutter), the DoomFire Token (Sepulchure's Original Helm's
 -- ensureDoomFireToken) and ArchPaladin for the armor turn-in. The
@@ -76,7 +76,7 @@
 -- the Void Realm (exported from necrotic-sword-of-doom), the
 -- Blademaster Sword Scroll (exported from yami-no-ronin),
 -- 3 Archfiend Essence Fragments (Nulgath Demands Work) and
--- the Awescended set (bots/items/awe-ascension). The Divine
+-- the Awescended set (bots/items/boosted/awe-ascension). The Divine
 -- Will off Azalith is not soloable -- Skua stops there asking
 -- for a manual kill, and so does this port; rerunning resumes.
 -- Dauntless (9172) closes the weapon chain: Shadows of War
@@ -112,8 +112,8 @@ local Shared = require("lib.shared")
 local Leveling = require("bots.farm.leveling")
 local BlacksmithingRep = require("bots.rep.blacksmithing")
 local GoodRep = require("bots.rep.good")
-local AweGears = require("bots.items.awe-gears")
-local HeadOfTheLegionBeast = require("bots.items.head-of-the-legion-beast")
+local AweGears = require("bots.items.boosted.awe-gears")
+local HeadOfTheLegionBeast = require("bots.items.boosted.head-of-the-legion-beast")
 local RankUp = require("bots.farm.rank-up-class")
 local EscherionChapter = require("bots.story.chaos-lords.01-escherion")
 local KitsuneChapter = require("bots.story.chaos-lords.03-kitsune")
@@ -127,16 +127,16 @@ local YokaiStory = require("bots.story.yokai.00-yokai")
 local DragonOfTime = require("bots.class.dragon-of-time")
 local LordOfOrder = require("bots.class.lord-of-order")
 local ArchPaladin = require("bots.class.archpaladin")
-local FireChampionsArmor = require("bots.items.fire-champions-armor")
-local EternalDrakath = require("bots.items.eternal-drakath-set")
+local FireChampionsArmor = require("bots.items.boosted.fire-champions-armor")
+local EternalDrakath = require("bots.items.boosted.eternal-drakath-set")
 local SepulchuresHelm = require("bots.items.sepulchures-original-helm")
 local PrimeFiendShard = require("bots.story.nation.prime-fiend-shard")
 local Tyndarius = require("bots.story.shadows-of-war.15-tyndarius")
-local NecroticSwordOfDoom = require("bots.items.necrotic-sword-of-doom")
-local AweAscension = require("bots.items.awe-ascension")
+local NecroticSwordOfDoom = require("bots.items.boosted.necrotic-sword-of-doom")
+local AweAscension = require("bots.items.boosted.awe-ascension")
 local NDW = require("bots.farm.nation.nulgath-demands-work")
 local ShadowsOfWar = require("bots.story.shadows-of-war.00-shadows-of-war")
-local MalgorsSet = require("bots.items.malgors-armor-set")
+local MalgorsSet = require("bots.items.boosted.malgors-armor-set")
 local ManaCradleMerge = require("bots.farm.merges.mana-cradle")
 local FireAvatarMerge = require("bots.farm.merges.fire-avatar")
 local ElegyOfMadness = require("bots.story.elegy-of-madness.00-elegy-of-madness")

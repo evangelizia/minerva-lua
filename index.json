@@ -147,7 +147,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "46c29a83c897b27e84a5540c4143e5de31882e567fca14f6ef4c57d9100f0a6d"
+    "sha256": "de76acc32d14977f3618d4fe317321ab7cee3d3cd125d809033fcf138ea96b60"
   },
   {
     "path": "bots/class/archpaladin.lua",
@@ -307,7 +307,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cc3ec9de48644f67f6362451d89243fe3f8cecd7a8c729c674d5905c54821321"
+    "sha256": "ce2c3dfc35ca4e64ba277dc06794a4719f07fe15cffd3ab9f1c67613821edfbd"
   },
   {
     "path": "bots/class/dragonslayer-general.lua",
@@ -596,7 +596,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3b38da8112a35c342c32593e5a1e107f3023c9a69e63f7a36d8e5eea277bcaf2"
+    "sha256": "6b0358c5a7585df2829ff3a0814b64fceafae62935d7d48e86f69937041e9fc3"
   },
   {
     "path": "bots/class/lord-of-order.lua",
@@ -852,7 +852,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1e0cdec9d9689aa1513121d6ec3815feacd60626bf60d5e5e61ad7bcd931d2b4"
+    "sha256": "c71fbbbccfbcfafa63d9733ad7756285b86b2554472756f1b732ae93f29f67ad"
   },
   {
     "path": "bots/class/void-highlord.lua",
@@ -1072,7 +1072,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3e6a1439a599dd0b09ad7d79a781f18f38b9d68ed60b98a3dd2f55e73b9e617c"
+    "sha256": "8c6e011e5eb499f850c7c481e0902c18ca803251438822f54d4d9012f8b65f95"
   },
   {
     "path": "bots/farm/combat-trophy.lua",
@@ -2823,7 +2823,23 @@
     "sha256": "d2a6012baff07f49cfe88adc5d6fae5cf3712df2374285f51e0e2b7654ee7c4c"
   },
   {
-    "path": "bots/items/arch-doomknight.lua",
+    "path": "bots/items/archfiend-enchanted-orbs.lua",
+    "kind": "bots",
+    "name": "Archfiend Enchanted Orbs",
+    "keywords": [
+      "archfiend enchanted orbs",
+      "enchanted orbs",
+      "hollowborn trading",
+      "fresh soul",
+      "unidentified 25",
+      "unidentified 36"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c5ce526832ae2e137f54de4c76baebce2330eba4550c4f02e20927e53891d496"
+  },
+  {
+    "path": "bots/items/boosted/arch-doomknight.lua",
     "kind": "bots",
     "name": "Arch DoomKnight Helm",
     "keywords": [
@@ -2841,7 +2857,7 @@
     "sha256": "65f83c4833356f6c86f49fb441dcea6824c729f0e907af3c474407eb0a839e22"
   },
   {
-    "path": "bots/items/archfiend-deathlord.lua",
+    "path": "bots/items/boosted/archfiend-deathlord.lua",
     "kind": "bots",
     "name": "Archfiend DeathLord",
     "keywords": [
@@ -2855,23 +2871,7 @@
     "sha256": "ad4b60bdc443acbccce3989fc75445b3b6f1bb6de190a7006250a04f23dc403f"
   },
   {
-    "path": "bots/items/archfiend-enchanted-orbs.lua",
-    "kind": "bots",
-    "name": "Archfiend Enchanted Orbs",
-    "keywords": [
-      "archfiend enchanted orbs",
-      "enchanted orbs",
-      "hollowborn trading",
-      "fresh soul",
-      "unidentified 25",
-      "unidentified 36"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "c5ce526832ae2e137f54de4c76baebce2330eba4550c4f02e20927e53891d496"
-  },
-  {
-    "path": "bots/items/avatar-of-deaths-scythe.lua",
+    "path": "bots/items/boosted/avatar-of-deaths-scythe.lua",
     "kind": "bots",
     "name": "Avatar Of Death's Scythe",
     "keywords": [
@@ -2886,7 +2886,7 @@
     "sha256": "7726a1c8e5796d4f836dc9b73ad5e87d7cb4c0de20f36effc050b8e3f1795de9"
   },
   {
-    "path": "bots/items/awe-ascension.lua",
+    "path": "bots/items/boosted/awe-ascension.lua",
     "kind": "bots",
     "name": "Awe Ascension",
     "keywords": [
@@ -2902,10 +2902,10 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "db5832a1687db1882e9eb3a5b3b9530aa512946e45578fea6e36e188ed8de32a"
+    "sha256": "f429a62000d267941a581f0fe0cbacc6a11a0656018eb3ca4bbb9ccf075944bf"
   },
   {
-    "path": "bots/items/awe-gears.lua",
+    "path": "bots/items/boosted/awe-gears.lua",
     "kind": "bots",
     "name": "Awe Gears",
     "keywords": [
@@ -2922,10 +2922,10 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "91c26732addbcf0fee655678d95129d39a08c393cb3147b9f84625f8f374c735"
+    "sha256": "0b59c7390c301ff4e51c5dff04ca97db539a88b23c0fa9900ec30a1d4b5278d8"
   },
   {
-    "path": "bots/items/blade-of-awe.lua",
+    "path": "bots/items/boosted/blade-of-awe.lua",
     "kind": "bots",
     "name": "Blade of Awe",
     "keywords": [
@@ -2940,7 +2940,7 @@
     "sha256": "2319286538b6806b091b72e76c0160aa3b58c6908e5c34e1ca068600a1957b11"
   },
   {
-    "path": "bots/items/blinding-light-of-destiny.lua",
+    "path": "bots/items/boosted/blinding-light-of-destiny.lua",
     "kind": "bots",
     "name": "Blinding Light of Destiny",
     "keywords": [
@@ -2964,7 +2964,7 @@
     "sha256": "ea9ae1603be3fd3059df4811bb6c69b211118d4e9b22abb84d34d556ce0fb307"
   },
   {
-    "path": "bots/items/burning-blade-of-abezeth.lua",
+    "path": "bots/items/boosted/burning-blade-of-abezeth.lua",
     "kind": "bots",
     "name": "Burning Blade Of Abezeth",
     "keywords": [
@@ -2984,7 +2984,7 @@
     "sha256": "5844d19fbecda47015a723bfd0a8c4548017115fa1ec835be89afaa0eb6c6f42"
   },
   {
-    "path": "bots/items/burning-blade.lua",
+    "path": "bots/items/boosted/burning-blade.lua",
     "kind": "bots",
     "name": "Burning Blade",
     "keywords": [
@@ -3001,23 +3001,7 @@
     "sha256": "d90bf0e572757a649c5d95786f40fc8426c941ad7a5834cf49b91803601e8794"
   },
   {
-    "path": "bots/items/doomknight-weapon-kit.lua",
-    "kind": "bots",
-    "name": "DoomKnight Weapon Kit",
-    "keywords": [
-      "doomknight weapon kit",
-      "doomsquire weapon kit",
-      "doomsoldier weapon kit",
-      "weapon kit",
-      "sdka",
-      "doom merge"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "744c7271d914a3ce4618817dc8d9deadbb14c0af3eec7ba23cdc2580efc0be7e"
-  },
-  {
-    "path": "bots/items/dragonblade-of-nulgath.lua",
+    "path": "bots/items/boosted/dragonblade-of-nulgath.lua",
     "kind": "bots",
     "name": "DragonBlade of Nulgath",
     "keywords": [
@@ -3036,7 +3020,7 @@
     "sha256": "532b72e2eecad6521b30a9d97d1eeb3b954fe4f459f8a9ff0ab1321c3d1dc7dc"
   },
   {
-    "path": "bots/items/empowered-ungodly-reavers.lua",
+    "path": "bots/items/boosted/empowered-ungodly-reavers.lua",
     "kind": "bots",
     "name": "Empowered Ungodly Reavers",
     "keywords": [
@@ -3054,25 +3038,7 @@
     "sha256": "0c34a00cc4a81dba7b967f6d206252ea0dc1481dea9c20201235ce0d3612d9f7"
   },
   {
-    "path": "bots/items/enchanted-nulgath-nation-house.lua",
-    "kind": "bots",
-    "name": "Enchanted Nulgath Nation House",
-    "keywords": [
-      "enchanted nulgath nation house",
-      "ennh",
-      "nulgath nation house",
-      "house",
-      "tercessuinotlim",
-      "pink star diamond",
-      "musgravite",
-      "cemaros amethyst"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "f304ed21a9692f6479acd0908a4de883ff32ee51fc8deb8e1fe2cab6a0d6ce47"
-  },
-  {
-    "path": "bots/items/eternal-drakath-set.lua",
+    "path": "bots/items/boosted/eternal-drakath-set.lua",
     "kind": "bots",
     "name": "Eternal Drakath Set",
     "keywords": [
@@ -3086,10 +3052,10 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "21e01d5e188be02edc99cc8d0ea37bfbbcdeea23cf38e98de9bbe3fcd1628d6d"
+    "sha256": "1c0aef831b9b709ce7227af776edfe6d66ac62adbc455985b76791bcdbb997bb"
   },
   {
-    "path": "bots/items/exalted-apotheosis.lua",
+    "path": "bots/items/boosted/exalted-apotheosis.lua",
     "kind": "bots",
     "name": "Exalted Apotheosis",
     "keywords": [
@@ -3107,7 +3073,7 @@
     "sha256": "f51709f9e5b885392ea2d42d15fc748ab471e39b51ff58befc0ece5f0ed570e5"
   },
   {
-    "path": "bots/items/fire-champions-armor.lua",
+    "path": "bots/items/boosted/fire-champions-armor.lua",
     "kind": "bots",
     "name": "Fire Champion's Armor",
     "keywords": [
@@ -3127,7 +3093,7 @@
     "sha256": "6c57618fc316685485fd49f8ce15fa52e702a5a20278e8ccd521e11775f99eb9"
   },
   {
-    "path": "bots/items/fortitude-and-hubris.lua",
+    "path": "bots/items/boosted/fortitude-and-hubris.lua",
     "kind": "bots",
     "name": "Fortitude + Hubris",
     "keywords": [
@@ -3141,6 +3107,231 @@
     "class": [],
     "autoload": [],
     "sha256": "3068b3a4468fb2ff136b47169d7eb1f870b65c75af9bb6b45c0deef4ff4e25e7"
+  },
+  {
+    "path": "bots/items/boosted/guardian-of-spirits-blade.lua",
+    "kind": "bots",
+    "name": "Guardian of Spirits' Blade",
+    "keywords": [
+      "guardian of spirits blade",
+      "gosb",
+      "weapon",
+      "item",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f0d7f6d0d8c37a54e069bf11ba60bb0e122d3b3f6f66d897c4c02b68c4252c1a"
+  },
+  {
+    "path": "bots/items/boosted/head-of-the-legion-beast.lua",
+    "kind": "bots",
+    "name": "Head of the Legion Beast",
+    "keywords": [
+      "head of the legion beast",
+      "lotlb",
+      "legion beast",
+      "helm",
+      "penance",
+      "indulgence",
+      "seven circles",
+      "sevencircleswar",
+      "beast soul",
+      "souls of heresy",
+      "essence of wrath",
+      "badge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ee7219cb390e7fca082485da434faf8582c9b3cc005c00b5d6ceb665f8439915"
+  },
+  {
+    "path": "bots/items/boosted/lance-of-time.lua",
+    "kind": "bots",
+    "name": "Lance of Time",
+    "keywords": [
+      "lance of time",
+      "lot",
+      "weapon",
+      "item",
+      "lightcaster"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "c42db13044e8326be3a04991cfc14be6e1914e51d6b05cd8267d001f693ffd2b"
+  },
+  {
+    "path": "bots/items/boosted/malgors-armor-set.lua",
+    "kind": "bots",
+    "name": "Malgor's Armor Set",
+    "keywords": [
+      "malgor's armor set",
+      "malgors armor set",
+      "malgor set",
+      "malgor the shadowlord",
+      "shadowlord's helm",
+      "build malgor's armor set",
+      "shadows of war",
+      "mana cradle"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "075fe2c0dbf4baa7f64796899d655be36d8a1ce581a2a810f34ffbddfabb3237"
+  },
+  {
+    "path": "bots/items/boosted/necrotic-blade-of-doom.lua",
+    "kind": "bots",
+    "name": "Necrotic Blade of Doom",
+    "keywords": [
+      "necrotic blade of doom",
+      "nbod",
+      "nsod",
+      "necrotic",
+      "blade",
+      "doom",
+      "void essentia",
+      "flibbitiestgibbet",
+      "shadowfall"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0b36eb2075c4fef9ece3df347946aa93def650178322a8ea5a5ec604eae53006"
+  },
+  {
+    "path": "bots/items/boosted/necrotic-sword-of-doom.lua",
+    "kind": "bots",
+    "name": "Necrotic Sword of Doom",
+    "keywords": [
+      "necrotic sword of doom",
+      "nsod",
+      "necrotic",
+      "sword",
+      "doom",
+      "shadowfall",
+      "void aura"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e4d1b561096fb9de84e09d1bdef48450ac5fa13c6ca7214b4b65987aac5bdbc6"
+  },
+  {
+    "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
+    "kind": "bots",
+    "name": "Sanctified Light of Destiny",
+    "keywords": [
+      "sanctified light of destiny",
+      "slod",
+      "blod",
+      "blinding",
+      "light",
+      "destiny",
+      "platinum",
+      "gold",
+      "refined metal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "011c475e677724a7dd53c633f74b2901b1512f55f710a3f0597621a929c380ac"
+  },
+  {
+    "path": "bots/items/boosted/sepulchures-doomknight-armor.lua",
+    "kind": "bots",
+    "name": "Sepulchure's DoomKnight Armor",
+    "keywords": [
+      "sepulchure's doomknight armor",
+      "sdka",
+      "doomknight armor",
+      "doomknight",
+      "dark spirit orb",
+      "hard core metals",
+      "doom merge",
+      "pinpoint"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "44c63f224cc546aa26fb75bf9b6b1c9b33fc669f8a79381128d611970e2a51ba"
+  },
+  {
+    "path": "bots/items/boosted/shadow-reaper-of-doom.lua",
+    "kind": "bots",
+    "name": "ShadowReaper Of Doom",
+    "keywords": [
+      "shadowreaper of doom",
+      "shadowreaper",
+      "mirror realm token",
+      "undead paladin token",
+      "mirror portal",
+      "verus doomknight"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ac24df9becd01c0d24e211659d904ceaab8c303e8d023148ae761a6ce951c9a8"
+  },
+  {
+    "path": "bots/items/boosted/swirling-the-abyss.lua",
+    "kind": "bots",
+    "name": "Swirling the Abyss",
+    "keywords": [
+      "swirling the abyss",
+      "void soul of nulgath",
+      "sta",
+      "7899",
+      "deathlord armet"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "3641b3aa8b051bd0dc2a8873e3405894f9d5dd68b9e8f0c6405ffec1b8266e20"
+  },
+  {
+    "path": "bots/items/boosted/void-avenger-scythe.lua",
+    "kind": "bots",
+    "name": "Void Avenger Scythe",
+    "keywords": [
+      "void avenger scythe",
+      "scythe",
+      "sisyphean",
+      "batwing",
+      "eternal rest",
+      "5025",
+      "ungodly reavers"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "80828df8f77992f056262107635b0ae7be157e1c2e65810f3a0d8eefde99576e"
+  },
+  {
+    "path": "bots/items/doomknight-weapon-kit.lua",
+    "kind": "bots",
+    "name": "DoomKnight Weapon Kit",
+    "keywords": [
+      "doomknight weapon kit",
+      "doomsquire weapon kit",
+      "doomsoldier weapon kit",
+      "weapon kit",
+      "sdka",
+      "doom merge"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4e4a81a6daea466a3cdb8224fcdd3437a87be0499959f7e9c2fd5ef1adce2f44"
+  },
+  {
+    "path": "bots/items/enchanted-nulgath-nation-house.lua",
+    "kind": "bots",
+    "name": "Enchanted Nulgath Nation House",
+    "keywords": [
+      "enchanted nulgath nation house",
+      "ennh",
+      "nulgath nation house",
+      "house",
+      "tercessuinotlim",
+      "pink star diamond",
+      "musgravite",
+      "cemaros amethyst"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f304ed21a9692f6479acd0908a4de883ff32ee51fc8deb8e1fe2cab6a0d6ce47"
   },
   {
     "path": "bots/items/golden-blade-of-fate.lua",
@@ -3174,76 +3365,6 @@
     "sha256": "437e27fe52f6a525e7599e2cce8e12a83ead8e0992440b6f7646cc2e070d74d6"
   },
   {
-    "path": "bots/items/guardian-of-spirits-blade.lua",
-    "kind": "bots",
-    "name": "Guardian of Spirits' Blade",
-    "keywords": [
-      "guardian of spirits blade",
-      "gosb",
-      "weapon",
-      "item",
-      "lightcaster"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "f0d7f6d0d8c37a54e069bf11ba60bb0e122d3b3f6f66d897c4c02b68c4252c1a"
-  },
-  {
-    "path": "bots/items/head-of-the-legion-beast.lua",
-    "kind": "bots",
-    "name": "Head of the Legion Beast",
-    "keywords": [
-      "head of the legion beast",
-      "lotlb",
-      "legion beast",
-      "helm",
-      "penance",
-      "indulgence",
-      "seven circles",
-      "sevencircleswar",
-      "beast soul",
-      "souls of heresy",
-      "essence of wrath",
-      "badge"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "ee7219cb390e7fca082485da434faf8582c9b3cc005c00b5d6ceb665f8439915"
-  },
-  {
-    "path": "bots/items/lance-of-time.lua",
-    "kind": "bots",
-    "name": "Lance of Time",
-    "keywords": [
-      "lance of time",
-      "lot",
-      "weapon",
-      "item",
-      "lightcaster"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "c42db13044e8326be3a04991cfc14be6e1914e51d6b05cd8267d001f693ffd2b"
-  },
-  {
-    "path": "bots/items/malgors-armor-set.lua",
-    "kind": "bots",
-    "name": "Malgor's Armor Set",
-    "keywords": [
-      "malgor's armor set",
-      "malgors armor set",
-      "malgor set",
-      "malgor the shadowlord",
-      "shadowlord's helm",
-      "build malgor's armor set",
-      "shadows of war",
-      "mana cradle"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "075fe2c0dbf4baa7f64796899d655be36d8a1ce581a2a810f34ffbddfabb3237"
-  },
-  {
     "path": "bots/items/mysterious-egg.lua",
     "kind": "bots",
     "name": "Mysterious Egg",
@@ -3258,42 +3379,6 @@
     "class": [],
     "autoload": [],
     "sha256": "2fec3dfa622824c451ffe1d2bb350c2273e511302223f002686523da7514637d"
-  },
-  {
-    "path": "bots/items/necrotic-blade-of-doom.lua",
-    "kind": "bots",
-    "name": "Necrotic Blade of Doom",
-    "keywords": [
-      "necrotic blade of doom",
-      "nbod",
-      "nsod",
-      "necrotic",
-      "blade",
-      "doom",
-      "void essentia",
-      "flibbitiestgibbet",
-      "shadowfall"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "f52be308fc0652ab9750753c6751310a54473b5efc2dc466d2f2f64b08550147"
-  },
-  {
-    "path": "bots/items/necrotic-sword-of-doom.lua",
-    "kind": "bots",
-    "name": "Necrotic Sword of Doom",
-    "keywords": [
-      "necrotic sword of doom",
-      "nsod",
-      "necrotic",
-      "sword",
-      "doom",
-      "shadowfall",
-      "void aura"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "e4d1b561096fb9de84e09d1bdef48450ac5fa13c6ca7214b4b65987aac5bdbc6"
   },
   {
     "path": "bots/items/pink-blade-of-destruction.lua",
@@ -3329,44 +3414,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "28aef101e91a8c6d7a3b9fadf0df5dfc52bf67a132371893c560c5b3dc7162bc"
-  },
-  {
-    "path": "bots/items/sanctified-light-of-destiny.lua",
-    "kind": "bots",
-    "name": "Sanctified Light of Destiny",
-    "keywords": [
-      "sanctified light of destiny",
-      "slod",
-      "blod",
-      "blinding",
-      "light",
-      "destiny",
-      "platinum",
-      "gold",
-      "refined metal"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "e5ebf4373601562dbcba99f24d8d2f66dca748e4920a22d4ce0dc986f31859ef"
-  },
-  {
-    "path": "bots/items/sepulchures-doomknight-armor.lua",
-    "kind": "bots",
-    "name": "Sepulchure's DoomKnight Armor",
-    "keywords": [
-      "sepulchure's doomknight armor",
-      "sdka",
-      "doomknight armor",
-      "doomknight",
-      "dark spirit orb",
-      "hard core metals",
-      "doom merge",
-      "pinpoint"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "44c63f224cc546aa26fb75bf9b6b1c9b33fc669f8a79381128d611970e2a51ba"
+    "sha256": "2cabd135fa339854aacdce52877cf4203c3e66d04edda81353a3202e11b53692"
   },
   {
     "path": "bots/items/sepulchures-original-helm.lua",
@@ -3404,22 +3452,6 @@
     "sha256": "b3d91942dcf694f25a65e218623ff8b50a43f268b2dc08f0ee1a1125d718b3b1"
   },
   {
-    "path": "bots/items/shadow-reaper-of-doom.lua",
-    "kind": "bots",
-    "name": "ShadowReaper Of Doom",
-    "keywords": [
-      "shadowreaper of doom",
-      "shadowreaper",
-      "mirror realm token",
-      "undead paladin token",
-      "mirror portal",
-      "verus doomknight"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "ac24df9becd01c0d24e211659d904ceaab8c303e8d023148ae761a6ce951c9a8"
-  },
-  {
     "path": "bots/items/soulforge-hammer.lua",
     "kind": "bots",
     "name": "Soulforge Hammer",
@@ -3434,38 +3466,6 @@
     "class": [],
     "autoload": [],
     "sha256": "14507359168ec6b186c0409569e2f08ad4c5efe021d5ee5d1cf8d23dc4ab17be"
-  },
-  {
-    "path": "bots/items/swirling-the-abyss.lua",
-    "kind": "bots",
-    "name": "Swirling the Abyss",
-    "keywords": [
-      "swirling the abyss",
-      "void soul of nulgath",
-      "sta",
-      "7899",
-      "deathlord armet"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "3641b3aa8b051bd0dc2a8873e3405894f9d5dd68b9e8f0c6405ffec1b8266e20"
-  },
-  {
-    "path": "bots/items/void-avenger-scythe.lua",
-    "kind": "bots",
-    "name": "Void Avenger Scythe",
-    "keywords": [
-      "void avenger scythe",
-      "scythe",
-      "sisyphean",
-      "batwing",
-      "eternal rest",
-      "5025",
-      "ungodly reavers"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "80828df8f77992f056262107635b0ae7be157e1c2e65810f3a0d8eefde99576e"
   },
   {
     "path": "bots/items/void-spartan.lua",
@@ -3627,7 +3627,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "02d271e043a98d1ea7f19633160433929b76f906f38aeb5718880b1a0bb43b33"
+    "sha256": "480ceaad1a9785db718dc1f6d6d721276a8e1c875614ada28e5a5398c8201f9b"
   },
   {
     "path": "bots/rep/brethwren.lua",
@@ -6101,7 +6101,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "53265aec4ef90cc83c5ebaa1ad308af557f513d15f0ab5643ed01abfdd700805"
+    "sha256": "53ba20fead91ff4745ae4acdf29fc4888296f8c105d63b980d9c2c0283b3e6b5"
   },
   {
     "path": "bots/story/nation/shadowblast-arena.lua",

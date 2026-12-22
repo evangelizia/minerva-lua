@@ -4,7 +4,7 @@
 -- Blade of Awe rank farm, the reputation half of Farm/REP/BladeofAweREP.cs.
 -- Quest 2935 "Find the Hilt!" repeats for reputation off the Skeletal Vikings
 -- in the Swordhaven crypt. The five-part chain that opens the Awe shop is
--- unlock() here, called by bots/items/blade-of-awe.lua before it buys the
+-- unlock() here, called by bots/items/boosted/blade-of-awe.lua before it buys the
 -- blade; the rep loop alone does not need it. Owning the Blade of Awe means
 -- the chain is already done, so unlock() skips it.
 

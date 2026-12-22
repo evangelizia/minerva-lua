@@ -17,7 +17,7 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local LABEL = "DoomKnightWeaponKit"
 
-local SDKA = require("bots.items.sepulchures-doomknight-armor")
+local SDKA = require("bots.items.boosted.sepulchures-doomknight-armor")
 
 local function input(name, fallback)
     local value = MINERVA and MINERVA.inputs[name]

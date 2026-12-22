@@ -8,13 +8,13 @@
 -- or a strong solo class), and the buy at the Shadowfall shop (793)
 -- that spends the sword plus those pieces. The buy-back reminder is
 -- in the main module. The chain itself lives in
--- bots/items/necrotic-sword-of-doom (M.getNBOD).
+-- bots/items/boosted/necrotic-sword-of-doom (M.getNBOD).
 
 local IS_MAIN = bot.isMain()
 
 local M = {}
 
-local NSOD = require("bots.items.necrotic-sword-of-doom")
+local NSOD = require("bots.items.boosted.necrotic-sword-of-doom")
 
 local function input(name, fallback)
     local inputs = (MINERVA and MINERVA.inputs) or {}

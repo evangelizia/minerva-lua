@@ -11,9 +11,9 @@
 -- Drakath the Eternal from it.
 --
 -- Reused instead of reimplemented: the 13 Lords of Chaos saga,
--- Blinding Light of Destiny (Fewest Hours, bots/items/blinding-light-of-destiny),
+-- Blinding Light of Destiny (Fewest Hours, bots/items/boosted/blinding-light-of-destiny),
 -- Chaos rep (bots/rep/chaos, rank 10 for 3882), Blade of Awe
--- (bots/items/blade-of-awe, itself a 3882 turn-in), Unidentified 13
+-- (bots/items/boosted/blade-of-awe, itself a 3882 turn-in), Unidentified 13
 -- (bots/farm/nation/unidentified-13), the StarSinc story
 -- (bots/story/starsinc) and the 4413/8456 cycles, Spirit Orbs
 -- (lib.minecrafting's farmSpiritOrbs), and the 3596 daily for
@@ -35,9 +35,9 @@ local Shared = require("lib.shared")
 local Class = require("lib.class")
 local MineCrafting = require("lib.minecrafting")
 local ChaosRep = require("bots.rep.chaos")
-local BladeOfAwe = require("bots.items.blade-of-awe")
+local BladeOfAwe = require("bots.items.boosted.blade-of-awe")
 local Uni13 = require("bots.farm.nation.unidentified-13")
-local BlindingLight = require("bots.items.blinding-light-of-destiny")
+local BlindingLight = require("bots.items.boosted.blinding-light-of-destiny")
 local ChaosLords = require("bots.story.chaos-lords.00-chaos-lords")
 local StarSinc = require("bots.story.starsinc")
 

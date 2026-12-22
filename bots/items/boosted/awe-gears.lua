@@ -8,8 +8,8 @@
 -- CoreAwe.GetAweRelic. The Item selector picks one piece or All
 -- (armor, then helm, then cape, the GearofAllwe order minus its
 -- Blade of Awe step; the blade keeps its own
--- bots/items/blade-of-awe.lua). The ascended set is
--- bots/items/awe-ascension.lua.
+-- bots/items/boosted/blade-of-awe.lua). The ascended set is
+-- bots/items/boosted/awe-ascension.lua.
 --
 -- Each relic turns shards into fragments through one of the three
 -- quest variants per piece (base quest ids 4160 Pauldron, 4163

@@ -20,9 +20,9 @@
 -- (bots/farm/leveling), Evil rank 10 for Life Carve
 -- (bots/rep/evil, with the alignment set the way
 -- lib.rep does it), ShadowReaper Of Doom
--- (bots/items/shadow-reaper-of-doom), Sepulchure's Original
+-- (bots/items/boosted/shadow-reaper-of-doom), Sepulchure's Original
 -- Helm (bots/items/sepulchures-original-helm), the Arch
--- DoomKnight Helm chain (bots/items/arch-doomknight),
+-- DoomKnight Helm chain (bots/items/boosted/arch-doomknight),
 -- Dragonlord of Evil (bots/farm/merges/termina-temple) and
 -- DoomTech DoomKnight (bots/farm/merges/doompirate-haul),
 -- Gold Voucher 500k buys (lib.gold-voucher, with held gold:
@@ -53,9 +53,9 @@ local Leveling = require("bots.farm.leveling")
 local Evil = require("bots.rep.evil")
 local RankUp = require("bots.farm.rank-up-class")
 local Voucher = require("lib.gold-voucher")
-local SRoD = require("bots.items.shadow-reaper-of-doom")
+local SRoD = require("bots.items.boosted.shadow-reaper-of-doom")
 local OriginalHelm = require("bots.items.sepulchures-original-helm")
-local ArchDoomKnight = require("bots.items.arch-doomknight")
+local ArchDoomKnight = require("bots.items.boosted.arch-doomknight")
 local TerminaMerge = require("bots.farm.merges.termina-temple")
 local DoomPirateHaul = require("bots.farm.merges.doompirate-haul")
 

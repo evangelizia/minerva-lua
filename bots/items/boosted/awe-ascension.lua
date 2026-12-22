@@ -10,12 +10,12 @@
 -- buy the Awescended set at shop 1994 in the museum.
 --
 -- Reused instead of reimplemented: leveling (bots.farm.leveling),
--- Armor/Helm of Awe (bots/items/awe-gears), Blade of Awe rank 10
--- (bots/rep/blade-of-awe + bots/items/blade-of-awe), Shadow
+-- Armor/Helm of Awe (bots/items/boosted/awe-gears), Blade of Awe rank 10
+-- (bots/rep/blade-of-awe + bots/items/boosted/blade-of-awe), Shadow
 -- Reaper of Doom, Sepulchure's Original Helm, Arch DoomKnight
 -- (its chain banks the armor piece, drawn back for the turn-in),
 -- Original Drakath Armor (the 3882 token farm exported by
--- bots/items/eternal-drakath-set), Silver Exalted Paladin,
+-- bots/items/boosted/eternal-drakath-set), Silver Exalted Paladin,
 -- Fortitude + Hubris, Shadow Dragon Defender, and the Bamboozle,
 -- J6 Saga and Djinn Gate stories. The two story_slot skips
 -- (567 before Edvard, 1170 before Noxus) go through
@@ -34,15 +34,15 @@ local LABEL = "Awescended"
 local Shared = require("lib.shared")
 local Class = require("lib.class")
 local Leveling = require("bots.farm.leveling")
-local AweGears = require("bots.items.awe-gears")
-local BladeOfAwe = require("bots.items.blade-of-awe")
+local AweGears = require("bots.items.boosted.awe-gears")
+local BladeOfAwe = require("bots.items.boosted.blade-of-awe")
 local BoARep = require("bots.rep.blade-of-awe")
-local ShadowReaper = require("bots.items.shadow-reaper-of-doom")
+local ShadowReaper = require("bots.items.boosted.shadow-reaper-of-doom")
 local SepHelm = require("bots.items.sepulchures-original-helm")
-local ArchDoomKnight = require("bots.items.arch-doomknight")
-local EternalDrakath = require("bots.items.eternal-drakath-set")
+local ArchDoomKnight = require("bots.items.boosted.arch-doomknight")
+local EternalDrakath = require("bots.items.boosted.eternal-drakath-set")
 local SilverPaladin = require("bots.class.silver-exalted-paladin")
-local FortitudeHubris = require("bots.items.fortitude-and-hubris")
+local FortitudeHubris = require("bots.items.boosted.fortitude-and-hubris")
 local ShadowDefender = require("bots.items.shadow-dragon-defender")
 local DjinnGate = require("bots.story.djinn-gate")
 local Bamboozle = require("bots.story.nation.bamboozle")

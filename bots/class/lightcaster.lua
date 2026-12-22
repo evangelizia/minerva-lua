@@ -26,12 +26,12 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 local RankUp = require("bots.farm.rank-up-class")
-local GuardianBlade = require("bots.items.guardian-of-spirits-blade")
-local DeathScythe = require("bots.items.avatar-of-deaths-scythe")
-local LanceOfTime = require("bots.items.lance-of-time")
-local BurningBlade = require("bots.items.burning-blade")
+local GuardianBlade = require("bots.items.boosted.guardian-of-spirits-blade")
+local DeathScythe = require("bots.items.boosted.avatar-of-deaths-scythe")
+local LanceOfTime = require("bots.items.boosted.lance-of-time")
+local BurningBlade = require("bots.items.boosted.burning-blade")
 local LightMage = require("bots.class.light-mage")
-local BurningBladeOfAbezeth = require("bots.items.burning-blade-of-abezeth")
+local BurningBladeOfAbezeth = require("bots.items.boosted.burning-blade-of-abezeth")
 
 local CLASS = "LightCaster"
 local QUEST = 6495
