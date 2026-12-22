@@ -100,20 +100,25 @@ end
 local function ensureHolyWasabi()
     if bot.inventory.owns("Holy Wasabi") then return true end
     bot.drop.add("Holy Wasabi")
-    local ok, err = Class.runQuest(1075, {
-        { map = "doomwood", monster = "Doomwood Ectomancer",
-          item = "Dried Wasabi Powder", qty = 4 },
-        { map = "lightguard", collect = {
-            { send = 428, item = "Blessed Water", qty = 1 },
-        } },
-    }, { waitChain = false, register_rewards = true })
-    if not ok then return false, err end
-    if not bot.inventory.owns("Holy Wasabi") then
-        if not Shared.waitFor("Holy Wasabi", 1, { timeout = 5000 }) then
-            return false, "Holy Wasabi did not arrive after quest 1075"
-        end
+    -- The turn-in can complete without the reward entering the bag (a full
+    -- bag keeps it out, and the quest runner reads that as success), so
+    -- check ownership after the run and take one more cycle before giving
+    -- up: re-turning 1075 in grants Holy Wasabi again.
+    for _ = 1, 2 do
+        local ok, err = Class.runQuest(1075, {
+            { map = "doomwood", monster = "Doomwood Ectomancer",
+              item = "Dried Wasabi Powder", qty = 4 },
+            { map = "lightguard", collect = {
+                { send = 428, item = "Blessed Water", qty = 1 },
+            } },
+        }, { waitChain = false, register_rewards = true })
+        if not ok then return false, err end
+        if bot.inventory.owns("Holy Wasabi") then return true end
+        bot.drop.pickup({ "Holy Wasabi" })
+        if Shared.waitFor("Holy Wasabi", 1, { timeout = 5000 }) then return true end
     end
-    return true
+    return false, "Holy Wasabi did not arrive after quest 1075"
+        .. " (free a bag slot and rerun if the bag is full)"
 end
 
 local function run()

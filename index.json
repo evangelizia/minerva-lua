@@ -6659,7 +6659,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c65926273e96a587b886b8b53ca3eece8e616d5150bebfd4b9f5b5fb68a82bd9"
+    "sha256": "42a32acbc345b97e63b16bd161ae3d6fcfd6d92e6cff53d64d965efc7031c7f5"
   },
   {
     "path": "bots/story/shadow-of-doom/00-shadow-of-doom.lua",
