@@ -6496,7 +6496,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "20c65b96e881e2e7a1091925e923062bcde7a3181536c37cf688e51bc063ea3c"
+    "sha256": "6d2dc9a7e17e9fcfe97d9a19cc339076bfd8687da60f53c0ddc6179e92a82f90"
   },
   {
     "path": "bots/story/queen-of-monsters/15-infernal-paradise.lua",
@@ -7744,7 +7744,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1d3c12f8e581d8003a93acb5b59ee641ea34b6af748afd921909d3413d856198"
+    "sha256": "b02ff7366f9ca9f37713a54955efb1984dc2bf5940639d061b6d93760460a679"
   },
   {
     "path": "bots/story/underground-lab.lua",

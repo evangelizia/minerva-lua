@@ -8,9 +8,9 @@
 -- slot 159 to the quest's value and jumps straight to r10; on the
 -- host that jump hits the locked screen ("complete all previous
 -- floors before skipping any") and bounces back to Prison, so the
--- host walks the screens instead, in the order the room places
--- them: each unlocks after its placed monsters have been defeated
--- once, then the boss cell opens. The
+-- host tries the direct jump first and otherwise walks the screens
+-- in the order the room places them: each unlocks after its placed
+-- monsters have been defeated once, then the boss cell opens. The
 -- slot move alone does not open anything on the host. Headless
 -- accounts have no frame lock and jump straight to r10 as Skua
 -- does. Items and quantities come from the quest definitions.
@@ -122,6 +122,17 @@ end
 local function walkToBossCell(entry)
     if bot.travel(entry.map) == false then
         return false, "could not join " .. entry.map
+    end
+    -- Some clients let a finished tower jump straight to the boss cell
+    -- (headless always does; a host whose session locks are already open
+    -- may too). Skua jumps straight to r10. Try that first and walk the
+    -- screens only when the transfer bounces, instead of always making
+    -- a completed run re-clear every screen from the first one.
+    local _, directCell = floorLayout(entry)
+    if bot.cell() ~= directCell
+        and bot.travel(entry.map, directCell, "Left")
+        and bot.cell() == directCell then
+        return true, directCell
     end
     for _ = 1, 3 do
         local screens, bossCell = floorLayout(entry)

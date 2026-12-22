@@ -95,18 +95,39 @@ local FACED_ITEM = 56077
 local function confrontAzalith()
     bot.checkpoint(nil)
     bot.drop.add(FACED_ITEM)
+    local q = bot.quest(7681)
+    local function faced()
+        return bot.inventory.count(FACED_ITEM, "temp") >= 1
+            or q.isCompleted() or Shared.chainCompleted(q)
+    end
+    -- Basic attacks only, in short bursts: a real rotation out-heals
+    -- Azalith and stalemates at full HP, and the confrontation only
+    -- triggers when he actually kills us (Skua attacks with "*" and
+    -- waits for the temp item). Check between bursts and through the
+    -- death wait, when the temp item may appear; a death with 7681
+    -- accepted counts as confronted and lets the turn-in judge.
     local spent = 0
-    while bot.inventory.count(FACED_ITEM, "temp") < 1 and spent < 600000 do
+    while spent < 600000 do
+        if faced() then return true end
+        local hp = engine.player.hp
+        if hp ~= nil and hp <= 0 then
+            while not faced() do
+                spent = spent + bot.wait(250)
+                local nowHp = engine.player.hp
+                if nowHp ~= nil and nowHp > 0 then break end
+                if spent >= 600000 then break end
+            end
+            if faced() then return true end
+            return true
+        end
         if tostring(bot.cell() or ""):lower() ~= "r11a" then
             bot.travel("celestialpast", "r11a", "Left")
         end
-        bot.kill("Azalith", { timeout = 30000 })
+        bot.combat.fight("Azalith", function() return "aa" end,
+            { timeout = 10000 })
         spent = spent + bot.wait(500)
     end
-    if bot.inventory.count(FACED_ITEM, "temp") < 1 then
-        return false, "Azalith Faced temp item never landed"
-    end
-    return true
+    return false, "Azalith Faced never triggered"
 end
 
 function M.main()
