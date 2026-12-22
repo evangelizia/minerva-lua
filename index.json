@@ -852,7 +852,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "c71fbbbccfbcfafa63d9733ad7756285b86b2554472756f1b732ae93f29f67ad"
+    "sha256": "5c5095ed9ce009d7162ff959c283bf2dc999dc8a3fb6c363ab8b075938ac9a3b"
   },
   {
     "path": "bots/class/void-highlord.lua",
@@ -1903,7 +1903,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7f0d855a3a807f7726d749c57cec155c187fbb2fdcaa91ab667369c40bda4ecd"
+    "sha256": "a3c501dc72814c148ed39b1248b20b209aa8e587e33fcd44c82cdf047b745c09"
   },
   {
     "path": "bots/farm/merges/dreampalace.lua",

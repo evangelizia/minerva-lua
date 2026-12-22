@@ -40,9 +40,8 @@
 -- FightVoiceInTheSea's Vainglory cape strip. Fights use the
 -- equipped class, so bring suitable classes for the ultra
 -- hunts, the Deadly Duo and DoomKitten. DoomTech DoomKnight
--- needs the seasonal doompirate map (see the haul merge):
--- out of season the Necrotic Blade step stops there and a
--- rerun in season resumes from the bag.
+-- merges at the haul shop in doompirate (see the haul merge);
+-- a rerun resumes from the bag if that step stops.
 
 local IS_MAIN = bot.isMain()
 

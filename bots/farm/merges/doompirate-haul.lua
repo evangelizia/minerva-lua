@@ -18,9 +18,9 @@
 -- Doom Pirate storyline (9353, then 9354 to open 9355), which
 -- prerequisites runs first, the way Skua's Storyline does.
 --
--- Doompirate is a seasonal Talk Like a Pirate Day map: when it
--- cannot be joined the farms stop and say so, and rerunning in
--- season resumes from the bag. Skua's house-reset on death and
+-- Doompirate is the Talk Like a Pirate Day map and stays joinable
+-- after the event, so a failed join just stops the farm and a
+-- rerun resumes from the bag. Skua's house-reset on death and
 -- its registered-quest kill loop become an explicit
 -- accept-hunt-turn-in cycle here (Shared.cycleQuest), and its
 -- Solo class swaps are not ported: fights use the equipped
@@ -102,8 +102,7 @@ end
 local function harvestPiece()
     local arrived = bot.travel("doompirate", "r5", "Left")
     if arrived == false then
-        return false, "could not join doompirate (seasonal map: "
-            .. "Talk Like a Pirate Day)"
+        return false, "could not join doompirate r5"
     end
     bot.drop.add("Hydra Crew Defeated")
     bot.drop.add("Commander Gallaeon Defeated")
