@@ -984,7 +984,12 @@ function travel_warning.permanent(msg)
     if lower:find("combat", 1, true) or lower:find("wait", 1, true) then
         return false
     end
-    return lower:find("full", 1, true) ~= nil
+    -- "Full" alone also matches item-stack warnings ("Already have a full
+    -- stack of that item") that land during a join wait and say nothing
+    -- about the room, so only the room-full phrasings count as permanent.
+    return lower:find("room is full", 1, true) ~= nil
+        or lower:find("area is full", 1, true) ~= nil
+        or lower:find("instance is full", 1, true) ~= nil
         or lower:find("locked", 1, true) ~= nil
         or lower:find("level", 1, true) ~= nil
         or lower:find("member", 1, true) ~= nil
