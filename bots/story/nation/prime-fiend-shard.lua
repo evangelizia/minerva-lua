@@ -211,8 +211,11 @@ local function run()
         { run = mergeBuyStep(TempleDelveMerge, "Void Nation Caster") },
         { run = mergeBuyStep(DirtlickersMerge, "Iron Dreadsaw") },
         { run = function()
-            if bot.inventory.count(3615) >= 1 then return true end
-            local bought, buyErr = Shared.buyAndWait(1206, "shadowblast", 3615)
+            if bot.inventory.count("Nation Soulstealer") >= 1 then return true end
+            -- Skua's BuyItem shopItemID for this row (3615), not the
+            -- item's id: the shop carries two Soulstealer recipes.
+            local bought, buyErr = Shared.buyAndWait(1206, "shadowblast",
+                "Nation Soulstealer", 1, { shopItemId = 3615 })
             if not bought then
                 return false, "Nation Soulstealer buy failed: "
                     .. tostring(buyErr)

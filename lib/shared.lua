@@ -628,14 +628,30 @@ end
 -- Buys a merge-shop row and waits until it lands in the bag. Merge
 -- turn-ins count from the bag and house, not the bank, so banked
 -- turn-ins are drawn into the bag first (read from the row at
--- runtime). Answers true, or false and why.
-function M.buyAndWait(shopId, map, item, qty)
+-- runtime). Answers true, or false and why. opts.shopItemId picks
+-- one specific row by its ShopItemID (Skua's BuyItem shopItemID
+-- argument) when several rows share the item -- `item` still names
+-- what to count on arrival.
+function M.buyAndWait(shopId, map, item, qty, opts)
     qty = qty or 1
+    opts = opts or {}
     local shop = bot.shop(shopId, map)
     local opened = pcall(function() shop:open() end)
     if opened then
-        local rowOk, row = pcall(function() return shop:row(item) end)
-        if rowOk and row and row.turnin then
+        local row
+        if opts.shopItemId then
+            local info = shop:info()
+            for _, candidate in ipairs((info and info.items) or {}) do
+                if candidate.shop_item_id == opts.shopItemId then
+                    row = candidate
+                    break
+                end
+            end
+        else
+            local rowOk, found = pcall(function() return shop:row(item) end)
+            if rowOk then row = found end
+        end
+        if row and row.turnin then
             local stack = row.qty and row.qty > 0 and row.qty or 1
             local merges = math.ceil(qty / stack)
             for _, need in ipairs(row.turnin) do
@@ -645,7 +661,11 @@ function M.buyAndWait(shopId, map, item, qty)
     end
     local before = bot.inventory.count(item)
     local called, bought, err = pcall(function()
-        return shop:buy(item, qty)
+        if opts.shopItemId then
+            return shop:buyShopItemId(opts.shopItemId, qty,
+                { coins = opts.coins })
+        end
+        return shop:buy(item, qty, { coins = opts.coins })
     end)
     if not called then
         return false, "shop " .. shopId .. " failed: " .. tostring(bought)
