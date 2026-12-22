@@ -2214,6 +2214,59 @@ local function party_quest_requirement_for_drop(spec, drop)
     end
 end
 
+-- How long a reporting member may sit below a hunt target with no
+-- count increase before the hunt barrier stops holding the host for
+-- them. Any pending member's count rising re-arms it, so a slow but
+-- moving member (quest drops can be very low-rate) is never timed
+-- out, only a stuck one: dead, cutscened, in the wrong cell or on the
+-- wrong alignment, all of which look identical to the host anyway.
+-- A table field, not a chunk local: this chunk is at the local ceiling.
+bot.party.quest.huntBarrierTimeout = 300000
+
+-- Tracks one hunt barrier's pending counts (member name, lowercased,
+-- to count) under `key`: answers whether the barrier has timed out,
+-- meaning no pending count rose for huntBarrierTimeout and
+-- the host should stop being held. The release latches until a count
+-- rises again, so a caller polling in a loop sees one transition, not
+-- alternating answers. Passing nil counts clears the barrier (nothing
+-- pending any more). State rides on bot.party.quest like attackHold.
+bot.party.quest.barrierStuck = function(key, counts)
+    if counts == nil then
+        local barrier = bot.party.quest.huntBarrier
+        if type(barrier) == "table" and barrier.key == key then
+            bot.party.quest.huntBarrier = nil
+        end
+        return false
+    end
+    local barrier = bot.party.quest.huntBarrier
+    local now = engine.now()
+    if type(barrier) ~= "table" or barrier.key ~= key then
+        bot.party.quest.huntBarrier = { key = key, since = now,
+            counts = counts, released = false }
+        return false
+    end
+    local progressed = false
+    for member, count in pairs(counts) do
+        if (barrier.counts[member] or 0) < count then progressed = true end
+    end
+    barrier.counts = counts
+    if progressed then
+        barrier.since = now
+        barrier.released = false
+        return false
+    end
+    if barrier.released then return true end
+    local timeout = bot.party.quest.huntBarrierTimeout
+    if now - barrier.since >= timeout then
+        barrier.released = true
+        engine.log("party hunt barrier: " .. tostring(key)
+            .. " made no progress for " .. tostring(timeout / 1000)
+            .. "s, not holding the host")
+        return true
+    end
+    return false
+end
+
 party_quest_hunt_done = function(drop, target)
     if not bot.isLeader() then return true end
     local spec = party_quest_read()
@@ -2223,7 +2276,7 @@ party_quest_hunt_done = function(drop, target)
     local wanted = math.max(tonumber(target) or 0, need.qty)
     local rows = party_rows()
     local host = tostring(engine.player.name):lower()
-    local pending = false
+    local pending = {}
     for _, member in ipairs(spec.members or {}) do
         if tostring(member):lower() ~= host then
             local row = rows[tostring(member):lower()]
@@ -2236,12 +2289,14 @@ party_quest_hunt_done = function(drop, target)
                         if type(record.items) == "table" then
                             count = tonumber(record.items[tostring(need.item)]) or 0
                         end
-                        if count < wanted then pending = true end
+                        if count < wanted then
+                            pending[tostring(member):lower()] = count
+                        end
                     elseif record.state == "done" or record.state == "helper"
                         or record.state == "error" then
                         -- No more item work is required from this member.
                     else
-                        pending = true
+                        pending[tostring(member):lower()] = 0
                     end
                 end
                 -- No record: the member is not reporting through the party
@@ -2253,7 +2308,16 @@ party_quest_hunt_done = function(drop, target)
         end
     end
     party_quest_log(spec)
-    return not pending
+    local key = "quest " .. tostring(spec.quest) .. ":" .. tostring(spec.id)
+        .. ":" .. tostring(need.item)
+    if next(pending) == nil then
+        bot.party.quest.barrierStuck(key, nil)
+        return true
+    end
+    -- A pending member whose count has not moved for the barrier
+    -- timeout stops holding the host: the hunt answers done for it
+    -- (the host's own count still gates the hunt loop itself).
+    return bot.party.quest.barrierStuck(key, pending)
 end
 
 bot.party.huntDone = function(drop, qty)
@@ -3029,7 +3093,7 @@ bot.party.hunt.done = function(drop, qty)
     local wanted = math.max(tonumber(qty) or 0, tonumber(spec.qty) or 0)
     local rows = party_rows()
     local host = tostring(engine.player.name):lower()
-    local pending = false
+    local pending = {}
     for _, member in ipairs(spec.members or {}) do
         if tostring(member):lower() ~= host then
             local row = rows[tostring(member):lower()]
@@ -3039,20 +3103,27 @@ bot.party.hunt.done = function(drop, qty)
                 if type(record) == "table" then
                     if record.state == "working" or record.state == "ready" then
                         local count = tonumber(record.count) or 0
-                        if count < wanted then pending = true end
+                        if count < wanted then
+                            pending[tostring(member):lower()] = count
+                        end
                     elseif record.state == "done" or record.state == "helper"
                         or record.state == "error" then
                     else
-                        pending = true
+                        pending[tostring(member):lower()] = 0
                     end
                 else
-                    pending = true
+                    pending[tostring(member):lower()] = 0
                 end
             end
         end
     end
     bot.party.hunt.log(spec)
-    return not pending
+    local key = "hunt:" .. tostring(spec.id) .. ":" .. tostring(spec.key)
+    if next(pending) == nil then
+        bot.party.quest.barrierStuck(key, nil)
+        return true
+    end
+    return bot.party.quest.barrierStuck(key, pending)
 end
 
 bot.party.hunt.member = function(spec, me)
