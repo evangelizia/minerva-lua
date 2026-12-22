@@ -3627,7 +3627,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "73e3988c5c0a59837da523be6bbc6b7355f27234632b4fa9f66593aa09e25585"
+    "sha256": "02d271e043a98d1ea7f19633160433929b76f906f38aeb5718880b1a0bb43b33"
   },
   {
     "path": "bots/rep/brethwren.lua",
