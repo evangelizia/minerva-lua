@@ -28,6 +28,16 @@ local function ensureCryptoToken()
             .. " already ran", true
     end
     local q = bot.quest(QUEST)
+    local known, knownErr = q.ensureKnown()
+    if not known then
+        return false, "quest " .. QUEST .. " did not load: "
+            .. tostring(knownErr)
+    end
+    if (q.isDailyComplete and q.isDailyComplete()) or q.isCompleted() then
+        dailyRun = true
+        return false, "no Crypto Token; daily " .. QUEST
+            .. " is already done today", true
+    end
     local accepted, err = q.accept()
     if not accepted then
         local text = tostring(err):lower()
@@ -54,6 +64,11 @@ local function ensureCryptoToken()
     local before = bot.inventory.count(TOKEN)
     local turned, turnErr = Shared.turnIn(q)
     if not turned then
+        if tostring(turnErr):lower():find("missing badge", 1, true) then
+            dailyRun = true
+            return false, "no Crypto Token; daily " .. QUEST
+                .. " is already done today", true
+        end
         return false, "daily " .. QUEST .. " turn-in failed: "
             .. tostring(turnErr)
     end

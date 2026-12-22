@@ -411,6 +411,28 @@ function bot.quest(id)
         return bot.questValue(data.slot) >= (data.value or 0)
     end
 
+    -- Daily, weekly and monthly quests track completion in a client
+    -- achievement badge (sField/iIndex) that the engine does not mirror.
+    -- Reads the host client's badge; answers false for other quests and
+    -- without a client, so callers fall back to the turn-in reply.
+    function q.isDailyComplete()
+        if not is_host() then return false end
+        local data = q.data()
+        if not data then
+            local known = q.ensureKnown()
+            if not known then return false end
+            data = q.data()
+        end
+        local field = data and data.field
+        if not field or field == "" then return false end
+        load_client_quest(id)
+        local index = host_get("world.questTree." .. id .. ".iIndex")
+        if type(index) ~= "number" then return false end
+        local ok, value = pcall(engine.call, "call", "world.getAchievement",
+            { field, index })
+        return ok and tonumber(value) == 1
+    end
+
     -- Waits for the quest's chain slot to reach its own value. Quests without
     -- a chain slot are already satisfied.
     function q.waitChain(timeout)

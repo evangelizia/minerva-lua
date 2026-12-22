@@ -614,7 +614,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2cd98c123f8b480017c78a0dd0604da7bcbd3222d6fdf25abef0796c1b876f09"
+    "sha256": "13f440a7854956df530cd18c73b0688dd0c0afa722fe50830cdad747ce1206e6"
   },
   {
     "path": "bots/class/lycan.lua",
@@ -923,7 +923,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6e78b9bcd486ff71470e292d0421a6e28b7de05ed8aa7cef61ed6666680cbba1"
+    "sha256": "547342fa394c990490de9fcb4be1e7b8599b0043257668474787c44a14f0a1f1"
   },
   {
     "path": "bots/dailies/elders-blood.lua",
@@ -945,7 +945,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d8839f33da60b116eee7972312727162b46a806d6fcd8d69dcc524d04a4d6ff2"
+    "sha256": "8d26809c00dd3ab8eed0bfac6e53e0e11280af52fb3541edd4bbb775ea9f9405"
   },
   {
     "path": "bots/dailies/friendship-dailies.lua",
@@ -1037,7 +1037,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f99d9913d56180acd4899cd28809515aa641deae020aa010f9410e93d8887e95"
+    "sha256": "ef0caa4dde2e460f6f4490b0653a987243797d07d3ac0e26511a7d5d3e8b5e44"
   },
   {
     "path": "bots/enhancement/00-unlock-forge-enchantment.lua",
@@ -6373,7 +6373,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "954f2ecda0d92ef625d4848173536d6651a6721d51c7b66bb502e83bd3ae0bd2"
+    "sha256": "63d99c2e4bc84f3c31f16e218e8919cc4516671db74c9e87fc3bcdf5abc3e001"
   },
   {
     "path": "bots/story/queen-of-monsters/11-celestial-arena.lua",

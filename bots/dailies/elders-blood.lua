@@ -47,7 +47,7 @@ local function ensureEldersBlood(quantity)
         return false, "quest " .. QUEST .. " did not load: "
             .. tostring(why)
     end
-    if q.isCompleted() then
+    if (q.isDailyComplete and q.isDailyComplete()) or q.isCompleted() then
         dailyRun = true
         return false, "no " .. ELDERS_BLOOD
             .. "; daily " .. QUEST .. " is already done today", true
@@ -78,6 +78,11 @@ local function ensureEldersBlood(quantity)
     end
     local turned, turnErr = Shared.turnIn(q)
     if not turned then
+        if tostring(turnErr):lower():find("missing badge", 1, true) then
+            dailyRun = true
+            return false, "no " .. ELDERS_BLOOD
+                .. "; daily " .. QUEST .. " is already done today", true
+        end
         return false, "daily " .. QUEST .. " turn-in failed: "
             .. tostring(turnErr)
     end

@@ -174,6 +174,7 @@ local function dailySpent(q, err)
         or text:find("today", 1, true) ~= nil
         or text:find("tomorrow", 1, true) ~= nil
         or text:find("once a day", 1, true) ~= nil
+        or text:find("missing badge", 1, true) ~= nil
         or text:find("daily", 1, true) ~= nil
 end
 
@@ -189,10 +190,12 @@ local function runDaily(questId, label, metal, qty)
     end
 
     while bot.inventory.count(metal) < qty do
-        -- No up-front isCompleted check: a daily's cached completed
-        -- status survives the reset in a long-lived session (it only
-        -- refreshes on a fresh getQuests), so the server's accept
-        -- answer is what decides whether today is spent.
+        -- The client's daily badge is the availability check; a cached
+        -- completed status can outlive the daily reset in a long-lived
+        -- session, while the badge follows the server's reset.
+        if q.isDailyComplete and q.isDailyComplete() then
+            return capped(questId, label, metal, qty)
+        end
         local accepted, acceptErr = q.accept()
         if not accepted then
             if dailySpent(q, acceptErr) then

@@ -204,10 +204,11 @@ end
 -- itself lives in bots/dailies/sparrows-blood; this story cannot
 -- continue without the blood, so a capped daily is still an error here.
 local function sparrowsBlood()
-    local ok, err = SparrowsBlood.ensure()
+    local ok, err, capped = SparrowsBlood.ensure()
     if not ok then
         error(LABEL .. ": Sparrow's Blood is needed for quest 4806 but "
-            .. tostring(err), 0)
+            .. tostring(err)
+            .. (capped and "; rerun after the daily reset" or ""), 0)
     end
 end
 
@@ -261,6 +262,16 @@ local function ensureElixir()
     Shared.ensureBag(ELIXIR, 1)
     if bot.inventory.count(ELIXIR) >= 1 then return end
     local q = bot.quest(820)
+    local known, knownErr = q.ensureKnown()
+    if not known then
+        error(LABEL .. ": daily quest 820 did not load: "
+            .. tostring(knownErr), 0)
+    end
+    if (q.isDailyComplete and q.isDailyComplete()) or q.isCompleted() then
+        error(LABEL .. ": Paddylump's Elixir is needed for quest 4662 but "
+            .. "daily quest 820 is already done today; rerun after the "
+            .. "daily reset", 0)
+    end
     local accepted, err = q.accept()
     if not accepted then
         error(LABEL .. ": Paddylump's Elixir is needed for quest 4662 and "
@@ -271,6 +282,11 @@ local function ensureElixir()
         { monster = "Karasu", item = "MegaMite", qty = 10 },
     }, { register_rewards = true, temp = true })
     if not ok then
+        if tostring(doneErr):lower():find("missing badge", 1, true) then
+            error(LABEL .. ": Paddylump's Elixir is needed for quest 4662 "
+                .. "but daily quest 820 is already done today; rerun after "
+                .. "the daily reset", 0)
+        end
         error(LABEL .. ": daily quest 820 failed: " .. tostring(doneErr), 0)
     end
     if not Shared.waitFor(ELIXIR, 1, { timeout = 10000 }) then
@@ -283,9 +299,11 @@ local function avenGreywhorl(repFarm)
 
     bot.drop.add({ POTION, ELIXIR })
 
-    killQuest(4466, "brightoak", {
-        { monster = "Bright Treeant", item = "Thorned Rose", qty = 10 },
-    })
+    if not completedBefore(4466) and (bot.questValue(199) or 0) < 9 then
+        killQuest(4466, "brightoak", {
+            { monster = "Bright Treeant", item = "Thorned Rose", qty = 10 },
+        })
+    end
 
     mapItemQuest(4659, "elfhame", { 3983 }, {
         { monster = "Ruin Stalker", item = "Ruin Stalker Defeated", qty = 6 },
@@ -348,7 +366,7 @@ local function avenGreywhorl(repFarm)
 end
 
 local function flixSpiderwhisp()
-    if completedBefore(4470) then return end
+    if completedBefore(4470) or (bot.questValue(199) or 0) >= 19 then return end
 
     killQuest(4469, "brightoak", {
         { monster = "Hootbear", item = "Corralled Hootbear", qty = 8 },
@@ -360,7 +378,7 @@ local function flixSpiderwhisp()
 end
 
 local function lapisPart1()
-    if completedBefore(4468) then return end
+    if completedBefore(4468) or (bot.questValue(199) or 0) >= 19 then return end
 
     mapItemQuest(4467, "brightoak", { 3666 }, {
         { monster = "Grove Spore", item = "Herbal Spore", qty = 10 },
@@ -374,14 +392,16 @@ end
 local function ravinosPart1()
     if completedBefore(4700) then return end
 
-    completeQuest(4463, "brightoak", {
-        { monster = "Wolfwood", item = "Corrupted Fang", qty = 2,
-            cell = "r2", pad = "Left" },
-        { monster = "Hootbear", item = "Shriveled Claw", qty = 4,
-            cell = "r3", pad = "Left" },
-        { monster = "Tainted Earth", item = "Muddy Vial", qty = 2,
-            cell = "r6", pad = "Left" },
-    })
+    if not completedBefore(4463) and (bot.questValue(199) or 0) < 19 then
+        completeQuest(4463, "brightoak", {
+            { monster = "Wolfwood", item = "Corrupted Fang", qty = 2,
+                cell = "r2", pad = "Left" },
+            { monster = "Hootbear", item = "Shriveled Claw", qty = 4,
+                cell = "r3", pad = "Left" },
+            { monster = "Tainted Earth", item = "Muddy Vial", qty = 2,
+                cell = "r6", pad = "Left" },
+        })
+    end
 
     mapItemQuest(4692, "darkheart", { 4052 })
 
@@ -431,34 +451,62 @@ end
 
 -- The token quests: each turn-in consumes the previous token and
 -- grants the next, so they run in order on the tokens already in the bag.
+-- The unslotted steps persist only through their tokens, so after a relog
+-- the bag decides which step is next instead of a lost quest status.
+local RAVINOS_TOKENS = {
+    "Ravinos Token I", "Ravinos Token II", "Ravinos Token III",
+    "Ravinos Token IV", "Ravinos Token V",
+}
+
+local function haveToken(name)
+    if bot.inventory.count(name) > 0 then return true end
+    if bot.inventory.count(name, "bank") > 0 then
+        Shared.withdrawBank(name)
+        return bot.inventory.count(name) > 0
+    end
+    return false
+end
+
+local function haveAnyToken(tokens, from)
+    for i = from or 1, #tokens do
+        if haveToken(tokens[i]) then return true end
+    end
+    return false
+end
+
 local function ravinosPart2()
     if completedBefore(4804) then return end
 
-    bot.drop.add({
-        "Ravinos Token I", "Ravinos Token II", "Ravinos Token III",
-        "Ravinos Token IV", "Ravinos Token V",
-    })
+    bot.drop.add(RAVINOS_TOKENS)
 
-    mapItemQuest(4799, "gaiazor", { 4204 })
+    if not haveAnyToken(RAVINOS_TOKENS, 1) then
+        mapItemQuest(4799, "gaiazor", { 4204 })
+    end
 
-    completeQuest(4800, "gaiazor", {
-        { monster = "Wolfwood", item = "Wolfwood Slain", qty = 4 },
-        { monster = "Wisterrora", item = "Wisterrora Slain", qty = 4 },
-        { monster = "Tree Golem", item = "Tree Golem Slain", qty = 4 },
-    })
+    if not haveAnyToken(RAVINOS_TOKENS, 2) then
+        completeQuest(4800, "gaiazor", {
+            { monster = "Wolfwood", item = "Wolfwood Slain", qty = 4 },
+            { monster = "Wisterrora", item = "Wisterrora Slain", qty = 4 },
+            { monster = "Tree Golem", item = "Tree Golem Slain", qty = 4 },
+        })
+    end
 
-    completeQuest(4801, "gaiazor", {
-        { monster = "Tree Golem", item = "Lapis' Runestones", qty = 1 },
-        { monster = "Wolfwood", item = "Flix's Fertilizer", qty = 1 },
-        { monster = "Wisterrora", item = "Zephyr's Toolkit", qty = 1 },
-    })
+    if not haveAnyToken(RAVINOS_TOKENS, 3) then
+        completeQuest(4801, "gaiazor", {
+            { monster = "Tree Golem", item = "Lapis' Runestones", qty = 1 },
+            { monster = "Wolfwood", item = "Flix's Fertilizer", qty = 1 },
+            { monster = "Wisterrora", item = "Zephyr's Toolkit", qty = 1 },
+        })
+    end
 
-    mapItemQuest(4802, "gaiazor", { 4205 }, {
-        { monster = "Tree Golem", item = "Tree Golem Roots", qty = 5 },
-        { monster = "Wisterrora", item = "Wisterrora Thorns", qty = 5 },
-    })
+    if not haveAnyToken(RAVINOS_TOKENS, 4) then
+        mapItemQuest(4802, "gaiazor", { 4205 }, {
+            { monster = "Tree Golem", item = "Tree Golem Roots", qty = 5 },
+            { monster = "Wisterrora", item = "Wisterrora Thorns", qty = 5 },
+        })
+    end
 
-    if not completedBefore(4803) then
+    if not haveAnyToken(RAVINOS_TOKENS, 5) then
         local q = accept(4803)
         if q then
             huntStep("darkheart", "Toxic Grove Spider", "Grove Spider Silk", 6)
@@ -474,20 +522,32 @@ end
 local function lapisPart2()
     if completedBefore(4808) then return end
 
-    bot.drop.add({ "Lapis Token I", "Lapis Token II", "Lapis Token III" })
+    local tokens = { "Lapis Token I", "Lapis Token II", "Lapis Token III" }
+    bot.drop.add(tokens)
 
-    completeQuest(4805, "gaiazor", {
-        { monster = "Wolfwood", item = "Wolfwood Twigs", qty = 7 },
-        { monster = "Wisterrora", item = "Drop of Wisterrora Ichor", qty = 1 },
-    })
+    if not haveAnyToken(tokens, 1) then
+        completeQuest(4805, "gaiazor", {
+            { monster = "Wolfwood", item = "Wolfwood Twigs", qty = 7 },
+            { monster = "Wisterrora", item = "Drop of Wisterrora Ichor", qty = 1 },
+        })
+    end
 
-    if not completedBefore(4806) then
+    if not haveAnyToken(tokens, 2) then
         sparrowsBlood()
         local q = accept(4806)
         if q then turnIn(q) end
     end
 
-    mapItemQuest(4807, "gaiazor", { 4207, 4208, 4209 })
+    if not haveToken("Lapis Token III") then
+        local q = accept(4807)
+        if q then
+            local ok, err = collectForQuest(q, "gaiazor", { 4207, 4208, 4209 })
+            if not ok then
+                error(LABEL .. ": quest 4807 " .. tostring(err), 0)
+            end
+            turnIn(q)
+        end
+    end
 
     -- Skua accepts 4808 before the token chain; Minerva refuses an
     -- accept below the slot gate, and 4805 is what reaches it, so the
@@ -510,6 +570,13 @@ local function ravinosPart3()
 end
 
 local function dailyQuest(id, map, steps)
+    local quest = bot.quest(id)
+    if (quest.isDailyComplete and quest.isDailyComplete())
+        or (quest.isCompleted and quest.isCompleted()) then
+        print(LABEL .. ": daily quest " .. id
+            .. " is already done today, skipping")
+        return
+    end
     local q = Shared.acceptQuest(id, { skip_once = true })
     if not q then
         print(LABEL .. ": daily quest " .. id .. " is not available now, skipping")
@@ -522,7 +589,16 @@ local function dailyQuest(id, map, steps)
                 .. " failed: " .. tostring(err), 0)
         end
     end
-    turnIn(q)
+    local turned, turnErr = Shared.turnIn(q, { register_rewards = true })
+    if not turned then
+        if tostring(turnErr):lower():find("missing badge", 1, true) then
+            print(LABEL .. ": daily quest " .. id
+                .. " is already done today, skipping")
+            return
+        end
+        error(LABEL .. ": quest " .. id .. " turn-in failed: "
+            .. tostring(turnErr), 0)
+    end
 end
 
 local function extraRep()

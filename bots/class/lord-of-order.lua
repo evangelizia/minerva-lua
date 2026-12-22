@@ -53,38 +53,6 @@ local function updateChain(questId)
     return ok, err
 end
 
--- All ten quests share one done-today badge (sField/iIndex, id2/13), so
--- finishing one quest sets it for the whole group until the daily reset.
--- The host client tracks the bit and exposes getAchievement; the engine
--- does not, so headless falls back to the turn-in reply below.
-local function dailyComplete(id)
-    if not bot.isHost() then return false end
-    local q = bot.quest(id)
-    q.ensureKnown()
-    local data = q.data()
-    local field = data and data.field
-    if not field or field == "" then return false end
-    local function read_index()
-        local ok, value = pcall(engine.call, "get",
-            "world.questTree." .. id .. ".iIndex")
-        if ok and type(value) == "number" then return value end
-        return nil
-    end
-    local index = read_index()
-    if not index then
-        pcall(engine.call, "call", "world.getQuests", { id })
-        for _ = 1, 20 do
-            bot.wait(100)
-            index = read_index()
-            if index then break end
-        end
-    end
-    if not index then return false end
-    local ok, value = pcall(engine.call, "call", "world.getAchievement",
-        { field, index })
-    return ok and tonumber(value) == 1
-end
-
 local function dailyBlocked(err)
     return tostring(err or ""):lower():find("missing badge", 1, true) ~= nil
 end
@@ -337,7 +305,7 @@ function M.main()
         if chainCompleted(q) then
             -- Skipped quests stay skipped; the daily chain advances on
             -- later runs.
-        elseif dailyComplete(id) then
+        elseif q.isDailyComplete and q.isDailyComplete() then
             return dailyReset(id)
         elseif id == LAST_QUEST then
             local ok, err = runQuest(id, {
