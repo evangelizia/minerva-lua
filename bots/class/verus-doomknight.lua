@@ -406,6 +406,7 @@ function M.getVerusDoomKnight(opts)
     print("VerusDoomKnight: quest 9416 complete")
 
     -- Doom Spikes (9418, level 80).
+    bot.combat.rules("Deadly Duo", "rules.deadly-duo")
     if not stop(Class.runQuest(9418, {
         { map = "doomkitten", monster = "DoomKitten",
             item = "Doomkitten's Molar", qty = 20 },

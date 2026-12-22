@@ -63,8 +63,9 @@ local HEAL_POTION_ID = 1749
 local HEAL_POTION_SHOP = 1100
 local HEAL_POTION_MAP = "embersea"
 
--- Cervus Malus rules drink the slotted potion after Contrarium, so make
--- sure the slot holds a healing potion before that fight: buy from the
+-- The Deadly Duo and Cervus Malus rules drink the slotted potion when
+-- hurt (after Dinner Time, and after Contrarium ends), so make sure
+-- the slot holds a healing potion before those fights: buy from the
 -- embersea potion shop when the bag has none, then slot one. Slotting
 -- locks the client for five seconds, waited out here first, like Cold
 -- Thunder's slotPotion.
@@ -173,6 +174,8 @@ local function run(returnEarly)
     })
 
     print("InfernalArena: boss Deadly Duo")
+    prepHealingPotion()
+    bot.combat.rules("Deadly Duo", "rules.deadly-duo")
     killQuest(9373, "infernalarena", {
         { monster = "Deadly Duo", item = "Duo Construct Defeated", qty = 1 },
     })

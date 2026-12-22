@@ -852,7 +852,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5c5095ed9ce009d7162ff959c283bf2dc999dc8a3fb6c363ab8b075938ac9a3b"
+    "sha256": "e7168c3afb023613a7a97611c66cfb6fc373bd5d4d45e5ea167153c9c9add828"
   },
   {
     "path": "bots/class/void-highlord.lua",
@@ -6426,7 +6426,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "6f4f660c200e9d5fb99a532f7aca3c25ae5f6657a702219bda1a594a7c0c0ab6"
+    "sha256": "e2efc108f4fb457d773a434d7e9c2f40afd0134b2a89aecc9b6d7ae853bc5677"
   },
   {
     "path": "bots/story/queen-of-monsters/13-living-dungeon.lua",
