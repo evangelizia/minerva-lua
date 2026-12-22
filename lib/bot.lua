@@ -2154,6 +2154,32 @@ party_quest_start = function(quest_id)
     if bot.party.quest.publishHost then bot.party.quest.publishHost(spec) end
 end
 
+-- Widens a spec's member list with quest accounts that came online
+-- (or switched to quest role) after the host accepted: without this
+-- the snapshot at accept time leaves them out of the session for
+-- good. Members are only ever added, never dropped: dropping one
+-- would orphan its record, and a reconnecting account rejoins its
+-- own record instead of starting over mid-quest.
+bot.party.quest.joinMembers = function(spec)
+    if type(spec) ~= "table" then return end
+    if type(spec.members) ~= "table" then
+        spec.members = { engine.player.name }
+    end
+    local joined = party_shared_members()
+    if not joined then return end
+    local known = {}
+    for _, name in ipairs(spec.members) do
+        known[tostring(name):lower()] = true
+    end
+    for _, name in ipairs(joined) do
+        if not known[tostring(name):lower()] then
+            spec.members[#spec.members + 1] = name
+            engine.log("party quest " .. tostring(spec.quest) .. ": "
+                .. tostring(name) .. " joined the shared quest")
+        end
+    end
+end
+
 party_quest_touch = function()
     if not bot.isLeader() or party_quest_host_session == nil then return end
     local now = engine.now()
@@ -2170,6 +2196,7 @@ party_quest_touch = function()
         return
     end
     party_quest_last_touch = now
+    bot.party.quest.joinMembers(spec)
     spec.touched = now
     engine.shared.set(PARTY_QUEST, spec)
     if bot.party.quest.publishHost then bot.party.quest.publishHost(spec) end
@@ -2400,6 +2427,9 @@ party_quest_turn_in = function(quest_id, choice_id, times)
     if not bot.isLeader() then return nil end
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
+    -- Widen once more at publish time: accounts that came online since
+    -- the last touch are waited on by this barrier too.
+    bot.party.quest.joinMembers(spec)
     if type(choice_id) == "number" and choice_id > 0 then
         spec.choice = choice_id
     end
@@ -2456,6 +2486,7 @@ bot.party.quest.helperSession = function(quest_id, choice, times)
     if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then
         return nil
     end
+    bot.party.quest.joinMembers(spec)
     local choice_id = q.rewardChoice(choice)
     if type(choice_id) == "number" and choice_id > 0 then
         spec.choice = choice_id
