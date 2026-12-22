@@ -5,7 +5,7 @@
 -- A chain of 10 daily quests (7156-7165, slot 327 values 1-10): one quest
 -- completes per run, and the next only unlocks after the daily reset, so
 -- the class takes 10 days of runs. Each run does the first unfinished quest
--- and stops; running it again the same day ends at the accept refusal.
+-- and stops; running it again the same day stops at the shared daily badge.
 -- The Final Challenge (7165) turns in on the Lord of Order class itself
 -- (item 50741) out of its choice rewards.
 
@@ -51,6 +51,48 @@ local function updateChain(questId)
     local ok, err = Shared.updateChain(questId)
     if err then print("Lord of Order: " .. tostring(err)) end
     return ok, err
+end
+
+-- All ten quests share one done-today badge (sField/iIndex, id2/13), so
+-- finishing one quest sets it for the whole group until the daily reset.
+-- The host client tracks the bit and exposes getAchievement; the engine
+-- does not, so headless falls back to the turn-in reply below.
+local function dailyComplete(id)
+    if not bot.isHost() then return false end
+    local q = bot.quest(id)
+    q.ensureKnown()
+    local data = q.data()
+    local field = data and data.field
+    if not field or field == "" then return false end
+    local function read_index()
+        local ok, value = pcall(engine.call, "get",
+            "world.questTree." .. id .. ".iIndex")
+        if ok and type(value) == "number" then return value end
+        return nil
+    end
+    local index = read_index()
+    if not index then
+        pcall(engine.call, "call", "world.getQuests", { id })
+        for _ = 1, 20 do
+            bot.wait(100)
+            index = read_index()
+            if index then break end
+        end
+    end
+    if not index then return false end
+    local ok, value = pcall(engine.call, "call", "world.getAchievement",
+        { field, index })
+    return ok and tonumber(value) == 1
+end
+
+local function dailyBlocked(err)
+    return tostring(err or ""):lower():find("missing badge", 1, true) ~= nil
+end
+
+local function dailyReset(id)
+    print("Lord of Order: today's daily is already complete; quest " .. id
+        .. " unlocks after the daily reset.")
+    return true
 end
 
 local function buy(shopId, map, item, qty)
@@ -295,12 +337,16 @@ function M.main()
         if chainCompleted(q) then
             -- Skipped quests stay skipped; the daily chain advances on
             -- later runs.
+        elseif dailyComplete(id) then
+            return dailyReset(id)
         elseif id == LAST_QUEST then
-            if not stop(runQuest(id, {
+            local ok, err = runQuest(id, {
                 { map = "ultradrakath", monster = "Champion of Chaos",
                     item = "Champion of Chaos Confronted", qty = 1 },
-            }, { choice = CLASS_ITEM, keep = CLASS })) then
-                return false
+            }, { choice = CLASS_ITEM, keep = CLASS })
+            if not ok then
+                if dailyBlocked(err) then return dailyReset(id) end
+                return stop(false, err)
             end
             local spent = 0
             while not bot.inventory.owns(CLASS_ITEM) and spent < 5000 do
@@ -310,7 +356,11 @@ function M.main()
                 return stop(false, "the class did not arrive after turning in 7165")
             end
         else
-            if not stop(runQuest(id, QUESTS[id])) then return false end
+            local ok, err = runQuest(id, QUESTS[id])
+            if not ok then
+                if dailyBlocked(err) then return dailyReset(id) end
+                return stop(false, err)
+            end
             print("Lord of Order: quest " .. id .. " complete. This is a daily"
                 .. " chain; the next quest unlocks after the daily reset.")
             return true

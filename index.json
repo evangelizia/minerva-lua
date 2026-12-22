@@ -614,7 +614,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "efee1ea3d1f345b5ce6198f7276608e83684f5fa57d9467532995e9bdb7b3c26"
+    "sha256": "2cd98c123f8b480017c78a0dd0604da7bcbd3222d6fdf25abef0796c1b876f09"
   },
   {
     "path": "bots/class/lycan.lua",
