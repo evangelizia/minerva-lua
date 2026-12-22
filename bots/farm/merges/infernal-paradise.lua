@@ -3,7 +3,7 @@
 --- select[Item]: Archangel of Mysteries, Archangel of Mysteries Helm, Archangel of Mysteries Wings, Golden Crown
 --- input[Quantity]: number, 1
 
--- Infernal Paradise merge shop (618 in infernalparadise), ported
+-- Infernal Paradise merge shop (2561 in infernalparadise), ported
 -- from Other/MergeShops/InfernalParadiseMerge.cs. Costs come from
 -- the shop rows at runtime through lib.merge; the Infernal
 -- Paradise story runs first, the way the Celestial of Mysteries
@@ -95,7 +95,7 @@ end
 
 local Merge = require("lib.merge").create({
     label = "Infernal Paradise Merge",
-    shop = 618,
+    shop = 2561,
     map = "infernalparadise",
     defaultItem = "Archangel of Mysteries",
     prerequisites = prerequisites,

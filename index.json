@@ -2029,7 +2029,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "beef7012ba5bc8c2fab1240656d0e577a2bdba7e928d6ad7ec876b6f56bde611"
+    "sha256": "12a68b9b403f92d73f7c2a94dc7279a51b5c9b24d912ca85fc612901d5477e91"
   },
   {
     "path": "bots/farm/merges/kathools-chest.lua",
