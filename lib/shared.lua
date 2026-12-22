@@ -4,6 +4,10 @@ local REWARD_TIMEOUT = 20000
 local COLLECT_TIMEOUT = 30000
 local COLLECT_PACE = 1000
 local HUNT_TIMEOUT = 600000
+-- A helper collect waits on members collecting paced nodes alongside
+-- the host, plus their travel and assembly, so it gets longer than a
+-- collect the host runs for its own bag.
+local HELPER_COLLECT_TIMEOUT = 120000
 
 local function name_key(text)
     local collapsed = tostring(text or ""):gsub("%s+", " ")
@@ -169,33 +173,57 @@ end
 -- (opts.timeout overrides, false for none): quest drops can be very
 -- low-rate, and a timed-out hunt would abandon the quest mid-way. opts:
 -- wait_rewards, register_rewards, hunt_first, wait_chain, chain_timeout,
--- choice, timeout.
+-- choice, timeout. When the host already completed the quest and quest
+-- accounts are behind it, the steps run as their helper instead (see
+-- bot.party.quest.helperSession) and the quest answers once they turn in.
 function M.completeQuest(id, map, steps, opts)
     opts = opts or {}
     local q = bot.quest(id)
-    if q.isCompleted() then return true end
-    local accepted, acceptErr = M.acceptQuest(id, { skip_once = true })
-    if not accepted then
-        if acceptErr then
-            return false, "quest " .. id .. " did not accept: " .. tostring(acceptErr)
-        end
-        return true
+    local helper_session
+    if q.isCompleted() then
+        helper_session = bot.party.quest.helperSession(id, opts.choice, opts.times)
+        if not helper_session then return true end
     end
-    if accepted.isAccepted and not accepted.isAccepted() then
-        return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
+    local accepted
+    if not helper_session then
+        local acceptErr
+        accepted, acceptErr = M.acceptQuest(id, { skip_once = true })
+        if not accepted then
+            if acceptErr then
+                return false, "quest " .. id .. " did not accept: " .. tostring(acceptErr)
+            end
+            return true
+        end
+        if accepted.isAccepted and not accepted.isAccepted() then
+            return false, "quest " .. id .. " accept did not stick (not accepted server-side)"
+        end
     end
     for _, step in ipairs(steps or {}) do
         if step.collect then
-            local collected, err = M.collectMapItems(map, step.collect)
+            local collect_opts
+            if helper_session then
+                collect_opts = { helper = true,
+                    timeout = type(opts.timeout) == "number" and opts.timeout
+                        or HELPER_COLLECT_TIMEOUT }
+            end
+            local collected, err = M.collectMapItems(map, step.collect, collect_opts)
             if not collected then
+                if helper_session then bot.party.quest.clearHelper(helper_session) end
                 return false, "quest " .. id .. " " .. tostring(err)
             end
         else
             local need = step.kill or step
-            local ok, err = M.huntItem(map, need,
-                { hunt_first = opts.hunt_first, quest = accepted,
-                    timeout = opts.timeout or false, temp = opts.temp })
+            local hunt_opts = { hunt_first = opts.hunt_first,
+                timeout = opts.timeout or false, temp = opts.temp,
+                helper = helper_session ~= nil }
+            if not helper_session then hunt_opts.quest = accepted end
+            local ok, err = M.huntItem(map, need, hunt_opts)
             if not ok then
+                if helper_session then
+                    bot.party.quest.clearHelper(helper_session)
+                    return false, "quest " .. id .. " hunt " .. tostring(need.item)
+                        .. " failed: " .. tostring(err)
+                end
                 -- A cutscene or dialogue can finish the quest mid-hunt
                 -- (the Citadel bosses do this): the temp item stops
                 -- dropping once the quest is gone, so the hunt aborts,
@@ -207,6 +235,14 @@ function M.completeQuest(id, map, steps, opts)
                     .. " failed: " .. tostring(err)
             end
         end
+    end
+    if helper_session then
+        local helped, why = bot.party.quest.finishHelper(helper_session)
+        if not helped then
+            return false, "quest " .. id .. " " .. tostring(why)
+        end
+        if opts.wait_chain then q.waitChain(opts.chain_timeout) end
+        return true
     end
     local turned, turnErr = M.turnIn(q, {
         wait_rewards = opts.wait_rewards,
@@ -249,6 +285,26 @@ function M.collectMapItems(map, items, opts)
     -- Quest accounts collect the same nodes in parallel while a party
     -- quest is active; the loop below also waits for their counts.
     bot.party.collectStart(map, items, nil, pace)
+    if opts.helper then
+        -- Helper collect: the host's own bag does not gate the wait,
+        -- the members' counts do. They collect from the plan above;
+        -- the host only waits (and touches the shared quest).
+        local helper_started = engine.now()
+        while true do
+            local all = true
+            for _, need in ipairs(items) do
+                if not bot.party.quest.membersHave(need.item, need.qty or 1) then
+                    all = false
+                    break
+                end
+            end
+            if all then return true end
+            if engine.now() - helper_started >= timeout then
+                return false, "party members did not collect in " .. tostring(map)
+            end
+            bot.wait(100)
+        end
+    end
     local function firstMissing()
         for _, need in ipairs(items) do
             if bot.inventory.count(need.item) < (need.qty or 1) then return need end
@@ -357,7 +413,9 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         bot.party.huntFinish(session)
         return ok, why
     end
-    if bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
+    if opts.helper then
+        if bot.party.quest.membersHave(item, qty) then return finish(true) end
+    elseif bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
         return finish(true)
     end
     local arrived = bot.travel(map, cell, pad)
@@ -417,23 +475,35 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     end
     local timeout = opts.timeout
     if timeout == nil then timeout = HUNT_TIMEOUT end
+    -- A helper hunt ends on the members' counts, not the host's bag,
+    -- which may never move: an unbounded hunt needs the default bound.
+    if opts.helper and timeout == false then timeout = HUNT_TIMEOUT end
     local started = engine.now()
     -- Quest hunts: a temp item only drops while its quest is genuinely
     -- accepted server-side, so a stale accept spins here killing forever.
     -- Abort after a long run of kills with no count increase instead.
     -- The limit is generous: real quest drops can be very low-rate, and a
     -- rerun resumes with whatever temp items already landed.
-    local stallLimit = opts.quest and (opts.max_stalls or 200) or nil
+    -- A helper hunt's progress is the members' counts, not the host bag
+    -- this limit watches, so it does not apply there.
+    local stallLimit = opts.quest and not opts.helper
+        and (opts.max_stalls or 200) or nil
     local stalls = 0
     local lastCount = bagCount(item, opts)
     while true do
-        if bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then break end
+        if opts.helper then
+            if bot.party.quest.membersHave(item, qty) then break end
+        elseif bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
+            break
+        end
         -- A temp item only drops while its quest is accepted. When the
         -- quest goes away mid-hunt (a boss cutscene or dialogue can turn
         -- it in itself), the item can never land, so stop instead of
         -- grinding the respawn: callers that sent a quest check whether
         -- it completed, and plain hunts report the loss as this failure.
-        if opts.quest and opts.quest.isAccepted
+        -- A helper host's quest is completed, not accepted, and its
+        -- members' drops are what count.
+        if not opts.helper and opts.quest and opts.quest.isAccepted
             and not opts.quest.isAccepted() then
             bot.checkpoint(nil)
             return finish(false, "quest " .. tostring(opts.quest.id)
@@ -509,8 +579,11 @@ end
 
 function M.huntMonster(map, monster, item, qty, opts)
     -- Already holding the drop: skip the trip entirely, the way
-    -- huntInCell answers its own count check before travelling.
-    if bagCount(item, opts) >= (qty or 1)
+    -- huntInCell answers its own count check before travelling. A
+    -- helper hunt asks about the members' counts instead.
+    if opts and opts.helper then
+        if bot.party.quest.membersHave(item, qty or 1) then return true end
+    elseif bagCount(item, opts) >= (qty or 1)
         and bot.party.huntDone(item, qty or 1) then
         return true
     end
@@ -530,6 +603,25 @@ end
 
 function M.huntItem(map, need, opts)
     opts = opts or {}
+    if opts.helper then
+        -- A helper hunt is gated by the members' counts, not the host
+        -- bag: search by drop first, fall back to the pinned monster.
+        -- The helper case assumes a helper session is open
+        -- (bot.party.quest.helperSession, via completeQuest).
+        if need.cell then
+            return M.huntInCell(map, need.cell, need.pad or "Left", need.monster,
+                need.item, need.qty, opts)
+        end
+        local ok, err = bot.hunt(need.item, need.qty,
+            { map = map, monster = need.monster, timeout = opts.timeout,
+                temp = opts.temp, helper = true })
+        if ok then return true end
+        if not need.monster then return false, err end
+        local killed, killErr = M.huntMonster(map, need.monster, need.item,
+            need.qty, opts)
+        if killed then return true end
+        return false, killErr or err
+    end
     if need.cell then
         return M.huntInCell(map, need.cell, need.pad or "Left", need.monster,
             need.item, need.qty, opts)

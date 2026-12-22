@@ -519,7 +519,17 @@ function bot.quest(id)
         local choice, times = first, second
         if first == q then choice, times = second, third end
         local status = q.status()
-        if status == "completed" then return true end
+        if status == "completed" then
+            -- The host already finished this quest. With quest accounts
+            -- behind it, open the shared quest as a helper and wait for
+            -- them to finish instead of leaving them without a session.
+            -- Repeatable quests get no session and keep the old answer.
+            if bot.isLeader() then
+                local session = bot.party.quest.helperSession(id, choice, times)
+                if session then bot.party.quest.finishHelper(session) end
+            end
+            return true
+        end
         if status ~= "accepted" then
             return false, "quest " .. id .. " is not accepted"
         end
@@ -1984,6 +1994,11 @@ end
 local PARTY_QUEST = "party:quest"
 local PARTY_QUEST_POLL_MS = 100
 local PARTY_QUEST_TURN_IN_TIMEOUT = 30000
+-- How long a helper finish still counts a member that has not reported
+-- yet as pending: a member behind the host reports within a few ticks,
+-- one running a script of its own never reports and must not hold the
+-- host's chain at every already-completed quest.
+local PARTY_QUEST_HELPER_GRACE_MS = 5000
 local PARTY_QUEST_EXPIRE_MS = 60000
 local party_quest_attempt = 0
 local party_quest_host_session
@@ -2264,18 +2279,15 @@ bot.party.collectStart = function(map, items, sends, pace)
     return true
 end
 
-party_quest_turn_in = function(quest_id, choice_id, times)
-    if not bot.isLeader() then return nil end
-    local spec = party_quest_read()
-    if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
-    if type(choice_id) == "number" and choice_id > 0 then
-        spec.choice = choice_id
-    end
-    spec.turnin_times = times or 1
-    spec.touched = engine.now()
-    engine.shared.set(PARTY_QUEST, spec)
-    party_quest_host_session = spec.id
-    local deadline = engine.now() + PARTY_QUEST_TURN_IN_TIMEOUT
+-- Waits until no quest member in the spec still reports working or
+-- ready (or has not reported within the unreported grace, which
+-- defaults to the whole timeout: a turn-in barrier counts a silent
+-- member as pending throughout, a helper finish only briefly).
+-- Answers true when every member finished, or false and the pending
+-- names on timeout.
+bot.party.quest.waitMembers = function(spec, timeout_ms, unreported_ms)
+    local deadline = engine.now() + timeout_ms
+    local unreported_until = engine.now() + (unreported_ms or timeout_ms)
     local last_waiting
     local host = tostring(engine.player.name):lower()
     while true do
@@ -2289,7 +2301,11 @@ party_quest_turn_in = function(quest_id, choice_id, times)
                     and (bot.rowIsLeader(row) or row.role == "quest") then
                     local record = engine.shared.get(party_quest_key(spec.id, member))
                     local state = type(record) == "table" and record.state or nil
-                    if state == nil or state == "working" or state == "ready" then
+                    if state == nil then
+                        if engine.now() < unreported_until then
+                            pending[#pending + 1] = tostring(member)
+                        end
+                    elseif state == "working" or state == "ready" then
                         pending[#pending + 1] = tostring(member)
                     end
                 end
@@ -2299,16 +2315,32 @@ party_quest_turn_in = function(quest_id, choice_id, times)
         if names ~= last_waiting then
             last_waiting = names
             if names ~= "" then
-                engine.log("party quest " .. tostring(quest_id) .. ": waiting for " .. names)
+                engine.log("party quest " .. tostring(spec.quest)
+                    .. ": waiting for " .. names)
             end
         end
-        if #pending == 0 then break end
+        if #pending == 0 then return true, "" end
         if engine.now() >= deadline then
-            engine.log("party quest " .. tostring(quest_id) .. ": timeout waiting for " .. names)
-            break
+            engine.log("party quest " .. tostring(spec.quest)
+                .. ": timeout waiting for " .. names)
+            return false, names
         end
         engine.wait(PARTY_QUEST_POLL_MS)
     end
+end
+
+party_quest_turn_in = function(quest_id, choice_id, times)
+    if not bot.isLeader() then return nil end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then return nil end
+    if type(choice_id) == "number" and choice_id > 0 then
+        spec.choice = choice_id
+    end
+    spec.turnin_times = times or 1
+    spec.touched = engine.now()
+    engine.shared.set(PARTY_QUEST, spec)
+    party_quest_host_session = spec.id
+    bot.party.quest.waitMembers(spec, PARTY_QUEST_TURN_IN_TIMEOUT)
     return spec.id
 end
 
@@ -2329,6 +2361,112 @@ party_quest_turn_in_done = function(session_id, ok)
             party_quest_last_touch = engine.now()
         end
     end
+end
+
+-- Opens a shared quest the host has already completed so quest accounts
+-- behind it can run it with the host as their helper: the host publishes
+-- itself as helper (selfState already answers that for a completed
+-- non-repeatable quest), publishes the reward choice and turn-in count
+-- members wait for, and its hunt/collect steps keep the fight theirs
+-- (finished accounts hold casts under attackBlocked). Answers the
+-- session id, or nil when this host needs no helper session: not the
+-- leader, an explicit party phase is running, no online quest members,
+-- the quest data has not loaded, or the completed quest is repeatable
+-- (a repeatable quest accepts again instead of helping). `choice` is
+-- any reward preference turnIn accepts; with none given the first
+-- offered choice is published, the way Shared.turnIn defaults.
+bot.party.quest.helperSession = function(quest_id, choice, times)
+    if not bot.isLeader() then return nil end
+    if engine.shared.get(PARTY_PHASE) ~= nil then return nil end
+    if not party_shared_members() then return nil end
+    local q = bot.quest(quest_id)
+    local data = q.data()
+    if not data then return nil end
+    local repeatable = not data.once and data.field == nil
+    if repeatable or q.status() ~= "completed" then return nil end
+    party_quest_start(quest_id)
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then
+        return nil
+    end
+    local choice_id = q.rewardChoice(choice)
+    if type(choice_id) == "number" and choice_id > 0 then
+        spec.choice = choice_id
+    end
+    spec.turnin_times = times or 1
+    spec.touched = engine.now()
+    engine.shared.set(PARTY_QUEST, spec)
+    party_quest_host_session = spec.id
+    bot.party.quest.publishHost(spec)
+    engine.log("party quest " .. tostring(quest_id)
+        .. ": host already completed, helping members")
+    return spec.id
+end
+
+-- True when every quest member in the active shared quest already
+-- holds `qty` of `drop`, or needs nothing more from the quest (done,
+-- helper or error). Unlike huntDone, a member that has not reported
+-- yet counts as not holding: the host is ahead, so its own bag says
+-- nothing about theirs. With no shared quest there is nothing to wait
+-- for, the way huntDone answers.
+function bot.party.quest.membersHave(drop, qty)
+    if not bot.isLeader() then return true end
+    local spec = party_quest_read()
+    if not spec or spec.host ~= engine.player.name then return true end
+    local need = party_quest_requirement_for_drop(spec, drop)
+    if not need then return bot.party.hunt.done(drop, qty) end
+    local wanted = math.max(tonumber(qty) or 0, need.qty or 0)
+    local rows = party_rows()
+    local host = tostring(engine.player.name):lower()
+    for _, member in ipairs(spec.members or {}) do
+        if tostring(member):lower() ~= host then
+            local row = rows[tostring(member):lower()]
+            if row and row.online and row.status ~= "offline"
+                and (bot.rowIsLeader(row) or row.role == "quest") then
+                local record = engine.shared.get(party_quest_key(spec.id, member))
+                if type(record) ~= "table" then return false end
+                if record.state == "done" or record.state == "helper"
+                    or record.state == "error" then
+                    -- No more item work is required from this member.
+                elseif record.state == "working" or record.state == "ready" then
+                    local count = 0
+                    if type(record.items) == "table" then
+                        count = tonumber(record.items[tostring(need.item)]) or 0
+                    end
+                    if count < wanted then return false end
+                else
+                    return false
+                end
+            end
+        end
+    end
+    party_quest_log(spec)
+    return true
+end
+
+-- Ends a helper session (see helperSession): waits for members still
+-- reporting working or ready to finish -- they turn in on the choice
+-- and count the session published -- then clears the session and
+-- restores any nested parent. Answers true, or false and why when a
+-- reporting member is still stuck at the timeout.
+bot.party.quest.finishHelper = function(session_id)
+    local spec = engine.shared.get(PARTY_QUEST)
+    if type(spec) ~= "table" or spec.id ~= session_id
+        or spec.host ~= engine.player.name then
+        return false, "party quest session is gone"
+    end
+    local done, names = bot.party.quest.waitMembers(spec,
+        PARTY_QUEST_TURN_IN_TIMEOUT, PARTY_QUEST_HELPER_GRACE_MS)
+    party_quest_turn_in_done(session_id, done)
+    if done then return true end
+    return false, "waiting for " .. names
+end
+
+-- Clears a helper session without waiting, for a step that failed on
+-- the way: members keep whatever they collected and the host's chain
+-- moves on instead of hanging on a session nobody is driving.
+bot.party.quest.clearHelper = function(session_id)
+    party_quest_turn_in_done(session_id, false)
 end
 
 local function party_quest_write(spec, me, state, reason, items, names, signature)
@@ -4486,6 +4624,9 @@ function bot.hunt(drop, qty, opts)
     bot.drop.add(drop)
     local timeout = opts.timeout
     if timeout == nil then timeout = HUNT_TIMEOUT end
+    -- A helper hunt ends on the members' counts, not the host's bag,
+    -- which may never move: an unbounded hunt needs the default bound.
+    if opts.helper and timeout == false then timeout = HUNT_TIMEOUT end
     local absolute = opts.absolute ~= false
     local target = absolute and qty or hunt_count(drop, opts.temp) + qty
     local hunt = bot.party.huntStart(drop, target)
@@ -4494,8 +4635,11 @@ function bot.hunt(drop, qty, opts)
         return ok, why
     end
     local started = engine.now()
-    -- Already satisfied: no travel, no scan.
-    if absolute and hunt_count(drop, opts.temp) >= qty
+    -- Already satisfied: no travel, no scan. A helper hunt is satisfied
+    -- by the members' counts alone (see bot.party.quest.membersHave).
+    if opts.helper then
+        if bot.party.quest.membersHave(drop, target) then return finish(true) end
+    elseif absolute and hunt_count(drop, opts.temp) >= qty
         and bot.party.huntDone(drop, target) then return finish(true) end
     if opts.map and not sameMap(engine.player.map, opts.map) then
         bot.travel(opts.map)
@@ -4522,12 +4666,17 @@ function bot.hunt(drop, qty, opts)
     local room_retries = 0
     while true do
         local have = hunt_count(drop, opts.temp)
-        if have >= target and bot.party.huntDone(drop, target) then return finish(true) end
+        if opts.helper then
+            if bot.party.quest.membersHave(drop, target) then return finish(true) end
+        elseif have >= target and bot.party.huntDone(drop, target) then
+            return finish(true)
+        end
         -- A quest-gated drop only lands while its quest is accepted. When
         -- the quest goes away mid-hunt (a cutscene or dialogue can turn it
         -- in itself), the count can never rise, so stop instead of
-        -- grinding respawns forever.
-        if opts.quest and opts.quest.isAccepted
+        -- grinding respawns forever. A helper host's quest is completed,
+        -- not accepted, and its members' drops are what count.
+        if not opts.helper and opts.quest and opts.quest.isAccepted
             and not opts.quest.isAccepted() then
             return finish(false, "quest " .. tostring(opts.quest.id)
                 .. " is no longer accepted, so " .. tostring(drop)
