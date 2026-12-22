@@ -3275,7 +3275,17 @@ function Shop:open()
             end
             sent = true
             if is_host() then
-                engine.call("shop", "", { op = "open", id = self.id })
+                -- Right after a transfer the loader world can be
+                -- briefly absent and the bridge call raises instead
+                -- of answering; that is retryable, not fatal (and a
+                -- resend inside the cooldown is what gets the
+                -- connection dropped, so pace it like a send).
+                local ok, err = pcall(engine.call, "shop", "",
+                    { op = "open", id = self.id })
+                if not ok then
+                    engine.log("shop " .. self.id .. ": open not ready ("
+                        .. tostring(err):match("^[^\n]*") .. "), retrying")
+                end
             else
                 engine.send("loadShop", self.id)
             end
