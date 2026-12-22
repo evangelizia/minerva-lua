@@ -162,8 +162,8 @@ local Merge = require("lib.merge").create({
     defaultItem = "DoomTech DoomKnight",
     prerequisites = prerequisites,
     ingredients = {
-        ["Gallaeon's Piece of Eight"] = { kind = "farm", farm = farmPiece },
-        ["Doom Doubloon"] = { kind = "farm", farm = farmDoubloon },
+        ["Gallaeon's Piece of Eight"] = { kind = "farm", farm = farmPiece, id = 79413 },
+        ["Doom Doubloon"] = { kind = "farm", farm = farmDoubloon, id = 79409 },
         ["Gold Voucher 25k"] = { kind = "voucher", size = "25k" },
     },
 })

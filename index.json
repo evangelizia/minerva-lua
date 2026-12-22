@@ -1903,7 +1903,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a1f6428ff42d03e73cf9abe1c58ceb577298255fb77db79c40e2c35e340ab5d7"
+    "sha256": "7f0d855a3a807f7726d749c57cec155c187fbb2fdcaa91ab667369c40bda4ecd"
   },
   {
     "path": "bots/farm/merges/dreampalace.lua",
