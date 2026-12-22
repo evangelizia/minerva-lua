@@ -376,15 +376,24 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         return finish(false, "could not join " .. tostring(map))
     end
     -- A first entry can throw the avatar into another cell (a cutscene
-    -- cell, an entry cell on resume); re-enter instead of giving up.
-    local function ensureInCell()
-        for _ = 1, 3 do
-            local now = bot.cell()
-            if now and name_key(now) == name_key(cell) then return true end
-            if bot.travel(map, cell, pad) == false then return false end
-        end
+    -- cell, an entry cell on resume); re-enter instead of giving up. The
+    -- map counts too: entry cell names like Enter repeat across maps, so
+    -- a cell match alone reads as arrived in the wrong map (an ejection
+    -- back to livingdungeon during the treetitanbattle hunt left the
+    -- loop waiting in livingdungeon Enter for a monster that is in
+    -- treetitanbattle Enter).
+    local function inHuntCell()
         local now = bot.cell()
         return now ~= nil and name_key(now) == name_key(cell)
+            and engine.player.map ~= nil
+            and name_key(engine.player.map) == name_key(map)
+    end
+    local function ensureInCell()
+        for _ = 1, 3 do
+            if inHuntCell() then return true end
+            if bot.travel(map, cell, pad) == false then return false end
+        end
+        return inHuntCell()
     end
     if not ensureInCell() then
         return finish(false, "could not reach " .. tostring(cell))
@@ -450,10 +459,11 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
             end
         end
         -- A cutscene ending can land the avatar in another cell than the
-        -- hunt cell; go back to the hunt (checkpoint) cell instead of
-        -- waiting here for a monster that will never spawn in this cell.
+        -- hunt cell (or another map with a cell of the same name); go
+        -- back to the hunt (checkpoint) cell instead of waiting here for
+        -- a monster that will never spawn in this cell.
         local now = bot.cell()
-        if now and name_key(now) ~= name_key(cell) then
+        if now and not inHuntCell() then
             if not ensureInCell() then
                 bot.checkpoint(nil)
                 return finish(false, "could not reach " .. tostring(cell))
