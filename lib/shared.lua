@@ -561,18 +561,32 @@ function M.withdrawBank(item, opts)
     bot.inventory.ensureBank()
     local stored = bot.inventory.count(item, "bank")
     if stored == 0 then return 0 end
-    local ok, err = bot.inventory.bankWithdraw(item)
-    if not ok then return 0, err end
     local timeout = opts.timeout or 5000
     local poll = opts.poll or 250
-    local spent = 0
-    while bot.inventory.count(item, "bank") > 0 and spent < timeout do
-        spent = spent + bot.wait(poll)
+    local warning = engine.player.warning
+    local warn_seq = warning and warning.seq or 0
+    for attempt = 1, 2 do
+        local ok, err = bot.inventory.bankWithdraw(item)
+        if not ok then return 0, err end
+        local spent = 0
+        while bot.inventory.count(item, "bank") >= stored and spent < timeout do
+            spent = spent + bot.wait(poll)
+        end
+        local now = bot.inventory.count(item, "bank")
+        if now < stored then return stored - now end
+        if attempt == 1 then
+            -- A stale snapshot can name a CharItemID the server has moved
+            -- on from: reload once and try the fresh stack before giving up.
+            bot.inventory.bankLoad()
+            stored = bot.inventory.count(item, "bank")
+            if stored == 0 then return 0 end
+        else
+            local fresh = engine.player.warning
+            local why = fresh and fresh.seq ~= warn_seq and fresh.msg or nil
+            return 0, "bank withdrawal of " .. tostring(item) .. " did not finish"
+                .. (why and (": " .. tostring(why)) or "")
+        end
     end
-    if bot.inventory.count(item, "bank") > 0 then
-        return 0, "bank withdrawal of " .. tostring(item) .. " did not finish"
-    end
-    return stored
 end
 
 function M.ensureBag(item, qty, opts)
