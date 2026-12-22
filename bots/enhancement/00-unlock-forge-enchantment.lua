@@ -151,6 +151,7 @@ local BanditsCorrespondence = require("bots.farm.materials.bandits-correspondenc
 local SukisPrestige = require("bots.farm.materials.sukis-prestige")
 local AncientRemnant = require("bots.farm.materials.ancient-remnant")
 local MourningFlower = require("bots.farm.materials.mourning-flower")
+local Voucher = require("lib.gold-voucher")
 
 local LABEL = "UnlockForgeEnchantments"
 
@@ -204,6 +205,29 @@ local function buyItem(shopId, map, item, quant)
     local have = bot.inventory.count(item) + bot.inventory.count(item, "house")
     if have >= quant then return true end
     local missing = quant - have
+    -- Merge rows can demand Gold Vouchers as turn-ins (Power Tonic
+    -- wants a 500k); buy those with held gold first, the way Skua's
+    -- voucher farm does, instead of failing the merge short.
+    local shop = bot.shop(shopId, map)
+    local opened, row = pcall(function()
+        shop:open()
+        return shop:row(item)
+    end)
+    if opened and row and row.turnin then
+        local stack = row.qty and row.qty > 0 and row.qty or 1
+        local merges = math.ceil(missing / stack)
+        for _, need in ipairs(row.turnin) do
+            local needName = engine.inventory.nameOf(need.item_id)
+            local size = needName and needName:match("^Gold Voucher (.+)$")
+            if size then
+                local want = need.qty * merges
+                local ok, err = Voucher.buy(size, want)
+                if not ok then return false, err end
+                local bagged, bagErr = Shared.ensureBag(needName, want)
+                if not bagged then return false, bagErr end
+            end
+        end
+    end
     local before = bot.inventory.count(item)
     local called, bought, err = pcall(function()
         return bot.shop(shopId, map):buy(item, missing)
