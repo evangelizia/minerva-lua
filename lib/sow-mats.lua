@@ -41,15 +41,23 @@ M.garishRemnant = { kind = "quest", id = 71820, quest = 8813,
             monster = "Decaying Locust" },
     } }
 
--- Timestream Medals (8814): Timestream Medal x5 off Decaying
--- Locust in streamwar. Skua registers 8814 with 8815 (Mega
--- Timestream Medals) and kills in streamwar r3a either way; the
--- plain medal hunt is the one the Timestream War story uses.
-M.prismaticSeams = { kind = "quest", id = 71952, quest = 8814,
+-- Timestream Medals (8814) and Mega Timestream Medals (8815):
+-- Timestream Medal x5 and Mega Timestream Medal x3, both off
+-- Decaying Locust in streamwar. Skua registers both quests at
+-- once and kills in streamwar r3a; the Mega quest rolls Prismatic
+-- Seams more often than the plain one, so both turn-ins together
+-- turn every kill's medal drops into seams.
+M.prismaticSeams = { kind = "quest", id = 71952,
     lockedHint = "complete the Timestream War story first",
-    registerDrops = "all", needs = {
-        { item = "Timestream Medal", qty = 5, map = "streamwar",
-            monster = "Decaying Locust" },
+    registerDrops = "all", quests = {
+        { quest = 8814, needs = {
+            { item = "Timestream Medal", qty = 5, map = "streamwar",
+                monster = "Decaying Locust" },
+        } },
+        { quest = 8815, needs = {
+            { item = "Mega Timestream Medal", qty = 3, map = "streamwar",
+                monster = "Decaying Locust" },
+        } },
     } }
 
 -- Fallen Branches (8869): Captured Mana x8 off Frenzied Mana,

@@ -27,6 +27,8 @@
 -- carry id =). Kinds:
 --   quest   farm through a trade quest: quest id, or member/nonMember for
 --           member-split quests; needs = hunt needs like Shared.huntItem's;
+--           quests = { { quest = id, needs = ... }, ... } runs several
+--           quests together off the same kills, each rolling its own reward;
 --           optional updateQuest (chain slot to advance first),
 --           lockedHint (when set, a locked quest stops with this suffix,
 --           e.g. "complete the Bocklin Grove story first"),
@@ -184,88 +186,114 @@ function M.create(spec)
                 .. " (target " .. quant .. ")")
             return true
         end
-        local questId = ingredient.quest
-            or (engine.player.upgraded and ingredient.member
-                or ingredient.nonMember)
-        local q = bot.quest(questId)
-        local known, err = q.ensureKnown()
-        if not known then
-            say("quest " .. questId .. " did not load: " .. tostring(err))
-            return false
-        end
-        if ingredient.lockedHint and not q.isUnlocked() then
-            say("quest " .. questId .. " (" .. tostring(q.data().name)
-                .. ") is locked; " .. ingredient.lockedHint)
-            return false
-        end
-        if ingredient.updateQuest then updateChain(ingredient.updateQuest) end
-        if ingredient.registerDrops == "all" or ingredient.registerDrops == "item" then
-            bot.drop.add(item)
-        end
-        if ingredient.registerDrops == "all" then
-            for _, need in ipairs(ingredient.needs or {}) do
-                bot.drop.add(need.item)
+        local quests = {}
+        for _, entry in ipairs(ingredient.quests or { ingredient }) do
+            local questId = entry.quest or ingredient.quest
+                or (engine.player.upgraded and ingredient.member
+                    or ingredient.nonMember)
+            local q = bot.quest(questId)
+            local known, err = q.ensureKnown()
+            if not known then
+                say("quest " .. questId .. " did not load: " .. tostring(err))
+                return false
             end
+            if ingredient.lockedHint and not q.isUnlocked() then
+                say("quest " .. questId .. " (" .. tostring(q.data().name)
+                    .. ") is locked; " .. ingredient.lockedHint)
+                return false
+            end
+            local updateQuest = entry.updateQuest or ingredient.updateQuest
+            if updateQuest then updateChain(updateQuest) end
+            quests[#quests + 1] = {
+                q = q,
+                id = questId,
+                needs = entry.needs or ingredient.needs or {},
+                turnin = entry.turnin or ingredient.turnin,
+                maxStalls = entry.maxStalls or ingredient.maxStalls,
+            }
         end
         -- The reward itself may land on the floor instead of the bag
         -- (Dark Elf Pearl off 9339 does), so always arm pickup for the
         -- target item; wait ticks then claim it while the count is
         -- being waited on.
         bot.drop.add(item)
+        if ingredient.registerDrops == "all" then
+            for _, quest in ipairs(quests) do
+                for _, need in ipairs(quest.needs) do
+                    bot.drop.add(need.item)
+                end
+            end
+        end
         say("farming " .. item .. " to " .. quant .. " (holding " .. have .. ")")
         -- A roll reward pays out only sometimes (Water Elf Pearl rolls
         -- at 25% off 9302): dry turn-ins are expected there, so the
         -- no-arrival stop needs a long streak. A guaranteed reward
         -- (itemsS, or the picked itemsC under turnin = "best") keeps
         -- the short stop. ingredient.maxStalls overrides either.
-        local rewards = q.data() and q.data().reward_items
-        local guaranteed = false
-        for _, row in ipairs((rewards and rewards.itemsS) or {}) do
-            if rowMatches(row, item) then guaranteed = true end
-        end
-        if not guaranteed and ingredient.turnin == "best" then
-            for _, row in ipairs((rewards and rewards.itemsC) or {}) do
+        local allGuaranteed = true
+        local stallLimit = ingredient.maxStalls or 0
+        for _, quest in ipairs(quests) do
+            local rewards = quest.q.data() and quest.q.data().reward_items
+            local guaranteed = false
+            for _, row in ipairs((rewards and rewards.itemsS) or {}) do
                 if rowMatches(row, item) then guaranteed = true end
             end
+            if not guaranteed and quest.turnin == "best" then
+                for _, row in ipairs((rewards and rewards.itemsC) or {}) do
+                    if rowMatches(row, item) then guaranteed = true end
+                end
+            end
+            if not guaranteed then allGuaranteed = false end
+            if not ingredient.maxStalls then
+                local limit = quest.maxStalls or (guaranteed and 3 or 40)
+                if limit > stallLimit then stallLimit = limit end
+            end
         end
-        local stallLimit = ingredient.maxStalls
-            or (guaranteed and 3 or 40)
         -- A roll reward lands with the turn-in reply or not at all, so
         -- the arrival wait only needs to cover that reply settling;
         -- polling the full timeout on every dry turn-in would idle
         -- most of a roll farm away.
-        local rewardWaitMs = guaranteed and 5000 or 1000
+        local rewardWaitMs = allGuaranteed and 5000 or 1000
         local stalls = 0
         while owned(item) < quant do
-            local accepted, acceptErr = q.accept()
-            if not accepted then
-                say("quest " .. questId .. " did not accept: "
-                    .. tostring(acceptErr))
-                return false
-            end
-            for _, need in ipairs(ingredient.needs or {}) do
-                local ok, huntErr = huntNeed(need, ingredient)
-                if not ok then
-                    say("hunt for " .. need.item .. " failed: "
-                        .. tostring(huntErr))
+            for _, quest in ipairs(quests) do
+                local accepted, acceptErr = quest.q.accept()
+                if not accepted then
+                    say("quest " .. quest.id .. " did not accept: "
+                        .. tostring(acceptErr))
                     return false
                 end
             end
-            local before = bot.inventory.count(item)
-            local turned, turnErr
-            if ingredient.turnin == "best" then
-                turned, turnErr = Shared.turnIn(q, {
-                    choice = bestChoice(q, item),
-                    register_rewards = true,
-                })
-            else
-                Shared.registerRewards(q)
-                turned, turnErr = q.turnIn()
+            for _, quest in ipairs(quests) do
+                for _, need in ipairs(quest.needs) do
+                    local ok, huntErr = huntNeed(need, ingredient)
+                    if not ok then
+                        say("hunt for " .. need.item .. " failed: "
+                            .. tostring(huntErr))
+                        return false
+                    end
+                end
             end
-            if not turned then
-                say("quest " .. questId .. " turn-in failed: "
-                    .. tostring(turnErr))
-                return false
+            local before = bot.inventory.count(item)
+            -- Turn in the last-accepted quest first so nested party quest
+            -- sessions unwind in order.
+            for i = #quests, 1, -1 do
+                local quest = quests[i]
+                local turned, turnErr
+                if quest.turnin == "best" then
+                    turned, turnErr = Shared.turnIn(quest.q, {
+                        choice = bestChoice(quest.q, item),
+                        register_rewards = true,
+                    })
+                else
+                    Shared.registerRewards(quest.q)
+                    turned, turnErr = quest.q.turnIn()
+                end
+                if not turned then
+                    say("quest " .. quest.id .. " turn-in failed: "
+                        .. tostring(turnErr))
+                    return false
+                end
             end
             bot.drop.pickup({ item })
             if Shared.waitFor(item, before + 1, { timeout = rewardWaitMs }) then

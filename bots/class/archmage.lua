@@ -47,8 +47,10 @@
 -- M.getArchMage(opts) is exported for scripts that need the
 -- class; opts.rankUp (default true) ranks it to 10 after the
 -- turn-in, and also ranks an already-owned copy. opts.lumina
--- (default false) also does quest 8919 for Providence.
--- opts.cosmetics (default false) redoes book/finale quests
+-- (default false) also does quest 8919 for Providence; an
+-- already-owned class skips the unlock prerequisites and only
+-- levels to 100 for that quest. opts.cosmetics (default false)
+-- redoes book/finale quests
 -- until every cosmetic reward is owned (banked after each).
 -- opts.party (default false) hunts the party-gated boss items
 -- instead of stopping for them. Party helpers in follow role
@@ -275,12 +277,20 @@ local function mysticScribingKit(quant)
                 if not ok then return false, err end
             end
             if not Shared.ensureBag("Semiramis Feather", 1) then
+                -- 6286 is repeatable and was already completed by The
+                -- Reshaper prerequisite, so force the run to earn a fresh
+                -- feather for 8909 instead of skipping on chain completion.
                 ok, err = Class.runQuest(6286, {
                     { map = "guardiantree", cell = "r12", pad = "Left",
                         monster = "Terrane", item = "Terrane Defeated",
                         qty = 1 },
-                })
+                }, { skipCompleted = false })
                 if not ok then return false, err end
+                if not Shared.waitFor("Semiramis Feather", 1,
+                    { timeout = 10000 }) then
+                    return false,
+                        "Semiramis Feather did not arrive after quest 6286"
+                end
             end
             return huntOne("deepchaos", nil, nil, "Kathool", "Mystic Ink", 1)
         end)
@@ -716,7 +726,8 @@ function M.getArchMage(opts)
     opts.cosmetics = opts.cosmetics == true
     opts.party = opts.party == true
 
-    if ownedAll(CLASS)
+    local owned = ownedAll(CLASS)
+    if owned
         and (not opts.lumina or ownedAll(PROVIDENCE))
         and (not opts.cosmetics or cosmeticsOwned(opts)) then
         print(LABEL .. ": already owned")
@@ -727,10 +738,19 @@ function M.getArchMage(opts)
         return true
     end
 
-    local ok, err = prerequisites()
-    if not ok then return false, err end
+    local ok, err
+    if not owned then
+        ok, err = prerequisites()
+        if not ok then return false, err end
+    elseif opts.lumina and (bot.player.level or 0) < MAX_LEVEL then
+        -- Owning ArchMage already proves the saga, Reshaper and reputation
+        -- gates; only the level 100 Lumina Elementi accept gate remains.
+        if not Leveling.main(MAX_LEVEL) then
+            return false, "level " .. MAX_LEVEL .. " not reached"
+        end
+    end
 
-    if not ownedAll(CLASS) then
+    if not owned then
         print(LABEL .. ": farming the five books")
         for _, spec in ipairs(BOOKS) do
             ok, err = getBook(spec, opts)
@@ -766,6 +786,10 @@ function M.getArchMage(opts)
         ok, err = luminaElementi(opts)
         if not ok then return false, err end
     end
+    if owned and opts.rankUp
+        and not RankUp.rankUpClass(CLASS, { label = LABEL }) then
+        return false, LABEL .. " owned but rank 10 not reached"
+    end
     return true
 end
 
@@ -781,7 +805,9 @@ function M.main()
     })
     if not ok then
         print(LABEL .. ": " .. tostring(err))
-        print(LABEL .. ": not acquired")
+        if not ownedAll(CLASS) then
+            print(LABEL .. ": not acquired")
+        end
     end
     return ok
 end
