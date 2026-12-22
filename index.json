@@ -2016,6 +2016,22 @@
     "sha256": "05ffe2c218ebea94b23287da7d360894c86f80235bcbb533f85d48b08f196ee7"
   },
   {
+    "path": "bots/farm/merges/infernal-paradise.lua",
+    "kind": "bots",
+    "name": "Infernal Paradise Merge",
+    "keywords": [
+      "infernal paradise merge",
+      "archangel of mysteries",
+      "golden crown",
+      "infernal token",
+      "divine down",
+      "champazalith"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "beef7012ba5bc8c2fab1240656d0e577a2bdba7e928d6ad7ec876b6f56bde611"
+  },
+  {
     "path": "bots/farm/merges/kathools-chest.lua",
     "kind": "bots",
     "name": "Kathool's Chest Merge",
@@ -3317,6 +3333,22 @@
     "class": [],
     "autoload": [],
     "sha256": "80828df8f77992f056262107635b0ae7be157e1c2e65810f3a0d8eefde99576e"
+  },
+  {
+    "path": "bots/items/celestial-of-mysteries.lua",
+    "kind": "bots",
+    "name": "Celestial of Mysteries",
+    "keywords": [
+      "celestial of mysteries",
+      "luctus in perpetuum",
+      "10096",
+      "archangel of mysteries",
+      "infernal dianoia",
+      "azalith"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b4fd997f1db6e7d5b68a644dc247b5502c8a92dd9d09741c7f32e43f6eb28281"
   },
   {
     "path": "bots/items/doomknight-weapon-kit.lua",
@@ -6447,6 +6479,61 @@
     "class": [],
     "autoload": [],
     "sha256": "81c742a3314363976ac078bdfa274d83b7a989ed308a95c44fade8d05b83de14"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/14-celestial-past.lua",
+    "kind": "bots",
+    "name": "Celestial Past",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "celestial past",
+      "extra",
+      "celestialpast",
+      "azalith faced",
+      "7674",
+      "7681"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "20c65b96e881e2e7a1091925e923062bcde7a3181536c37cf688e51bc063ea3c"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/15-infernal-paradise.lua",
+    "kind": "bots",
+    "name": "Infernal Paradise",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "infernal paradise",
+      "extra",
+      "infernalparadise",
+      "aranx",
+      "10073",
+      "10081"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "457cf61d8011209e4d23d6ca69c3eb3be3bb73bc728e74640fa15e59f5b4bf5b"
+  },
+  {
+    "path": "bots/story/queen-of-monsters/16-infernal-dianoia.lua",
+    "kind": "bots",
+    "name": "Infernal Dianoia",
+    "keywords": [
+      "story",
+      "queen of monsters",
+      "infernal dianoia",
+      "extra",
+      "infernaldianoia",
+      "azalith",
+      "aranx",
+      "10085",
+      "10094"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e71f1911edd660124b393cec7ebfe464bf436d89bb5e1ef725930aab872103c9"
   },
   {
     "path": "bots/story/ravenloss-saga.lua",
