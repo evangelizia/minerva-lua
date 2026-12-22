@@ -4,7 +4,8 @@
 -- Prime Fiend Shard storyline, ported from
 -- Nation/Various/PrimeFiendShard.cs (Storyline): Void Highlord
 -- first, 10 Roentgenium of Nulgath checked, the Prime Fiend
--- Shard bought with one Essence of Nulgath, then quests
+-- Shard bought with one Essence of Nulgath after the Void Chasm
+-- storyline (9543-9552) the shop sits behind, then quests
 -- 9555-9559 (slot 544) fed, grown, evolved, demanded and
 -- finales. Every turn-in is an item farmed or merged from the
 -- prerequisite modules; the finale burns 13 Unidentified 13,
@@ -40,6 +41,7 @@ local VoidAvenger = require("bots.items.boosted.void-avenger-scythe")
 local DeathLord = require("bots.items.boosted.archfiend-deathlord")
 local Wrath = require("bots.items.wrath-of-nulgath")
 local NDW = require("bots.farm.nation.nulgath-demands-work")
+local VoidChasm = require("bots.story.nation.void-chasm")
 
 local BOSS = "Escherion"
 local SHARD = "Prime Fiend Shard"
@@ -126,6 +128,11 @@ end
 
 local function ensureShard()
     if Shared.ensureBag(SHARD, 1) then return true end
+    -- Shop 2410 sits behind the Void Chasm storyline (9543-9552);
+    -- Skua runs it before the buy (VoidChasmMerge.BuyAllMerge).
+    if not VoidChasm.main() then
+        return false, "Void Chasm storyline did not complete"
+    end
     local ok, err = Supplies.ensureMaterial("Essence of Nulgath", 1, BOSS)
     if not ok then return false, err end
     local bought, buyErr = Shared.buyAndWait(2410, "voidchasm", SHARD)
