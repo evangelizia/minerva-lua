@@ -2384,18 +2384,26 @@ bot.party.quest.publishHost = function(spec)
     local state, reason, items, names, signature = bot.party.quest.selfState(spec)
     if not state then return end
     party_quest_write(spec, engine.player.name, state, reason, items, names, signature)
-    -- The monster the host fight is on, so working members can engage that
-    -- one on their own instead of picking whatever is nearest by id.
+    bot.party.quest.publishTarget(spec)
+end
+
+-- Amends the host record with the monster the host fight is on, so working
+-- members can engage that one on their own instead of picking whatever is
+-- nearest by id. Called the moment the fight picks a target: the touch
+-- publish rides bot.wait ticks, which fight-loop waits (engine.wait) never
+-- hit, so without this the record carries no target for a whole fight.
+bot.party.quest.publishTarget = function(spec)
     local intended = bot.party.quest.fightTarget
-    if intended then
-        local key = party_quest_key(spec.id, engine.player.name)
-        local record = engine.shared.get(key)
-        if type(record) == "table" then
-            record.target = intended.id
-            record.targetName = intended.name
-            engine.shared.set(key, record)
-        end
-    end
+    if not intended or not bot.isLeader() then return end
+    spec = spec or party_quest_read()
+    if not spec or spec.host ~= engine.player.name then return end
+    local key = party_quest_key(spec.id, engine.player.name)
+    local record = engine.shared.get(key)
+    if type(record) ~= "table" then return end
+    if record.target == intended.id and record.targetName == intended.name then return end
+    record.target = intended.id
+    record.targetName = intended.name
+    engine.shared.set(key, record)
 end
 
 -- An account that no longer needs this quest's drops (ready, done or
@@ -2437,7 +2445,16 @@ function bot.party.quest.attackBlocked(monster)
                 local row = rows[tostring(member):lower()]
                 if row and row.online and row.status ~= "offline"
                     and row.target ~= monster.id then
-                    blocked = true
+                    -- A member in another room or cell cannot engage this
+                    -- placement at all right now: holding here would stall
+                    -- every monster for the whole travel time and still
+                    -- not give it the drop. It joins the next fights once
+                    -- assemble brings it into the cell.
+                    local here = (row.area == nil or engine.player.area == nil
+                        or sameMap(row.area, engine.player.area))
+                        and (row.cell == nil or engine.player.cell == nil
+                            or row.cell == engine.player.cell)
+                    if here then blocked = true end
                 end
             end
         end
@@ -5447,6 +5464,7 @@ function bot.combat.fight(target, rotation, opts)
             and (not bot.party.quest.fightTarget
                 or bot.party.quest.fightTarget.id ~= monster.id) then
             bot.party.quest.fightTarget = { id = monster.id, name = monster.name }
+            bot.party.quest.publishTarget()
         end
         local hp = engine.player.hp
         if hp ~= nil and hp <= 0 then
