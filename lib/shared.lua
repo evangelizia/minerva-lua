@@ -690,6 +690,12 @@ function M.cycleQuest(questId, reward, quant, choice, harvest, opts)
     local stallLimit = opts.maxStalls or (guaranteed and 3 or 40)
     local rewardWaitMs = guaranteed and 5000 or 1000
     local stalls = 0
+    -- A reward stack already banked belongs to the bag total this loop
+    -- works to, and grants merge into the existing stack wherever it
+    -- lives: a bank stack at its stack cap silently swallows further
+    -- grants (the turn-in completes, no addItems frame arrives). Draw
+    -- banked rewards in first so grants land in the bag stack.
+    M.ensureBag(reward, quant)
     while bot.inventory.count(reward) < quant do
         local accepted, acceptErr = M.acceptQuest(questId)
         if not accepted then

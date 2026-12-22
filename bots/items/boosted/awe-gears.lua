@@ -205,6 +205,7 @@ function M.getPauldronRelic()
     end
     print("Awe Gears: Pauldron Relic via quest 4162 (Pauldron "
         .. "Fragment x15 off Ultra Akriloth)")
+    Shared.ensureBag("Pauldron Fragment", 15)
     local hunted, huntErr = Shared.huntMonster("gravestrike",
         "Ultra Akriloth", "Pauldron Fragment", 15,
         { timeout = false, quest = q })
