@@ -84,9 +84,14 @@ end
 local function hostSteer(x, y, cell)
     local lx, ly = localPos()
     if lx == nil then return nil, nil end
+    -- Any frame change stops the walk, not only the target's: a straight
+    -- steer across a room can cross another door's trigger on the way
+    -- (door 14 sits on the Crosslower walk to door 15), and carrying on
+    -- in the next room just walks through its doors too.
+    local startCell = here()
     local waited, still = 0, 0
     while waited < 8000 do
-        if here() == cell then break end
+        if here() ~= startCell then break end
         local dx, dy = x - lx, y - ly
         local dist = math.sqrt(dx * dx + dy * dy)
         if dist <= 24 then break end
@@ -145,10 +150,25 @@ local function pvpMove(mtcid, cell, x, y)
     -- few hundred ms; a refused one is worth Skua's own 2.5 s patience before
     -- blaming the door.
     local gap = 800
+    -- The frame the move starts in. Ending in any other frame than the
+    -- start or the target means the walk crossed a different door on
+    -- the way (see hostSteer): retrying the mtcid from there only fires
+    -- it in a room that has no such door, so fail the move at once and
+    -- let the round restart its chain from Enter0.
+    local startCell = here()
+    local function drifted()
+        return startCell ~= "?" and here() ~= startCell and here() ~= cell
+    end
     for attempt = 1, 8 do
         if here() == cell then
             waitMapEntered()
             return true
+        end
+        if drifted() then
+            print("Combat Trophy: drifted to " .. here() .. " heading for "
+                .. cell .. " from " .. startCell
+                .. ", restarting the chain")
+            return false
         end
         waitMapEntered()
         local lx, ly
@@ -161,6 +181,12 @@ local function pvpMove(mtcid, cell, x, y)
                 waitMapEntered()
                 return true
             end
+            if drifted() then
+                print("Combat Trophy: drifted to " .. here() .. " heading for "
+                    .. cell .. " from " .. startCell
+                    .. ", restarting the chain")
+                return false
+            end
             engine.send("mv", x, y, 8)
             bot.wait(gap)
             -- moveToCellByIDa is the client's own trigger and uses its own
@@ -170,6 +196,12 @@ local function pvpMove(mtcid, cell, x, y)
                 waitMapEntered()
                 return true
             end
+            if drifted() then
+                print("Combat Trophy: drifted to " .. here() .. " heading for "
+                    .. cell .. " from " .. startCell
+                    .. ", restarting the chain")
+                return false
+            end
         end
         engine.send("mv", x, y, 8)
         bot.wait(gap)
@@ -177,6 +209,12 @@ local function pvpMove(mtcid, cell, x, y)
         if waitCell(cell, 3000) then
             waitMapEntered()
             return true
+        end
+        if drifted() then
+            print("Combat Trophy: drifted to " .. here() .. " heading for "
+                .. cell .. " from " .. startCell
+                .. ", restarting the chain")
+            return false
         end
         print("Combat Trophy: mtcid " .. mtcid .. " to " .. cell .. " refused (attempt "
             .. attempt .. ", local " .. tostring(lx) .. "," .. tostring(ly)
@@ -247,27 +285,53 @@ end
 -- One pass through bludrutbrawl. True when the last room was cleared
 -- and the trophy landed.
 local function round(before)
-    bot.travelExact("bludrutbrawl-999999", "Enter0", "Spawn")
-    engine.waitUntil(function()
-        return tostring(engine.player.map or ""):lower() == "bludrutbrawl"
-    end, 15000)
-    if tostring(engine.player.map or ""):lower() ~= "bludrutbrawl" then
-        print("Combat Trophy: bludrutbrawl did not load")
-        return false
+    local function enterBrawl()
+        bot.travelExact("bludrutbrawl-999999", "Enter0", "Spawn")
+        engine.waitUntil(function()
+            return tostring(engine.player.map or ""):lower() == "bludrutbrawl"
+        end, 15000)
+        if tostring(engine.player.map or ""):lower() ~= "bludrutbrawl" then
+            print("Combat Trophy: bludrutbrawl did not load")
+            return false
+        end
+        return true
     end
+    if not enterBrawl() then return false end
     local function move(mtcid, cell, xlo, xhi, ylo, yhi)
         return pvpMove(mtcid, cell, math.random(xlo, xhi), math.random(ylo, yhi))
     end
     -- Straight to the last room: the doors on the way are only frames, and
-    -- nothing in them has to die for the round to count.
-    if not move(5, "Morale0C", 784, 862, 254, 274) then return false end
-    if not move(4, "Morale0B", 786, 850, 262, 287) then return false end
-    if not move(7, "Morale0A", 783, 857, 263, 293) then return false end
-    if not move(9, "Crosslower", 777, 857, 254, 290) then return false end
-    if not move(15, "Morale1A", 781, 858, 258, 290) then return false end
-    if not move(23, "Morale1B", 782, 850, 259, 276) then return false end
-    if not move(25, "Morale1C", 802, 865, 264, 286) then return false end
-    if not move(28, "Captain1", 430, 537, 254, 255) then return false end
+    -- nothing in them has to die for the round to count. A leg that
+    -- drifts into a wrong frame (see pvpMove) restarts the whole chain
+    -- from Enter0 with fresh random door points, a few times, before
+    -- the round counts as a stall.
+    local function chain()
+        if not move(5, "Morale0C", 784, 862, 254, 274) then return false end
+        if not move(4, "Morale0B", 786, 850, 262, 287) then return false end
+        if not move(7, "Morale0A", 783, 857, 263, 293) then return false end
+        if not move(9, "Crosslower", 777, 857, 254, 290) then return false end
+        if not move(15, "Morale1A", 781, 858, 258, 290) then return false end
+        if not move(23, "Morale1B", 782, 850, 259, 276) then return false end
+        if not move(25, "Morale1C", 802, 865, 264, 286) then return false end
+        if not move(28, "Captain1", 430, 537, 254, 255) then return false end
+        return true
+    end
+    local reached = false
+    for chainAttempt = 1, 3 do
+        if chainAttempt > 1 then
+            print("Combat Trophy: restarting the room chain (attempt "
+                .. chainAttempt .. ")")
+            if not enterBrawl() then return false end
+        end
+        if chain() then
+            reached = true
+            break
+        end
+    end
+    if not reached then
+        print("Combat Trophy: could not reach Captain1 (in " .. here() .. ")")
+        return false
+    end
 
     -- Only the captain has to die: the brawlers in Morale1A-C and the
     -- healers are skipped on the way in.

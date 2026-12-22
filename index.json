@@ -1087,7 +1087,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7b2b232940595c8cb3c2c914badc55c77ee9bfd46ce37141155416595dd3d376"
+    "sha256": "7c029dba01b2bf143e9a3b2a1d63f70fe2191e28d562defa6b9531d86ba7db50"
   },
   {
     "path": "bots/farm/gold-farm.lua",
