@@ -1,12 +1,9 @@
 # Classes
 
-- [ ] Beta Berserker
 - [ ] Blood Ancient
 - [ ] Blood Titan
-- [ ] Brutal Berserker
 - [ ] CardClasher
 - [ ] CardClasher Ace
-- [ ] Chaos Avenger Member Preview
 - [ ] Chaos Shaper
 - [ ] Chrono Chaorruptor
 - [ ] Chrono Commandant

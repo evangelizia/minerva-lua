@@ -8172,12 +8172,18 @@
     "name": "Berserker",
     "keywords": [],
     "class": [
-      "Berserker"
+      "Berserker",
+      "Brutal Berserker",
+      "Beta Berserker",
+      "Chaos Avenger Member Preview"
     ],
     "autoload": [
-      "Berserker"
+      "Berserker",
+      "Brutal Berserker",
+      "Beta Berserker",
+      "Chaos Avenger Member Preview"
     ],
-    "sha256": "7297af6b2e32495f20148694af73fc8f41a74b3ad3654bde7d025954a1888627"
+    "sha256": "c1c2b02c68e0dbba655603e71ba38da00c5c9a9d633375ae500bbce9eef79741"
   },
   {
     "path": "skills/blademaster.json",

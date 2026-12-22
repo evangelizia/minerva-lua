@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["Berserker"],
+  "class": ["Berserker", "Brutal Berserker", "Beta Berserker", "Chaos Avenger Member Preview"],
   "name": "Berserker",
   "rules": [
     {
