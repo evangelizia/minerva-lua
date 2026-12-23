@@ -3,7 +3,7 @@
 --- input[Quantity]: number, 1
 
 -- Carcossa Court farm: quests 10778 (Carcossa Medal), 10779 (Mega
--- Carcossa Medal) and 10781 (Appetite for Chaos) in carcassacourt,
+-- Carcossa Medal) and 10781 (Appetite for Chaos) in carcossacourt,
 -- farmed off Discordant Light only. The mob drops all three
 -- turn-in temp items (Carcossa Medal, Mega Carcossa Medal,
 -- Discordant Tentacle), so one hunt feeds every quest; each
@@ -20,7 +20,7 @@ local IS_MAIN = bot.isMain()
 
 local M = {}
 local LABEL = "CarcossaCourt"
-local MAP = "carcassacourt"
+local MAP = "carcossacourt"
 local MONSTER = "Discordant Light"
 local REVELATION = "A Revelation"
 local QUESTS = { 10778, 10779, 10781 }
