@@ -2945,7 +2945,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "89c855937113304ed2430bf6604f19153bf2c82fb88f90a596162a7a34474fff"
+    "sha256": "d2e9676163f37f51205a3ffd5b0b8d11aa6a6f1394bcddbcb88ba0ec037d9d1e"
   },
   {
     "path": "bots/farm/void-lodestone.lua",

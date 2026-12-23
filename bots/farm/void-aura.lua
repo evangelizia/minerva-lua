@@ -67,14 +67,25 @@ local function ensureSDKA()
     return true
 end
 
--- The Commanding Shadow Essences quest wants the armor in the bag, so pull it
--- out of the bank when it is stored there.
+-- The Commanding Shadow Essences quest wants the armor in the bag and not
+-- equipped, so pull it out of the bank when stored there and unequip it
+-- when worn.
 local function armorInBag()
     bot.inventory.ensureBank()
-    if bot.inventory.count(DOOM_KNIGHT_ARMOR) > 0
-        or bot.inventory.count(DOOM_KNIGHT_ARMOR, "equipped") > 0 then
-        return true
+    if bot.inventory.count(DOOM_KNIGHT_ARMOR, "equipped") > 0 then
+        local ok, err = bot.inventory.unequip(DOOM_KNIGHT_ARMOR)
+        if not ok then
+            print("Void Aura: could not unequip Sepulchure's DoomKnight Armor: "
+                .. tostring(err))
+            return false
+        end
+        local spent = 0
+        while bot.inventory.count(DOOM_KNIGHT_ARMOR, "equipped") > 0
+            and spent < 5000 do
+            spent = spent + bot.wait(100)
+        end
     end
+    if bot.inventory.count(DOOM_KNIGHT_ARMOR) > 0 then return true end
     if bot.inventory.count(DOOM_KNIGHT_ARMOR, "bank") == 0 then return false end
     Shared.withdrawBank(DOOM_KNIGHT_ARMOR)
     return bot.inventory.count(DOOM_KNIGHT_ARMOR) > 0
@@ -307,7 +318,7 @@ function M.farm(quant, opts)
         end
     end
     print("Void Aura: farming to " .. quant .. " (holding " .. auras() .. ")")
-    if bot.inventory.owns(DOOM_KNIGHT_ARMOR) then
+    if armorInBag() then
         M.commanding(quant, opts)
     elseif engine.player.upgraded then
         M.gathering(quant, opts)
