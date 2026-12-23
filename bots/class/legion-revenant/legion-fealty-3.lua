@@ -233,29 +233,41 @@ local function darkToken(quant)
     if Shared.ensureBag(DARK, quant) then return true end
     bot.drop.add({ DARK, "Seraphic Medals", "Mega Seraphic Medals",
         "Seraphic Commanders Slain" })
-    for _, entry in ipairs(DARK_QUESTS) do
-        if not acceptQuest(entry.id) then return false end
-    end
     print("Legion Fealty 3: farming Dark Token to " .. quant)
+    -- Quests are accepted lazily, one round at a time: 6251
+    -- (slot 266 value 10) is still locked when the farm starts
+    -- (the Seraphic War story ends at slot 8) and only opens
+    -- after 6248/6249 turn in once, so a quest that will not
+    -- accept yet is skipped this round, not fatal.
     while bot.inventory.count(DARK) < quant do
         local before = bot.inventory.count(DARK)
+        local anyAccepted = false
         for _, entry in ipairs(DARK_QUESTS) do
             if bot.inventory.count(DARK) >= quant then break end
             local q = acceptQuest(entry.id)
-            if not q then return false end
-            if not huntReq({ item = entry.item, qty = entry.qty, map = "seraphicwardage",
-                cell = "r3", pad = "Left" }) then
-                return false
-            end
-            if q.status() == "accepted" then
-                local turned, err = q.turnIn()
-                if not turned then
-                    print("Legion Fealty 3: quest " .. entry.id
-                        .. " turn-in failed: " .. tostring(err))
+            if not q then
+                print("Legion Fealty 3: quest " .. entry.id
+                    .. " not accepted yet, skipping this round")
+            else
+                anyAccepted = true
+                if not huntReq({ item = entry.item, qty = entry.qty, map = "seraphicwardage",
+                    cell = "r3", pad = "Left" }) then
                     return false
                 end
-                if not acceptQuest(entry.id) then return false end
+                if q.status() == "accepted" then
+                    local turned, err = q.turnIn()
+                    if not turned then
+                        print("Legion Fealty 3: quest " .. entry.id
+                            .. " turn-in failed: " .. tostring(err))
+                        return false
+                    end
+                    acceptQuest(entry.id)
+                end
             end
+        end
+        if not anyAccepted then
+            print("Legion Fealty 3: no Dark Token quest could be accepted")
+            return false
         end
         if not Shared.waitFor(DARK, before + 1, { timeout = 5000 }) then
             print("Legion Fealty 3: Dark Token did not arrive after the turn-ins")
@@ -266,8 +278,45 @@ local function darkToken(quant)
     return true
 end
 
+-- Accepting 6899 the way Legion Fealty 4 accepts 6900: stand
+-- in seraphicwar first so the host client's quest tree has the
+-- quest loaded, and when the client-side unlock check still
+-- refuses (its chain slot 307 lags the server's after a
+-- turn-in, which otherwise stops the crown loop after the
+-- first completion), ask the server directly.
+local function acceptFealty3()
+    local q = bot.quest(QUEST)
+    local known, why = q.ensureKnown()
+    if not known then
+        print("Legion Fealty 3: quest " .. QUEST .. " did not load: "
+            .. tostring(why))
+        return nil
+    end
+    bot.travel("seraphicwar")
+    local accepted, acceptErr = q.accept()
+    if not accepted and tostring(acceptErr):find("not unlocked", 1, true) then
+        local slots = engine.questSlots()
+        print("Legion Fealty 3: client slot 307 is "
+            .. tostring(bot.questValue(307)) .. ", server slot is "
+            .. tostring(slots and slots[307]) .. "; accepting directly")
+        engine.send("acceptQuest", QUEST)
+        local spent = 0
+        while not q.isAccepted() and spent < 5000 do
+            spent = spent + bot.wait(250)
+        end
+        accepted = q.isAccepted()
+        if not accepted then acceptErr = "server refused a direct accept" end
+    end
+    if not accepted then
+        print("Legion Fealty 3: quest " .. QUEST .. " did not accept: "
+            .. tostring(acceptErr))
+        return nil
+    end
+    return q
+end
+
 local function runQuestOnce()
-    local q = acceptQuest(QUEST)
+    local q = acceptFealty3()
     if not q then return false end
     if not ensureCowl() then return false end
     if not LegionToken.main(4000) then
