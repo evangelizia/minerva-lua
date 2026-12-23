@@ -20,6 +20,7 @@ local Uni13 = require("bots.farm.nation.unidentified-13")
 local Totem = require("bots.farm.nation.totem-of-nulgath")
 local Assistant = require("bots.farm.nation.the-assistant")
 local VoidRefugeStory = require("bots.story.nation.void-refuge")
+local Tercessuinotlim = require("bots.story.nation.tercessuinotlim")
 
 local function owned(item)
     return bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -111,6 +112,39 @@ local BETRAYAL_BLADES = {
 
 -- Kiss the Void (3743) rolls one of the eight Betrayal Blades per
 -- turn-in (Broken Betrayal Blade x8 + Fragment of Chaos x80).
+-- The turn-in also consumes a Tendurrr The Assistant (the
+-- quest's hidden accept requirement, ~1% off Dark Makai in
+-- tercessuinotlim m2); without it the server refuses the turn-in
+-- with "Missing Required Item", so each cycle refarms it first.
+local function ensureAssistant()
+    if Shared.ensureBag("Tendurrr The Assistant", 1) then return true end
+    bot.drop.add("Tendurrr The Assistant")
+    -- The hub's monster frames stay locked until the Citadel
+    -- portal chain (9540/9541) is done; without it m2 cannot be
+    -- entered at all (MoveFrame refuses every move).
+    if not Tercessuinotlim.ensureUnlocked() then
+        return false, "Tercessuinotlim not unlocked"
+    end
+    -- The hub spawns in MoveFrame, from which m2 enters only by a
+    -- patient moveToCell: the hunt's own 2s walk window expires
+    -- while the hub SWF is still loading, and the transfer fallback
+    -- then refuses with "already in a room you are already in".
+    bot.travel("tercessuinotlim")
+    bot.move("m2", "Left", 60000)
+    local settle = 0
+    while bot.cell() ~= "m2" and settle < 60000 do
+        settle = settle + bot.wait(500)
+    end
+    if bot.cell() ~= "m2" then
+        return false, "could not enter tercessuinotlim m2 "
+            .. "(stand in m2 and rerun)"
+    end
+    local ok, err = Shared.huntInCell("tercessuinotlim", "m2", "Left", nil,
+        "Tendurrr The Assistant", 1, { timeout = false })
+    if not ok then return false, err end
+    return Shared.ensureBag("Tendurrr The Assistant", 1)
+end
+
 local function betrayalBladeFarm(item, quant)
     bot.drop.add(BETRAYAL_BLADES)
     bot.drop.add({ "Unidentified 10", "Blood Gem of the Archfiend" })
@@ -119,6 +153,8 @@ local function betrayalBladeFarm(item, quant)
         if not q then
             return false, "quest 3743 did not accept: " .. tostring(err)
         end
+        local assistantOk, assistantErr = ensureAssistant()
+        if not assistantOk then return false, assistantErr end
         local needs = {
             { map = "blindingsnow", cell = "r17", pad = "Left",
                 item = "Fragment of Chaos", qty = 80 },
