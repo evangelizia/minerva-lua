@@ -46,11 +46,26 @@ local function acquire(boss)
     ok, err = sagaMain(DarkWarNation, "Dark War Nation story")
     if not ok then return false, err end
 
-    if bot.inventory.count("Overfiend Blade of Nulgath") < 1 then
-        local farmed = Dirtlickers.farmIngredient(
-            "Overfiend Blade of Nulgath", 1)
+    -- Ownership anywhere counts: a banked or worn Overfiend is
+    -- already had, so only farm Juggernaut Items (837) when no
+    -- copy exists at all. A banked copy is drawn into the bag
+    -- for the merge buy, and a worn one is unequipped there.
+    local overfiend = "Overfiend Blade of Nulgath"
+    if not bot.inventory.owns(overfiend) then
+        local farmed = Dirtlickers.farmIngredient(overfiend, 1)
         if not farmed then
             return false, "Overfiend Blade of Nulgath farm failed"
+        end
+    end
+    if bot.inventory.count(overfiend) < 1 then
+        Shared.ensureBag(overfiend, 1)
+    end
+    if bot.inventory.count(overfiend) < 1
+        and bot.inventory.count(overfiend, "equipped") > 0 then
+        local ok, err = bot.inventory.unequip(overfiend)
+        if not ok then
+            return false, "could not unequip " .. overfiend .. ": "
+                .. tostring(err)
         end
     end
 
