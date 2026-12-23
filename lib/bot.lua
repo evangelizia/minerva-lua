@@ -414,12 +414,11 @@ function bot.quest(id)
         return bot.questValue(data.slot) >= data.value
     end
 
-    -- Daily, weekly and monthly quests track completion in a client
-    -- achievement badge (sField/iIndex) that the engine does not mirror.
-    -- Reads the host client's badge; answers false for other quests and
-    -- without a client, so callers fall back to the turn-in reply.
+    -- Daily, weekly and monthly quests track completion in an objective
+    -- achievement bit (sField/iIndex). The engine mirrors the account's
+    -- achievement fields and setAchievement replies, so this works headless.
+    -- Older engines without achievements fall back to the host client's badge.
     function q.isDailyComplete()
-        if not is_host() then return false end
         local data = q.data()
         if not data then
             local known = q.ensureKnown()
@@ -428,6 +427,10 @@ function bot.quest(id)
         end
         local field = data and data.field
         if not field or field == "" then return false end
+        if type(data.index) == "number" and type(engine.achievement) == "function" then
+            return engine.achievement(field, data.index) == 1
+        end
+        if not is_host() then return false end
         load_client_quest(id)
         local index = host_get("world.questTree." .. id .. ".iIndex")
         if type(index) ~= "number" then return false end
