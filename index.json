@@ -3471,6 +3471,26 @@
     "sha256": "4e4a81a6daea466a3cdb8224fcdd3437a87be0499959f7e9c2fd5ef1adce2f44"
   },
   {
+    "path": "bots/items/eclipse-ascension.lua",
+    "kind": "bots",
+    "name": "Eclipse Ascension Badge",
+    "keywords": [
+      "eclipse ascension",
+      "badge",
+      "hallowed remains",
+      "rite of ascension",
+      "ascendeclipse",
+      "victor matsuri",
+      "masakado",
+      "sliver of sunlight",
+      "sliver of moonlight",
+      "entwined eclipse"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "2eeac1303fc97b24814aa6c1dd97f9be48c1e97156df638c1fe924bf388a5749"
+  },
+  {
     "path": "bots/items/enchanted-nulgath-nation-house.lua",
     "kind": "bots",
     "name": "Enchanted Nulgath Nation House",
