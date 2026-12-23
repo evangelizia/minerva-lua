@@ -6,7 +6,7 @@
 -- scripts. The Method select picks one method to run; Auto runs the cascade
 -- in Skua's order. Each method gates on its pet, then loops its registered
 -- quest(s): hunt the turn-in items, turn in for Legion Tokens -- until the
--- bag holds quant tokens (default 40000). Every method also works on its
+-- bag holds quant tokens (default 50000, the item's max stack). Every method also works on its
 -- own through the module table, and main(quant, opts) takes opts.method
 -- with the same values as the select.
 --
@@ -19,7 +19,7 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
-local DEFAULT_QUANT = 40000
+local DEFAULT_QUANT = 50000
 local TOKEN = "Legion Token"
 
 local JoinLegion = require("bots.join-legion")
