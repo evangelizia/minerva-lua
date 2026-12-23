@@ -1040,6 +1040,25 @@
     "sha256": "ef0caa4dde2e460f6f4490b0653a987243797d07d3ac0e26511a7d5d3e8b5e44"
   },
   {
+    "path": "bots/dailies/void-aura.lua",
+    "kind": "bots",
+    "name": "Void Aura (Daily)",
+    "keywords": [
+      "void aura",
+      "daily",
+      "4432",
+      "4438",
+      "4439",
+      "retrieve void auras",
+      "gathering unstable essences",
+      "commanding shadow essences",
+      "nsod"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ba5038fcbb969e9c837b6ca8b9e51c2590b39f6d058f8a828fe5d29c97b24876"
+  },
+  {
     "path": "bots/enhancement/00-unlock-forge-enchantment.lua",
     "kind": "bots",
     "name": "Unlock Forge Enchantments",
