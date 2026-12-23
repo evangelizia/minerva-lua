@@ -2804,6 +2804,13 @@ function bot.party.quest.collect(spec)
         bot.party.quest.collect_last = engine.now()
         return
     end
+    -- Floor-drop map items (Safiria's Spirit Orb, say) are swept up by the
+    -- wait wrapper only when registered, as the host's collect does.
+    if type(plan.items) == "table" then
+        for _, need in ipairs(plan.items) do
+            if need.item then bot.drop.add(need.item) end
+        end
+    end
     bot.party.quest.collect_last = now
     if type(plan.sends) == "table" and #plan.sends > 0 then
         bot.party.quest.collect_at = (bot.party.quest.collect_at % #plan.sends) + 1

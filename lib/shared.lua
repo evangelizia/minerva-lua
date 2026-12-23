@@ -287,6 +287,12 @@ function M.collectMapItems(map, items, opts)
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
     end
+    -- Some map items land as floor drops instead of going straight to the
+    -- bag (Safiria's Spirit Orb in maxius, say): register them so the wait
+    -- ticks sweep-claim the drop, and so an auto-reject run keeps it.
+    for _, need in ipairs(items) do
+        if need.item then bot.drop.add(need.item) end
+    end
     -- Quest accounts collect the same nodes in parallel while a party
     -- quest is active; the loop below also waits for their counts.
     bot.party.collectStart(map, items, nil, pace)
@@ -362,6 +368,11 @@ function M.collectSends(map, sends, items, opts)
     end
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
+    end
+    -- Floor-drop map items are claimed by the wait sweep, as in
+    -- collectMapItems above.
+    for _, need in ipairs(items) do
+        if need.item then bot.drop.add(need.item) end
     end
     bot.party.collectStart(map, items, sends, pace)
     local function firstMissing()
