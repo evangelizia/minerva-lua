@@ -825,6 +825,8 @@ end
 -- ArchMage Book of Magus wants the Mace and 200 Brilliant Aura).
 M.getBlindingWeapon = getBlindingWeapon
 M.brilliantAura = brilliantAura
+M.loyalSpiritOrb = loyalSpiritOrb
+M.blindingAura = blindingAura
 
 M.acquire = M.getBLoD
 
@@ -845,4 +847,3 @@ if IS_MAIN then
 end
 
 return M
-

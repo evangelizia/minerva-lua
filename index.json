@@ -3109,7 +3109,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ea9ae1603be3fd3059df4811bb6c69b211118d4e9b22abb84d34d556ce0fb307"
+    "sha256": "67dccb9309100474e858a865f6d3e4c4cac9a8ba88beed517d2c1c62f4db0ff3"
   },
   {
     "path": "bots/items/boosted/burning-blade-of-abezeth.lua",
@@ -3363,6 +3363,26 @@
     "class": [],
     "autoload": [],
     "sha256": "2ab1f91dae755e915a785fde93f170f94515f77775d738c6d8d63c68f47ff537"
+  },
+  {
+    "path": "bots/items/boosted/radiant-goddess-of-war.lua",
+    "kind": "bots",
+    "name": "Radiant Goddess of War",
+    "keywords": [
+      "radiant goddess of war",
+      "rgow",
+      "goddess of war",
+      "ultra speaker",
+      "malgor insignia",
+      "throne of darkness",
+      "doomknight",
+      "hollowborn",
+      "war blade",
+      "goddess"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "d8df04d700469bb132812a290594da800495eb352b04781c2cc9a7435330259e"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
