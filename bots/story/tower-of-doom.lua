@@ -103,7 +103,10 @@ local function killScreen(cell)
             monster = bot.monster(monId, cell)
         end
         if monster then
-            bot.kill(monster, { timeout = 120000 })
+            -- Match by MonMapID: a screen holds duplicate monster types, and
+            -- a row matches by name, so it would fight a respawned twin and
+            -- leave another placement alive, keeping the screen locked.
+            bot.kill(monId, { timeout = 120000 })
         end
         if bot.cell() ~= cell then break end
     end

@@ -550,7 +550,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7b330cbfe41b8b3e5bf5eee45394c7f4d856942b6d915d148c0c71098afc78a9"
+    "sha256": "b36a7e5862b77ea0189599ac9cd38506772e1ade730dfa6015e5baf5aafee80b"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -1208,7 +1208,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d368a3fd5c32248838b95c0c6d32c891a5df88ab665a0bb72b68c6d7e2ec48b0"
+    "sha256": "e489524437cd36f905bd1bdc33a1df7164335c794328f0a69a417795b88a2d1a"
   },
   {
     "path": "bots/farm/legion/seven-circles-war.lua",
@@ -2312,7 +2312,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3daa6624866a603d86e5ef86503423d3f3953f1eb8c36155e14b54bc892bb47f"
+    "sha256": "7a08d1a8f78332f788cf33e58802e7a8dae9cf454ae1fddc4706e614cce45b37"
   },
   {
     "path": "bots/farm/merges/streamwar.lua",
@@ -3669,7 +3669,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "df43f7416505a7196cf54a79611f337ed8320721ecb3c1ed5948aa543e0b1868"
+    "sha256": "e14bc8600a3f1317d1820990f4b1c3bdb35e5912596269c51a110f151ca5641a"
   },
   {
     "path": "bots/join-legion.lua",
@@ -7987,7 +7987,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b02ff7366f9ca9f37713a54955efb1984dc2bf5940639d061b6d93760460a679"
+    "sha256": "0ec03c0815409e034dea7e9bc3acee40caa0e5a605d3b3d9d1c2c5e16407d9c7"
   },
   {
     "path": "bots/story/underground-lab.lua",
