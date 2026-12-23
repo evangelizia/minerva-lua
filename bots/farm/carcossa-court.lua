@@ -133,6 +133,7 @@ local function farm(quant)
 
     local kills = 0
     local stallKills = 0
+    local travelFails = 0
     while revelations() < quant do
         if acceptAll(quests) < 1 then
             return false, "no Carcossa Court quest remains accepted"
@@ -140,9 +141,25 @@ local function farm(quant)
         if not anyReady(quests) then
             local arrived = bot.travel(MAP)
             if arrived == false then
-                print(LABEL .. ": could not join " .. MAP)
+                -- A stuck join (from a house instance, with the
+                -- house editor open) otherwise retries forever:
+                -- bound it, and hop via battleon, which unsticks
+                -- most house transfers.
+                travelFails = travelFails + 1
+                local inHouse = tostring(engine.player.map or ""):lower()
+                    :find("house", 1, true)
+                print(LABEL .. ": could not join " .. MAP
+                    .. " (attempt " .. travelFails .. ")"
+                    .. (inHouse and " — leave house edit mode first" or ""))
+                if travelFails >= 5 then
+                    return false, "could not join " .. MAP
+                        .. " after 5 attempts"
+                        .. (inHouse and " (still in a house instance)" or "")
+                end
+                bot.travel("battleon")
                 bot.wait(2000)
             else
+                travelFails = 0
                 local target = bot.monster(MONSTER, "*")
                 if target then
                     if bot.cell() ~= target.cell then
