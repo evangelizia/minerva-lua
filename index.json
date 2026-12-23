@@ -1128,6 +1128,21 @@
     "sha256": "fd0027da7956f2c05b15f3195f9c4c93847b30621c949f1071359a453b8c3a97"
   },
   {
+    "path": "bots/farm/doom-overlord-challenge.lua",
+    "kind": "bots",
+    "name": "Doom Overlord Challenge",
+    "keywords": [
+      "doom overlord challenge",
+      "doom overlord",
+      "necrodungeon",
+      "necropolis dungeon",
+      "doomwood reputation"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "11031952877d4e86a0e1fb49f569bb9c8e29619e9b085f9c55219e2766cfed10"
+  },
+  {
     "path": "bots/farm/gold-farm.lua",
     "kind": "bots",
     "name": "Gold Farm",
