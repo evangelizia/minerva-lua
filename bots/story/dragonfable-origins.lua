@@ -56,7 +56,12 @@ local function mapQuest(id, map, collect)
 end
 
 -- 6299 pays on getting defeated by Akriloth, so the fight repeats until
--- the temporary item lands instead of expecting a kill.
+-- the temporary item lands instead of expecting a kill. Basic attacks
+-- only, in short bursts: a real rotation can out-heal the scripted defeat
+-- and stalemate at full HP (Skua attacks with "*" and waits for the temp
+-- item). No checkpoint is armed, so a death revives at spawn and the loop
+-- jumps back in instead of bot.kill reviving us into the same unkillable
+-- boss forever.
 local function confrontAkriloth()
     if completedBefore(6299) then return end
     local q = accept(6299)
@@ -64,22 +69,44 @@ local function confrontAkriloth()
     if not bot.travel("firewar", "r10", "Left") then
         error("DragonFable Origins: could not reach firewar r10", 0)
     end
-    bot.checkpoint()
-    bot.drop.add("Akriloth Faced")
-    local started = engine.now()
-    while bot.inventory.count("Akriloth Faced") < 1 do
-        local remaining = BOSS_TIMEOUT - (engine.now() - started)
-        if remaining <= 0 then
-            bot.checkpoint(nil)
-            error("DragonFable Origins: Akriloth Faced did not arrive", 0)
-        end
-        engine.waitUntil(function() return bot.monster("Akriloth") ~= nil end, 15000)
-        bot.kill("Akriloth", { timeout = remaining })
-        bot.drop.pickup({ "Akriloth Faced" })
-        Shared.waitFor("Akriloth Faced", 1, { timeout = 5000 })
-    end
     bot.checkpoint(nil)
-    turnIn(q)
+    bot.drop.add("Akriloth Faced")
+    local function faced()
+        return bot.inventory.count("Akriloth Faced", { temp = true }) >= 1
+            or q.isCompleted() or Shared.chainCompleted(q)
+    end
+    local started = engine.now()
+    while engine.now() - started < BOSS_TIMEOUT do
+        if faced() then
+            bot.drop.pickup({ "Akriloth Faced" })
+            turnIn(q)
+            return
+        end
+        local hp = engine.player.hp
+        if hp ~= nil and hp <= 0 then
+            -- The temp item may land through the death wait; bot.wait
+            -- revives us, then the loop jumps back in if it did not.
+            while not faced() and engine.now() - started < BOSS_TIMEOUT do
+                bot.wait(250)
+                local nowHp = engine.player.hp
+                if nowHp ~= nil and nowHp > 0 then break end
+            end
+        else
+            if tostring(bot.cell() or ""):lower() ~= "r10" then
+                bot.travel("firewar", "r10", "Left")
+            end
+            bot.combat.fight("Akriloth", function() return "aa" end,
+                { timeout = 10000 })
+            bot.drop.pickup({ "Akriloth Faced" })
+            bot.wait(500)
+        end
+    end
+    if faced() then
+        bot.drop.pickup({ "Akriloth Faced" })
+        turnIn(q)
+        return
+    end
+    error("DragonFable Origins: Akriloth Faced did not arrive", 0)
 end
 
 function M.greatFireWar()
