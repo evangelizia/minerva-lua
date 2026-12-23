@@ -1,21 +1,25 @@
 --- name: Supplies to Spin the Wheel
---- keywords: supplies, swindle, swindle's return policy, nation, nulgath, escherion, ultra chaos alteon, hydra, relic of chaos, tainted core, bamboozle vs drudgen, versus
+--- keywords: supplies, swindle, swindle's return policy, swindle's bonus deal, bonus deal, swindle bilk's to go hut, to go hut, nation, nulgath, escherion, ultra chaos alteon, hydra, relic of chaos, tainted core, bamboozle vs drudgen, versus, unidentified 13, uni 13
 --- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Unidentified 21, Essence of Nulgath
 --- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Return during Supplies]: Yes, No
+--- select[Swindle's Bonus Deal reward]: All, Unidentified 13, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
+--- select[Swindle's Bonus Deal during Supplies]: Yes, No
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 --- select[Source]: Auto, Boss, Bamboozle vs Drudgen
 --- select[Max Stack for Relic of Chaos]: No, Yes
 
--- Supplies to Spin the Wheel (2857) and Swindle's Return Policy (7551):
--- accepts Swindle's Return Policy while it is enabled, turns in the Supplies
--- quest for Relic of Chaos, and turns in Swindle's Return Policy whenever the
--- five Unidentified items and a Dark Makai Rune are in hand. With max stack
--- on, it farms Relic of Chaos to its 13 stack before turning the quest in.
--- Relics come from the Source select: the Boss source hunts the selected
--- boss, Bamboozle vs Drudgen turns in quest 609 (one Tainted Core from the
--- Tainted Elemental in evilmarsh per Relic, Crag & Bamboozle pet required),
--- and Auto tries Versus when that pet is usable, then the boss.
+-- Supplies to Spin the Wheel (2857), Swindle's Return Policy (7551) and
+-- Swindle's Bonus Deal (9542): accepts the Swindle quests while enabled, turns
+-- in the Supplies quest for Relic of Chaos, and turns in Return Policy
+-- whenever its five Unidentified items and a Dark Makai Rune are in hand.
+-- Bonus Deal turns in its own five Unidentified items while the Swindle
+-- Bilk's To Go Hut pet is owned and in the bag; it stays off without the pet.
+-- With max stack on, it farms Relic of Chaos to its 13 stack before turning
+-- the quest in. Relics come from the Source select: the Boss source hunts the
+-- selected boss, Bamboozle vs Drudgen turns in quest 609 (one Tainted Core
+-- from the Tainted Elemental in evilmarsh per Relic, Crag & Bamboozle pet
+-- required), and Auto tries Versus when that pet is usable, then the boss.
 -- Ported from CoreNation.Supplies and SuppliesToSpinTheWheelofChance.cs.
 -- Fights with the equipped class.
 
@@ -28,6 +32,8 @@ local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
 
 local SUPPLIES_QUEST = 2857
 local RETURN_QUEST = 7551
+local BONUS_QUEST = 9542
+local BONUS_PET = "Swindle Bilk's To Go Hut"
 local DARK_MAKAI_RUNE = "Dark Makai Rune"
 local DARK_MAKAI_MAP = "evilmarsh"
 local DARK_MAKAI_CELL = "Field1"
@@ -62,12 +68,39 @@ local RETURN_CHOICES = {
     "Blood Gem of the Archfiend",
 }
 
-local UNIS = {
+local BONUS_TARGETS = {
+    { name = "Unidentified 13", max = 13 },
+    { name = "Tainted Gem", max = 1000 },
+    { name = "Dark Crystal Shard", max = 1000 },
+    { name = "Diamond of Nulgath", max = 1000 },
+    { name = "Gem of Nulgath", max = 1000 },
+    { name = "Blood Gem of the Archfiend", max = 100 },
+    { name = "Receipt of Swindle", max = 100 },
+}
+
+local BONUS_CHOICES = {
+    "Unidentified 13",
+    "Tainted Gem",
+    "Dark Crystal Shard",
+    "Diamond of Nulgath",
+    "Gem of Nulgath",
+    "Blood Gem of the Archfiend",
+}
+
+local RETURN_UNIS = {
     "Unidentified 1",
     "Unidentified 6",
     "Unidentified 9",
     "Unidentified 16",
     "Unidentified 20",
+}
+
+local BONUS_UNIS = {
+    "Unidentified 14",
+    "Unidentified 15",
+    "Unidentified 17",
+    "Unidentified 18",
+    "Unidentified 32",
 }
 
 local function nameKey(text)
@@ -87,7 +120,9 @@ do
     end
     for _, target in ipairs(SUPPLIES_TARGETS) do add(target.name) end
     for _, target in ipairs(RETURN_TARGETS) do add(target.name) end
-    for _, name in ipairs(UNIS) do add(name) end
+    for _, target in ipairs(BONUS_TARGETS) do add(target.name) end
+    for _, name in ipairs(RETURN_UNIS) do add(name) end
+    for _, name in ipairs(BONUS_UNIS) do add(name) end
 end
 
 local function bagCounts()
@@ -177,6 +212,23 @@ local function validRelicSource(relicSource)
         or relicSource == "Bamboozle vs Drudgen"
 end
 
+-- Bonus Deal is only offered by Swindle Bilk's To Go Hut and needs the pet
+-- in the bag to accept. A banked copy is drawn in; a housed copy cannot be.
+local function ensureBonusPet()
+    if bot.inventory.count(BONUS_PET) > 0 then return true end
+    if not bot.inventory.owns(BONUS_PET) then
+        return false, BONUS_PET .. " pet required"
+    end
+    local ok, err = Shared.ensureBag(BONUS_PET, 1)
+    if ok then return true end
+    if bot.inventory.count(BONUS_PET, "house") > 0 then
+        return false, "move " .. BONUS_PET
+            .. " from house storage to your bag"
+    end
+    return false, "could not bring " .. BONUS_PET
+        .. " into the bag: " .. tostring(err)
+end
+
 local function farmSupplies(boss, maxStackRelic, opts)
     local q, err = ensureQuest(SUPPLIES_QUEST)
     if not q then return false, err end
@@ -208,11 +260,11 @@ local function farmSupplies(boss, maxStackRelic, opts)
     return true
 end
 
--- The five Unis must be in the bag, not equipped or banked, to turn 7551 in.
-local function unisReady(counts)
+-- The five Unis must be in the bag, not equipped or banked, to turn in.
+local function unisReady(unis, counts)
     local bankCounts
-    local equippedCounts = bot.inventory.counts(UNIS, "equipped")
-    for _, name in ipairs(UNIS) do
+    local equippedCounts = bot.inventory.counts(unis, "equipped")
+    for _, name in ipairs(unis) do
         if countOf(equippedCounts, name) > 0 then
             local ok, err = bot.inventory.unequip(name)
             if not ok then
@@ -230,7 +282,7 @@ local function unisReady(counts)
         if countOf(counts, name) < 1 then
             bot.inventory.ensureBank()
             if not bankCounts then
-                bankCounts = bot.inventory.counts(UNIS, "bank")
+                bankCounts = bot.inventory.counts(unis, "bank")
             end
             if countOf(bankCounts, name) > 0 then
                 local ok, err = Shared.ensureBag(name)
@@ -244,16 +296,26 @@ local function unisReady(counts)
     return true
 end
 
-local function pickReturnChoice(selected, targets, counts)
+local function pickChoice(choices, selected, targets, counts)
     if selected ~= "All" and selected ~= "Receipt of Swindle" then
         return selected
     end
-    for _, name in ipairs(RETURN_CHOICES) do
+    for _, name in ipairs(choices) do
         local target = targetByName(targets, name)
-        local full = target and target.max or 1000
+        local full = target and target.max
+        if not full then
+            for _, candidates in ipairs({ RETURN_TARGETS, BONUS_TARGETS }) do
+                local fallback = targetByName(candidates, name)
+                if fallback then
+                    full = fallback.max
+                    break
+                end
+            end
+        end
+        full = full or 1000
         if countOf(counts, name) < full then return name end
     end
-    return RETURN_CHOICES[1]
+    return choices[1]
 end
 
 local function farmReturnPolicy(selected, targets)
@@ -265,7 +327,7 @@ local function farmReturnPolicy(selected, targets)
     if not hunted then
         return false, "Dark Makai Rune hunt failed: " .. tostring(huntErr)
     end
-    local choice = pickReturnChoice(selected, targets, bagCounts())
+    local choice = pickChoice(RETURN_CHOICES, selected, targets, bagCounts())
     local turned, turnErr = turnInWithRetry(q, { choice = choice,
         wait_rewards = false, register_rewards = false })
     if not turned then
@@ -273,6 +335,23 @@ local function farmReturnPolicy(selected, targets)
             .. tostring(turnErr)
     end
     print("Swindle's Return: " .. choice .. " | " .. progress(targets, bagCounts()))
+    return true
+end
+
+local function farmBonusDeal(selected, targets)
+    local petOk, petErr = ensureBonusPet()
+    if not petOk then return false, petErr end
+    local q, err = ensureQuest(BONUS_QUEST)
+    if not q then return false, err end
+    local choice = pickChoice(BONUS_CHOICES, selected, targets, bagCounts())
+    local turned, turnErr = turnInWithRetry(q, { choice = choice,
+        wait_rewards = false, register_rewards = false })
+    if not turned then
+        return false, "quest " .. BONUS_QUEST .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    print("Swindle's Bonus Deal: " .. choice .. " | "
+        .. progress(targets, bagCounts()))
     return true
 end
 
@@ -323,7 +402,9 @@ end
 
 -- Spins Swindle's Return Policy (7551) for a chosen reward until the bag
 -- holds qty of it, spinning Supplies (2857) between turn-ins until the five
--- Unidentified items are in hand. Exported for Nation farms that need a
+-- Unidentified items are in hand. When Swindle Bilk's To Go Hut is owned,
+-- Swindle's Bonus Deal (9542) turns in its own five Unidentified items for
+-- the same reward along the way. Exported for Nation farms that need a
 -- Return reward in bulk, like Archfiend's Abyssal Star and Blood Star costs.
 function M.spinReturnFor(item, qty, boss, opts)
     qty = qty or 1
@@ -346,15 +427,77 @@ function M.spinReturnFor(item, qty, boss, opts)
             return false, "unknown Relic of Chaos boss: " .. tostring(boss)
         end
     end
+    local bonusPet = ensureBonusPet()
     local drops = { item, "Receipt of Swindle" }
-    for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
+    for _, name in ipairs(RETURN_UNIS) do drops[#drops + 1] = name end
+    if bonusPet then
+        for _, name in ipairs(BONUS_UNIS) do drops[#drops + 1] = name end
+    end
     bot.drop.add(drops)
     while bot.inventory.count(item) < qty do
-        local ready, readyErr = unisReady(bagCounts())
+        local counts = bagCounts()
+        local ready, readyErr = unisReady(RETURN_UNIS, counts)
         if readyErr then return false, readyErr end
         local ok, err
         if ready then
             ok, err = farmReturnPolicy(item, { { name = item, max = qty } })
+        elseif bonusPet then
+            local bonusReady, bonusErr = unisReady(BONUS_UNIS, counts)
+            if bonusErr then return false, bonusErr end
+            if bonusReady then
+                ok, err = farmBonusDeal(item, { { name = item, max = qty } })
+                if not ok then
+                    print("Supplies: Swindle's Bonus Deal could not run: "
+                        .. tostring(err) .. " (continuing without it)")
+                    bonusPet = false
+                    ok = nil
+                end
+            end
+        end
+        if ok == nil then
+            ok, err = farmSupplies(boss, false, opts)
+        end
+        if not ok then return false, err end
+        bot.wait(250)
+    end
+    return true
+end
+
+-- Spins Swindle's Bonus Deal (9542) for a chosen reward until the bag holds
+-- qty of it, spinning Supplies (2857) between turn-ins for the five
+-- Unidentified items. The Swindle Bilk's To Go Hut pet is required.
+function M.spinBonusDealFor(item, qty, boss, opts)
+    qty = qty or 1
+    local valid = false
+    for _, name in ipairs(BONUS_CHOICES) do
+        if name == item then valid = true end
+    end
+    if not valid then
+        return false, "not a Swindle's Bonus Deal reward: " .. tostring(item)
+    end
+    local relicSource = relicSourceOf(opts)
+    if not validRelicSource(relicSource) then
+        return false, "unknown Relic of Chaos source: "
+            .. tostring(relicSource)
+    end
+    boss = boss or "Escherion"
+    if relicSource ~= "Bamboozle vs Drudgen" then
+        local bossOk = type(boss) == "table" and boss or Relic.bosses[boss]
+        if not bossOk then
+            return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+        end
+    end
+    local petOk, petErr = ensureBonusPet()
+    if not petOk then return false, petErr end
+    local drops = { item, "Receipt of Swindle" }
+    for _, name in ipairs(BONUS_UNIS) do drops[#drops + 1] = name end
+    bot.drop.add(drops)
+    while bot.inventory.count(item) < qty do
+        local ready, readyErr = unisReady(BONUS_UNIS, bagCounts())
+        if readyErr then return false, readyErr end
+        local ok, err
+        if ready then
+            ok, err = farmBonusDeal(item, { { name = item, max = qty } })
         else
             ok, err = farmSupplies(boss, false, opts)
         end
@@ -366,11 +509,14 @@ end
 
 -- Farms a Nation material to qty in the bag, in the order the Skua
 -- Nation farms use: Swindle's Return Policy pays the chosen reward in
--- bulk, then the New Worlds pet quest when a pet is owned, then
--- spinning Supplies. Blood Gem of the Archfiend is a Return reward but
--- not a Supplies reward, so it never falls back to that spin. Exported
--- for Nation farms that need a material in bulk, like Archfiend's star
--- costs, the Roentgenium prerequisites and the Void Crystals.
+-- bulk (with Swindle's Bonus Deal along the way when its pet is owned),
+-- then the New Worlds pet quest when a pet is owned, then spinning
+-- Supplies. Unidentified 13 rides Bonus Deal first and falls back to the
+-- other pet quest and the wheel. Blood Gem of the Archfiend is a Return
+-- reward but not a Supplies reward, so it never falls back to that spin.
+-- Exported for Nation farms that need a material in bulk, like
+-- Archfiend's star costs, the Roentgenium prerequisites and the Void
+-- Crystals.
 -- opts.source selects where spin Relics come from ("Boss" default,
 -- "Auto", or "Bamboozle vs Drudgen"; see Relic.farmRelics).
 function M.ensureMaterial(item, qty, boss, opts)
@@ -379,9 +525,12 @@ function M.ensureMaterial(item, qty, boss, opts)
     boss = boss or "Escherion"
     if Shared.ensureBag(item, qty) then return true end
 
-    local inReturn, inSupplies, cap = false, false, nil
+    local inReturn, inBonus, inSupplies, cap = false, false, false, nil
     for _, name in ipairs(RETURN_CHOICES) do
         if name == item then inReturn = true end
+    end
+    for _, name in ipairs(BONUS_CHOICES) do
+        if name == item then inBonus = true end
     end
     for _, target in ipairs(SUPPLIES_TARGETS) do
         if target.name == item then
@@ -394,10 +543,16 @@ function M.ensureMaterial(item, qty, boss, opts)
             if target.name == item then cap = target.max end
         end
     end
-    if not inReturn and not inSupplies then
-        return false, tostring(item)
-            .. " is not a Supplies or Swindle's Return reward"
+    if not cap then
+        for _, target in ipairs(BONUS_TARGETS) do
+            if target.name == item then cap = target.max end
+        end
     end
+    if not inReturn and not inBonus and not inSupplies then
+        return false, tostring(item)
+            .. " is not a Supplies or Swindle reward"
+    end
+    if item == "Unidentified 13" then inSupplies = true end
     if cap and qty > cap then qty = cap end
     if Shared.ensureBag(item, qty) then return true end
 
@@ -408,6 +563,11 @@ function M.ensureMaterial(item, qty, boss, opts)
         ok, err = M.spinReturnFor(item, qty, boss, opts)
         if ok then return true end
         print("Supplies: Swindle's Return could not farm " .. item
+            .. ": " .. tostring(err))
+    elseif inBonus and ensureBonusPet() then
+        ok, err = M.spinBonusDealFor(item, qty, boss, opts)
+        if ok then return true end
+        print("Supplies: Swindle's Bonus Deal could not farm " .. item
             .. ": " .. tostring(err))
     end
     if NWNO.petQuest() then
@@ -428,6 +588,8 @@ function M.main()
     local suppliesChoice = input("Supplies reward", "All")
     local returnChoice = input("Swindle's Return reward", "All")
     local returnDuring = input("Swindle's Return during Supplies", "Yes") ~= "No"
+    local bonusChoice = input("Swindle's Bonus Deal reward", "All")
+    local bonusDuring = input("Swindle's Bonus Deal during Supplies", "Yes") ~= "No"
     local boss = input("Relic of Chaos boss", "Escherion")
     local relicSource = input("Source", "Auto")
     local maxStackRelic = input("Max Stack for Relic of Chaos", "No") == "Yes"
@@ -442,6 +604,11 @@ function M.main()
         print("Supplies: unknown Swindle's Return reward: " .. returnChoice)
         return false
     end
+    local bonusTargets = pickTargets(BONUS_TARGETS, bonusChoice)
+    if not bonusTargets then
+        print("Supplies: unknown Swindle's Bonus Deal reward: " .. bonusChoice)
+        return false
+    end
     if not validRelicSource(relicSource) then
         print("Supplies: unknown Source: " .. relicSource)
         return false
@@ -450,14 +617,28 @@ function M.main()
         print("Supplies: unknown Relic of Chaos boss: " .. boss)
         return false
     end
+    local bonusOff
+    if bonusDuring then
+        local petOk, petErr = ensureBonusPet()
+        if not petOk then
+            bonusDuring = false
+            bonusOff = petErr
+        end
+    end
 
     local drops = {}
     for _, target in ipairs(SUPPLIES_TARGETS) do
         drops[#drops + 1] = target.name
     end
     if returnDuring then
-        for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
+        for _, name in ipairs(RETURN_UNIS) do drops[#drops + 1] = name end
         for _, target in ipairs(RETURN_TARGETS) do
+            drops[#drops + 1] = target.name
+        end
+    end
+    if bonusDuring then
+        for _, name in ipairs(BONUS_UNIS) do drops[#drops + 1] = name end
+        for _, target in ipairs(BONUS_TARGETS) do
             drops[#drops + 1] = target.name
         end
     end
@@ -465,16 +646,21 @@ function M.main()
 
     print("Supplies: Supplies reward " .. suppliesChoice
         .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
+        .. ", Swindle's Bonus Deal " .. (bonusDuring and bonusChoice or "off")
         .. ", Relic from " .. relicSource
         .. (relicSource ~= "Bamboozle vs Drudgen" and " (" .. boss .. ")" or "")
         .. (maxStackRelic and " (max stack)" or ""))
+    if bonusOff then
+        print("Supplies: Swindle's Bonus Deal off: " .. bonusOff)
+    end
 
     local counts = bagCounts()
     local suppliesDone = maxed(suppliesTargets, counts)
     local returnDone = (not returnDuring) or maxed(returnTargets, counts)
+    local bonusDone = (not bonusDuring) or maxed(bonusTargets, counts)
     local cycles = 0
 
-    while not (suppliesDone and returnDone) do
+    while not (suppliesDone and returnDone and bonusDone) do
         cycles = cycles + 1
 
         if returnDuring and not returnDone and not bot.quest(RETURN_QUEST).isAccepted() then
@@ -484,6 +670,14 @@ function M.main()
                 return false
             end
             print("Supplies: Swindle's Return Policy accepted")
+        end
+        if bonusDuring and not bonusDone and not bot.quest(BONUS_QUEST).isAccepted() then
+            local accepted, acceptErr = ensureQuest(BONUS_QUEST)
+            if not accepted then
+                print("Supplies: " .. tostring(acceptErr))
+                return false
+            end
+            print("Supplies: Swindle's Bonus Deal accepted")
         end
 
         local ok, err = farmSupplies(boss, maxStackRelic,
@@ -502,7 +696,7 @@ function M.main()
         if returnDuring and not returnDone then
             returnDone = maxed(returnTargets, counts)
             if not returnDone then
-                local ready, readyErr = unisReady(counts)
+                local ready, readyErr = unisReady(RETURN_UNIS, counts)
                 if readyErr then
                     print("Supplies: " .. tostring(readyErr))
                     return false
@@ -524,10 +718,36 @@ function M.main()
             end
         end
 
+        if bonusDuring and not bonusDone then
+            bonusDone = maxed(bonusTargets, counts)
+            if not bonusDone then
+                local ready, readyErr = unisReady(BONUS_UNIS, counts)
+                if readyErr then
+                    print("Supplies: " .. tostring(readyErr))
+                    return false
+                end
+                counts = bagCounts()
+                if ready then
+                    local done, bonusErr = farmBonusDeal(bonusChoice, bonusTargets)
+                    if not done then
+                        print("Supplies: " .. tostring(bonusErr))
+                        return false
+                    end
+                    bot.wait(250)
+                    counts = bagCounts()
+                    bonusDone = maxed(bonusTargets, counts)
+                    if bonusDone then
+                        print("Supplies: selected Swindle's Bonus Deal reward maxed")
+                    end
+                end
+            end
+        end
+
         if cycles % 25 == 0 then
             counts = bagCounts()
             print("Supplies: " .. progress(suppliesTargets, counts)
-                .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets, counts)) or ""))
+                .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets, counts)) or "")
+                .. (bonusDuring and (" | Swindle's Bonus Deal: " .. progress(bonusTargets, counts)) or ""))
         end
         bot.wait(250)
     end

@@ -2765,6 +2765,10 @@
       "supplies",
       "swindle",
       "swindle's return policy",
+      "swindle's bonus deal",
+      "bonus deal",
+      "swindle bilk's to go hut",
+      "to go hut",
       "nation",
       "nulgath",
       "escherion",
@@ -2773,11 +2777,13 @@
       "relic of chaos",
       "tainted core",
       "bamboozle vs drudgen",
-      "versus"
+      "versus",
+      "unidentified 13",
+      "uni 13"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0b331207dfe9dfb6d9693faa91705dc247be4fa5a8ac42df8dd2d9f2b1f9ac90"
+    "sha256": "4eaa9cd559e4ca703a3e226178108dfeab55f792e10f9fb89650d36a85ba09b2"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",
@@ -3744,7 +3750,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "cbfb67bf0861e7f8c13628fdd044b4d9fe92ef330bad9dfd8f06615b7b1e0c80"
+    "sha256": "8c0e08ef91a598db732e85d19c62591d9cf92b89f766fbb32c47903a0948a5c1"
   },
   {
     "path": "bots/rep/all-ranks.lua",
