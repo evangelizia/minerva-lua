@@ -14,9 +14,11 @@
 --
 -- Penance merges at shop 1984 (1x each Essence of Wrath/Violence/
 -- Treachery + 15 Souls of Heresy per unit, souls stack-capped at
--- 300, so at most 20 Penance are crafted per souls batch); the
--- essences and souls are registered-quest drop farms in
--- sevencircleswar (quests 7979/7985/7988 and 7983 with 7980/7981).
+-- 300, so at most 20 Penance are crafted per souls batch). Those
+-- resources are turn-in rewards of the repeatable sevencircleswar
+-- quests, not monster drops: 7979/7985/7988 pay the three essences
+-- on their guard kills, while 7983 (plus the 7980/7981 medal quests
+-- on the same Heresy Guard kills) pays Souls of Heresy.
 -- Indulgence cycles quest 7978 in sevencircles (Souls of Limbo
 -- from Limbo Guards, essences off Luxuria, Gluttony and Avarice).
 -- M.penance and M.indulgence are exported at absolute quantities
@@ -64,15 +66,6 @@ local function unlocked(id)
     return bot.quest(id).isUnlocked()
 end
 
-local function accept(id)
-    local q, err = Shared.acceptQuest(id)
-    if not q then
-        print(LABEL .. ": quest " .. id .. " did not accept: " .. tostring(err))
-        return nil, err
-    end
-    return q
-end
-
 local function buyItem(shopId, map, item, quant)
     Shared.withdrawBank(item)
     local have = bot.inventory.count(item) + bot.inventory.count(item, "house")
@@ -104,35 +97,144 @@ local function farmLegionTokens(quant)
     return true
 end
 
-local function huntRegistered(questId, map, cell, pad, monster, item, quant)
+-- Accepts every quest in the list that is not already active.
+local function acceptAll(quests)
+    local accepted = 0
+    for _, q in ipairs(quests) do
+        if q.isAccepted() then
+            accepted = accepted + 1
+        else
+            local ok, err = q.accept()
+            if ok then
+                accepted = accepted + 1
+            elseif err then
+                print(LABEL .. ": quest " .. q.id .. " did not accept: "
+                    .. tostring(err))
+            end
+        end
+    end
+    return accepted
+end
+
+-- Turns in every accepted quest whose turn-in items are held.
+local function turnInReady(quests)
+    local turned = 0
+    for _, q in ipairs(quests) do
+        if q.isAccepted() and q.isReady() then
+            local ok, err = Shared.turnIn(q, { register_rewards = true })
+            if not ok then
+                return nil, "quest " .. q.id .. " turn-in failed: "
+                    .. tostring(err)
+            end
+            turned = turned + 1
+        end
+    end
+    return turned
+end
+
+-- The war quests pay the resource on turn-in, not as a monster drop:
+-- accept them, kill the guard that drops their turn-in items, turn in
+-- whatever is ready and accept again until the resource reaches quant.
+local function farmQuestRewards(questIds, cell, pad, monster, item, quant,
+    opts)
+    opts = opts or {}
+    quant = quant or 1
     if count(item) >= quant then return true end
-    local q, err = accept(questId)
-    if not q then return false, err end
+    local quests = {}
+    for _, id in ipairs(questIds) do
+        local q = bot.quest(id)
+        local known, why = q.ensureKnown()
+        if not known then
+            return false, "quest " .. id .. " did not load: " .. tostring(why)
+        end
+        if not q.isUnlocked() then
+            return false, "quest " .. id .. " is not unlocked"
+        end
+        quests[#quests + 1] = q
+    end
+    if bot.travel(WAR_MAP, cell, pad) == false then
+        return false, "could not reach " .. WAR_MAP .. " " .. cell
+    end
+    bot.checkpoint()
+    local tracked = { item }
+    for _, q in ipairs(quests) do
+        for _, need in ipairs((q.data() and q.data().turnin) or {}) do
+            tracked[#tracked + 1] = need.item
+        end
+    end
+    bot.drop.add(tracked)
+    local query
+    if monster then
+        local wanted = monster:lower()
+        query = function(_, row)
+            return row and row.name and row.name:lower() == wanted
+        end
+    else
+        query = function() return true end
+    end
     print(LABEL .. ": farming " .. item .. " to " .. quant
         .. " (holding " .. count(item) .. ")")
-    local ok, huntErr = Shared.huntInCell(map, cell, pad, monster, item,
-        quant, { timeout = false, quest = q })
-    if not ok then
-        print(LABEL .. ": " .. item .. " hunt failed: " .. tostring(huntErr))
-        return false, huntErr
+    local stallKills = 0
+    local stallLimit = opts.maxStallKills or 300
+    while count(item) < quant do
+        if acceptAll(quests) == 0 then
+            bot.checkpoint(nil)
+            return false, "no quest for " .. item .. " could be accepted"
+        end
+        local turned, turnErr = turnInReady(quests)
+        if turned == nil then
+            bot.checkpoint(nil)
+            return false, turnErr
+        end
+        if count(item) >= quant then break end
+        if turned > 0 then
+            stallKills = 0
+            print(LABEL .. ": " .. item .. " " .. count(item) .. "/" .. quant)
+        elseif bot.monster(query) then
+            local result = bot.kill(query, { timeout = 120000 })
+            if result == "killed" then
+                bot.drop.pickup(tracked)
+                stallKills = stallKills + 1
+                if stallKills >= stallLimit then
+                    bot.checkpoint(nil)
+                    return false, item .. " made no progress after "
+                        .. stallKills .. " kills"
+                end
+            else
+                bot.wait(250)
+            end
+        else
+            bot.wait(250)
+        end
+        local now = bot.cell()
+        if now and now:lower() ~= cell:lower() then
+            if bot.travel(WAR_MAP, cell, pad) == false then
+                bot.checkpoint(nil)
+                return false, "could not return to " .. cell
+            end
+            bot.checkpoint()
+        end
     end
+    bot.checkpoint(nil)
+    print(LABEL .. ": " .. item .. " " .. count(item) .. "/" .. quant
+        .. " reached")
     return true
 end
 
 function M.essenceWrath(quant)
-    return huntRegistered(7979, WAR_MAP, "Enter", "Spawn", nil,
+    return farmQuestRewards({ 7979 }, "Enter", "Spawn", "Wrath Guard",
         "Essence of Wrath", quant or 300)
 end
 
 function M.essenceViolence(quant)
-    return huntRegistered(7985, WAR_MAP, "r9", "Left", "Violence Guard",
+    return farmQuestRewards({ 7985 }, "r9", "Left", "Violence Guard",
         "Essence of Violence", quant or 300)
 end
 
 function M.essenceTreachery(quant)
     -- Treachery stacks to 50 (the other essences stack to 300).
     quant = math.min(quant or 300, 50)
-    return huntRegistered(7988, WAR_MAP, "r13", "Left", "Treachery Guard",
+    return farmQuestRewards({ 7988 }, "r13", "Left", "Treachery Guard",
         "Essence of Treachery", quant)
 end
 
@@ -142,25 +244,10 @@ function M.soulsHeresy(quant)
     if not unlocked(7983) then
         SevenCirclesWar.main()
     end
-    -- 7980/7981 medal turn-ins ride along on the same kills;
-    -- failing to accept them does not block the souls themselves.
-    accept(7983)
-    accept(7980)
-    accept(7981)
-    local q = bot.quest(7983)
-    if not q.isAccepted() then
-        print(LABEL .. ": quest 7983 is not accepted, souls will not drop")
-        return false, "quest 7983 not accepted"
-    end
-    print(LABEL .. ": farming Souls of Heresy to " .. quant
-        .. " (holding " .. count("Souls of Heresy") .. ")")
-    local ok, huntErr = Shared.huntInCell(WAR_MAP, "r7", "Left", nil,
-        "Souls of Heresy", quant, { timeout = false, quest = q })
-    if not ok then
-        print(LABEL .. ": Souls of Heresy hunt failed: " .. tostring(huntErr))
-        return false, huntErr
-    end
-    return true
+    -- 7980/7981 medal turn-ins ride along on the same Heresy Guard
+    -- kills; a refusal there does not block the souls themselves.
+    return farmQuestRewards({ 7983, 7980, 7981 }, "r7", "Left",
+        "Heresy Guard", "Souls of Heresy", quant)
 end
 
 -- Craft Penance at shop 1984 in batches: merge whatever the held

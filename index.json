@@ -3291,7 +3291,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ee7219cb390e7fca082485da434faf8582c9b3cc005c00b5d6ceb665f8439915"
+    "sha256": "73934506b4d4af3eab6ea93d7137e58e5a8c8e4fce4cb74169bdcfd27829d132"
   },
   {
     "path": "bots/items/boosted/lance-of-time.lua",
