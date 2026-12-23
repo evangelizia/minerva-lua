@@ -134,8 +134,13 @@ end
 local function huntSteps(steps)
     return function()
         for _, step in ipairs(steps) do
-            local ok, err = huntOne(step.map, step.cell, step.pad,
-                step.monster, step.item, step.qty)
+            local ok, err
+            if step.run then
+                ok, err = step.run()
+            else
+                ok, err = huntOne(step.map, step.cell, step.pad,
+                    step.monster, step.item, step.qty)
+            end
             if not ok then return false, err end
         end
         return true
@@ -308,6 +313,16 @@ local function prismaticEther(quant)
         "Prismatic Ether", huntSteps({
             { map = "fiendshard", cell = "r9", pad = "Left", monster = 15,
                 item = "Infernal Ether" },
+            { run = function()
+                -- Park at the map entry before the next map: r9's
+                -- pack re-aggros on the spot, so a direct transfer
+                -- out keeps getting refused while in combat.
+                local arrived = bot.travel("fiendshard", "Enter", "Spawn")
+                if arrived == false then
+                    return false, "could not return to fiendshard entry"
+                end
+                return true
+            end },
             { map = "celestialarenad", monster = "Aranx",
                 item = "Celestial Ether" },
             { map = "eternalchaos", monster = "Eternal Drakath",
