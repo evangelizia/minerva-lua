@@ -1048,17 +1048,19 @@
     "keywords": [
       "void aura",
       "daily",
-      "4432",
-      "4438",
-      "4439",
-      "retrieve void auras",
-      "gathering unstable essences",
-      "commanding shadow essences",
+      "8652",
+      "8653",
+      "encroaching shadows",
+      "glimpse into the dark",
+      "glacial pinion",
+      "hydra eyeball",
+      "flibbitigiblets",
+      "kraken doubloon",
       "nsod"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "ba5038fcbb969e9c837b6ca8b9e51c2590b39f6d058f8a828fe5d29c97b24876"
+    "sha256": "cd7d677555d85eb3d82a49b24568d79355f89f4722b5997729dd4a5debfc8717"
   },
   {
     "path": "bots/enhancement/00-unlock-forge-enchantment.lua",
@@ -2936,13 +2938,14 @@
       "void",
       "aura",
       "nsod",
+      "sdka",
       "smart",
       "farm",
       "essences"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f1d02553ababbf03320819950b18b373c6ea6e4289ac34f8cb65d998a7c3e4c9"
+    "sha256": "89c855937113304ed2430bf6604f19153bf2c82fb88f90a596162a7a34474fff"
   },
   {
     "path": "bots/farm/void-lodestone.lua",
@@ -3330,11 +3333,12 @@
       "doom",
       "void essentia",
       "flibbitiestgibbet",
-      "shadowfall"
+      "shadowfall",
+      "sdka"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0b36eb2075c4fef9ece3df347946aa93def650178322a8ea5a5ec604eae53006"
+    "sha256": "c813935d7313b3d69a831faf462e4d5b403c1708ef5af189c2e3a41058d8d541"
   },
   {
     "path": "bots/items/boosted/necrotic-sword-of-doom.lua",
@@ -3347,11 +3351,12 @@
       "sword",
       "doom",
       "shadowfall",
-      "void aura"
+      "void aura",
+      "sdka"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e4d1b561096fb9de84e09d1bdef48450ac5fa13c6ca7214b4b65987aac5bdbc6"
+    "sha256": "2ab1f91dae755e915a785fde93f170f94515f77775d738c6d8d63c68f47ff537"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",

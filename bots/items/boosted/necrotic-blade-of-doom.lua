@@ -1,6 +1,7 @@
 --- name: Necrotic Blade of Doom
---- keywords: necrotic blade of doom, nbod, nsod, necrotic, blade, doom, void essentia, flibbitiestgibbet, shadowfall
+--- keywords: necrotic blade of doom, nbod, nsod, necrotic, blade, doom, void essentia, flibbitiestgibbet, shadowfall, sdka
 --- select[Pre Farm]: No, Yes
+--- select[Get SDKA first]: Yes, No
 
 -- Necrotic Blade of Doom, ported from Evil/NSoD/1NecroticBladeOfDoom.cs:
 -- get the Necrotic Sword of Doom first, then 750 Void Auras, a Void
@@ -26,6 +27,7 @@ end
 function M.main()
     local ok, err, capped = NSOD.getNBOD({
         preFarm = input("Pre Farm", "No") == "Yes",
+        getSDKA = input("Get SDKA first", "Yes") == "Yes",
     })
     if not ok then
         print("NecroticBladeOfDoom: " .. tostring(err))

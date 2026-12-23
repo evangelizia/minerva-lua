@@ -1,13 +1,19 @@
 --- name: Smart Void Auras
---- keywords: void aura, void, aura, nsod, smart, farm, essences
+--- keywords: void aura, void, aura, nsod, sdka, smart, farm, essences
+--- select[Get SDKA first]: Yes, No
 
 -- Smart Void Aura farm: a port of CoreNSOD.VoidAuras and the Smart Void Auras
 -- script from the Skua scripts. It picks the best method the account can use:
 -- Commanding Shadow Essences (quest 4439) when Sepulchure's DoomKnight Armor
 -- (item 14474) is owned, Gathering Unstable Essences (quest 4438) for members,
 -- and Retrieve Void Auras (quest 4432) otherwise. The latter two farm Evil
--- reputation to rank 10 first, which their quests require. Skua's optional
--- SDKA farm for the armor is not ported, so the armor is only used when owned.
+-- reputation to rank 10 first, which their quests require.
+--
+-- Get SDKA first (members only, on by default) farms Sepulchure's DoomKnight
+-- Armor through bots/items/boosted/sepulchures-doomknight-armor when it is
+-- not owned yet, so the faster Commanding Shadow Essences method opens up;
+-- a run the daily metals cap stops capped and resumes the armor next day.
+-- Callers that farm Void Aura for another script pass opts.getSDKA.
 --
 -- The script fights with whatever class is equipped. Every method is exported
 -- on the module table, so other scripts can require this file and call one
@@ -35,8 +41,30 @@ local MAX_TRANSIENT_FAILS = 60
 local Evil = require("bots.rep.evil")
 local Shared = require("lib.shared")
 
+local function input(name, fallback)
+    local inputs = (MINERVA and MINERVA.inputs) or {}
+    local value = inputs[name]
+    if value == nil or value == "" then return fallback end
+    return value
+end
+
 local function auras()
     return bot.inventory.count(VOID_AURA)
+end
+
+local function ensureSDKA()
+    if bot.inventory.owns(DOOM_KNIGHT_ARMOR) then return true end
+    if not engine.player.upgraded then
+        print("Void Aura: skipping SDKA farm, members only")
+        return true
+    end
+    print("Void Aura: farming Sepulchure's DoomKnight Armor first")
+    local SDKA = require("bots.items.boosted.sepulchures-doomknight-armor")
+    local ok, err, capped = SDKA.getSDKA()
+    if not ok then
+        return false, "SDKA farm did not finish: " .. tostring(err), capped
+    end
+    return true
 end
 
 -- The Commanding Shadow Essences quest wants the armor in the bag, so pull it
@@ -271,6 +299,13 @@ function M.farm(quant, opts)
         print("Void Aura: already holding " .. auras() .. " (target " .. quant .. ")")
         return true
     end
+    if opts.getSDKA then
+        local ok, err, capped = ensureSDKA()
+        if not ok then
+            print("Void Aura: " .. tostring(err))
+            return false, err, capped
+        end
+    end
     print("Void Aura: farming to " .. quant .. " (holding " .. auras() .. ")")
     if bot.inventory.owns(DOOM_KNIGHT_ARMOR) then
         M.commanding(quant, opts)
@@ -284,7 +319,11 @@ function M.farm(quant, opts)
     return reached
 end
 
-M.main = M.farm
+function M.main(quant)
+    return M.farm(quant, {
+        getSDKA = input("Get SDKA first", "Yes") == "Yes",
+    })
+end
 
 if IS_MAIN then
     M.main()

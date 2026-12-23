@@ -1,6 +1,7 @@
 --- name: Necrotic Sword of Doom
---- keywords: necrotic sword of doom, nsod, necrotic, sword, doom, shadowfall, void aura
+--- keywords: necrotic sword of doom, nsod, necrotic, sword, doom, shadowfall, void aura, sdka
 --- select[Pre Farm]: No, Yes
+--- select[Get SDKA first]: Yes, No
 
 -- Necrotic Sword of Doom, ported from Evil/NSoD/CoreNSOD.cs
 -- (GetNSOD) and 0NecroticSwordOfDoom.cs: stock Barium from the
@@ -27,9 +28,16 @@
 -- first). The other daily-bound steps are Void Auras
 -- (bots/farm/void-aura).
 --
--- Not ported, matching the other ports: Skua's SDKA farm (the
--- Void Aura method just uses Sepulchure's DoomKnight Armor when
--- owned), its EquipClass(Solo/Farm/Dodge) swaps and GearStore
+-- Get SDKA first (members only, on by default) farms Sepulchure's
+-- DoomKnight Armor first through bots/items/boosted/
+-- sepulchures-doomknight-armor when it is not owned yet, so the
+-- Void Aura step can use the faster Commanding Shadow Essences
+-- method; a run the Hard Core Metals dailies cap stops capped and
+-- resumes the armor next day. Without it the armor is only used
+-- when already owned.
+--
+-- Not ported, matching the other ports: Skua's EquipClass(Solo/Farm/Dodge)
+-- swaps and GearStore
 -- save/restore around the Necromancer rank-up in FindAura (fights
 -- use the equipped class, so bring a solo-capable one for ULTRA
 -- Sepulchure, Ultra Vordred, the Primarch and Iadoa), and its
@@ -39,7 +47,8 @@
 -- quest loop. The Dragonoid of Hours is hunted before Iadoa
 -- kills: carried, it blocks his Astral Shift (wiki).
 --
--- M.getNSOD(opts) is exported; opts.preFarm pre-farms materials.
+-- M.getNSOD(opts) is exported; opts.preFarm pre-farms materials,
+-- opts.getSDKA farms SDKA first.
 -- M.getNBOD(opts) continues from the sword to the Necrotic Blade
 -- of Doom (750 more Void Auras, a Void Essentia off
 -- Flibbitiestgibbet, and the buy that spends the sword).
@@ -70,9 +79,12 @@ local function have(item, qty)
     return bot.inventory.count(item) >= (qty or 1)
 end
 
+local getSDKAFirst = false
+
 local function voidAuras(quant)
-    if VoidAura.farm(quant) then return true end
-    return false, "Void Aura did not reach " .. quant
+    local ok, err, capped = VoidAura.farm(quant, { getSDKA = getSDKAFirst })
+    if ok then return true end
+    return false, err or ("Void Aura did not reach " .. quant), capped
 end
 
 local function runSteps(steps)
@@ -389,7 +401,7 @@ local function badgeQuest()
     return true
 end
 
-function M.getNSOD(opts)
+local function getNSODRun(opts)
     opts = opts or {}
     if bot.inventory.owns(SWORD) then
         print("NecroticSwordOfDoom: already owned")
@@ -433,12 +445,12 @@ function M.getNSOD(opts)
     return true
 end
 
-function M.getNBOD(opts)
+local function getNBODRun(opts)
     if bot.inventory.owns("Necrotic Blade of Doom") then
         print("NecroticSwordOfDoom: Necrotic Blade of Doom already owned")
         return true
     end
-    local ok, err, capped = M.getNSOD(opts)
+    local ok, err, capped = getNSODRun(opts)
     if not ok then return false, err, capped end
     ok, err, capped = voidAuras(750)
     if not ok then return false, err, capped end
@@ -457,12 +469,31 @@ function M.getNBOD(opts)
     return true
 end
 
+local function withSDKAOption(opts, run)
+    local previous = getSDKAFirst
+    getSDKAFirst = opts ~= nil and opts.getSDKA == true
+    local ok, err, capped = run()
+    getSDKAFirst = previous
+    return ok, err, capped
+end
+
+function M.getNSOD(opts)
+    opts = opts or {}
+    return withSDKAOption(opts, function() return getNSODRun(opts) end)
+end
+
+function M.getNBOD(opts)
+    opts = opts or {}
+    return withSDKAOption(opts, function() return getNBODRun(opts) end)
+end
+
 M.acquire = M.getNSOD
 M.bonesVoidRealm = bonesVoidRealm
 
 function M.main()
     local ok, err, capped = M.getNSOD({
         preFarm = input("Pre Farm", "No") == "Yes",
+        getSDKA = input("Get SDKA first", "Yes") == "Yes",
     })
     if not ok then
         print("NecroticSwordOfDoom: " .. tostring(err))
