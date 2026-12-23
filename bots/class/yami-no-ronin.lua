@@ -1,8 +1,8 @@
 --- name: Yami no Ronin Class
---- keywords: yami no ronin, ynr, class, yokai sword scroll, blademaster sword scroll, folded steel, shadow katana blade, meditation, legion
+--- keywords: yami no ronin, ynr, class, yokai sword scroll, blademaster sword scroll, folded steel, shadow katana blade, meditation, legion, non-legion, dagepvp
 --- select[Rank up to 10]: Yes, No
 
--- Yami no Ronin class unlock (Legion path), ported from
+-- Yami no Ronin class unlock (both paths), ported from
 -- Legion/YamiNoRonin/CoreYnR.cs (GetYnR) in refs/skua-scripts:
 -- accept quest 7408, farm its two turn-ins (Blademaster Sword
 -- Scroll and Yokai Sword Scroll), turn in for the class (item
@@ -13,11 +13,17 @@
 -- each, Yokai rank 10 required) in the SoulForge shop.
 --
 -- Skua picks Legion vs Non-Legion variants per method from
--- quest 793 (Fail to the King, the Legion enlist chain). Only
--- the Legion path is ported: the Non-Legion Blademaster route
--- needs DagePvP, which has no Lua port yet. This script stops
--- with that reason when 793 is not complete, instead of farming
--- 17,500 tokens into the wrong variant.
+-- quest 793 (Fail to the King, the Legion enlist chain). Both
+-- paths are ported: Legion farms 17,500 Legion Tokens for the
+-- Blademaster scroll (quest 7443); Non-Legion turns in quest
+-- 7410 instead (doubled Sapphire/Aeacus counts, three essence
+-- hunts, Discipline off Blade Master in evilwardage, then the
+-- DagePvP farm: 400 Legion Combat Trophies, 50 Techniques
+-- Observed, 1000 Sword Scroll Fragments — bots/farm/legion/
+-- dage-pvp). Obsidian Rocks likewise fork: Legion buys them
+-- with tokens at the SoulForge shop, Non-Legion hunts them
+-- (Fire Imps in hydra for members, Firestorm Hatchlings in
+-- firestorm otherwise, chain slot 1542 moved first).
 --
 -- Reused instead of reimplemented: the Dark Ally story chapter
 -- (bots/story/shadows-of-war/12-dark-ally) the way Skua calls
@@ -42,6 +48,7 @@ local M = {}
 local Shared = require("lib.shared")
 local Class = require("lib.class")
 local LegionToken = require("bots.farm.legion.legion-token")
+local DagePvP = require("bots.farm.legion.dage-pvp")
 local RankUp = require("bots.farm.rank-up-class")
 local SwordMaster = require("bots.class.sword-master")
 local SoulForgeHammer = require("bots.items.soulforge-hammer")
@@ -116,21 +123,61 @@ local function ensureMeditation()
     return Shared.ensureBag("Meditation", 1)
 end
 
-local function ensureBlademasterScroll()
+-- Which variant the per-method forks take, from the Legion
+-- enlist chain (quest 793), the way Skua decides.
+local function isLegion()
+    return Shared.chainCompleted(bot.quest(LEGION_GATE))
+end
+
+local function ensureBlademasterScroll(legion)
     if Shared.ensureBag("Blademaster Sword Scroll", 1) then return true end
-    print(LABEL .. ": farming Blademaster Sword Scroll (Legion path)")
-    useSet("solo")
-    local ok, err = runQuest(7443, {
-        { map = "frozenlair", cell = "r3", pad = "Left",
-          monster = "Legion Lich Lord", item = "Sapphire Orb", qty = 13 },
-        { run = function()
-            if LegionToken.main(17500) then return true end
-            return false, "Legion Token farm failed"
-        end },
-        { map = "judgement", cell = "r10a", pad = "Spawn",
-          monster = "Ultra Aeacus", item = "Aeacus Empowered", qty = 50 },
-        { run = ensureMeditation },
-    })
+    if legion == nil then legion = isLegion() end
+    local ok, err
+    if legion then
+        print(LABEL .. ": farming Blademaster Sword Scroll (Legion path)")
+        useSet("solo")
+        ok, err = runQuest(7443, {
+            { map = "frozenlair", cell = "r3", pad = "Left",
+              monster = "Legion Lich Lord", item = "Sapphire Orb", qty = 13 },
+            { run = function()
+                if LegionToken.main(17500) then return true end
+                return false, "Legion Token farm failed"
+            end },
+            { map = "judgement", cell = "r10a", pad = "Spawn",
+              monster = "Ultra Aeacus", item = "Aeacus Empowered", qty = 50 },
+            { run = ensureMeditation },
+        })
+    else
+        print(LABEL .. ": farming Blademaster Sword Scroll (Non-Legion path)")
+        ok, err = runQuest(7410, {
+            { run = function()
+                useSet("dodge")
+                return Shared.huntInCell("frozenlair", "r3", "Left",
+                    "Legion Lich Lord", "Sapphire Orb", 26,
+                    { timeout = false })
+            end },
+            { run = function()
+                useSet("solo")
+                return Shared.huntInCell("judgement", "r10a", "Spawn",
+                    "Ultra Aeacus", "Aeacus Empowered", 100,
+                    { timeout = false })
+            end },
+            { map = "darkally", monster = "Underfiend",
+                item = "Traitor's Tract", qty = 250 },
+            { map = "shadowsong", monster = "Oh'Garr",
+                item = "Ogre Titan's Resonance", qty = 250 },
+            { map = "shadowgrove", monster = "Titan Shadow Dragonlord",
+                item = "Shadow Dragonlord's Shroud", qty = 250 },
+            { run = function()
+                useSet("farm")
+                return Shared.huntMonster("evilwardage", "Blade Master",
+                    "Discipline", 1, { timeout = false })
+            end },
+            { run = function()
+                return DagePvP.farm(400, 50, 1000)
+            end },
+        })
+    end
     if not ok then return false, err end
     return Shared.ensureBag("Blademaster Sword Scroll", 1)
 end
@@ -178,17 +225,31 @@ local function ensureFlameForgedMetal(quant)
     return true
 end
 
-local function ensureObsidianRocks()
+local function ensureObsidianRocks(legion)
     if Shared.ensureBag("Obsidian Rock", 108) then return true end
     local ok, err = SoulForgeHammer.getSoulForgeHammer()
     if not ok then return false, err end
-    if not LegionToken.main(220) then
-        return false, "Legion Token farm failed"
+    if legion == nil then legion = isLegion() end
+    if legion then
+        if not LegionToken.main(220) then
+            return false, "Legion Token farm failed"
+        end
+        return Shared.buyAndWait(577, "underworld", "Obsidian Rock", 108)
     end
-    return Shared.buyAndWait(577, "underworld", "Obsidian Rock", 108)
+    print(LABEL .. ": hunting Obsidian Rock (Non-Legion path)")
+    useSet("farm")
+    bot.drop.add("Obsidian Rock")
+    if engine.player.upgraded then
+        return Shared.huntInCell("hydra", "Rune2", "Right", "Fire Imp",
+            "Obsidian Rock", 108, { timeout = false })
+    end
+    local moved, moveErr = Shared.updateChain(1542)
+    if not moved then return false, moveErr end
+    return Shared.huntInCell("firestorm", "r8", "Left", "Firestorm Hatchling",
+        "Obsidian Rock", 108, { timeout = false })
 end
 
-local function ensureFoldedSteel()
+local function ensureFoldedSteel(legion)
     if Shared.ensureBag("Folded Steel", 1) then return true end
     print(LABEL .. ": farming Folded Steel")
     useSet("solo")
@@ -197,7 +258,7 @@ local function ensureFoldedSteel()
             item = "Eternity Flame", qty = 1 },
         { map = "shadowfortress", monster = "Jaaku",
             item = "Shadow Katana Blueprint", qty = 1 },
-        { run = ensureObsidianRocks },
+        { run = function() return ensureObsidianRocks(legion) end },
         { run = function() return ensureFlameForgedMetal(13) end },
         { map = "doomvaultb", cell = "r26", pad = "Left",
           monster = "Undead Raxgore", item = "Weapon Imprint", qty = 15 },
@@ -206,11 +267,11 @@ local function ensureFoldedSteel()
     return Shared.ensureBag("Folded Steel", 1)
 end
 
-local function ensureShadowBlade()
+local function ensureShadowBlade(legion)
     if Shared.ensureBag("Shadow Blade Katana", 1) then return true end
     local ok, err = ensureYami(10)
     if not ok then return false, err end
-    ok, err = ensureFoldedSteel()
+    ok, err = ensureFoldedSteel(legion)
     if not ok then return false, err end
     ok, err = SoulForgeHammer.getSoulForgeHammer()
     if not ok then return false, err end
@@ -229,7 +290,7 @@ local function ensureShadowBlade()
     return Shared.buyAndWait(577, "underworld", "Shadow Blade Katana", 1)
 end
 
-local function ensureYokaiScroll()
+local function ensureYokaiScroll(legion)
     if Shared.ensureBag("Yokai Sword Scroll", 1) then return true end
     print(LABEL .. ": farming Yokai Sword Scroll")
     useSet("farm")
@@ -241,7 +302,7 @@ local function ensureYokaiScroll()
         { run = function()
             return Shared.buyAndWait(131, "akiba", "Oni Skull Charm", 1)
         end },
-        { run = ensureShadowBlade },
+        { run = function() return ensureShadowBlade(legion) end },
     }, { choice = "Yokai Sword Scroll" })
     if not ok then return false, err end
     return Shared.ensureBag("Yokai Sword Scroll", 1)
@@ -259,12 +320,8 @@ function M.getYamiNoRonin(opts)
         return true
     end
 
-    if not Shared.chainCompleted(bot.quest(LEGION_GATE)) then
-        return false, "Legion enlist chain (789-793) not complete; the "
-            .. "Non-Legion variant is not ported yet (it needs the "
-            .. "DagePvP farm). Join the Legion first (bots/join-legion), "
-            .. "then rerun"
-    end
+    local legion = isLegion()
+    print(LABEL .. ": " .. (legion and "Legion" or "Non-Legion") .. " path")
 
     local called, result, callErr = pcall(DarkAlly.main)
     if not called then
@@ -275,8 +332,8 @@ function M.getYamiNoRonin(opts)
     end
 
     local ok, err = runQuest(FINAL_QUEST, {
-        { run = ensureBlademasterScroll },
-        { run = ensureYokaiScroll },
+        { run = function() return ensureBlademasterScroll(legion) end },
+        { run = function() return ensureYokaiScroll(legion) end },
     })
     if not ok then return false, err end
     if not bot.inventory.owns(CLASS_ITEM) then

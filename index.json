@@ -901,11 +901,13 @@
       "folded steel",
       "shadow katana blade",
       "meditation",
-      "legion"
+      "legion",
+      "non-legion",
+      "dagepvp"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5f2f9e580e86774705ce0ca23d3dcc8127d55154695dfbf220e75c7bd338d5fa"
+    "sha256": "0473781bfadacd77d5961c33b58ad0c9a2ff0de05338a7a48c8d63e2e992230a"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -1123,7 +1125,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e97a8dbdcaf3a7e325421227469333dd9d7d6f6948aa9e46d9c5ad58daa8c71f"
+    "sha256": "fd0027da7956f2c05b15f3195f9c4c93847b30621c949f1071359a453b8c3a97"
   },
   {
     "path": "bots/farm/gold-farm.lua",
@@ -1141,6 +1143,23 @@
     "class": [],
     "autoload": [],
     "sha256": "fc1b088f2c819c745a804766ab2b4b19128828be2164225183f418f105c77829"
+  },
+  {
+    "path": "bots/farm/legion/dage-pvp.lua",
+    "kind": "bots",
+    "name": "Dage PvP",
+    "keywords": [
+      "dagepvp",
+      "dage pvp",
+      "legion combat trophy",
+      "technique observed",
+      "sword scroll fragment",
+      "blademaster sword scroll",
+      "yami no ronin"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "987619eb11bb28373094f5031078defaec948f795a12cbf09ba3dc19b11f8462"
   },
   {
     "path": "bots/farm/legion/dages-favor.lua",
