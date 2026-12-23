@@ -1159,6 +1159,18 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
     if bot.move(cell, pad, walk_ms or 2000, cancel) then
         return true
     end
+    -- A pad the frame does not have is refused silently, above all
+    -- headless (the server validates the pad name on moveToCell);
+    -- retry once on the pad the map SWF actually gives the cell.
+    local resolved = resolved_pad(cell, nil)
+    if resolved and resolved ~= pad then
+        note("entering " .. cell .. ": pad " .. tostring(pad)
+            .. " refused, retrying on " .. tostring(resolved))
+        if bot.move(cell, resolved, walk_ms or 2000, cancel) then
+            return true
+        end
+    end
+    if resolved then pad = resolved end
     if cancel and cancel() then return false end
     note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
