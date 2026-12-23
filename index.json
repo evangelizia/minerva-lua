@@ -2575,6 +2575,23 @@
     "sha256": "6f07de0a1d02f1f4a07df4b11d0b52441565aba6341cd9cb7fe5f5dba1b63568"
   },
   {
+    "path": "bots/farm/nation/empowered-prismatic-manslayer.lua",
+    "kind": "bots",
+    "name": "Empowered Prismatic Manslayer",
+    "keywords": [
+      "empowered prismatic manslayer",
+      "empowered prismatic manslayers",
+      "8697",
+      "taro",
+      "manslayer",
+      "nulgath insignia",
+      "ultra nulgath"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "b488f4a3e537036933f966fa337e4abac67eeab0ffb2ae428c2c96f9ca61425e"
+  },
+  {
     "path": "bots/farm/nation/gem-of-nulgath.lua",
     "kind": "bots",
     "name": "Gem of Nulgath",
