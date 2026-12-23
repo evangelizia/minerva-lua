@@ -64,7 +64,27 @@ local function runQuestOnce()
         print("Legion Fealty 4: quest " .. QUEST .. " did not load: " .. tostring(why))
         return false
     end
+    -- Stand at the giver's map first (Skua's ChainComplete travels
+    -- there too): the host client's accept path reads its quest
+    -- tree, which is happiest loaded in seraphicwar.
+    bot.travel("seraphicwar")
     local accepted, acceptErr = q.accept()
+    if not accepted and tostring(acceptErr):find("not unlocked", 1, true) then
+        -- The client-side unlock check reads the client chain slot,
+        -- which can lag the server's (completed in a previous
+        -- session, or via insignias). Ask the server directly.
+        local slots = engine.questSlots()
+        print("Legion Fealty 4: client slot 307 is "
+            .. tostring(bot.questValue(307)) .. ", server slot is "
+            .. tostring(slots and slots[307]) .. "; accepting directly")
+        engine.send("acceptQuest", QUEST)
+        local spent = 0
+        while not q.isAccepted() and spent < 5000 do
+            spent = spent + bot.wait(250)
+        end
+        accepted = q.isAccepted()
+        if not accepted then acceptErr = "server refused a direct accept" end
+    end
     if not accepted then
         print("Legion Fealty 4: quest " .. QUEST .. " did not accept: " .. tostring(acceptErr))
         return false

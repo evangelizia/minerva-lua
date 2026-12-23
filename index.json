@@ -567,7 +567,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "24131a632c91c6b59b90e01418f96d0c26685750de75928e73d813a769d586f8"
+    "sha256": "0c3fed4c353cc45571b61d80f44a8e316357877ceec2d002479328ac644b1c45"
   },
   {
     "path": "bots/class/light-mage.lua",
