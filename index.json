@@ -5309,7 +5309,126 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "51e9bacae63bd39bf24bfd0a6cc744ac1eb49e2af2ad873967976ea92c741eff"
+    "sha256": "013f0e190c57d8293ea66a33f096f0169d4592f7dd4fb8a6e2811dc8bb279cdc"
+  },
+  {
+    "path": "bots/story/dragonplane/00-dragonplane.lua",
+    "kind": "bots",
+    "name": "DragonPlane Saga",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "dragon plane",
+      "complete",
+      "all",
+      "x'dir",
+      "moganth",
+      "udaroth",
+      "cellot",
+      "zellare",
+      "desoloth",
+      "etherstorm"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0df5c3e68e48ce3d78b28b369c12d1c8204085a6c94fba49d8aa08fac49b604a"
+  },
+  {
+    "path": "bots/story/dragonplane/01-dragonplane.lua",
+    "kind": "bots",
+    "name": "DragonPlane",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "dragon plane",
+      "explore the dragonplane",
+      "lots of fiber",
+      "carrying the torches",
+      "breaking chains",
+      "soil sprites",
+      "cripple the earth prime",
+      "ward of the stone",
+      "moganth",
+      "x'dir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "64debe7bbf3ca06ca5fb5f4b17bb2a6c9bc545eea362eccb309ff88bc17ef8d0"
+  },
+  {
+    "path": "bots/story/dragonplane/02-water.lua",
+    "kind": "bots",
+    "name": "Water Realm",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "water realm",
+      "weaken the bonds",
+      "udaroth is ready",
+      "a loophole",
+      "flipping the script",
+      "udaroth",
+      "x'dir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "92e689baf1c2aa8a56dea32978851e644d0ba672f2e839527ae77b5afeaf8c8c"
+  },
+  {
+    "path": "bots/story/dragonplane/03-wind.lua",
+    "kind": "bots",
+    "name": "Wind Realm",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "wind realm",
+      "air realm",
+      "a weak wind",
+      "an ounce of prevention",
+      "this is a breeze",
+      "chime time",
+      "cellot",
+      "x'dir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "bf861f4fa5d4768cbb3ac265d9cd2ee1d2dd171ebe9e4e3a2497dad0f7aa32e6"
+  },
+  {
+    "path": "bots/story/dragonplane/04-fire.lua",
+    "kind": "bots",
+    "name": "Fire Realm",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "fire realm",
+      "fire plane",
+      "putting out fires",
+      "at a loss",
+      "backburner",
+      "open fire",
+      "zellare",
+      "x'dir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cca7826e7dbc3f644523456ddaa320741bc59676b43b0279fddc67c4600309be"
+  },
+  {
+    "path": "bots/story/dragonplane/05-desoloth.lua",
+    "kind": "bots",
+    "name": "Open the DragonGate",
+    "keywords": [
+      "story",
+      "dragonplane",
+      "desoloth",
+      "open the dragongate",
+      "dragon gate",
+      "x'dir"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ae2dbb39fba3fa81e18df47985067f48b10c11442891f5c27047b4c481597551"
   },
   {
     "path": "bots/story/dreampalace.lua",
