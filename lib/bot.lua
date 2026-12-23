@@ -1171,6 +1171,14 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
         end
     end
     if resolved then pad = resolved end
+    -- A far frame switch can outlast the walk window (hub maps
+    -- load slowly, above all headless, where each moveToCell
+    -- retry only lands once the frame answers): one long retry
+    -- before transferring, since a same-area transfer is refused
+    -- and only resets the entry back to the spawn frame.
+    if bot.move(cell, pad, 15000, cancel) then
+        return true
+    end
     if cancel and cancel() then return false end
     note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
@@ -1201,7 +1209,8 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
         -- the frame instead of failing the entry on that warning.
         local already_in = warning
             and warning:lower():find("already in", 1, true)
-            and sameMap(engine.player.area, area)
+            and tostring(engine.player.area):lower():gsub("-%d+$", "")
+                == tostring(area):lower():gsub("-%d+$", "")
         if warning and not already_in then
             note("entering " .. cell .. ": refused: " .. warning)
             return false
