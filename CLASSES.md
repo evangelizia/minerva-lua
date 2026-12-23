@@ -92,7 +92,6 @@
 - [ ] Nu Metal Necro
 - [ ] Obsidian No Class
 - [ ] Paladin Highlord
-- [ ] PaladinSlayer
 - [ ] Pink Romancer
 - [ ] Pinkomancer
 - [ ] Prismatic ClawSuit

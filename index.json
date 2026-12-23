@@ -9086,6 +9086,25 @@
     "sha256": "88715f6ace4f2ecb91b6d99307595e56c9c1436dedcf3a186ec27844a346af84"
   },
   {
+    "path": "skills/paladinslayer.json",
+    "kind": "skills",
+    "name": "PaladinSlayer",
+    "keywords": [],
+    "class": [
+      "PaladinSlayer",
+      "Void Paladin Slayer",
+      "Void Paladin Slayer (AC)",
+      "Void Paladin Slayer (0 AC)"
+    ],
+    "autoload": [
+      "PaladinSlayer",
+      "Void Paladin Slayer",
+      "Void Paladin Slayer (AC)",
+      "Void Paladin Slayer (0 AC)"
+    ],
+    "sha256": "aface97d1557b7e1f8383f73f351e40be71db1507ca751027eab3d1749ee333f"
+  },
+  {
     "path": "skills/phantomchronomancer.json",
     "kind": "skills",
     "name": "Phantom Chronomancer",

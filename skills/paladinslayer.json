@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["PaladinSlayer", "Void Paladin Slayer", "Void Paladin Slayer (AC)", "Void Paladin Slayer (0 AC)"],
+  "name": "PaladinSlayer",
+  "rules": [
+    {
+      "skill": "VOIDUMINANCE",
+      "when": { "target_aura_missing": "Necrot" },
+      "note": "The finisher: true damage, Necrot's 50% damage resistance cut for 15 seconds, and a 4 second Morph that turns the target against its allies at -90% outgoing damage."
+    },
+    {
+      "skill": "MORE SKULLS",
+      "when": { "self_aura_missing": "Safeguard" },
+      "note": "The safeguard upkeep: +80% damage resistance blocking 3,000 damage for 30 seconds, plus Undead Power's +50% outgoing damage and crit chance for 8 seconds."
+    },
+    {
+      "skill": "SHADOW GRASP",
+      "when": { "target_aura_missing": "Shadow Grip" },
+      "note": "Stuns for 2 seconds, and Shadow Grip cuts crit chance and dodge by 30% for 10 seconds; enhanced while the target is Morphed."
+    },
+    {
+      "skill": "FEAR THE LIGHT",
+      "when": { "target_aura_missing": "Decay" },
+      "note": "Anti-heal upkeep: Decay negates non-lifesteal healing, longer and damaging while Morph is active."
+    },
+    {
+      "skill": "aa",
+      "note": "BLADE OF MASSIVE DESTRUCTION: bonus damage to Humans, and Detect Living stacks toward HAHAHAHAHA's +500% crit chance and damage at 20."
+    }
+  ]
+}
