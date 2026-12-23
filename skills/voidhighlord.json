@@ -7,7 +7,15 @@
     {
       "skill": "a1",
       "when": { "hp_below": 0.35, "self_aura_missing": "Shackled" },
-      "note": "Shackle by action ref (exact name spelling cannot miss it): below a third health the defensive mode takes the slot, half the damage taken for 15 seconds, kept up until health recovers."
+      "note": "Emergency Shackle by action ref: below a third health the defensive mode takes the slot, half the damage taken for 15 seconds, kept up until health recovers."
+    },
+    {
+      "skill": "Shackle",
+      "when": [
+        { "self_aura_missing": "Shackled" },
+        { "self_aura_missing": "Unshackled" }
+      ],
+      "note": "Solo combo press 2 (23453) by name: Shackle opens the loop when neither mode is active. Paired with the a1 rule below so whichever form the client reports, it casts."
     },
     {
       "skill": "a1",
@@ -15,11 +23,15 @@
         { "self_aura_missing": "Shackled" },
         { "self_aura_missing": "Unshackled" }
       ],
-      "note": "Solo combo press 2 (23453): Shackle opens the loop when neither mode is active, for half damage taken and Soul Void's haste and HoT/DoT power."
+      "note": "Solo combo press 2 by action ref, same opener gate as the name rule above it."
+    },
+    {
+      "skill": "Highlord's Gaze",
+      "note": "Solo combo press 3 by name: heals, can stun, and leaves Congealed on the target. Paired with the a2 rule below so whichever form the client reports, it casts."
     },
     {
       "skill": "a2",
-      "note": "Solo combo press 3: Highlord's Gaze by action ref after Shackle, healing, sometimes stunning, and leaving Congealed on the target. It is also the combo's final press after Armageddon, cycling while the nuke cools down."
+      "note": "Solo combo press 3 by action ref, same unconditional slot as the name rule above it. Also the combo's final press after Armageddon, cycling while the nuke cools down."
     },
     {
       "skill": "a3",
