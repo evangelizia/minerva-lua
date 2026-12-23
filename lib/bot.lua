@@ -1171,14 +1171,6 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
         end
     end
     if resolved then pad = resolved end
-    -- A far frame switch can outlast the walk window (hub maps
-    -- load slowly, above all headless, where each moveToCell
-    -- retry only lands once the frame answers): one long retry
-    -- before transferring, since a same-area transfer is refused
-    -- and only resets the entry back to the spawn frame.
-    if bot.move(cell, pad, 15000, cancel) then
-        return true
-    end
     if cancel and cancel() then return false end
     note("entering " .. cell .. ": walk refused, transferring")
     local wait = join_ready_in()
@@ -1200,6 +1192,7 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
     local spent = 0
+    local sawAlreadyIn = false
     while spent < 10000 and bot.cell() ~= cell do
         if cancel and cancel() then return false end
         local warning = travel_warning.fresh(warn_before)
@@ -1211,11 +1204,22 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
             and warning:lower():find("already in", 1, true)
             and tostring(engine.player.area):lower():gsub("-%d+$", "")
                 == tostring(area):lower():gsub("-%d+$", "")
+        if already_in then sawAlreadyIn = true end
         if warning and not already_in then
             note("entering " .. cell .. ": refused: " .. warning)
             return false
         end
         spent = spent + engine.wait(100)
+    end
+    if sawAlreadyIn and bot.cell() ~= cell then
+        -- Hub maps (beehive, tercessuinotlim) spawn into a transfer
+        -- frame the walk and the transfer both refuse; the cell
+        -- switch only lands on a patient moveToCell once the frame
+        -- answers. Locked cells never reach here (their transfer
+        -- succeeds above), so this costs them nothing.
+        note("entering " .. cell .. ": transfer refused as already "
+            .. "in room; long move retry")
+        return bot.move(cell, pad, 45000, cancel)
     end
     return bot.cell() == cell
 end
