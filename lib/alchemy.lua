@@ -14,7 +14,8 @@
 --
 -- bots/rep/alchemy.lua keeps its own copy of the mix for the
 -- rep farm; this module is the generic one potion brewing
--- (bots/farm/potions.lua) drives.
+-- (bots/farm/potions.lua) drives, and both share the runestone
+-- buying above.
 
 local Shared = require("lib.shared")
 local Voucher = require("lib.gold-voucher")
