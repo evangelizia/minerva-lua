@@ -2941,11 +2941,17 @@
       "sdka",
       "smart",
       "farm",
-      "essences"
+      "essences",
+      "commanding shadow essences",
+      "gathering unstable essences",
+      "retrieve void auras",
+      "4439",
+      "4438",
+      "4432"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d2e9676163f37f51205a3ffd5b0b8d11aa6a6f1394bcddbcb88ba0ec037d9d1e"
+    "sha256": "1d19087c62787c8096ad704e8d345c02c7f19287fd481808d5acf23b97624d92"
   },
   {
     "path": "bots/farm/void-lodestone.lua",
@@ -3807,7 +3813,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "480ceaad1a9785db718dc1f6d6d721276a8e1c875614ada28e5a5398c8201f9b"
+    "sha256": "435918021ecd6445d0903723cbf0de6234c9a0663d6fe0a6266ac384fa79d4bb"
   },
   {
     "path": "bots/rep/brethwren.lua",

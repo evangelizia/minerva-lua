@@ -1,5 +1,5 @@
 --- name: Smart Void Auras
---- keywords: void aura, void, aura, nsod, sdka, smart, farm, essences
+--- keywords: void aura, void, aura, nsod, sdka, smart, farm, essences, commanding shadow essences, gathering unstable essences, retrieve void auras, 4439, 4438, 4432
 --- select[Get SDKA first]: Yes, No
 
 -- Smart Void Aura farm: a port of CoreNSOD.VoidAuras and the Smart Void Auras
@@ -199,10 +199,43 @@ local function farmQuest(label, questId, quant, harvest)
     return true
 end
 
-local COMMANDING = {
-    { item = "Malignant Essence", qty = 3, map = "shadowrealmpast" },
-    { item = "Empowered Essence", qty = 50, map = "shadowrealmpast" },
-}
+-- Skua pins Malignant Essence to Shadow Lord's MonMapID in shadowrealmpast
+-- and kills Empowered Essence off the wildcard wave in Enter. Both hunts
+-- bypass the room drop scan, which does not carry the hunt to the boss.
+local MALIGNANT_BOSS = 11
+
+local function huntMalignant(quant)
+    local have = bot.inventory.count("Malignant Essence")
+    if have >= quant then
+        print("Void Aura (Commanding Shadow Essences): already holding "
+            .. have .. "/" .. quant .. " Malignant Essence, skipping")
+        return true
+    end
+    local arrived, joinErr = bot.travel("shadowrealmpast")
+    if arrived == false then
+        return false, "could not join shadowrealmpast: " .. tostring(joinErr)
+    end
+    local opts = { timeout = false, quest = bot.quest(4439) }
+    local cell = Shared.monsterCell(MALIGNANT_BOSS)
+    if cell then
+        return Shared.huntInCell("shadowrealmpast", cell, nil, MALIGNANT_BOSS,
+            "Malignant Essence", quant, opts)
+    end
+    return Shared.huntMonster("shadowrealmpast", "Shadow Lord",
+        "Malignant Essence", quant, opts)
+end
+
+local function huntEmpowered(quant)
+    local have = bot.inventory.count("Empowered Essence")
+    if have >= quant then
+        print("Void Aura (Commanding Shadow Essences): already holding "
+            .. have .. "/" .. quant .. " Empowered Essence, skipping")
+        return true
+    end
+    return Shared.huntInCell("shadowrealmpast", "Enter", "Spawn", nil,
+        "Empowered Essence", quant,
+        { timeout = false, quest = bot.quest(4439) })
+end
 
 local GATHERING = {
     { item = "Mirror Essence", qty = 175, map = "reddeath" },
@@ -234,10 +267,13 @@ function M.commanding(quant, opts)
     print("Void Aura: Commanding Shadow Essences method (quest 4439)")
     bot.drop.add(VOID_AURA)
     return farmQuest("Commanding Shadow Essences", 4439, quant, function()
-        for _, req in ipairs(COMMANDING) do
-            if not hunt("Commanding Shadow Essences", req.item, req.qty, req) then
-                return false, "could not hunt " .. req.item
-            end
+        local ok, err = huntMalignant(3)
+        if not ok then
+            return false, "could not hunt Malignant Essence: " .. tostring(err)
+        end
+        ok, err = huntEmpowered(50)
+        if not ok then
+            return false, "could not hunt Empowered Essence: " .. tostring(err)
         end
         return true
     end)

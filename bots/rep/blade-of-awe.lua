@@ -6,10 +6,12 @@
 -- in the Swordhaven crypt. The five-part chain that opens the Awe shop is
 -- unlock() here, called by bots/items/boosted/blade-of-awe.lua before it buys the
 -- blade; the rep loop alone does not need it. Owning the Blade of Awe means
--- the chain is already done, so unlock() skips it.
+-- the chain is already done, and unlock() skips any find the chain slot
+-- already passed, the way Skua's UnlockBoA does.
 
 local IS_MAIN = bot.isMain()
 local Rep = require("lib.rep")
+local Shared = require("lib.shared")
 
 local M = {}
 
@@ -33,13 +35,27 @@ local PHASES = {
     } },
 }
 
+local function findDone(id)
+    local q = bot.quest(id)
+    if not q.ensureKnown() then return false end
+    return Shared.chainCompleted(q)
+end
+
 function M.unlock()
     if bot.inventory.owns(BLADE_OF_AWE) then
         print("Blade of Awe REP: Blade of Awe already owned, skipping unlock")
         return #CHAIN
     end
-    local done = Rep.chain("Blade of Awe REP", CHAIN)
-    print("Blade of Awe REP: " .. done .. " of " .. #CHAIN .. " finds turned in")
+    local pending = {}
+    for _, step in ipairs(CHAIN) do
+        if not findDone(step.id) then pending[#pending + 1] = step end
+    end
+    if #pending == 0 then
+        print("Blade of Awe REP: chain already complete, skipping unlock")
+        return #CHAIN
+    end
+    local done = Rep.chain("Blade of Awe REP", pending)
+    print("Blade of Awe REP: " .. done .. " of " .. #pending .. " finds turned in")
     return done
 end
 
