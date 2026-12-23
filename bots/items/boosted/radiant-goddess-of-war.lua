@@ -1183,9 +1183,11 @@ local function ensureBeetleExp()
             end)
         if not ok then return false, "Fresh Soul: " .. tostring(err) end
     end
+    local ok, err = ensureBagItem("Beetle General Pet", 1)
+    if not ok then return false, "Beetle General Pet: " .. tostring(err) end
     local stalls = 0
     while bot.inventory.count("Beetle EXP") < 8 do
-        local ok, err = ensureBagItem("Essence of Nulgath", 10)
+        ok, err = ensureBagItem("Essence of Nulgath", 10)
         if not ok then return false, "Essence of Nulgath: " .. tostring(err) end
         ok, err = ensureBagItem("Fresh Soul", 10)
         if not ok then return false, "Fresh Soul: " .. tostring(err) end

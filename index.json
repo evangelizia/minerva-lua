@@ -3382,7 +3382,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d8df04d700469bb132812a290594da800495eb352b04781c2cc9a7435330259e"
+    "sha256": "b8495891e0c5f5a352ee00ee3391c5643b33123c703386486be83e17919e326f"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
