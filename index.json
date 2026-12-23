@@ -1094,6 +1094,23 @@
     "sha256": "7f722d13368d980870e2de5725f499c3d1ee3b7745bd19b3f38232bca62ba825"
   },
   {
+    "path": "bots/farm/carcossa-court.lua",
+    "kind": "bots",
+    "name": "Carcossa Court Farm",
+    "keywords": [
+      "carcossa court",
+      "carcassacourt",
+      "discordant light",
+      "carcossa medal",
+      "mega carcossa medal",
+      "appetite for chaos",
+      "a revelation"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e9680d312099cbb1f1f80495fa8018be1ca7b3e3b20ee6f4fbcbba222535abbf"
+  },
+  {
     "path": "bots/farm/combat-trophy.lua",
     "kind": "bots",
     "name": "Combat Trophy",
