@@ -5838,19 +5838,39 @@ function bot.combat.fight(target, rotation, opts)
     local started = engine.now()
     local seen = false
     hold_until = 0
+    -- Stay on the target picked until it dies: re-running find_monster each
+    -- tick would switch away as soon as a lower-id matching monster respawns.
+    local target_id
     -- The target may die and respawn before the loop samples it again; the
     -- respawn counter says the instance fought is gone.
     local spawns
-    while true do
+    local function find_target()
+        if target_id ~= nil then
+            local current = engine.monsters()[target_id]
+            if current and current.alive and in_cell(current)
+                and match(target_id, current) then
+                current.id = target_id
+                current.aura = monster_aura
+                return current
+            end
+            target_id = nil
+            spawns = nil
+        end
         local monster = find_monster(match)
+        if monster then
+            target_id = monster.id
+            spawns = monster.respawns
+        end
+        return monster
+    end
+    while true do
+        local monster = find_target()
         if not monster then
             bot.target = nil
             bot.party.quest.fightTarget = nil
             return seen and "killed" or "target_lost"
         end
-        if spawns == nil then
-            spawns = monster.respawns
-        elseif monster.respawns ~= spawns then
+        if monster.respawns ~= spawns then
             bot.target = nil
             bot.party.quest.fightTarget = nil
             return "killed"
@@ -5952,10 +5972,7 @@ function bot.combat.fight(target, rotation, opts)
                     and (errText:find("monster movie not ready", 1, true)
                         or errText:find("no avatar", 1, true)) then
                     failed_casts[monster.id] = true
-                    -- The next monster has its own respawn counter; without
-                    -- resetting the baseline it reads as "the fought
-                    -- instance died" and this fight ends having cast nothing.
-                    spawns = nil
+                    -- The next target reads its own respawn baseline.
                     seen = false
                     bot.target = nil
                     engine.wait(opts.tick)
