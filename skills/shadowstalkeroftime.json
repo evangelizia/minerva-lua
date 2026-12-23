@@ -1,7 +1,7 @@
 {
   "version": 1,
   "autoload": true,
-  "class": ["ShadowStalker of Time"],
+  "class": ["ShadowStalker of Time", "ShadowStalker of Time (Class)", "ShadowWeaver of Time", "Shadow Weaver of Time", "ShadowWalker of Time"],
   "name": "ShadowStalker of Time",
   "rules": [
     {

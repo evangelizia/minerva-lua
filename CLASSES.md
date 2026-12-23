@@ -102,8 +102,6 @@
 - [ ] Shadow Ripper
 - [ ] Shadow Rocker
 - [ ] ShadowFlame DragonLord
-- [ ] ShadowWalker of Time
-- [ ] ShadowWeaver of Time
 - [ ] Simple Class
 - [ ] SkyCharged Grenadier
 - [ ] SkyGuard Grenadier

@@ -9537,12 +9537,20 @@
     "name": "ShadowStalker of Time",
     "keywords": [],
     "class": [
-      "ShadowStalker of Time"
+      "ShadowStalker of Time",
+      "ShadowStalker of Time (Class)",
+      "ShadowWeaver of Time",
+      "Shadow Weaver of Time",
+      "ShadowWalker of Time"
     ],
     "autoload": [
-      "ShadowStalker of Time"
+      "ShadowStalker of Time",
+      "ShadowStalker of Time (Class)",
+      "ShadowWeaver of Time",
+      "Shadow Weaver of Time",
+      "ShadowWalker of Time"
     ],
-    "sha256": "5833ecc3b8d436d8de7c98481d070b539a400dc6ea2b1b3630f86bdf9fd21d71"
+    "sha256": "1d72e82fa491335d4423d86758aefdceed16681341410d316d22bd42d154bd78"
   },
   {
     "path": "skills/shaman.json",
