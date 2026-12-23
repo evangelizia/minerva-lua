@@ -6,12 +6,18 @@
 -- Spoils of Light merge shop (1643 in lightguardwar), a
 -- port of Other/MergeShops/SpoilsofLightMerge.cs. Costs
 -- come from the shop row at runtime through lib.merge. The
--- eight cost items are the reward choices of the Lightguard
--- medal quests (6560/6562/6566): Skua registers all five
--- quests and hunts Citadel Crusaders in r2; here each item
--- farms its own quest to a turn-in picking that reward
--- (Medal of Light and the Apprentice set from 6560,
--- Medal of Honor from 6562, Medal of Justice from 6566).
+-- eight cost items are reward choices of the Lightguard
+-- medal quests. Each medal has sibling quests rewarding
+-- it (Medal of Light from 6560/6561, Medal of Honor from
+-- 6562/6563, Medal of Justice from 6566), and Skua
+-- registers all of them before hunting Citadel Crusaders
+-- so one hunt fills every accepted quest's turn-in at
+-- once; here both siblings are accepted together (primary
+-- last, so its party session is the active one), the hunt
+-- runs on the primary's item, and every ready sibling
+-- turns in picking the medal. A sibling that refuses to
+-- accept (not unlocked yet) is skipped with a log line
+-- while the primary still farms alone.
 -- "Ruff, Blade and Cape of the Light" is absent from the Item
 -- select: select lists split on commas, so the name cannot be
 -- offered there (module.buy by name still works).
@@ -21,7 +27,10 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 
-local function medalFarm(questId, needItem, needQty)
+-- modes: { { id, item, qty }, ... } with the primary (the
+-- hunted item) first. Siblings are accepted before it so
+-- the primary's session nests outermost-last for the hunt.
+local function medalFarm(modes)
     return function(item, quant)
         local function owned()
             return bot.inventory.count(item)
@@ -30,35 +39,69 @@ local function medalFarm(questId, needItem, needQty)
         if owned() >= quant then return true end
         bot.drop.add(item)
         while owned() < quant do
-            local q, err = Shared.acceptQuest(questId)
-            if not q then
-                print("SpoilsOfLightMerge: quest " .. questId
-                    .. " did not accept: " .. tostring(err))
-                return false
+            local accepted = {}
+            for index = #modes, 1, -1 do
+                local mode = modes[index]
+                local q, err = Shared.acceptQuest(mode.id)
+                if not q then
+                    if index == 1 then
+                        print("SpoilsOfLightMerge: quest " .. mode.id
+                            .. " did not accept: " .. tostring(err))
+                        return false
+                    end
+                    print("SpoilsOfLightMerge: sibling quest " .. mode.id
+                        .. " did not accept (" .. tostring(err)
+                        .. "), farming without it")
+                else
+                    accepted[#accepted + 1] = { mode = mode, q = q }
+                end
             end
+            local primary = nil
+            for _, entry in ipairs(accepted) do
+                if entry.mode.id == modes[1].id then primary = entry end
+            end
+            if not primary then return false end
             local ok, huntErr = Shared.huntMonster("lightguardwar",
-                "Citadel Crusader", needItem, needQty,
-                { timeout = false, quest = q })
+                "Citadel Crusader", modes[1].item, modes[1].qty,
+                { timeout = false, quest = primary.q })
             if not ok then
-                print("SpoilsOfLightMerge: hunt " .. needItem
+                print("SpoilsOfLightMerge: hunt " .. modes[1].item
                     .. " failed: " .. tostring(huntErr))
                 return false
             end
-            local turned, turnErr = Shared.turnIn(q, {
-                register_rewards = true, choice = item })
-            if not turned then
-                print("SpoilsOfLightMerge: quest " .. questId
-                    .. " turn-in failed: " .. tostring(turnErr))
+            local turnedAny = false
+            -- Primary first: it was accepted last, so its party
+            -- session is innermost and hands back to the sibling
+            -- session when it turns in.
+            for index = #accepted, 1, -1 do
+                local entry = accepted[index]
+                if entry.q.isReady() then
+                    local turned, turnErr = Shared.turnIn(entry.q, {
+                        register_rewards = true, choice = item })
+                    if not turned then
+                        print("SpoilsOfLightMerge: quest " .. entry.mode.id
+                            .. " turn-in failed: " .. tostring(turnErr))
+                        return false
+                    end
+                    entry.q.waitChain()
+                    turnedAny = true
+                end
+            end
+            if not turnedAny then
+                print("SpoilsOfLightMerge: no medal quest ready after "
+                    .. "hunting " .. modes[1].item)
                 return false
             end
-            q.waitChain()
         end
         return true
     end
 end
 
 local LIGHT_QUEST = { kind = "farm",
-    farm = medalFarm(6560, "Lightguard Medals", 5) }
+    farm = medalFarm({
+        { id = 6560, item = "Lightguard Medals", qty = 5 },
+        { id = 6561, item = "Mega Lightguard Medals", qty = 3 },
+    }) }
 
 local Merge = require("lib.merge").create({
     label = "Spoils of Light Merge",
@@ -73,9 +116,14 @@ local Merge = require("lib.merge").create({
         ["Citadel's Light Blade"] = LIGHT_QUEST,
         ["Medal of Light"] = LIGHT_QUEST,
         ["Medal of Honor"] = { kind = "farm",
-            farm = medalFarm(6562, "Bone Marrow", 3) },
+            farm = medalFarm({
+                { id = 6562, item = "Bone Marrow", qty = 3 },
+                { id = 6563, item = "Arcane Ooze", qty = 5 },
+            }) },
         ["Medal of Justice"] = { kind = "farm",
-            farm = medalFarm(6566, "Gunpowder", 3) },
+            farm = medalFarm({
+                { id = 6566, item = "Gunpowder", qty = 3 },
+            }) },
     },
 })
 
