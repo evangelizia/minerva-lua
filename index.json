@@ -2589,7 +2589,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b488f4a3e537036933f966fa337e4abac67eeab0ffb2ae428c2c96f9ca61425e"
+    "sha256": "85e1bb9ca5521e8f9594fe9998b5808196d94424c0bedfe88916a32234fccb90"
   },
   {
     "path": "bots/farm/nation/gem-of-nulgath.lua",
