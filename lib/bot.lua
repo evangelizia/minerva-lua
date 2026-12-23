@@ -735,8 +735,9 @@ local function private_area(map)
     if not (MINERVA and MINERVA.privateRoom) then return map end
     -- One number for the whole party when the engine hands one down, so
     -- every account joins the same private instance; per-run otherwise.
-    private_room = private_room_override or private_room
-        or (MINERVA.privateRoomNum ~= nil and MINERVA.privateRoomNum ~= "" and MINERVA.privateRoomNum)
+    local engine_room = MINERVA.privateRoomNum
+    if engine_room == "" then engine_room = nil end
+    private_room = private_room_override or engine_room or private_room
         or tostring(math.random(10000, 99999))
     return map .. "-" .. private_room
 end
