@@ -1110,7 +1110,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "24700fbd5c97f23b7216721eeaf07041897b661a907d1c5dd93b4a81112519f9"
+    "sha256": "f598ee6072fa56d1fdbfd09a5a7fbf8e70dd8abc85992f663b7c3cbf995ad2d8"
   },
   {
     "path": "bots/farm/combat-trophy.lua",

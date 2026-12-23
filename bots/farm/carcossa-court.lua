@@ -1,6 +1,7 @@
 --- name: Carcossa Court Farm
 --- keywords: carcossa court, carcassacourt, discordant light, carcossa medal, mega carcossa medal, appetite for chaos, a revelation
 --- input[Quantity]: number, 1
+--- select[Mode]: Targeted, Continuous
 
 -- Carcossa Court farm: quests 10778 (Carcossa Medal), 10779 (Mega
 -- Carcossa Medal) and 10781 (Appetite for Chaos) in carcossacourt,
@@ -11,6 +12,8 @@
 -- re-accepts it. The medal quests pay A Revelation (10778 rolls
 -- it, 10779 always pays 1); Quantity is the A Revelation total to
 -- hold (bag, after withdrawing the bank) when the farm stops.
+-- Mode Continuous ignores Quantity and farms turn-ins until the
+-- script is stopped (stall and travel guards still apply).
 -- Quests still locked behind the Oasis storyline chain (slot 638)
 -- are skipped with a log line; if none can be accepted the farm
 -- fails instead of spinning. Fights with the equipped class, so
@@ -91,9 +94,12 @@ local function turnInReady(quests)
     return turned
 end
 
-local function farm(quant)
+local function farm(quant, opts)
     quant = math.floor(tonumber(quant) or 1)
     if quant < 1 then quant = 1 end
+    local continuous = opts ~= nil and opts.continuous == true
+    local goalText = continuous and "continuous" or tostring(quant)
+    if continuous then quant = math.huge end
     if revelations() >= quant then
         print(LABEL .. ": already holding " .. revelations()
             .. " A Revelation (target " .. quant .. ")")
@@ -127,7 +133,7 @@ local function farm(quant)
 
     bot.drop.add(REVELATION)
     bot.drop.add({ 101686, 101687, 101689 })
-    print(LABEL .. ": farming A Revelation to " .. quant
+    print(LABEL .. ": farming A Revelation to " .. goalText
         .. " off " .. MONSTER .. " in " .. MAP
         .. " (holding " .. revelations() .. ")")
 
@@ -183,7 +189,7 @@ local function farm(quant)
             local before = revelations()
             if turnInReady(quests) > 0 then
                 stallKills = 0
-                print(LABEL .. ": " .. revelations() .. "/" .. quant
+                print(LABEL .. ": " .. revelations() .. "/" .. goalText
                     .. " A Revelation")
             end
             -- Appetite for Chaos pays no Revelation: a turn-in with
@@ -193,18 +199,21 @@ local function farm(quant)
         if stallKills >= MAX_STALL_KILLS then
             return false, "no quest ready after " .. MAX_STALL_KILLS
                 .. " " .. MONSTER .. " kills at " .. revelations()
-                .. "/" .. quant .. " A Revelation"
+                .. "/" .. goalText .. " A Revelation"
         end
     end
-    print(LABEL .. ": " .. revelations() .. "/" .. quant .. " reached")
+    print(LABEL .. ": " .. revelations() .. "/" .. goalText .. " reached")
     return true
 end
 
-function M.main(quant)
+function M.main(quant, opts)
     if quant == nil and MINERVA.inputs then
         quant = tonumber(MINERVA.inputs["Quantity"])
     end
-    local ok, err = farm(quant)
+    if opts == nil and MINERVA.inputs then
+        opts = { continuous = MINERVA.inputs["Mode"] == "Continuous" }
+    end
+    local ok, err = farm(quant, opts)
     if not ok then print(LABEL .. ": " .. tostring(err)) end
     return ok
 end
