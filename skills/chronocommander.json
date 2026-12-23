@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ChronoCommander", "Chrono Commandant"],
+  "name": "ChronoCommander",
+  "rules": [
+    {
+      "skill": "Time Rift Collapse",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while the rift was active."
+    },
+    {
+      "skill": "Severed Rift",
+      "note": "The doubling DoT that also cuts the target's outgoing damage by 25% for 10 seconds, and Focus makes it attack only you for 4 seconds."
+    },
+    {
+      "skill": "Time Rift Inversion",
+      "when": { "self_aura_missing": "Continuum" },
+      "note": "Keeps Continuum up: 55% less damage taken for 22 seconds, and the heal grows with Temporal Rift stacks."
+    },
+    {
+      "skill": "Time Rift",
+      "note": "The stacker: builds Temporal Rift to four over 30 seconds for Time Rift Collapse, on a 2 second cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Chrono DragonKnight", "Chrono DragonKnight (Class)", "Chrono DataKnight"],
+  "name": "Chrono DragonKnight",
+  "rules": [
+    {
+      "skill": "Time of the Dragon",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while the rift was active."
+    },
+    {
+      "skill": "Chrono Dragon's Blade",
+      "when": { "target_aura_missing": "Flammable" },
+      "note": "Flammable makes the target take 15% more spell damage for 15 seconds, and auto attacks on it stack Dragon's Fire."
+    },
+    {
+      "skill": "Rift Release",
+      "when": { "self_aura_stacks": { "Temporal Rift": 2 } },
+      "note": "Damage based on Temporal Rift stacks without consuming them, and Chrono Dragon's Skin cuts damage taken by 30% for 10 seconds."
+    },
+    {
+      "skill": "Dragon's Rift",
+      "note": "The stacker: builds Temporal Rift to four over 30 seconds for Time of the Dragon and Rift Release."
+    },
+    {
+      "skill": "aa",
+      "note": "Spell Blade: physical damage from spell power, and on a Flammable target it stacks Dragon's Fire toward ten."
+    }
+  ]
+}

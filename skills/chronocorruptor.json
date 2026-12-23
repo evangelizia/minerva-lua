@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["ChronoCorruptor", "Chrono Chaorruptor"],
+  "name": "ChronoCorruptor",
+  "rules": [
+    {
+      "skill": "Time Collapse",
+      "when": { "self_aura_stacks": { "Chaos Rift": 4 } },
+      "note": "At four Chaos Rift it consumes them for damage based on the last 10 seconds dealt while the rift was active."
+    },
+    {
+      "skill": "Don't Blink Twice",
+      "note": "The heavy hit on its 16 second cooldown: Distorted Time haste plus a random Visceral Shift physical boost or Shiftburn HoT/DoT boost for 8 seconds."
+    },
+    {
+      "skill": "Split Causality",
+      "when": { "hp_below": 0.7 },
+      "note": "The heal when hurt: Restore Time or Mend Time HoT on you, with Time Bleed or Time Hemorrhage on the target."
+    },
+    {
+      "skill": "Chaos Rift Strike",
+      "note": "The stacker: builds Chaos Rift to four over 30 seconds for Time Collapse, on a 2 second cooldown."
+    },
+    { "skill": "aa" }
+  ]
+}

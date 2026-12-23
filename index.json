@@ -8453,6 +8453,53 @@
     "sha256": "8666718a687c0c3cb32f33b6ce9166fab29cc4e9c24774c8474193183cbdec6b"
   },
   {
+    "path": "skills/chronocommander.json",
+    "kind": "skills",
+    "name": "ChronoCommander",
+    "keywords": [],
+    "class": [
+      "ChronoCommander",
+      "Chrono Commandant"
+    ],
+    "autoload": [
+      "ChronoCommander",
+      "Chrono Commandant"
+    ],
+    "sha256": "c01a6fb189e5305c742ac036c956e1f45a6296c5c6d2313cad33390316a78f53"
+  },
+  {
+    "path": "skills/chronocorruptor.json",
+    "kind": "skills",
+    "name": "ChronoCorruptor",
+    "keywords": [],
+    "class": [
+      "ChronoCorruptor",
+      "Chrono Chaorruptor"
+    ],
+    "autoload": [
+      "ChronoCorruptor",
+      "Chrono Chaorruptor"
+    ],
+    "sha256": "67df767b6bf3dc1943769ade5b357b2a36023a9064903206eba5d57b0f5737f6"
+  },
+  {
+    "path": "skills/chronodragonknight.json",
+    "kind": "skills",
+    "name": "Chrono DragonKnight",
+    "keywords": [],
+    "class": [
+      "Chrono DragonKnight",
+      "Chrono DragonKnight (Class)",
+      "Chrono DataKnight"
+    ],
+    "autoload": [
+      "Chrono DragonKnight",
+      "Chrono DragonKnight (Class)",
+      "Chrono DataKnight"
+    ],
+    "sha256": "57193294ca026e48bcfd883974da40ce30e76bebb3384dd12189ecd9b2c6e4cf"
+  },
+  {
     "path": "skills/chronomancer.json",
     "kind": "skills",
     "name": "Chronomancer",
