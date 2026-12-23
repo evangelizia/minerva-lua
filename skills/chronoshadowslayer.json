@@ -15,9 +15,17 @@
       "note": "During Gunslinger Stance shots are free, so fan the hammer to generate Chaos Rifts and their crit damage stacks."
     },
     {
+      "skill": "Tracer Rounds",
+      "when": [
+        { "self_aura_missing": "Tracer Rounds" },
+        { "self_aura_missing": "Bang" }
+      ],
+      "note": "Combo opener (new 3-4-4-4-4-5-2): skill 3 first at the start of each cylinder, before any FMJ shots. Its Temporal Rift and buffs are banked before the spam, feeding Silver Bullet's rift scaling and the crit windows that follow."
+    },
+    {
       "skill": "Silver Bullet",
       "when": { "self_aura_stacks": { "Bang": 5, "Temporal Rift": 4 } },
-      "note": "The 4-4-4-4-4-5-2 combo finisher: after five FMJ shots (five Bang, four Temporal Rift banked) Silver Bullet spends the rifts and cylinder on damage recorded in the last 10 seconds, then Reload refills."
+      "note": "The combo finisher: after the Tracer opener plus FMJ spam (five Bang, four Temporal Rift banked) Silver Bullet spends the rifts and cylinder on damage recorded in the last 10 seconds, then Reload refills."
     },
     {
       "skill": "Silver Bullet",
@@ -36,7 +44,7 @@
     },
     {
       "skill": "FMJ Rounds",
-      "note": "The combo opener, pressed five times (4-4-4-4-4): each shot builds Bang toward five, Temporal Rift toward four, plus 25% physical damage until reload and Shredded's defense cut."
+      "note": "The combo spam after the Tracer opener: each shot builds Bang toward five, Temporal Rift toward four, plus 25% physical damage until reload and Shredded's defense cut."
     },
     {
       "skill": "aa",
