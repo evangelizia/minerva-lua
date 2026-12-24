@@ -2783,7 +2783,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "4eaa9cd559e4ca703a3e226178108dfeab55f792e10f9fb89650d36a85ba09b2"
+    "sha256": "5e5dcccbf6cdeea47505a8b384f3bfee30b4a1d59dcdd6002ebc1cbc4766705e"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",

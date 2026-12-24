@@ -33,11 +33,14 @@ local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
 local SUPPLIES_QUEST = 2857
 local RETURN_QUEST = 7551
 local BONUS_QUEST = 9542
+local BONE_DUST_QUEST = 568
 local BONUS_PET = "Swindle Bilk's To Go Hut"
 local DARK_MAKAI_RUNE = "Dark Makai Rune"
 local DARK_MAKAI_MAP = "evilmarsh"
 local DARK_MAKAI_CELL = "Field1"
 local DARK_MAKAI_PAD = "Left"
+local BONE_DUST = "Bone Dust"
+local BONE_DUST_PER_GEM = 25
 
 local SUPPLIES_TARGETS = {
     { name = "Tainted Gem", max = 1000 },
@@ -507,13 +510,46 @@ function M.spinBonusDealFor(item, qty, boss, opts)
     return true
 end
 
+-- Bone Dust Reagent (568): 25 Bone Dust from battleunderb pays one
+-- Tainted Gem per turn-in, repeatable. Deterministic compared with
+-- the wheel's random roll, so Tainted Gem falls back to it before
+-- spinning.
+local function farmBoneDustGems(qty)
+    bot.drop.add({ "Tainted Gem", BONE_DUST })
+    while bot.inventory.count("Tainted Gem") < qty do
+        Shared.ensureBag(BONE_DUST, BONE_DUST_PER_GEM)
+        if bot.inventory.count(BONE_DUST) < BONE_DUST_PER_GEM then
+            local hunted, huntErr = Shared.huntInCell("battleunderb",
+                "Enter", "Spawn", nil, BONE_DUST, BONE_DUST_PER_GEM,
+                { timeout = false })
+            if not hunted then return false, huntErr end
+        end
+        local q, err = ensureQuest(BONE_DUST_QUEST)
+        if not q then return false, err end
+        local before = bot.inventory.count("Tainted Gem")
+        local turned, turnErr = turnInWithRetry(q, {
+            wait_rewards = false, register_rewards = false })
+        if not turned then
+            return false, "quest " .. BONE_DUST_QUEST
+                .. " turn-in failed: " .. tostring(turnErr)
+        end
+        if not Shared.waitFor("Tainted Gem", before + 1,
+            { timeout = 10000 }) then
+            return false, "Tainted Gem did not arrive after quest "
+                .. BONE_DUST_QUEST .. " turn-in"
+        end
+    end
+    return true
+end
+
 -- Farms a Nation material to qty in the bag, in the order the Skua
 -- Nation farms use: Swindle's Return Policy pays the chosen reward in
 -- bulk (with Swindle's Bonus Deal along the way when its pet is owned),
--- then the New Worlds pet quest when a pet is owned, then spinning
--- Supplies. Unidentified 13 rides Bonus Deal first and falls back to the
--- other pet quest and the wheel. Blood Gem of the Archfiend is a Return
--- reward but not a Supplies reward, so it never falls back to that spin.
+-- then Bone Dust Reagent for Tainted Gem, then the New Worlds pet
+-- quest when a pet is owned, then spinning Supplies. Unidentified 13
+-- rides Bonus Deal first and falls back to the other pet quest and
+-- the wheel. Blood Gem of the Archfiend is a Return reward but not a
+-- Supplies reward, so it never falls back to that spin.
 -- Exported for Nation farms that need a material in bulk, like
 -- Archfiend's star costs, the Roentgenium prerequisites and the Void
 -- Crystals.
@@ -568,6 +604,12 @@ function M.ensureMaterial(item, qty, boss, opts)
         ok, err = M.spinBonusDealFor(item, qty, boss, opts)
         if ok then return true end
         print("Supplies: Swindle's Bonus Deal could not farm " .. item
+            .. ": " .. tostring(err))
+    end
+    if item == "Tainted Gem" then
+        ok, err = farmBoneDustGems(qty)
+        if ok then return true end
+        print("Supplies: Bone Dust Reagent could not farm " .. item
             .. ": " .. tostring(err))
     end
     if NWNO.petQuest() then
