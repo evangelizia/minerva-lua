@@ -3297,7 +3297,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "73934506b4d4af3eab6ea93d7137e58e5a8c8e4fce4cb74169bdcfd27829d132"
+    "sha256": "acb891579f4440073cc4dd825fc46a4148722796634599c9a5598db97e76e169"
   },
   {
     "path": "bots/items/boosted/lance-of-time.lua",
@@ -9323,6 +9323,25 @@
       "Master Ranger"
     ],
     "sha256": "c97e7cd45d02c7a7769edc2bf8b99382a5bacb530b14eba5f1b3bf2258ecdda0"
+  },
+  {
+    "path": "skills/navalcommander.json",
+    "kind": "skills",
+    "name": "Naval Commander",
+    "keywords": [],
+    "class": [
+      "Naval Commander",
+      "Naval Commander (Class)",
+      "Heroic Naval Commander",
+      "Legendary Naval Commander"
+    ],
+    "autoload": [
+      "Naval Commander",
+      "Naval Commander (Class)",
+      "Heroic Naval Commander",
+      "Legendary Naval Commander"
+    ],
+    "sha256": "8911f664845f7366e54d336b7da3a9341b2160a2e209afdecf3b4ac6bd7ca482"
   },
   {
     "path": "skills/necromancer.json",

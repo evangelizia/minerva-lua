@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Naval Commander", "Naval Commander (Class)", "Heroic Naval Commander", "Legendary Naval Commander"],
+  "name": "Naval Commander",
+  "rules": [
+    {
+      "skill": "Commander's Rally",
+      "when": { "self_aura_missing": "Armada" },
+      "note": "The party buff kept up: HoT, +15% haste and outgoing damage, and Armada stacks that raise every skill except En Garde by 50% each for 15 seconds."
+    },
+    {
+      "skill": "Flintlock Fury",
+      "note": "The heavy pistol burst on its 15 second cooldown, and Focus forces the target to attack only you for 4 seconds."
+    },
+    {
+      "skill": "Flintlock Barrage",
+      "note": "Hits 4 targets and cuts their damage resistance by 30% for 10 seconds."
+    },
+    {
+      "skill": "Strike'n Parry",
+      "when": { "target_aura_missing": "Strike'n Parry" },
+      "note": "Counterthrust that cuts the target's outgoing damage, first by 40% for a second, then Strike'n Parry's 30% for 10 seconds."
+    },
+    {
+      "skill": "aa",
+      "note": "En Garde: can't miss and recovers 5 mana on hit, paying for the pistol skills between cooldowns."
+    }
+  ]
+}

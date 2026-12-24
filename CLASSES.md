@@ -52,7 +52,6 @@
 - [ ] Guardian
 - [ ] Heavy Metal Necro
 - [ ] Heavy Metal Rockstar
-- [ ] Heroic Naval Commander
 - [ ] HighSeas Commander
 - [ ] Hobo Highlord
 - [ ] Hollowborn No-Class
@@ -65,7 +64,6 @@
 - [ ] KS Dragonslayer
 - [ ] Legendary Elemental Warrior
 - [ ] Legendary Hero
-- [ ] Legendary Naval Commander
 - [ ] Legion DoomKnight Tester
 - [ ] Legion Paladin Member Trial
 - [ ] Legion Revenant Member Test
@@ -77,7 +75,6 @@
 - [ ] MechaJouster
 - [ ] MindBreaker
 - [ ] Mythic Elemental Warrior
-- [ ] Naval Commander
 - [ ] Neo Metal Necro
 - [ ] Ninja Warrior
 - [ ] No Class
