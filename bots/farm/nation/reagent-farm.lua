@@ -17,6 +17,9 @@
 -- its cap that the quest pays. Wheel and Return drops are picked up along
 -- the way, so the Unidentified items the Return policy spends build up from
 -- the spins themselves.
+-- Each cycle also farms one set of Bone Dust in battleunderb and turns
+-- in Bone Dust Reagent (568, 25 dust per Tainted Gem) while Tainted Gem
+-- is under its cap, plus any extra sets already held.
 --
 -- M.farm(opts) farms to the caps in the bag. opts.reagent is "All" (the
 -- default) or one reagent name, opts.boss is a Relic of Chaos boss name
@@ -33,6 +36,7 @@ local Relic = require("bots.farm.materials.relic-of-chaos")
 
 local WHEEL_QUEST = 2857
 local DRUDGEN_QUEST = 5816
+local BONE_DUST_QUEST = 568
 local SEAL_QUEST = 3826
 local SEAL_CHAIN_QUEST = 3824
 local FIEND_SEAL_QUEST = 4748
@@ -48,6 +52,8 @@ local APPROVAL = "Nulgath's Approval"
 local FAVOR = "Archfiend's Favor"
 local CUBES = "Cubes"
 local FIEND_SEAL = "Fiend Seal"
+local BONE_DUST = "Bone Dust"
+local BONE_DUST_PER_GEM = 25
 
 local TARGETS = {
     { name = "Tainted Gem", max = 1000 },
@@ -271,6 +277,53 @@ local function returnPass(targets, counts, boss)
     local ok, err = Supplies.spinReturnFor(choice, want, boss)
     if not ok then return false, err end
     print("Reagent Farm: Swindle's Return paid " .. choice)
+    return true
+end
+
+-- One Bone Dust Reagent turn-in: 25 dust pays one Tainted Gem.
+local function boneDustConvert()
+    local q, err = ensureQuest(BONE_DUST_QUEST)
+    if not q then return false, err end
+    local before = bot.inventory.count("Tainted Gem")
+    local turned, turnErr = Shared.turnIn(q, { wait_rewards = false })
+    if not turned then
+        return false, "quest " .. BONE_DUST_QUEST .. " turn-in failed: "
+            .. tostring(turnErr)
+    end
+    if not Shared.waitFor("Tainted Gem", before + 1, { timeout = 10000 }) then
+        return false, "Tainted Gem did not arrive after quest "
+            .. BONE_DUST_QUEST .. " turn-in"
+    end
+    return true
+end
+
+-- Farms one Bone Dust set per cycle (when Tainted Gem is targeted and
+-- under cap), then converts every complete set held. A failed pass
+-- logs and skips, like the Drudgen pass, so the wheel loop carries on.
+local function boneDustPass(targets, counts)
+    local max = targetMax(targets, "Tainted Gem")
+    if not max or countOf(counts, "Tainted Gem") >= max then return true end
+    Shared.ensureBag(BONE_DUST, BONE_DUST_PER_GEM)
+    if bot.inventory.count(BONE_DUST) < BONE_DUST_PER_GEM then
+        bot.drop.add(BONE_DUST)
+        local hunted, huntErr = Shared.huntInCell("battleunderb", "Enter",
+            "Spawn", nil, BONE_DUST, BONE_DUST_PER_GEM,
+            { timeout = false })
+        if not hunted then
+            print("Reagent Farm: Bone Dust hunt failed: "
+                .. tostring(huntErr) .. ", skipping Bone Dust pass")
+            return true
+        end
+    end
+    while bot.inventory.count(BONE_DUST) >= BONE_DUST_PER_GEM
+        and bot.inventory.count("Tainted Gem") < max do
+        local converted, convertErr = boneDustConvert()
+        if not converted then
+            print("Reagent Farm: Bone Dust Reagent failed: "
+                .. tostring(convertErr) .. ", skipping Bone Dust pass")
+            return true
+        end
+    end
     return true
 end
 
@@ -504,6 +557,7 @@ function M.farm(opts)
     for _, target in ipairs(targets) do drops[#drops + 1] = target.name end
     for _, name in ipairs(UNIS) do drops[#drops + 1] = name end
     drops[#drops + 1] = "Receipt of Swindle"
+    drops[#drops + 1] = BONE_DUST
     bot.drop.add(drops)
 
     local state = { versusBlocked = false, drudgenTried = false }
@@ -540,6 +594,9 @@ function M.farm(opts)
         if not ok then return false, err end
         counts = bagCounts()
         ok, err = returnPass(targets, counts, boss)
+        if not ok then return false, err end
+        counts = bagCounts()
+        ok, err = boneDustPass(targets, counts)
         if not ok then return false, err end
         counts = bagCounts()
 

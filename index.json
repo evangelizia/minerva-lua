@@ -2755,7 +2755,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "15af7b3deed0039067130a93c2bcc7e7046b20eca897c10ad420a94f8bad3adb"
+    "sha256": "cd73aa61112fdb60db5ffb9b92776c00748d549ce6736dd92d1e024509fdbc4a"
   },
   {
     "path": "bots/farm/nation/roentgenium-of-nulgath.lua",
