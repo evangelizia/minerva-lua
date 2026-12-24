@@ -892,13 +892,50 @@ local function leave_combat_before_travel()
     travel_combat.jump_in_place()
 end
 
-local walking = { step = 24, default_speed = 8 }
+local walking = { step = 24, packet_ms = 100, default_speed = 8 }
 
 function walking.speed()
+    if walking.override ~= nil then return walking.override end
     if type(engine.cellSpeed) ~= "function" then return walking.default_speed end
     local ok, speed = pcall(engine.cellSpeed)
-    if ok and type(speed) == "number" and speed > 0 then return speed end
+    if ok and type(speed) == "number" and speed > 0 and speed < math.huge then
+        return speed
+    end
     return walking.default_speed
+end
+
+function walking.stride(speed)
+    if speed <= walking.default_speed then return walking.step end
+    return math.ceil(walking.step * speed / walking.default_speed)
+end
+
+function walking.interval(speed)
+    if speed >= walking.default_speed then return walking.packet_ms end
+    return math.ceil(walking.packet_ms * walking.default_speed / speed)
+end
+
+function walking.sync_host(speed)
+    if not is_host() then return true end
+    return (pcall(engine.call, "set", "world.WALKSPEED", speed))
+end
+
+-- Reads the effective walk speed: override, else the cell map speed, else 8.
+-- A positive number overrides normal walking for bot.walk and followers; 0
+-- clears back to the cell speed. Host mode also pushes it into world.WALKSPEED.
+-- PvP transfers keep their server-validated fixed speed.
+function bot.walkSpeed(speed)
+    if speed == nil then return walking.speed() end
+    if speed == 0 then
+        walking.override = nil
+    elseif type(speed) ~= "number" or speed ~= speed or speed < 0
+        or speed == math.huge then
+        error("walkSpeed takes a positive number, or 0 for the cell speed", 2)
+    else
+        walking.override = speed
+    end
+    local effective = walking.speed()
+    if is_host() then walking.sync_host(effective) end
+    return effective
 end
 
 function walking.path(x, y, snap)
@@ -907,7 +944,8 @@ function walking.path(x, y, snap)
     if ok and type(path) == "table" and #path > 0 then return path end
 end
 
-function walking.steps(path, startX, startY)
+function walking.steps(path, startX, startY, stride)
+    stride = stride or walking.step
     local steps = {}
     local fromX, fromY = startX, startY
     for _, point in ipairs(path) do
@@ -915,7 +953,7 @@ function walking.steps(path, startX, startY)
             local dx, dy = point.x - fromX, point.y - fromY
             local distance = math.sqrt(dx * dx + dy * dy)
             if distance > 0 then
-                local count = math.max(1, math.ceil(distance / walking.step))
+                local count = math.max(1, math.ceil(distance / stride))
                 for i = 1, count do
                     local fraction = i / count
                     local stepX = math.floor(fromX + dx * fraction + 0.5)
@@ -946,20 +984,23 @@ function bot.walk(x, y, timeout)
     end
     if arrived() then return true end
     if is_host() then
+        if walking.override ~= nil then walking.sync_host(walking.override) end
         host_call("world.walkToPoint", { x, y })
     else
         local startX, startY = engine.player.x, engine.player.y
         if startX == nil or startY == nil then return false end
-        local path = walking.path(x, y, false)
-        local steps = path and walking.steps(path, startX, startY) or {}
-        if #steps == 0 then
-            steps = walking.steps({ { x = x, y = y } }, startX, startY)
-        end
         local speed = walking.speed()
+        local stride = walking.stride(speed)
+        local path = walking.path(x, y, false)
+        local steps = path and walking.steps(path, startX, startY, stride) or {}
+        if #steps == 0 then
+            steps = walking.steps({ { x = x, y = y } }, startX, startY, stride)
+        end
+        local interval = walking.interval(speed)
         for i, point in ipairs(steps) do
             engine.send("mv", point.x, point.y, speed)
             if arrived() then return true end
-            if i < #steps then engine.wait(100) end
+            if i < #steps then engine.wait(interval) end
         end
     end
     local spent = 0

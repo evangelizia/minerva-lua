@@ -122,6 +122,10 @@ local function latestZone()
 end
 
 local function walkSpeed()
+    if type(bot.walkSpeed) == "function" then
+        local ok, speed = pcall(bot.walkSpeed)
+        if ok and type(speed) == "number" and speed > 0 then return speed end
+    end
     if type(engine.cellSpeed) == "function" then
         local ok, speed = pcall(engine.cellSpeed)
         if ok and type(speed) == "number" and speed > 0 then return speed end
