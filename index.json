@@ -570,6 +570,26 @@
     "sha256": "0c3fed4c353cc45571b61d80f44a8e316357877ceec2d002479328ac644b1c45"
   },
   {
+    "path": "bots/class/lich.lua",
+    "kind": "bots",
+    "name": "Lich Class",
+    "keywords": [
+      "lich",
+      "class",
+      "necronomicon",
+      "klaatu",
+      "verata",
+      "nicto",
+      "grimskull trolling",
+      "lich war",
+      "colossal vordred",
+      "pristine skull"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e947d7a0b6b99cc258a675df50acc54b91f1a9df657a3da4b9db2c0af52abae1"
+  },
+  {
     "path": "bots/class/light-mage.lua",
     "kind": "bots",
     "name": "LightMage Class",
