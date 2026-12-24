@@ -15,6 +15,22 @@
     "sha256": "5c88ba95bd8c0f7bb089180ee8ab2485d6f3995b1cc5bab99b0364f56be46d20"
   },
   {
+    "path": "bots/basic/repeat-quest.lua",
+    "kind": "bots",
+    "name": "Repeat Quest",
+    "keywords": [
+      "basic",
+      "repeat",
+      "quest",
+      "farm",
+      "hunt",
+      "reward"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1799c469285901bff135f00febc24805dd657e8c3f5c7bd39c2c70c98164191c"
+  },
+  {
     "path": "bots/bosses/champion-drakath.lua",
     "kind": "bots",
     "name": "Champion Drakath",
