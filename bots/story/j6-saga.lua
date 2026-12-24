@@ -206,7 +206,13 @@ local function ensureMoonyard()
     if bot.inArea("moonyard") then return true end
     local ok, err = hyperiumLift()
     if not ok then return false, err end
-    return joinMapArea("moonyard")
+    -- Moonyard has no Enter cell to walk or transfer into: the hyperium
+    -- R10 transfer lands in MoonCut and the server refuses Enter as a
+    -- special-quest-action frame. Join the map alone and stay there.
+    local joined, result = pcall(bot.travel, "moonyard")
+    if not joined then return false, tostring(result) end
+    if result == false then return false, "could not join moonyard" end
+    return true
 end
 
 local function ensureMoonyardB()
