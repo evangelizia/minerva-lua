@@ -1099,6 +1099,21 @@
     "sha256": "cd7d677555d85eb3d82a49b24568d79355f89f4722b5997729dd4a5debfc8717"
   },
   {
+    "path": "bots/dailies/yoshino-battlepass.lua",
+    "kind": "bots",
+    "name": "Yoshino Battlepass (Daily)",
+    "keywords": [
+      "yoshino",
+      "battlepass",
+      "limited event coin",
+      "daily",
+      "seasonal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "38f92b58ee12d3f34088453dc171b27d7d83c9e2bd2f897b7c05cdb6e5a6b92d"
+  },
+  {
     "path": "bots/enhancement/00-unlock-forge-enchantment.lua",
     "kind": "bots",
     "name": "Unlock Forge Enchantments",
@@ -3011,6 +3026,22 @@
     "class": [],
     "autoload": [],
     "sha256": "d2a6012baff07f49cfe88adc5d6fae5cf3712df2374285f51e0e2b7654ee7c4c"
+  },
+  {
+    "path": "bots/items/archfiend-doomlord.lua",
+    "kind": "bots",
+    "name": "Enough Doom for an Archfiend",
+    "keywords": [
+      "enough doom",
+      "enough doom for an archfiend",
+      "archfiend doomlord",
+      "doomlord",
+      "afdl",
+      "5260"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "faf069dc5483f0cb4015804e98018bbdcead522b8295660942a42b77fe1b641b"
   },
   {
     "path": "bots/items/archfiend-enchanted-orbs.lua",
