@@ -40,6 +40,7 @@ local FARMS = {
     { name = "Fishing REP", module = "bots.rep.fishing" },
     { name = "Glacera REP", module = "bots.rep.glacera" },
     { name = "Good REP", module = "bots.rep.good" },
+    { name = "Grimskull Trolling REP", module = "bots.rep.grimskull-trolling" },
     { name = "Hollowborn REP", module = "bots.rep.hollowborn" },
     { name = "Horc REP", module = "bots.rep.horc" },
     { name = "Infernal Army REP", module = "bots.rep.infernal-army" },

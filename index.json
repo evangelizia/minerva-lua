@@ -3765,7 +3765,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "19ef36f8733a17490c7afc6c518f6f4d80b4b40d4cea68053c0150dbb61fd63d"
+    "sha256": "fd7b8425f3bd41149ffd2e9ac205381ce100bceb7ffc383a8b44e5e3e61db2dc"
   },
   {
     "path": "bots/rep/arcangrove.lua",
@@ -4154,6 +4154,26 @@
     "class": [],
     "autoload": [],
     "sha256": "59cd908e188a5016f7677100246a18875d54ab09d4bd145b44bcf0bb381dcbc1"
+  },
+  {
+    "path": "bots/rep/grimskull-trolling.lua",
+    "kind": "bots",
+    "name": "Grimskull Trolling REP",
+    "keywords": [
+      "grimskull trolling",
+      "grimskull",
+      "rep",
+      "reputation",
+      "rank",
+      "grimgaol",
+      "gaol",
+      "cashfear",
+      "verata",
+      "necronomicon"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "dd24bc1bf75e6d8b62a8e4b8212b8b0940a4367f3bd8d161c4d4a847815b167a"
   },
   {
     "path": "bots/rep/hollowborn.lua",
