@@ -603,6 +603,12 @@ local function getBook(spec, opts)
         end,
     })
     if not ok then return false, err end
+    -- The book can land on the floor instead of the bag (Skua waits
+    -- for pickup here): claim it before judging arrival.
+    if not ownedAll(book) then
+        bot.drop.pickup({ book })
+        Shared.waitFor(book, 1, { timeout = 10000 })
+    end
     if not ownedAll(book) then
         return false, book .. " did not arrive after quest " .. spec.quest
     end

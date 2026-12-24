@@ -147,7 +147,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e13a68cadf5c84bc2bc9a0fb5f0e774d8b4279f632599feb6275d1c196fc6641"
+    "sha256": "9729e8b51d7431fc110d8e1eb3a1709cfba22b300dce854d2875b2117d101012"
   },
   {
     "path": "bots/class/archpaladin.lua",
