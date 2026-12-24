@@ -66,6 +66,15 @@ local function unlocked(id)
     return bot.quest(id).isUnlocked()
 end
 
+local function accept(id)
+    local q, err = Shared.acceptQuest(id)
+    if not q then
+        print(LABEL .. ": quest " .. id .. " did not accept: " .. tostring(err))
+        return nil, err
+    end
+    return q
+end
+
 local function buyItem(shopId, map, item, quant)
     Shared.withdrawBank(item)
     local have = bot.inventory.count(item) + bot.inventory.count(item, "house")
