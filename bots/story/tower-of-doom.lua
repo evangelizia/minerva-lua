@@ -25,6 +25,10 @@
 -- skips floors the server then refuses to open. The host path
 -- pulls the client slot back to the server's value before
 -- judging, so a faked session replays the floors it only faked.
+-- Slot N means floors 1..N are done: the run starts at floor N+1
+-- from its first room through the target floor. A floor already
+-- complete on the server needs no screen clearing: the host
+-- enters it, goes to room 1, then moves straight to the boss cell.
 
 local IS_MAIN = bot.isMain()
 
@@ -165,30 +169,51 @@ local function walkToBossCell(entry)
     if bot.travel(entry.map) == false then
         return false, "could not join " .. entry.map
     end
+    local screens, bossCell = floorLayout(entry)
+    if bot.cell() == bossCell then return true, bossCell end
     -- Headless accounts have no frame lock and jump straight to
     -- the boss cell, as Skua does. The host must never try it: the
     -- locked same-area transfer bounces back to Prison and
     -- travel's long move retry against it thrashes the client
     -- (lag, then crash). The host walks the screens below.
-    local _, directCell = floorLayout(entry)
-    if not bot.isHost() and bot.cell() ~= directCell
-        and bot.travel(entry.map, directCell, "Left")
-        and bot.cell() == directCell then
-        return true, directCell
+    if not bot.isHost() and bot.cell() ~= bossCell
+        and bot.travel(entry.map, bossCell, "Left")
+        and bot.cell() == bossCell then
+        return true, bossCell
+    end
+    -- An already-complete floor has its boss cell open: the host
+    -- enters, goes to room 1, then moves straight to the boss
+    -- cell without re-clearing a floor the server counts done.
+    local done = floorComplete(entry, bot.quest(entry.id))
+    if done and bot.isHost() then
+        local roomOne = screens[1]
+        if roomOne and bot.cell() ~= roomOne then
+            moveTo(roomOne)
+        end
+        if bot.cell() == bossCell then return true, bossCell end
+        for _ = 1, 3 do
+            if moveTo(bossCell) then return true, bossCell end
+            bot.wait(500)
+        end
     end
     for _ = 1, 3 do
-        local screens, bossCell = floorLayout(entry)
-        if bot.cell() == bossCell then return true, bossCell end
-        if #screens == 0 then
+        local screensNow, bossNow = floorLayout(entry)
+        if bot.cell() == bossNow then return true, bossNow end
+        if #screensNow == 0 then
             bot.wait(500)
         end
         local start = 1
-        for index, cell in ipairs(screens) do
-            if bot.cell() == cell then start = index break end
+        -- A floor still incomplete on the server starts from room 1
+        -- (the host must clear its screens in order). A completed
+        -- floor only walks here when the direct move above failed.
+        if done or not bot.isHost() then
+            for index, cell in ipairs(screensNow) do
+                if bot.cell() == cell then start = index break end
+            end
         end
         local failed = false
-        for index = start, #screens do
-            local cell = screens[index]
+        for index = start, #screensNow do
+            local cell = screensNow[index]
             if bot.cell() ~= cell and not moveTo(cell) then
                 failed = true
                 break
@@ -200,7 +225,7 @@ local function walkToBossCell(entry)
                 failed = true
                 break
             end
-            local nextCell = screens[index + 1] or bossCell
+            local nextCell = screensNow[index + 1] or bossNow
             if not moveTo(nextCell) then
                 clearedScreens[cell] = nil
                 failed = true
@@ -208,13 +233,13 @@ local function walkToBossCell(entry)
             end
             clearedScreens[cell] = true
         end
-        if not failed and bot.cell() == bossCell then
-            return true, bossCell
+        if not failed and bot.cell() == bossNow then
+            return true, bossNow
         end
     end
-    local _, bossCell = floorLayout(entry)
-    if bot.cell() == bossCell then return true, bossCell end
-    return false, "could not reach " .. bossCell .. " in " .. entry.map
+    local _, bossCellNow = floorLayout(entry)
+    if bot.cell() == bossCellNow then return true, bossCellNow end
+    return false, "could not reach " .. bossCellNow .. " in " .. entry.map
 end
 
 local function killBoss(entry, need)
@@ -313,15 +338,27 @@ local function runFloor(entry)
     return Class.runQuest(entry.id, steps, { skipCompleted = false })
 end
 
--- Runs the tower in floor order through the given floor (default 10),
--- the way Skua's TowerProgress does.
+-- Runs the tower from the first floor the server slot 159 does not
+-- count complete, through the given floor (default 10).
 function M.towerProgress(floor)
     floor = math.floor(tonumber(floor or 10) or 0)
     if FLOORS[floor] == nil then
         print(LABEL .. ": no tower floor " .. tostring(floor))
         return false
     end
-    for index = 1, floor do
+    syncClientSlot()
+    local completed = serverSlot()
+    local start = completed + 1
+    if start < 1 then start = 1 end
+    if start > #FLOORS + 1 then start = #FLOORS + 1 end
+    if start > floor then
+        print(LABEL .. ": already complete through floor " .. floor
+            .. " (slot " .. tostring(completed) .. ")")
+        return true
+    end
+    print(LABEL .. ": slot " .. tostring(completed) .. " -> starting at floor "
+        .. tostring(start))
+    for index = start, floor do
         local ok, err = runFloor(FLOORS[index])
         if not ok then
             print(LABEL .. ": " .. tostring(err))
@@ -342,9 +379,11 @@ function M.main(opts)
     return M.towerProgress(floor)
 end
 
--- Walks a fresh host route to a floor's boss cell (screens cleared
--- in order), for callers that need the boss cell without running the
--- floor quest itself (Dragon of Time's Dread Fang / Slugbutter hunts).
+-- Walks a host route to a floor's boss cell: an incomplete floor
+-- clears its screens from room 1; a completed floor goes room 1 ->
+-- boss cell. Used by callers that need the boss cell without running
+-- the floor quest itself (Dragon of Time's Dread Fang / Slugbutter
+-- hunts).
 function M.walkToBoss(floor)
     local entry = FLOORS[floor]
     if not entry then return false, "no tower floor " .. tostring(floor) end
