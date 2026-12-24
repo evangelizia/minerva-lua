@@ -18,6 +18,7 @@ local COLLECT_PACE = 1000
 local MAP_TIMEOUT = 20000
 local TEMP_ARMOR = 8733
 local TEMP_ARMOR_ITEM = 499
+local HYPERIUM_COORDS_ITEM = 4883
 
 local function completedBefore(id)
     return bot.quest(id).isCompleted()
@@ -44,6 +45,16 @@ local function sameText(a, b)
         and tostring(a):lower() == tostring(b):lower()
 end
 
+-- A public destination joins as "<map>-<instance>" (hyperium-1) while the
+-- send named the plain map; a private destination is the exact area sent.
+-- Accept the instance suffix only for the plain-map destination.
+local function hostAreaMatches(hostArea, destArea, map)
+    if sameText(hostArea, destArea) then return true end
+    if not sameText(destArea, map) then return false end
+    local plain = tostring(hostArea):match("^(.-)-%d+$") or tostring(hostArea)
+    return sameText(plain, map)
+end
+
 local function waitMapArea(map, area)
     local spent = 0
     while spent < MAP_TIMEOUT do
@@ -51,7 +62,7 @@ local function waitMapArea(map, area)
             if not bot.isHost() then return true end
             local okArea, hostArea = pcall(engine.call, "get", "world.strAreaName")
             local okEntered, entered = pcall(engine.call, "get", "world.mapEntered")
-            if okArea and okEntered and sameText(hostArea, area)
+            if okArea and okEntered and hostAreaMatches(hostArea, area, map)
                 and entered == true then
                 return true
             end
@@ -134,25 +145,37 @@ end
 -- turning it in alone never teaches them and the server
 -- refuses the send. Click the node first, every time: accounts
 -- that already turned 674 in without it are stuck in exactly
--- that state, and the click is harmless once known.
+-- that state, and the click is harmless once known. The click
+-- grants the coordinates item on the floor and can be refused
+-- as too soon, so click until it actually appears.
+local function coordsLearned()
+    if bot.inventory.count(HYPERIUM_COORDS_ITEM) > 0 then return true end
+    for _, drop in ipairs(engine.drops()) do
+        if drop.item_id == HYPERIUM_COORDS_ITEM then return true end
+    end
+    return false
+end
+
 local function learnHyperiumCoords()
-    bot.quest(674).accept()
     local arrived = bot.travel("saloon", "R7", "Left")
     if arrived == false then return false end
-    for _ = 1, 3 do
+    bot.quest(674).accept()
+    for _ = 1, 5 do
         engine.send("getMapItem", 109)
-        bot.wait(1000)
+        bot.wait(1500)
+        if coordsLearned() then return true end
     end
-    return true
+    return false
 end
 
 local function joinHyperium()
     local area = bot.privateArea("hyperium")
     if bot.inArea("hyperium") then return true end
     if not learnHyperiumCoords() then
-        return false, "could not reach saloon for the hyperium quiz"
+        return false, "could not learn hyperium coords in saloon"
     end
     for attempt = 1, 2 do
+        if bot.inArea("hyperium") then return true end
         bot.prepareTransfer()
         engine.send("serverUseItem", "+", 5041, "525,275", area)
         if waitMapArea("hyperium", area) then return true end
