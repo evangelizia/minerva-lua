@@ -83,6 +83,12 @@ end
 -- without more kills; a failed advance clears the mark again.
 local clearedScreens = {}
 
+-- Maps whose direct boss-cell jump already bounced this run. The
+-- attempt is expensive when the screen is locked (the same-area
+-- transfer is refused as already-in-room and travel spends its
+-- long move retry on it), so each floor pays it once, then walks.
+local directJumpFailed = {}
+
 -- The floor's screens in placement order, and the boss's cell: the
 -- cell holding this floor's boss placement. Floors differ in their
 -- first screen (towerofdoom opens on r1, towerofdoom2 on Enter,
@@ -170,11 +176,12 @@ local function walkToBossCell(entry)
     -- screens only when the transfer bounces, instead of always making
     -- a completed run re-clear every screen from the first one.
     local _, directCell = floorLayout(entry)
-    if bot.cell() ~= directCell
+    if not directJumpFailed[entry.map] and bot.cell() ~= directCell
         and bot.travel(entry.map, directCell, "Left")
         and bot.cell() == directCell then
         return true, directCell
     end
+    directJumpFailed[entry.map] = true
     for _ = 1, 3 do
         local screens, bossCell = floorLayout(entry)
         if bot.cell() == bossCell then return true, bossCell end
@@ -240,6 +247,7 @@ end
 
 local function runFloorHost(entry, needs)
     clearedScreens = {}
+    directJumpFailed = {}
     local accepted, acceptErr = Shared.acceptQuest(entry.id, { skip_once = true })
     if not accepted then
         if acceptErr then
@@ -348,6 +356,7 @@ function M.walkToBoss(floor)
     local entry = FLOORS[floor]
     if not entry then return false, "no tower floor " .. tostring(floor) end
     clearedScreens = {}
+    directJumpFailed = {}
     return walkToBossCell(entry)
 end
 

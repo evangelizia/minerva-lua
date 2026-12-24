@@ -8024,7 +8024,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "69853346079109bd5cf60d80bb6038bbd45474520523480c1e3181525b0136db"
+    "sha256": "b688664291333a47286bcd11dd541b2a4a7cbcc3710b539af56b2654c1aa566b"
   },
   {
     "path": "bots/story/underground-lab.lua",
