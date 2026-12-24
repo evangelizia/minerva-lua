@@ -169,16 +169,19 @@ local function learnHyperiumCoords()
 end
 
 local function joinHyperium()
-    local area = bot.privateArea("hyperium")
     if bot.inArea("hyperium") then return true end
     if not learnHyperiumCoords() then
         return false, "could not learn hyperium coords in saloon"
     end
+    -- The coords send only accepts the plain map name: a named private
+    -- instance (hyperium-<number>) is refused silently, and a gotoTown
+    -- into hyperium is refused from anywhere. Send the slug and let the
+    -- server assign the instance; waits below accept any hyperium one.
     for attempt = 1, 2 do
         if bot.inArea("hyperium") then return true end
         bot.prepareTransfer()
-        engine.send("serverUseItem", "+", 5041, "525,275", area)
-        if waitMapArea("hyperium", area) then return true end
+        engine.send("serverUseItem", "+", 5041, "525,275", "hyperium")
+        if waitMapArea("hyperium", "hyperium") then return true end
         if attempt == 1 then
             engine.log(LABEL .. ": hyperium did not open, trying again")
         end
@@ -189,7 +192,16 @@ end
 local function hyperiumLift()
     local ok, err = joinHyperium()
     if not ok then return false, err end
-    if not bot.travel("hyperium", "R10", "Left") then
+    -- Stay in the instance the send landed in: travelling would try to
+    -- re-join hyperium under this run's private name, which the server
+    -- refuses. Entering R10 is a move within the landed instance.
+    local arrived
+    if sameText(engine.player.map, "hyperium") then
+        arrived = bot.move("R10", "Left")
+    else
+        arrived = bot.travel("hyperium", "R10", "Left")
+    end
+    if not arrived then
         return false, "could not reach hyperium R10"
     end
     return true
