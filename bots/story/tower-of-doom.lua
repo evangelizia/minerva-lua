@@ -16,6 +16,14 @@
 -- does. Items and quantities come from the quest definitions.
 -- Fights with the equipped class; Skua's Solo class swap is not
 -- ported, so bring a solo-capable class for the higher floors.
+--
+-- A floor counts complete only on server truth: the engine's slot
+-- 159 mirror or the quest's server status. The client slot can
+-- run ahead of the server (an older run's updateChain faked it
+-- client-side when the server refused the jump), and trusting it
+-- skips floors the server then refuses to open. The host path
+-- pulls the client slot back to the server's value before
+-- judging, so a faked session replays the floors it only faked.
 
 local IS_MAIN = bot.isMain()
 
@@ -25,6 +33,8 @@ local Class = require("lib.class")
 local Shared = require("lib.shared")
 
 local LABEL = "TowerOfDoom"
+
+local SLOT = 159
 
 local FLOORS = {
     { floor = 1, id = 3475, map = "towerofdoom", monster = "Dread Klunk" },
@@ -38,6 +48,34 @@ local FLOORS = {
     { floor = 9, id = 3483, map = "towerofdoom9", monster = "Dread Fang" },
     { floor = 10, id = 3484, map = "towerofdoom10", monster = "Slugbutter" },
 }
+
+-- The server's slot 159, from the engine mirror (packets), never
+-- the client's own slot, which a faked updateChain can leave ahead.
+local function serverSlot()
+    if type(engine.questSlots) ~= "function" then return 0 end
+    local slots = engine.questSlots()
+    return (slots and slots[SLOT]) or 0
+end
+
+-- A floor is done when the server says so: its slot value reached
+-- the floor, or the quest stands completed server-side. The
+-- client-reading chainCompleted is not used here (see header).
+local function floorComplete(entry, q)
+    if serverSlot() >= entry.floor then return true end
+    return q.status() == "completed"
+end
+
+-- Pull a faked-ahead client slot 159 back to the server's value,
+-- so the client's own lock checks and bot.questValue read the
+-- real progression again. Best effort: the completion check above
+-- does not depend on the client agreeing.
+local function syncClientSlot()
+    if not bot.isHost() or not bot.setQuestValue then return end
+    local server = serverSlot()
+    if bot.questValue(SLOT) ~= server then
+        bot.setQuestValue(SLOT, server, 5000)
+    end
+end
 
 -- Screens whose latch opened this floor: defeating a screen's placed
 -- monsters once unlocks its door for the rest of the room visit, even
@@ -229,7 +267,7 @@ local function runFloorHost(entry, needs)
         return false, "quest " .. entry.id .. " turn-in failed: "
             .. tostring(turnErr)
     end
-    if not Shared.chainCompleted(accepted) and not accepted.waitChain() then
+    if not floorComplete(entry, accepted) and not accepted.waitChain() then
         return false, "quest " .. entry.id .. " did not advance its chain slot"
     end
     return true
@@ -241,7 +279,8 @@ local function runFloor(entry)
     if not known then
         return false, "quest " .. entry.id .. " did not load: " .. tostring(why)
     end
-    if Shared.chainCompleted(q) then
+    syncClientSlot()
+    if floorComplete(entry, q) then
         print(LABEL .. ": floor " .. entry.floor .. " (" .. entry.monster
             .. ") already complete")
         return true
