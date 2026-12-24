@@ -3,13 +3,15 @@
 
 -- Doomwood Part 1, ported from CoreDoomwood's DoomwoodForest,
 -- ChoppingMaul, NecroTower, NecroU, TempleOfTheLight and
--- MadScientistsLab sections, in that order. Item quantities come
--- from the quest definitions (the Temple levels ask for more
--- than Skua's hunt counts in places). Skua's EquipClass swaps
--- are not ported, as in the other saga ports: fights use the
--- equipped class. Quest 1090 hunts one placement by MonMapID and
--- 1170 is a plain boss kill (its quest asks for nothing), the
--- way Skua drives them.
+-- MadScientistsLab sections, in that order. Item quantities are
+-- the live server's (verified against getQuests): several Temple
+-- and Lab quests ask for fewer items than the client's quest
+-- data lists, and hunting the listed count hangs at the cap.
+-- Skua's EquipClass swaps are not ported, as in the other saga
+-- ports: fights use the equipped class. Quest 1090 hunts one
+-- placement by MonMapID, and
+-- 1170 has no requirements, so it turns in like the other chain
+-- quests.
 
 local IS_MAIN = bot.isMain()
 
@@ -36,27 +38,15 @@ local function huntMapIdStep(map, mapId, item)
     end }
 end
 
-local function killBossStep(map, monster)
-    return { run = function()
-        if not bot.travel(map) then
-            return false, "could not join " .. map
-        end
-        bot.checkpoint()
-        local result = bot.kill(monster, { timeout = 120000 })
-        bot.checkpoint(nil)
-        if result ~= "killed" then
-            return false, monster .. " fight ended: " .. tostring(result)
-        end
-        return true
-    end }
-end
-
 local function buyScrollOfCurePetrification()
     local item = "Scroll of Cure Petrification"
     Shared.withdrawBank(item)
     if bot.inventory.count(item) + bot.inventory.count(item, "house") >= 1 then
         return true
     end
+    -- The Stone Paladin stands in Enter: shop 287's load is only
+    -- answered from that cell, so go there before buying.
+    bot.travel("temple", "Enter", "Spawn")
     local called, bought, err = pcall(function()
         return bot.shop(287, "temple"):buy(item, 1)
     end)
@@ -230,33 +220,31 @@ local QUESTS = {
     } },
     { id = 1121, steps = {
         { map = "necrou", collect = {
-            { send = 454, item = "Skull", qty = 3 },
+            { send = 454, item = "Shelleton Shell", qty = 3 },
         } },
         { map = "necrou", collect = {
-            { send = 455, item = "Shelleton Shell", qty = 3 },
+            { send = 455, item = "Skull", qty = 3 },
         } },
         { map = "necrou", monster = "Shelleton",
           item = "Shelleton Bale Culled", qty = 3 },
     } },
     { id = 1154, steps = {} },
-    { id = 1170, steps = {
-        killBossStep("vordredboss", "Ultra Vordred"),
-    } },
+    { id = 1170, steps = {} },
     -- Temple of the Light
     { id = 1123, steps = {
         { map = "temple", cell = "r2", pad = "Up", monster = "Slimeskull",
-          item = "Slimeskull Trophy", qty = 5 },
+          item = "Slimeskull Trophy", qty = 3 },
         { map = "temple", cell = "r2", pad = "Up",
-          monster = "Doomwood Bonemuncher", item = "Munched Boneshard", qty = 5 },
+          monster = "Doomwood Bonemuncher", item = "Munched Boneshard", qty = 3 },
         { map = "temple", cell = "r2", pad = "Up", monster = "Shelleton",
-          item = "Shelleton Shrapnel", qty = 5 },
+          item = "Shelleton Shrapnel", qty = 3 },
     } },
     { id = 1124, steps = {
         { map = "temple", collect = {
             { send = 456, item = "Corrupted Rune", qty = 6 },
         } },
         { map = "temple", cell = "r3", pad = "Up", monster = "Undead Mage",
-          item = "Necrotic Rune", qty = 10 },
+          item = "Necrotic Rune", qty = 3 },
         { map = "temple", cell = "r3", pad = "Up",
           monster = "Doomwood Ectomancer", item = "Ecto-Covered Rune", qty = 3 },
     } },
@@ -271,7 +259,7 @@ local QUESTS = {
             { send = 457, item = "Aether Torch", qty = 8 },
         } },
         { map = "temple", cell = "r5", pad = "Up",
-          monster = "Skeletal Fire Mage", item = "Flame Extinguished", qty = 10 },
+          monster = "Skeletal Fire Mage", item = "Flame Extinguished", qty = 6 },
     } },
     { id = 1127, steps = {
         { map = "temple", monster = "Doomwood Ectomancer",
@@ -279,9 +267,9 @@ local QUESTS = {
     } },
     { id = 1128, steps = {
         { map = "temple", cell = "r2", pad = "Up",
-          monster = "Doomwood Bonemuncher", item = "Masticated Mandible", qty = 5 },
+          monster = "Doomwood Bonemuncher", item = "Masticated Mandible", qty = 2 },
         { map = "temple", cell = "r7", pad = "Up",
-          monster = "Sanguine Souleater", item = "Freed Soul", qty = 5 },
+          monster = "Sanguine Souleater", item = "Freed Soul", qty = 4 },
     } },
     { id = 1129, steps = {
         { map = "temple", collect = {
@@ -298,7 +286,7 @@ local QUESTS = {
         { map = "temple", collect = {
             { send = 459, item = "Anti-Ghoulstone", qty = 8 },
         } },
-        { map = "temple", monster = "Ghoul", item = "Ghouls Gone", qty = 10 },
+        { map = "temple", monster = "Ghoul", item = "Ghouls Gone", qty = 6 },
     } },
     { id = 1132, steps = {
         { map = "temple", monster = "Doomwood Ectomancer",
@@ -309,7 +297,7 @@ local QUESTS = {
             { send = 460, item = "Benevolence Beacon", qty = 10 },
         } },
         { map = "temple", monster = "Sanguine Souleater",
-          item = "Souls Soothed", qty = 10 },
+          item = "Souls Soothed", qty = 6 },
     } },
     { id = 1134, steps = {
         { map = "temple", monster = "Slimeskull",
@@ -324,7 +312,7 @@ local QUESTS = {
     } },
     { id = 1137, steps = {
         { map = "temple", monster = "Doomwood Soldier",
-          item = "Skull", qty = 15 },
+          item = "Skull", qty = 6 },
     } },
     { id = 1138, steps = {
         { map = "temple", monster = "Ghoul", item = "Incandescent Key", qty = 1 },
@@ -342,16 +330,16 @@ local QUESTS = {
     } },
     { id = 1141, steps = {
         { map = "temple", monster = "Undead Mage",
-          item = "Tattered Necronomicon", qty = 5 },
+          item = "Tattered Necronomicon", qty = 4 },
         { map = "temple", monster = "Skeletal Fire Mage",
-          item = "Scorched Necronomicon", qty = 5 },
+          item = "Scorched Necronomicon", qty = 2 },
     } },
     { id = 1142, steps = {
         { map = "temple", collect = {
             { send = 463, item = "Bonemuncher Bones", qty = 6 },
         } },
         { map = "temple", monster = "Shelleton",
-          item = "Screaming Shell-skull", qty = 10 },
+          item = "Screaming Shell-skull", qty = 2 },
         { map = "temple", monster = "Skeleton",
           item = "Grinning Jawbone", qty = 3 },
     } },
@@ -388,7 +376,7 @@ local QUESTS = {
         } },
     } },
     { id = 1156, steps = {
-        { map = "lab", monster = "Ant Giant", item = "Guitar String", qty = 15 },
+        { map = "lab", monster = "Ant Giant", item = "Guitar String", qty = 8 },
     } },
     { id = 1157, steps = {
         { map = "lab", collect = {
@@ -398,11 +386,11 @@ local QUESTS = {
     } },
     { id = 1158, steps = {
         { map = "lab", monster = "Ant Giant",
-          item = "Miniature Lightning Rod", qty = 17 },
+          item = "Miniature Lightning Rod", qty = 1 },
     } },
     { id = 1159, steps = {
         { map = "lab", monster = "Ant Giant",
-          item = "Transmitter Component", qty = 20 },
+          item = "Transmitter Component", qty = 10 },
     } },
     { id = 1160, steps = {
         { map = "lab", collect = {
@@ -417,7 +405,7 @@ local QUESTS = {
           item = "Spool of Blue Wire", qty = 10 },
     } },
     { id = 1162, steps = {
-        { map = "lab", monster = "Ant Giant", item = "Missing Dial", qty = 15 },
+        { map = "lab", monster = "Ant Giant", item = "Missing Dial", qty = 12 },
     } },
     { id = 1163, steps = {
         { map = "lab", collect = {

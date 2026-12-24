@@ -5313,7 +5313,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "33af18e99ac67be01181eb766a9aa7d381c5dfdcbeb824735ca58d4526ad81eb"
+    "sha256": "c47870c9972bafb08ebf8f71819d3b419943b0aee7a7451c1bd2c1123d451886"
   },
   {
     "path": "bots/story/doomwood/doomwood-part-2.lua",
