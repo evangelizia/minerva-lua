@@ -6159,7 +6159,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "30d62f892bf0c260ab21c9204c7e7462f84d8cfa4c7de313b8469e3ce2bc5d64"
+    "sha256": "7b6e2c599177e03baedc0b6c13a386e068f9732e540c76f9ecfd7b377c70267d"
   },
   {
     "path": "bots/story/legion/dark-war-legion.lua",

@@ -281,12 +281,26 @@ local function ensureBypassMap(map, values)
     return true
 end
 
+-- Hyperspace chapter nodes sit in the Enter lobby. A fresh private
+-- instance entered mid-chapter can spawn the player in the chapter
+-- screen instead, where the node never answers. Force Enter.
+local function ensureHyperspace()
+    if bot.inArea("hyperspace") and sameText(bot.cell(), "Enter") then
+        return true
+    end
+    local joined, result = pcall(bot.travel, "hyperspace", "Enter", "Spawn")
+    if not joined then return false, tostring(result) end
+    if result == false then return false, "could not join hyperspace Enter" end
+    return true
+end
+
 local function prepareMap(map)
     if map == "zephyrus" then return ensureZephyrus() end
     if map == "moonyard" then return ensureMoonyard() end
     if map == "moonyardb" then return ensureMoonyardB() end
     if map == "marsh2" then return ensureBypassMap("marsh2", { { 58, 8 } }) end
     if map == "djinn" then return ensureBypassMap("djinn", { { 36, 28 } }) end
+    if map == "hyperspace" then return ensureHyperspace() end
     return true
 end
 
@@ -306,15 +320,17 @@ local function collectMapItem(q, map, sends)
     if here == nil or tostring(here):lower() ~= tostring(map):lower() then
         return false, "could not join " .. tostring(map)
     end
-    local started = engine.now()
+    -- Accumulate wait time instead of reading the wall clock: waits
+    -- paused by a cutscene must not burn the collect timeout.
+    local spent = 0
     while not q.isReady() do
         for _, send in ipairs(sends) do
-            if engine.now() - started >= COLLECT_TIMEOUT then
+            if spent >= COLLECT_TIMEOUT then
                 return false, "map item " .. tostring(send) .. " did not arrive in "
                     .. tostring(map)
             end
             engine.send("getMapItem", send)
-            bot.wait(COLLECT_PACE)
+            spent = spent + bot.wait(COLLECT_PACE)
             if q.isReady() then return true end
         end
     end
