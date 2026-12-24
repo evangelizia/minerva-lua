@@ -1095,7 +1095,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "7f722d13368d980870e2de5725f499c3d1ee3b7745bd19b3f38232bca62ba825"
+    "sha256": "93f7d919ec0daf1b0627dfd9bac0383a26c4e5ca3e097379afc4ed3f40ae3a29"
   },
   {
     "path": "bots/farm/carcossa-court.lua",
@@ -3388,7 +3388,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b8495891e0c5f5a352ee00ee3391c5643b33123c703386486be83e17919e326f"
+    "sha256": "37762782e3a078889064c345afa63ee34a69163c15ead5e7ac35ada7c0309e93"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
@@ -3823,7 +3823,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "46f173021db204cfb3d9ad6070c01ca9c82d3598e884b6f56a37b5a8da9f92f6"
+    "sha256": "bdcefe5156c0b00f77a63250fc65b1b278591eca2e73d1a9157f8e8acc62e788"
   },
   {
     "path": "bots/rep/blade-of-awe.lua",

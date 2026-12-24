@@ -62,6 +62,7 @@ local TotemOfNulgath = require("bots.farm.nation.totem-of-nulgath")
 local DoomVault = require("bots.story.doomvault.doomvault")
 local DoomVaultB = require("bots.story.doomvault.doomvaultb")
 local TempleSiege = require("bots.story.temple-delve.01-temple-siege")
+local TowerOfDoom = require("bots.story.tower-of-doom")
 
 local RGOW = "Radiant Goddess of War"
 local GODDESS = "Goddess Of War"
@@ -656,6 +657,10 @@ local function ensureAscendedLight()
     ok, err = ensureBagItem("Original Drakath Armor", 1)
     if not ok then return false, err end
     bot.drop.add("Ascended Light of Destiny")
+    local towerOk, towerErr = TowerOfDoom.towerProgress(4)
+    if not towerOk then
+        return false, "Tower of Doom: " .. tostring(towerErr)
+    end
     ok, err = Shared.cycleQuest(3767, "Ascended Light of Destiny", 1, nil,
         function()
             return Shared.huntMonster("towerofdoom4", "Dread Stranglerfish",

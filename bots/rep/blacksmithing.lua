@@ -19,6 +19,7 @@ local IS_MAIN = bot.isMain()
 local Rep = require("lib.rep")
 local Shared = require("lib.shared")
 local GoldFarm = require("bots.farm.gold-farm")
+local TowerOfDoom = require("bots.story.tower-of-doom")
 
 local M = {}
 
@@ -137,6 +138,12 @@ function M.gold(rank)
 end
 
 local function nonGold(rank, method)
+    local towerOk, towerErr = TowerOfDoom.towerProgress(1)
+    if not towerOk then
+        print("Blacksmithing REP: Tower of Doom floor 1 not complete: "
+            .. tostring(towerErr))
+        return false
+    end
     return Rep.farm({
         name = "Blacksmithing REP",
         faction = "Blacksmithing",

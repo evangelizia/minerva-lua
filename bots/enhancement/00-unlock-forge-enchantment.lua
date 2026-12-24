@@ -109,6 +109,7 @@ local M = {}
 
 local Class = require("lib.class")
 local Shared = require("lib.shared")
+local TowerOfDoom = require("bots.story.tower-of-doom")
 local Leveling = require("bots.farm.leveling")
 local BlacksmithingRep = require("bots.rep.blacksmithing")
 local GoodRep = require("bots.rep.good")
@@ -198,6 +199,23 @@ local function runQuest(id, steps)
         print(LABEL .. ": quest " .. id .. " failed: " .. tostring(err))
     end
     return ok
+end
+
+local function ensureTower(floor)
+    local ok, err = TowerOfDoom.towerProgress(floor)
+    if not ok then
+        print(LABEL .. ": Tower of Doom floor " .. tostring(floor)
+            .. " failed: " .. tostring(err))
+    end
+    return ok
+end
+
+local function huntTowerEssence(id, qty)
+    if not ensureTower(10) then return false end
+    return runQuest(id, {
+        { map = "towerofdoom10", cell = "r8", pad = "Left",
+          item = "Ethereal Essence", qty = qty },
+    })
 end
 
 local function buyItem(shopId, map, item, quant)
@@ -649,6 +667,7 @@ function M.herosValiance()
         Shared.withdrawBank(23689)
     end
     if not bot.inventory.owns(23689) then
+        if not ensureTower(10) then return false end
         if not runQuest(3485, {
             { map = "towerofdoom10", monster = "Slugbutter",
                 item = 23677, qty = 1 },
@@ -1327,10 +1346,7 @@ function M.vim()
         print(LABEL .. ": " .. tostring(buyErr))
         return false
     end
-    local ok = runQuest(8824, {
-        { map = "towerofdoom10", cell = "r8", pad = "Left",
-          item = "Ethereal Essence", qty = 250 },
-    })
+    local ok = huntTowerEssence(8824, 250)
     if not ok then return false end
     sellQuestClass(172, "Rogue", previousClass)
     print(LABEL .. ": Enhancement Unlocked: Vim")
@@ -1350,10 +1366,7 @@ function M.examen()
         print(LABEL .. ": " .. tostring(buyErr))
         return false
     end
-    local ok = runQuest(8825, {
-        { map = "towerofdoom10", cell = "r8", pad = "Left",
-          item = "Ethereal Essence", qty = 250 },
-    })
+    local ok = huntTowerEssence(8825, 250)
     if not ok then return false end
     sellQuestClass(176, "Healer", previousClass)
     print(LABEL .. ": Enhancement Unlocked: Examen")
@@ -1373,10 +1386,7 @@ function M.anima()
         print(LABEL .. ": " .. tostring(buyErr))
         return false
     end
-    local ok = runQuest(8826, {
-        { map = "towerofdoom10", cell = "r8", pad = "Left",
-          item = "Ethereal Essence", qty = 650 },
-    })
+    local ok = huntTowerEssence(8826, 650)
     if not ok then return false end
     sellQuestClass(170, "Warrior", previousClass)
     print(LABEL .. ": Enhancement Unlocked: Anima")
@@ -1396,10 +1406,7 @@ function M.pneuma()
         print(LABEL .. ": " .. tostring(buyErr))
         return false
     end
-    local ok = runQuest(8827, {
-        { map = "towerofdoom10", cell = "r8", pad = "Left",
-          item = "Ethereal Essence", qty = 650 },
-    })
+    local ok = huntTowerEssence(8827, 650)
     if not ok then return false end
     sellQuestClass(174, "Mage", previousClass)
     print(LABEL .. ": Enhancement Unlocked: Pneuma")
