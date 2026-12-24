@@ -7,9 +7,10 @@
 -- towerofdoom through towerofdoom10, in floor order. Skua moves
 -- slot 159 to the quest's value and jumps straight to r10; on the
 -- host that jump hits the locked screen ("complete all previous
--- floors before skipping any") and bounces back to Prison, so the
--- host tries the direct jump first and otherwise walks the screens
--- in the order the room places them: each unlocks after its placed
+-- floors before skipping any") and bounces back to Prison, and
+-- travel's retry hammering against it can crash the client, so
+-- the host never tries the direct jump: it walks the screens in
+-- the order the room places them, each unlocking after its placed
 -- monsters have been defeated once, then the boss cell opens. The
 -- slot move alone does not open anything on the host. Headless
 -- accounts have no frame lock and jump straight to r10 as Skua
@@ -82,12 +83,6 @@ end
 -- though trash respawns seconds later. A set cell is walked through
 -- without more kills; a failed advance clears the mark again.
 local clearedScreens = {}
-
--- Maps whose direct boss-cell jump already bounced this run. The
--- attempt is expensive when the screen is locked (the same-area
--- transfer is refused as already-in-room and travel spends its
--- long move retry on it), so each floor pays it once, then walks.
-local directJumpFailed = {}
 
 -- The floor's screens in placement order, and the boss's cell: the
 -- cell holding this floor's boss placement. Floors differ in their
@@ -170,18 +165,17 @@ local function walkToBossCell(entry)
     if bot.travel(entry.map) == false then
         return false, "could not join " .. entry.map
     end
-    -- Some clients let a finished tower jump straight to the boss cell
-    -- (headless always does; a host whose session locks are already open
-    -- may too). Skua jumps straight to r10. Try that first and walk the
-    -- screens only when the transfer bounces, instead of always making
-    -- a completed run re-clear every screen from the first one.
+    -- Headless accounts have no frame lock and jump straight to
+    -- the boss cell, as Skua does. The host must never try it: the
+    -- locked same-area transfer bounces back to Prison and
+    -- travel's long move retry against it thrashes the client
+    -- (lag, then crash). The host walks the screens below.
     local _, directCell = floorLayout(entry)
-    if not directJumpFailed[entry.map] and bot.cell() ~= directCell
+    if not bot.isHost() and bot.cell() ~= directCell
         and bot.travel(entry.map, directCell, "Left")
         and bot.cell() == directCell then
         return true, directCell
     end
-    directJumpFailed[entry.map] = true
     for _ = 1, 3 do
         local screens, bossCell = floorLayout(entry)
         if bot.cell() == bossCell then return true, bossCell end
@@ -247,7 +241,6 @@ end
 
 local function runFloorHost(entry, needs)
     clearedScreens = {}
-    directJumpFailed = {}
     local accepted, acceptErr = Shared.acceptQuest(entry.id, { skip_once = true })
     if not accepted then
         if acceptErr then
@@ -356,7 +349,6 @@ function M.walkToBoss(floor)
     local entry = FLOORS[floor]
     if not entry then return false, "no tower floor " .. tostring(floor) end
     clearedScreens = {}
-    directJumpFailed = {}
     return walkToBossCell(entry)
 end
 
