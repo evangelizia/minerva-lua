@@ -2579,7 +2579,10 @@ bot.party.quest.helperSession = function(quest_id, choice, times)
     local data = q.data()
     if not data then return nil end
     local repeatable = not data.once and data.field == nil
-    if repeatable or q.status() ~= "completed" then return nil end
+    -- Slot-aware completion, not the raw status: a slotted once quest
+    -- finished in an earlier session reads "known" after login, with
+    -- only its chain slot at the quest's value.
+    if repeatable or not q.isCompleted() then return nil end
     party_quest_start(quest_id)
     local spec = party_quest_read()
     if not spec or spec.host ~= engine.player.name or spec.quest ~= quest_id then
@@ -2720,7 +2723,10 @@ function bot.party.quest.selfState(spec)
     local repeatable = not data.once and data.field == nil
     local status = q.status()
     local state, reason
-    if status == "completed" and not repeatable then
+    -- Slot-aware completion, not the raw status: a slotted once quest
+    -- finished in an earlier session reads "known" after login, with
+    -- only its chain slot at the quest's value.
+    if not repeatable and q.isCompleted() then
         state, reason = "helper", "already completed"
     elseif status ~= "accepted" or not complete then
         state = "working"
@@ -3001,7 +3007,13 @@ local function party_quest_member(spec, me)
     end
     local status = q.status()
     local repeatable = data and not data.once and data.field == nil
-    if status == "completed" and not repeatable then
+    -- Slot-aware completion, not the raw status: a slotted once quest
+    -- finished in an earlier session reads "known" after login (only
+    -- its chain slot sits at the quest's value), so the raw status
+    -- sends finished members down the accept path, where the server
+    -- refuses with "One Time Quest Only" instead of the clean
+    -- already-completed helper below.
+    if not repeatable and q.isCompleted() then
         party_quest_local_final = "helper"
         party_quest_write(spec, me, "helper", "already completed", nil, nil, "helper|completed")
         return
