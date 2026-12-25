@@ -11,11 +11,12 @@
       "auto enhance",
       "weapon enhancement",
       "cape enhancement",
-      "helm enhancement"
+      "helm enhancement",
+      "class preset"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "23f339d01b98ff4844455e411e14db995493cd7cf0f31985854d4f64f27a007d"
+    "sha256": "ffd93202a3a6497f7039ca32ffe4171fe1bbd683e045f5123385a55ad1aa5f19"
   },
   {
     "path": "bots/basic/kill-all.lua",

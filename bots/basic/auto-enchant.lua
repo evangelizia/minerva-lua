@@ -1,5 +1,7 @@
 --- name: Auto Enchant
---- keywords: basic, enchant, enhance, forge enhancement, auto enhance, weapon enhancement, cape enhancement, helm enhancement
+--- keywords: basic, enchant, enhance, forge enhancement, auto enhance, weapon enhancement, cape enhancement, helm enhancement, class preset
+--- select[Class Preset]: Off, Equipped, Custom
+--- input[Class Preset]: string, Auto
 --- select[Weapon Enhancement]: None, Forge Weapon Enhancement, Lacerate, Smite, Praxis, Hero's Valiance, Arcana's Concerto, Acheron, Elysium, Dauntless, Ravenous
 --- select[Cape Enhancement]: None, Forge Cape Enhancement, Absolution, Vainglory, Avarice, Penitence, Lament
 --- select[Helm Enhancement]: None, Forge Helm Enhancement, Vim, Examen, Anima, Pneuma, Hearty
@@ -26,6 +28,17 @@
 -- (bots/enhancement/00-unlock-forge-enchantment farms those), and
 -- Hearty additionally on Grimskull Trolling rank 7.
 --
+-- Class Preset instead drives every slot from the sheet template for
+-- a class (lib/class-presets.lua, generated from the All Classes
+-- Forge Enhancements sheet): Equipped uses the worn class, Custom
+-- the class named in the Class Preset input. Sheet values are
+-- preferences in order: the first unlocked forge special wins, Awe
+-- Blast/Health Vamp/Mana Vamp need the Awe unlock (quest 2937), and a
+-- plain base stat (Luck/Wizard/Healer/Fighter) means that type's
+-- classic enhancement. The class armor takes the row's base stat.
+-- Where the sheet gives a class two options (Sovereign of Storms,
+-- Dragon of Time), the first option row wins.
+--
 -- An item already wearing the exact enhancement the shop would apply
 -- is skipped, so rerunning the script does not spend gold again. The
 -- reply is waited on and the worn enhancement re-read before success
@@ -35,6 +48,8 @@
 local IS_MAIN = bot.isMain()
 
 local M = {}
+
+local Presets = require("lib.class-presets")
 
 local LABEL = "AutoEnchant"
 
@@ -76,6 +91,32 @@ local HELM_SPECIALS = {
         faction = "Grimskull Trolling", rank = 7,
     },
 }
+
+local SPECIALS = {
+    weapon = WEAPON_SPECIALS,
+    helm = HELM_SPECIALS,
+    cape = CAPE_SPECIALS,
+}
+
+-- Sheet value to this script's special name, where they differ.
+local SHEET_SPECIAL_NAMES = {
+    weapon = { Valiance = "Hero's Valiance", Forge = "Forge Weapon Enhancement" },
+    helm = { Forge = "Forge Helm Enhancement" },
+    cape = { Forge = "Forge Cape Enhancement" },
+}
+
+-- Awe weapon specials by sheet name: the shop row fragment, in the
+-- Awe shop for the class's base type. All need quest 2937 (Skua's
+-- uAwe) completed.
+local AWE_WEAPON_SPECIALS = {
+    ["Awe Blast"] = "aweblast",
+    ["Health Vamp"] = "healthvamp",
+    ["Mana Vamp"] = "manavamp",
+    ["Spiral Carve"] = "spiralcarve",
+    ["Powerword Die"] = "powerworddie",
+}
+
+local AWE_UNLOCK_QUEST = 2937
 
 -- Classic enhancement shops by base type: { below level 50, level 50+ }.
 local BASE_SHOPS = {
@@ -188,18 +229,15 @@ local function resolveTarget(slot, named)
     return row, "equipped"
 end
 
-local function specialUnlocked(name, special)
+local function unlocked(special)
     if special.quest and not bot.quest(special.quest).isCompleted() then
-        log(name, "is locked (quest", tostring(special.quest), "not completed);")
-        log("unlock it with Unlock Forge Enchantments first")
-        return false
+        return false, "quest " .. tostring(special.quest) .. " not completed"
     end
     if special.faction then
         local standing = bot.faction(special.faction)
         if standing.rank < special.rank then
-            log(name, "needs", special.faction, "rank", tostring(special.rank),
-                "(at rank", tostring(standing.rank), ")")
-            return false
+            return false, special.faction .. " rank " .. tostring(special.rank)
+                .. " needed (at " .. tostring(standing.rank) .. ")"
         end
     end
     return true
@@ -280,16 +318,16 @@ local function applyEnhancement(slot, target, source, shopId, enhRow)
     return true
 end
 
--- Enhances one slot from its forge special when one is selected, else
--- from the base type. Answers true when nothing was requested or the
--- enhancement landed/skipped, false on a failed request.
-local function enhanceSlot(slot, named, specialName, specials, baseType, aweWeapon)
-    local special = specialName ~= "None" and specials[specialName] or nil
-    if specialName ~= "None" and not special then
-        log(slot, "unknown enhancement:", specialName)
+-- Enhances one slot from its plan: a forge special, an Awe weapon
+-- special, or a base type. A nil plan means nothing was requested
+-- for the slot. Answers true when the slot needed nothing, landed,
+-- or was skipped as already wearing the enhancement.
+local function enhanceSlot(slot, named, plan)
+    if not plan then return true end
+    if plan.kind == "invalid" then
+        log(slot, "unknown enhancement:", tostring(plan.label))
         return false
     end
-    if not special and not baseType then return true end
 
     local target, source = resolveTarget(slot, named)
     if not target then
@@ -297,44 +335,167 @@ local function enhanceSlot(slot, named, specialName, specials, baseType, aweWeap
         return false
     end
 
-    if special then
-        if not specialUnlocked(specialName, special) then return false end
-        local info = safeOpen(bot.shop(special.shop, FORGE_MAP))
-        if not info then return false end
-        local enhRow = specialRow(info, special.match)
-        if not enhRow then
-            log("no", specialName, "row in forge shop", tostring(special.shop))
+    if plan.kind == "special" then
+        local open, why = unlocked(plan.entry)
+        if not open then
+            log(plan.label, "is locked (", tostring(why), ");")
+            log("unlock it with Unlock Forge Enchantments first")
             return false
         end
-        return applyEnhancement(slot, target, source, special.shop, enhRow)
+        local info = safeOpen(bot.shop(plan.entry.shop, FORGE_MAP))
+        if not info then return false end
+        local enhRow = specialRow(info, plan.entry.match)
+        if not enhRow then
+            log("no", plan.label, "row in forge shop", tostring(plan.entry.shop))
+            return false
+        end
+        return applyEnhancement(slot, target, source, plan.entry.shop, enhRow)
     end
 
-    local awe = slot == "weapon" and aweWeapon
+    if plan.kind == "awe" then
+        if not bot.quest(AWE_UNLOCK_QUEST).isCompleted() then
+            log(plan.label, "needs the Awe unlock (quest",
+                tostring(AWE_UNLOCK_QUEST), "not completed)")
+            return false
+        end
+        local shopId = AWE_WEAPON_SHOPS[plan.base]
+        if not shopId then
+            log(slot, "no Awe weapon shop for", tostring(plan.base))
+            return false
+        end
+        -- Awe enhancement shops open from the current map, like
+        -- Skua loads them.
+        local info = safeOpen(bot.shop(shopId, engine.player.map))
+        if not info then return false end
+        local enhRow = specialRow(info, plan.match)
+        if not enhRow then
+            log("no", plan.label, "row in shop", tostring(shopId))
+            return false
+        end
+        return applyEnhancement(slot, target, source, shopId, enhRow)
+    end
+
+    -- kind == "base"
     local shopId
-    if awe then
-        shopId = AWE_WEAPON_SHOPS[baseType]
+    if slot == "weapon" and plan.awe then
+        shopId = AWE_WEAPON_SHOPS[plan.base]
     else
-        local pair = BASE_SHOPS[baseType]
+        local pair = BASE_SHOPS[plan.base]
         shopId = pair and pair[(bot.player.level or 1) >= 50 and 2 or 1]
     end
     if not shopId then
-        log(slot, "no", baseType, "shop")
+        log(slot, "no", tostring(plan.base), "shop")
         return false
     end
-    -- Classic and Awe enhancement shops open from the current map,
-    -- the way Skua loads them.
+    -- Classic enhancement shops open from the current map, the way
+    -- Skua loads them.
     local info = safeOpen(bot.shop(shopId, engine.player.map))
     if not info then return false end
     local enhRow = bestBasicRow(info, SLOT_WORD[slot])
     if not enhRow then
-        log("no", baseType, SLOT_WORD[slot], "enhancement in shop",
+        log("no", plan.base, SLOT_WORD[slot], "enhancement in shop",
             tostring(shopId), "for this level")
         return false
     end
     return applyEnhancement(slot, target, source, shopId, enhRow)
 end
 
+-- The plan for one slot from the manual selects.
+local function manualPlan(slot, selection, baseType, aweWeapon)
+    if selection ~= "None" then
+        local entry = SPECIALS[slot] and SPECIALS[slot][selection]
+        if not entry then return { kind = "invalid", label = selection } end
+        return { kind = "special", entry = entry, label = selection }
+    end
+    if baseType then
+        return { kind = "base", base = baseType, awe = aweWeapon and slot == "weapon" }
+    end
+    return nil
+end
+
+local function mapBase(value)
+    if value == "Luck" then return "Lucky" end
+    return value
+end
+
+local function basePlan(value)
+    local base = mapBase(value)
+    if base and BASE_SHOPS[base] then return { kind = "base", base = base } end
+    return nil
+end
+
+-- The plan for one slot from a sheet row's values for that slot: the
+-- first usable preference wins (an unlocked forge special, an Awe
+-- special when Awe is unlocked, or a plain base stat).
+local function presetPlan(slot, values, rowBase)
+    local names = SHEET_SPECIAL_NAMES[slot] or {}
+    for _, value in ipairs(values or {}) do
+        local aweMatch = slot == "weapon" and AWE_WEAPON_SPECIALS[value]
+        if aweMatch then
+            if bot.quest(AWE_UNLOCK_QUEST).isCompleted() then
+                return {
+                    kind = "awe", match = aweMatch,
+                    base = mapBase(rowBase), label = value,
+                }
+            end
+        else
+            local entry = SPECIALS[slot] and SPECIALS[slot][names[value] or value]
+            if entry and unlocked(entry) then
+                return { kind = "special", entry = entry, label = value }
+            end
+            local plan = basePlan(value)
+            if plan then return plan end
+        end
+    end
+    return nil
+end
+
+local function normClass(text)
+    if not text then return nil end
+    local trimmed = tostring(text):lower():match("^%s*(.-)%s*$")
+    return (trimmed:gsub("%s+", " "))
+end
+
+local function presetFor(name)
+    local key = normClass(name)
+    if not key or key == "" then return nil end
+    return Presets.byClass[key]
+end
+
+local function equippedClassName()
+    local row = equippedRow("class")
+    if row then
+        local bag = engine.inventory.items[row.item_id]
+        if bag and bag.name and bag.name ~= "" then return bag.name end
+    end
+    return bot.player.class
+end
+
+M.presetFor = presetFor
+
 function M.main()
+    local presetMode = selectValue("Class Preset")
+    if presetMode ~= "Off" then
+        local className = presetMode == "Custom"
+            and input("Class Preset", "Auto") or equippedClassName()
+        local preset = presetFor(className)
+        if not preset then
+            log("no preset for class:", tostring(className))
+            return false
+        end
+        log("preset for", tostring(className), "(base", preset.base .. ")")
+        local ok = true
+        ok = enhanceSlot("weapon", input("Weapon Item", "Auto"),
+            presetPlan("weapon", preset.weapon, preset.base)) and ok
+        ok = enhanceSlot("helm", input("Helm Item", "Auto"),
+            presetPlan("helm", preset.helm, preset.base)) and ok
+        ok = enhanceSlot("cape", input("Cape Item", "Auto"),
+            presetPlan("cape", preset.cape, preset.base)) and ok
+        ok = enhanceSlot("class", input("Class Item", "Auto"),
+            basePlan(preset.base)) and ok
+        return ok
+    end
+
     local weaponSel = selectValue("Weapon Enhancement")
     local capeSel = selectValue("Cape Enhancement")
     local helmSel = selectValue("Helm Enhancement")
@@ -352,17 +513,18 @@ function M.main()
 
     local ok = true
     ok = enhanceSlot("weapon", input("Weapon Item", "Auto"),
-        weaponSel, WEAPON_SPECIALS, baseType, aweWeapon) and ok
+        manualPlan("weapon", weaponSel, baseType, aweWeapon)) and ok
     ok = enhanceSlot("helm", input("Helm Item", "Auto"),
-        helmSel, HELM_SPECIALS, baseType, false) and ok
+        manualPlan("helm", helmSel, baseType, false)) and ok
     ok = enhanceSlot("cape", input("Cape Item", "Auto"),
-        capeSel, CAPE_SPECIALS, baseType, false) and ok
+        manualPlan("cape", capeSel, baseType, false)) and ok
     if anyClass then
         if not baseType then
             log("class skipped: set a Base Enhancement to enhance the class armor")
             ok = false
         else
-            ok = enhanceSlot("class", classNamed, "None", {}, baseType, false) and ok
+            ok = enhanceSlot("class", classNamed,
+                { kind = "base", base = baseType }) and ok
         end
     end
     return ok
