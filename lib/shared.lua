@@ -14,6 +14,20 @@ local function name_key(text)
     return collapsed:match("^%s*(.-)%s*$"):lower()
 end
 
+-- True when this leader is holding a helper session (a shared quest
+-- it already completed, opened by its accept or explicitly): its
+-- gathers then gate on the members' counts rather than its own bag,
+-- which never gains a completed quest's drops. Detected here so
+-- plain script hunts and collects help their members without every
+-- caller passing helper = true.
+local function hostHelperActive()
+    if not bot.isLeader() then return false end
+    local spec = engine.shared.get("party:quest")
+    if type(spec) ~= "table" or spec.host ~= engine.player.name then return false end
+    local state = bot.party.quest.selfState(spec)
+    return state == "helper"
+end
+
 function M.waitFor(item, qty, opts)
     opts = opts or {}
     local timeout = opts.timeout or REWARD_TIMEOUT
@@ -296,7 +310,9 @@ end
 
 function M.collectMapItems(map, items, opts)
     opts = opts or {}
-    local timeout = opts.timeout or COLLECT_TIMEOUT
+    local helper = opts.helper or hostHelperActive()
+    local timeout = opts.timeout
+        or (helper and HELPER_COLLECT_TIMEOUT or COLLECT_TIMEOUT)
     local pace = opts.pace or COLLECT_PACE
     local arrived, joinErr = bot.travel(map)
     if arrived == false then
@@ -314,7 +330,7 @@ function M.collectMapItems(map, items, opts)
     -- Quest accounts collect the same nodes in parallel while a party
     -- quest is active; the loop below also waits for their counts.
     bot.party.collectStart(map, items, nil, pace)
-    if opts.helper then
+    if helper then
         -- Helper collect: the host's own bag does not gate the wait,
         -- the members' counts do. They collect from the plan above;
         -- the host only waits (and touches the shared quest).
@@ -379,6 +395,7 @@ end
 function M.collectSends(map, sends, items, opts)
     opts = opts or {}
     local timeout = opts.timeout or 120000
+    local helper = opts.helper or hostHelperActive()
     local pace = opts.pace or COLLECT_PACE
     local arrived, joinErr = bot.travel(map)
     if arrived == false then
@@ -393,6 +410,25 @@ function M.collectSends(map, sends, items, opts)
         if need.item then bot.drop.add(need.item) end
     end
     bot.party.collectStart(map, items, sends, pace)
+    if helper then
+        -- Helper collect: the host's own bag does not gate the wait,
+        -- the members' counts do, the way collectMapItems waits.
+        local helper_started = engine.now()
+        while true do
+            local all = true
+            for _, need in ipairs(items) do
+                if not bot.party.quest.membersHave(need.item, need.qty or 1) then
+                    all = false
+                    break
+                end
+            end
+            if all then return true end
+            if engine.now() - helper_started >= timeout then
+                return false, "party members did not collect in " .. tostring(map)
+            end
+            bot.wait(100)
+        end
+    end
     local function firstMissing()
         for _, need in ipairs(items) do
             if bot.inventory.count(need.item) < (need.qty or 1) then return need end
@@ -441,13 +477,14 @@ end
 
 function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     opts = opts or {}
+    local helper = opts.helper or hostHelperActive()
     qty = qty or 1
     local session = bot.party.huntStart(item, qty)
     local function finish(ok, why)
         bot.party.huntFinish(session)
         return ok, why
     end
-    if opts.helper then
+    if helper then
         if bot.party.quest.membersHave(item, qty) then return finish(true) end
     elseif bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
         return finish(true)
@@ -511,7 +548,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     if timeout == nil then timeout = HUNT_TIMEOUT end
     -- A helper hunt ends on the members' counts, not the host's bag,
     -- which may never move: an unbounded hunt needs the default bound.
-    if opts.helper and timeout == false then timeout = HUNT_TIMEOUT end
+    if helper and timeout == false then timeout = HUNT_TIMEOUT end
     local started = engine.now()
     -- Quest hunts: a temp item only drops while its quest is genuinely
     -- accepted server-side, so a stale accept spins here killing forever.
@@ -520,12 +557,12 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     -- rerun resumes with whatever temp items already landed.
     -- A helper hunt's progress is the members' counts, not the host bag
     -- this limit watches, so it does not apply there.
-    local stallLimit = opts.quest and not opts.helper
+    local stallLimit = opts.quest and not helper
         and (opts.max_stalls or 200) or nil
     local stalls = 0
     local lastCount = bagCount(item, opts)
     while true do
-        if opts.helper then
+        if helper then
             if bot.party.quest.membersHave(item, qty) then break end
         elseif bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
             break
@@ -537,7 +574,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         -- it completed, and plain hunts report the loss as this failure.
         -- A helper host's quest is completed, not accepted, and its
         -- members' drops are what count.
-        if not opts.helper and opts.quest and opts.quest.isAccepted
+        if not helper and opts.quest and opts.quest.isAccepted
             and not opts.quest.isAccepted() then
             bot.checkpoint(nil)
             return finish(false, "quest " .. tostring(opts.quest.id)
@@ -616,7 +653,7 @@ function M.huntMonster(map, monster, item, qty, opts)
     -- Already holding the drop: skip the trip entirely, the way
     -- huntInCell answers its own count check before travelling. A
     -- helper hunt asks about the members' counts instead.
-    if opts and opts.helper then
+    if (opts and opts.helper) or hostHelperActive() then
         if bot.party.quest.membersHave(item, qty or 1) then return true end
     elseif bagCount(item, opts) >= (qty or 1)
         and bot.party.huntDone(item, qty or 1) then

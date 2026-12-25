@@ -468,6 +468,19 @@ function bot.quest(id)
         if not q.isUnlocked() then
             return false, "quest " .. id .. " is not unlocked"
         end
+        -- A leader that already finished this quest cannot accept it
+        -- again, but quest accounts behind it still need the session:
+        -- open it as their helper here, so every script's plain
+        -- accept -> gather -> turn-in flow helpers its members the
+        -- way a completed quest's turnIn and Shared.completeQuest
+        -- already do, instead of refusing the accept and skipping
+        -- the quest while the party moves on. With no quest members
+        -- (or a repeatable quest) helperSession answers nil and the
+        -- accept runs as it always has.
+        if bot.isLeader() and q.isCompleted()
+            and bot.party.quest.helperSession(id) then
+            return true
+        end
         local wait = ACCEPT_COOLDOWN - (engine.now() - last_accept)
         if wait > 0 then engine.wait(wait) end
         local reply = quest_reply(id)
@@ -4987,7 +5000,9 @@ end
 -- accepted; stop_when, when given, is checked each pass and stops the
 -- hunt early with true, "ready" when it answers true, so a caller can
 -- act on whatever changed (a side quest coming ready, say) and resume
--- the hunt after). A room that vanishes mid-hunt (its placements empty
+-- the hunt after; it never overrides the party barrier: a host that
+-- holds the target while members are still short keeps hunting until
+-- they hold it too). A room that vanishes mid-hunt (its placements empty
 -- out) is rejoined a few times before the hunt gives up. Answers true, or
 -- false and a reason: an incomplete scan in a cell, nothing obtainable
 -- dropping it anywhere in the room (the quest may not be accepted), a pinned
@@ -4995,6 +5010,20 @@ end
 function bot.hunt(drop, qty, opts)
     opts = opts or {}
     qty = qty or 1
+    -- A leader holding a helper session for the quest this drop
+    -- feeds hunts for the members' counts, not its own bag: the
+    -- quest is completed for the host, so its drops never land for
+    -- it, and only the members' counts can end the hunt. This is
+    -- the same gating completeQuest asks for with opts.helper,
+    -- detected here so plain script hunts help their members too.
+    if not opts.helper and bot.isLeader() then
+        local quest_spec = party_quest_read()
+        if quest_spec and quest_spec.host == engine.player.name
+            and party_quest_requirement_for_drop(quest_spec, drop) then
+            local state = bot.party.quest.selfState(quest_spec)
+            if state == "helper" then opts.helper = true end
+        end
+    end
     -- Registering the target keeps auto-reject from discarding it mid-hunt,
     -- and lets the wait sweep claim it as soon as it lands.
     bot.drop.add(drop)
@@ -5042,14 +5071,24 @@ function bot.hunt(drop, qty, opts)
     local room_retries = 0
     while true do
         local have = hunt_count(drop, opts.temp)
+        local party_done = false
         if opts.helper then
             if bot.party.quest.membersHave(drop, target) then return finish(true) end
-        elseif have >= target and bot.party.huntDone(drop, target) then
-            return finish(true)
+        elseif have >= target then
+            party_done = bot.party.huntDone(drop, target)
+            if party_done then return finish(true) end
         end
         -- Caller predicate (a side quest coming ready, say): stop here,
-        -- between kills, and let the caller act before resuming.
-        if not opts.helper and opts.stop_when and opts.stop_when() then
+        -- between kills, and let the caller act before resuming. A host
+        -- that already holds the target while party members are still
+        -- short does not stop here: keeping the hunt running is what
+        -- lets those members land their own hit on the monster (see
+        -- attackBlocked), and huntDone above is the barrier that ends
+        -- the hunt for them. Without this the caller would turn the
+        -- host's quest in and abandon the members it was hunting for.
+        if not opts.helper and opts.stop_when
+            and not (have >= target and not party_done)
+            and opts.stop_when() then
             return finish(true, "ready")
         end
         -- A quest-gated drop only lands while its quest is accepted. When

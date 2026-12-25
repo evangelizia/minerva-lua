@@ -40,6 +40,9 @@
 -- A map pickup is answered in about a second; this is the patience for one
 -- item before the room is called broken.
 local COLLECT_TIMEOUT = 20000
+-- A helper collect waits on members collecting paced nodes alongside
+-- the host, plus their travel and assembly (see Shared.collectMapItems).
+local HELPER_COLLECT_TIMEOUT = 120000
 local COLLECT_PACE = 1000
 -- Rounds that fail after their quest was accepted (a hunt that lost its
 -- room, a travel the client refused) are retried this many times before the
@@ -68,8 +71,12 @@ local function collect(phase, entry)
     local plan = entry.collect
     if not plan then return true end
     local mapname = plan.map or phase.map
-    return Shared.collectMapItems(mapname, plan.items,
-        { timeout = plan.timeout or COLLECT_TIMEOUT, pace = COLLECT_PACE })
+    local opts = { timeout = plan.timeout or COLLECT_TIMEOUT, pace = COLLECT_PACE }
+    if entry.helper_session then
+        opts.helper = true
+        opts.timeout = plan.timeout or HELPER_COLLECT_TIMEOUT
+    end
+    return Shared.collectMapItems(mapname, plan.items, opts)
 end
 
 -- Shop items: a crafting quest is paid for with a reagent the room's shop
@@ -123,7 +130,7 @@ end
 local function turn_in_ready(taken)
     local turned = 0
     for _, entry in ipairs(taken) do
-        if not entry.done and not entry.times
+        if not entry.done and not entry.helper_session and not entry.times
             and not (entry.kill and not entry.killed)
             and entry.quest.isReady() then
             local ok, err = entry.quest.turnIn(entry.quest.rewardChoice())
@@ -154,10 +161,24 @@ end
 -- accepting leaves it nil, so the farm retries the round instead.
 local function round(label, phase, faction, target)
     local taken, failed = {}, nil
-    for _, entry in ipairs(entries(phase)) do
+    local phase_entries = entries(phase)
+    for _, entry in ipairs(phase_entries) do
         local q = bot.quest(entry.id)
-        local ok, err = q.accept()
-        if ok then
+        -- A host that already finished a one-off quest cannot accept it
+        -- again, but quest accounts behind it still need the session:
+        -- open it as their helper (the way Shared.completeQuest and a
+        -- completed quest's turnIn do) and run the steps for them
+        -- instead of skipping the quest while the party moves on.
+        -- Repeatable quests get no session and accept again below.
+        -- Single-quest rounds only: shared sessions nest LIFO while a
+        -- round runs its entries in order, so a helper entry inside a
+        -- multi-quest phase would strand its session; those keep the
+        -- old refused-and-excluded answer.
+        local helper_session
+        if #phase_entries == 1 and bot.isLeader() and q.isCompleted() then
+            helper_session = bot.party.quest.helperSession(entry.id, nil, entry.times)
+        end
+        if helper_session then
             taken[#taken + 1] = {
                 quest = q,
                 items = entry.items,
@@ -165,18 +186,36 @@ local function round(label, phase, faction, target)
                 kill = entry.kill,
                 buy = entry.buy,
                 times = entry.times,
+                helper_session = helper_session,
             }
-        elseif not failed then
-            failed = tostring(err)
+        else
+            local ok, err = q.accept()
+            if ok then
+                taken[#taken + 1] = {
+                    quest = q,
+                    items = entry.items,
+                    collect = entry.collect,
+                    kill = entry.kill,
+                    buy = entry.buy,
+                    times = entry.times,
+                }
+            elseif not failed then
+                failed = tostring(err)
+            end
         end
     end
     if #taken == 0 then return nil, failed, true end
+    local function clear_helpers()
+        for _, e in ipairs(taken) do
+            if e.helper_session then bot.party.quest.clearHelper(e.helper_session) end
+        end
+    end
     local turned = 0
     -- A hunt stops mid-way when any entered quest comes ready, so the
     -- completed quest turns in now instead of after this hunt ends.
     local function any_ready()
         for _, e in ipairs(taken) do
-            if not e.done and not e.times
+            if not e.done and not e.helper_session and not e.times
                 and not (e.kill and not e.killed)
                 and e.quest.isReady() then
                 return true
@@ -187,14 +226,33 @@ local function round(label, phase, faction, target)
     for _, entry in ipairs(taken) do
         if not entry.done then
             local collected, collect_err = collect(phase, entry)
-            if not collected then return nil, collect_err end
+            if not collected then
+                clear_helpers()
+                return nil, collect_err
+            end
             -- A boss whose drops a plain hunt cannot get (it may need blockers or
             -- the account's own attack rules) is fought by name instead.
             if entry.kill then
                 local boss = entry.kill
-                if boss.rules then bot.combat.rules(boss.target, boss.rules) end
-                bot.travel(phase.map)
-                bot.kill(boss.target, { timeout = boss.timeout or 600000 })
+                -- A helper host whose members are all already finished
+                -- with this quest does not need the boss fight at all:
+                -- every member reporting done, helper or error (or
+                -- holding the items) counts as holding them here.
+                local members_done = false
+                if entry.helper_session then
+                    members_done = true
+                    for _, need in ipairs(entry.items or {}) do
+                        if not bot.party.quest.membersHave(need[1], need[2] or 1) then
+                            members_done = false
+                            break
+                        end
+                    end
+                end
+                if not members_done then
+                    if boss.rules then bot.combat.rules(boss.target, boss.rules) end
+                    bot.travel(phase.map)
+                    bot.kill(boss.target, { timeout = boss.timeout or 600000 })
+                end
                 entry.killed = true
             end
             for _, need in ipairs(entry.items) do
@@ -203,18 +261,35 @@ local function round(label, phase, faction, target)
                 repeat
                     hunted, hunt_err = bot.hunt(need[1], need[2],
                         { map = need[4] or phase.map, monster = need[3],
-                            quest = entry.quest, stop_when = any_ready })
-                    if not hunted then return nil, hunt_err end
+                            quest = not entry.helper_session and entry.quest or nil,
+                            helper = entry.helper_session ~= nil,
+                            stop_when = not entry.helper_session and any_ready or nil })
+                    if not hunted then
+                        clear_helpers()
+                        return nil, hunt_err
+                    end
                     local early, early_err = turn_in_ready(taken)
-                    if early_err then return nil, early_err end
+                    if early_err then
+                        clear_helpers()
+                        return nil, early_err
+                    end
                     turned = turned + early
                 until hunt_err ~= "ready" or entry.done
             end
             if not entry.done then
-                local bought, buy_err = buy(entry)
-                if not bought then return nil, buy_err end
+                -- A helper host buys nothing: batch reagents are for
+                -- the host's own turn-ins, which it is not making.
+                local bought, buy_err = true, nil
+                if not entry.helper_session then bought, buy_err = buy(entry) end
+                if not bought then
+                    clear_helpers()
+                    return nil, buy_err
+                end
                 local early, early_err = turn_in_ready(taken)
-                if early_err then return nil, early_err end
+                if early_err then
+                    clear_helpers()
+                    return nil, early_err
+                end
                 turned = turned + early
             end
         end
@@ -224,13 +299,29 @@ local function round(label, phase, faction, target)
         stop = function() return bot.faction(faction).rank >= target end
     end
     for _, entry in ipairs(taken) do
-        if entry.times then
+        if entry.helper_session then
+            -- The steps ran for the members: wait for them to turn in
+            -- on the published choice and count, the way a completed
+            -- quest's own turnIn waits (see finishHelper).
+            local helped, why = bot.party.quest.finishHelper(entry.helper_session)
+            if not helped then
+                clear_helpers()
+                return nil, "quest " .. tostring(entry.quest.id) .. " " .. tostring(why)
+            end
+            turned = turned + 1
+        elseif entry.times then
             local done, turn_err = turn_in_repeatedly(entry.quest, entry.times, stop)
-            if turn_err then return nil, turn_err end
+            if turn_err then
+                clear_helpers()
+                return nil, turn_err
+            end
             turned = turned + done
         elseif entry.quest.isReady() then
             local done, turn_err = entry.quest.turnIn(entry.quest.rewardChoice())
-            if not done then return nil, turn_err end
+            if not done then
+                clear_helpers()
+                return nil, turn_err
+            end
             turned = turned + 1
         end
     end

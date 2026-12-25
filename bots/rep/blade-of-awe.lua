@@ -41,14 +41,36 @@ local function findDone(id)
     return Shared.chainCompleted(q)
 end
 
+-- True when a quest account behind this host could still need a find
+-- the host itself already finished: its state is not readable from
+-- here, so a leading host runs every step and lets the helper
+-- sessions answer at once for members that are already done.
+local function hasQuestMembers()
+    if not bot.isLeader() then return false end
+    for _, account in ipairs(engine.party()) do
+        if not bot.rowIsLeader(account) and account.name and account.online
+            and account.role == "quest" then
+            return true
+        end
+    end
+    return false
+end
+
 function M.unlock()
     if bot.inventory.owns(BLADE_OF_AWE) then
         print("Blade of Awe REP: Blade of Awe already owned, skipping unlock")
         return #CHAIN
     end
     local pending = {}
+    -- A step counts as pending for the party, not just the host: with
+    -- quest members online, steps the host already completed run as
+    -- helper sessions for members behind it (Rep.chain rounds open
+    -- them) instead of being skipped while the party moves on and
+    -- strands them on the step. Solo, the host's own chain is the
+    -- whole story, as before.
+    local leading = hasQuestMembers()
     for _, step in ipairs(CHAIN) do
-        if not findDone(step.id) then pending[#pending + 1] = step end
+        if leading or not findDone(step.id) then pending[#pending + 1] = step end
     end
     if #pending == 0 then
         print("Blade of Awe REP: chain already complete, skipping unlock")
