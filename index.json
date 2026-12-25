@@ -1038,7 +1038,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a921b168489ef7d293ce85e605667597c4f39e46ff987e71a7d6ec41e48d96c6"
+    "sha256": "8ab95644ff4bebff71624b84a189f9dc793a23e8d54eb9d12268008b346acce4"
   },
   {
     "path": "bots/dailies/hard-core-metals.lua",
@@ -2639,6 +2639,25 @@
     "class": [],
     "autoload": [],
     "sha256": "d6ffa7e102c3343d2e8dec36666b22f195c45ab67fea2383d00e33f6f574cedb"
+  },
+  {
+    "path": "bots/farm/nation/bone-dust-reagent.lua",
+    "kind": "bots",
+    "name": "Bone Dust Reagent",
+    "keywords": [
+      "bone dust reagent",
+      "bone dust",
+      "tainted gem",
+      "tainted gem farm",
+      "nation",
+      "nulgath",
+      "battleunderb",
+      "non member",
+      "non-mem"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "71f4ec1329320cf305cb533fbb7d641cc0265f3d18b5bbf709d2a3b9a1b77db4"
   },
   {
     "path": "bots/farm/nation/crag-bamboozle.lua",
