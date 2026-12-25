@@ -163,7 +163,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9729e8b51d7431fc110d8e1eb3a1709cfba22b300dce854d2875b2117d101012"
+    "sha256": "88d3be3a06df5fadf7e0ee32a62880b54053b5815cb6923cd2c700f9f6cc2b56"
   },
   {
     "path": "bots/class/archpaladin.lua",
@@ -182,6 +182,22 @@
     "class": [],
     "autoload": [],
     "sha256": "35679c92a412e07a800a5b1c973f376615f6ac18e5252a9212931e2466128da8"
+  },
+  {
+    "path": "bots/class/assassin.lua",
+    "kind": "bots",
+    "name": "Assassin Class",
+    "keywords": [
+      "assassin",
+      "ninja",
+      "class",
+      "mazumi",
+      "greenguardwest",
+      "hit job"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "208d36cda9b4050b45bf1bb3779cff9b991ee689d921a3885097bb7552816c1f"
   },
   {
     "path": "bots/class/bard.lua",
@@ -456,7 +472,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "37ed714d8a3f9fe1450eb5e6f07bd7fa9837974c6c8a815241db0ca7e5ded04f"
+    "sha256": "24bc6074ab4f25729da9891334f031a22ec60e91018a2f74cf3aa3127e8a4cec"
   },
   {
     "path": "bots/class/horc-evader.lua",
@@ -4208,7 +4224,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "59e6ecbf6dd5ab26bd9b7d544b4a1d6e27e2028fc43a5befcaa7560c54665331"
+    "sha256": "4c2283d66cd2401d386a51d2f3a3cb14e187dcd3a8bad3d9b9974354b4892e35"
   },
   {
     "path": "bots/rep/glacera.lua",
