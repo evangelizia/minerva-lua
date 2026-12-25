@@ -2093,11 +2093,11 @@ end
 local PARTY_QUEST = "party:quest"
 local PARTY_QUEST_POLL_MS = 100
 local PARTY_QUEST_TURN_IN_TIMEOUT = 30000
--- How long a helper finish still counts a member that has not reported
--- yet as pending: a member behind the host reports within a few ticks,
--- one running a script of its own never reports and must not hold the
--- host's chain at every already-completed quest.
-local PARTY_QUEST_HELPER_GRACE_MS = 5000
+-- How long a barrier still counts a member that has not reported yet
+-- as pending: a member behind the host reports within a few ticks,
+-- one running a script of its own (or that never started a party
+-- loop) never reports and must not hold the host at every turn-in.
+local PARTY_QUEST_UNREPORTED_GRACE_MS = 5000
 local PARTY_QUEST_EXPIRE_MS = 60000
 local party_quest_attempt = 0
 local party_quest_host_session
@@ -2474,8 +2474,8 @@ end
 
 -- Waits until no quest member in the spec still reports working or
 -- ready (or has not reported within the unreported grace, which
--- defaults to the whole timeout: a turn-in barrier counts a silent
--- member as pending throughout, a helper finish only briefly).
+-- defaults to the whole timeout; callers pass the short grace so a
+-- member that never reports cannot hold the barrier throughout).
 -- Answers true when every member finished, or false and the pending
 -- names on timeout.
 bot.party.quest.waitMembers = function(spec, timeout_ms, unreported_ms)
@@ -2536,7 +2536,13 @@ party_quest_turn_in = function(quest_id, choice_id, times)
     spec.touched = engine.now()
     engine.shared.set(PARTY_QUEST, spec)
     party_quest_host_session = spec.id
-    bot.party.quest.waitMembers(spec, PARTY_QUEST_TURN_IN_TIMEOUT)
+    -- A member that never reports (its own script is running, or it
+    -- never started a party loop) holds this barrier only for the
+    -- grace, not the whole timeout: the host's turn-in must not wait
+    -- on a ghost at every round of a repeatable farm. Members that
+    -- do report working or ready are still waited on in full.
+    bot.party.quest.waitMembers(spec, PARTY_QUEST_TURN_IN_TIMEOUT,
+        PARTY_QUEST_UNREPORTED_GRACE_MS)
     return spec.id
 end
 
@@ -2657,7 +2663,7 @@ bot.party.quest.finishHelper = function(session_id)
         return false, "party quest session is gone"
     end
     local done, names = bot.party.quest.waitMembers(spec,
-        PARTY_QUEST_TURN_IN_TIMEOUT, PARTY_QUEST_HELPER_GRACE_MS)
+        PARTY_QUEST_TURN_IN_TIMEOUT, PARTY_QUEST_UNREPORTED_GRACE_MS)
     party_quest_turn_in_done(session_id, done)
     if done then return true end
     return false, "waiting for " .. names
@@ -3277,6 +3283,7 @@ bot.party.hunt.start = function(drop, qty)
         qty = qty,
         members = members,
         touched = now,
+        started = now,
     }
     bot.party.hunt.states = {}
     bot.party.hunt.last_touch = now
@@ -3358,7 +3365,18 @@ bot.party.hunt.done = function(drop, qty)
                         pending[tostring(member):lower()] = 0
                     end
                 else
-                    pending[tostring(member):lower()] = 0
+                    -- No record yet: the member may just be joining
+                    -- (assembling to the host), so it holds the hunt
+                    -- for the grace window only. One that never
+                    -- reports (its own script is running, or it
+                    -- never started a party loop) must not hold
+                    -- every hunt for the whole barrier timeout.
+                    local started = spec.started or spec.touched
+                    if type(started) ~= "number"
+                        or engine.now() - started
+                            < PARTY_QUEST_UNREPORTED_GRACE_MS then
+                        pending[tostring(member):lower()] = 0
+                    end
                 end
             end
         end
