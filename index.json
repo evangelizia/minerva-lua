@@ -6428,6 +6428,26 @@
     "sha256": "7b6e2c599177e03baedc0b6c13a386e068f9732e540c76f9ecfd7b377c70267d"
   },
   {
+    "path": "bots/story/legion/dage-challenge.lua",
+    "kind": "bots",
+    "name": "Dage Challenge Story",
+    "keywords": [
+      "story",
+      "dage challenge",
+      "ultra dage",
+      "underworld",
+      "legion",
+      "training with dage",
+      "darkness for darkness's sake",
+      "power of the undead legion",
+      "fotia",
+      "isle of fotia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e72c1f0da5f304be2355bcbf1adad3a81535e3ec7742831d19ce95556f6822fc"
+  },
+  {
     "path": "bots/story/legion/dark-war-legion.lua",
     "kind": "bots",
     "name": "Dark War Legion",
