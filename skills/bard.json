@@ -10,16 +10,20 @@
       "note": "Starts Drumbeat and the damage, haste, and crit song; recast once Drumbeat drops."
     },
     {
+      "skill": "Cantor's Lament",
+      "when": [
+        { "target_aura": "Dissonance" },
+        { "target_aura_missing": "Crescendo" }
+      ],
+      "note": "Fires right after Dissonance while Crescendo is missing: completes 4>5>3 with the Drumbeat damage boost, and the Reel and Dissonance after it complete 5>3>4 and 3>4>5. The Crescendo gate stops it losing every cooldown tie to Reel below."
+    },
+    {
       "skill": "O'Carolan's Reel",
       "note": "Keeps the heal over time running; it is also the first note of the O'Carolan, Dissonance, Cantor line."
     },
     {
       "skill": "Dissonance",
       "note": "The middle note: cuts the target's damage, haste, and crit by 15%, and gives mana to allies striking it."
-    },
-    {
-      "skill": "Cantor's Lament",
-      "note": "The last note, so its damage gets the Drumbeat boost; it applies Crescendo and cannot miss."
     },
     { "skill": "aa" }
   ]

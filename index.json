@@ -8800,7 +8800,7 @@
     "autoload": [
       "Bard"
     ],
-    "sha256": "454f01714b30e00bcc0b94e09b390dfd7f4a3c741ae0b4f42b1ccadb7a352f79"
+    "sha256": "8fe8c907c2d31fc7f53aba4b2d54e00d8d5514ddc3492bbfff5e2eca12d1abc6"
   },
   {
     "path": "skills/battlebard.json",
