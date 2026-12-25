@@ -552,6 +552,35 @@ function bot.quest(id)
         last_turn_in = engine.now()
         engine.send("tryQuestComplete", id, choice_id, false, times or 1, "wvz")
         local ok, reason = await_reply(q, before, function() return q.status() == "completed" end)
+        -- A turn-in the server never answered may still have landed: its
+        -- reply batch (ccqr, consumption, rewards) can be lost while the
+        -- socket stays up, leaving the mirror believing the quest is
+        -- still accepted with its items in the bag, and resending on
+        -- that belief loops against a server that already completed it.
+        -- Resync the quest first: completed means it landed; still
+        -- accepted and ready after a fresh getQuests2 reply means it
+        -- did not, so resend once. Bag counts are not resynced (no
+        -- mid-session bag reload exists), so a landed turn-in recovered
+        -- here can still leave reward counts stale until a relogin.
+        if not ok and reason == "no answer from the server" then
+            local seq = bot.packetSeq()
+            bot.getQuests2({ id })
+            local packet = bot.packet("getQuests2", QUEST_TIMEOUT, seq)
+            if q.status() == "completed" then
+                ok, reason = true, nil
+            elseif packet and q.isAccepted() and q.isReady(times) then
+                engine.log("bot: quest " .. id
+                    .. " turn-in unanswered; resynced, resending once")
+                local wait2 = TURN_IN_COOLDOWN - (engine.now() - last_turn_in)
+                if wait2 > 0 then engine.wait(wait2) end
+                local reply2 = quest_reply(id)
+                local before2 = reply2 and reply2.seq or 0
+                last_turn_in = engine.now()
+                engine.send("tryQuestComplete", id, choice_id, false, times or 1, "wvz")
+                ok, reason = await_reply(q, before2,
+                    function() return q.status() == "completed" end)
+            end
+        end
         if auto_session then party_quest_turn_in_done(auto_session, ok) end
         return ok, reason
     end
