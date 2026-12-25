@@ -5306,7 +5306,7 @@ engine.wait = function(ms)
     if bot.revive() then
         bot.follow()
     end
-    if is_host() then
+    if bot.isLeader() then
         party_quest_touch()
         party_shop.touch()
         bot.party.hunt.touch()
