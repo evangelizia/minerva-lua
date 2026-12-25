@@ -761,7 +761,8 @@ local function shortHunt(step, pc)
             here = shortHuntHere(monster)
         end
         if here then
-            local result = bot.combat.kill(monsterQuery(monster), { timeout = 120000 })
+            local result = bot.combat.kill(monsterQuery(monster),
+                { timeout = 120000, stop_on_death = true })
             if result == "player_dead" then
                 engine.log("gbot short hunt " .. monster .. ": player died")
                 return

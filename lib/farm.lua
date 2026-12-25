@@ -140,7 +140,7 @@ function M.run(opts, levelTarget, goldTarget)
                 bot.checkpoint()
             end
             local result = bot.kill(function() return true end,
-                { timeout = KILL_TIMEOUT })
+                { timeout = KILL_TIMEOUT, stop_on_death = true })
             if result ~= "killed" then
                 bot.wait(result == "player_dead" and 1000 or 500)
             end

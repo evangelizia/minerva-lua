@@ -580,6 +580,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
         if bot.monster(query) then
             local result = bot.kill(query, {
                 timeout = remaining, untargeted = opts.untargeted,
+                stop_on_death = true,
             })
             bot.drop.pickup({ item })
             if result == "killed" then

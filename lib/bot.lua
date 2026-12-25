@@ -5101,7 +5101,8 @@ function bot.hunt(drop, qty, opts)
                         engine.wait(250)
                     else
                         local remaining = timeout and (timeout - (engine.now() - started)) or nil
-                        local result = bot.kill(target_name, { timeout = remaining })
+                        local result = bot.kill(target_name,
+                            { timeout = remaining, stop_on_death = true })
                         bot.drop.pickup({ drop })
                         local now_have = hunt_count(drop, opts.temp)
                         if now_have > have then
@@ -5964,6 +5965,9 @@ function bot.combat.fight(target, rotation, opts)
             end
             target_id = nil
             spawns = nil
+            -- Our target is gone. A stop_on_death fight ends here; a
+            -- plain kill may move on to the next monster in the cell.
+            if seen and opts.stop_on_death then return nil end
         end
         local monster = find_monster(match)
         if monster then
