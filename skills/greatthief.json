@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Great Thief"],
+  "name": "Great Thief",
+  "rules": [
+    {
+      "skill": "Stealth",
+      "when": { "self_aura_missing": "Stealth" },
+      "note": "Opens the loop: +35% dodge and hit chance for 15 seconds, and arms Backstab's 4 second stun while it lasts."
+    },
+    {
+      "skill": "Backstab",
+      "when": { "self_aura": "Stealth" },
+      "note": "Huge damage, and under Stealth it also stuns for 4 seconds; under Hidden Blade it adds a bleed over 8 seconds."
+    },
+    {
+      "skill": "Coin Flip",
+      "when": { "hp_below": 0.7 },
+      "note": "Heads is a large heal over time when hurt; tails returns about half your mana. Free to cast on a 20 second cooldown."
+    },
+    {
+      "skill": "Coin Flip",
+      "when": { "mp_below": 0.5 },
+      "note": "Low mana: tails returns about half your mana, and heads still ticks a heal."
+    },
+    {
+      "skill": "Treasure Toss",
+      "note": "A random treasure each cast: outgoing damage, haste, hit, or resistance cuts on the target, or a heavy DoT, all for 12 seconds."
+    },
+    {
+      "skill": "Backstab",
+      "note": "The plain huge hit when Stealth is down."
+    },
+    {
+      "skill": "aa",
+      "note": "Quick Stabs: rapid 0.8 second filler, also rolling Hidden Blade's damage buff."
+    }
+  ]
+}

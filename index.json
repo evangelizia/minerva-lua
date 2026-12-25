@@ -6445,7 +6445,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e72c1f0da5f304be2355bcbf1adad3a81535e3ec7742831d19ce95556f6822fc"
+    "sha256": "3ced0457dbb16b4a3d1234703167ae5092f03b6d59832f40faeaa05463608eed"
   },
   {
     "path": "bots/story/legion/dark-war-legion.lua",
@@ -9386,6 +9386,19 @@
       "Glacial Berserker"
     ],
     "sha256": "74950a90cd01292e2fc9924dda45282e203d16c99ff8c44368d1fc286e1927de"
+  },
+  {
+    "path": "skills/greatthief.json",
+    "kind": "skills",
+    "name": "Great Thief",
+    "keywords": [],
+    "class": [
+      "Great Thief"
+    ],
+    "autoload": [
+      "Great Thief"
+    ],
+    "sha256": "7b69b66eb70b941a9b269bf97000c534b55bd98eb8215e000057916de4f0ea7e"
   },
   {
     "path": "skills/grimnecromancer.json",

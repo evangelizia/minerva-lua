@@ -47,7 +47,6 @@
 - [ ] Frostblood Titan
 - [ ] Frostval Barbarian
 - [ ] Giftbox
-- [ ] Great Thief
 - [ ] Grunge Rocker
 - [ ] Guardian
 - [ ] Heavy Metal Necro
