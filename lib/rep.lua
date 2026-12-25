@@ -118,7 +118,8 @@ end
 -- another is still being hunted, and waiting for the round's end only
 -- delays it. Batch quests (times) keep their round-end turn-in, and a
 -- boss quest only counts once its boss has been fought. A turned-in
--- entry is marked done so the round skips its remaining steps.
+-- entry is marked done so the round skips its remaining steps, unless
+-- it is a repeatable quest that re-accepts right away below.
 local function turn_in_ready(taken)
     local turned = 0
     for _, entry in ipairs(taken) do
@@ -129,6 +130,17 @@ local function turn_in_ready(taken)
             if not ok then return turned, err end
             entry.done = true
             turned = turned + 1
+            -- A repeatable quest re-accepts right away so its drops
+            -- keep landing while the round hunts on (and a surplus bag
+            -- can turn in again at round end). Once-only, daily and
+            -- zero-requirement quests stay done: a re-accept would fail
+            -- or re-ready instantly and loop the round.
+            local data = entry.quest.data()
+            if data and not data.once and not (data.field and data.field ~= "")
+                and data.turnin and #data.turnin > 0
+                and entry.quest.accept() then
+                entry.done = false
+            end
         end
     end
     return turned
