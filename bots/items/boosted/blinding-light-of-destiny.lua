@@ -824,6 +824,7 @@ end
 -- one Blinding weapon or aura without the full finale (the
 -- ArchMage Book of Magus wants the Mace and 200 Brilliant Aura).
 M.getBlindingWeapon = getBlindingWeapon
+M.brightAura = brightAura
 M.brilliantAura = brilliantAura
 M.loyalSpiritOrb = loyalSpiritOrb
 M.blindingAura = blindingAura

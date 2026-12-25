@@ -1509,6 +1509,23 @@
     "sha256": "1047e772e499ae283b07c241d8c72e332ee165cb38231b9380d4f4cb2dddda41"
   },
   {
+    "path": "bots/farm/materials/bright-aura.lua",
+    "kind": "bots",
+    "name": "Bright Aura",
+    "keywords": [
+      "bright aura",
+      "blinding bow",
+      "blinding bow of destiny",
+      "finding fragments",
+      "blod",
+      "blinding light of destiny",
+      "loyal spirit orb"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "945678dd0a87ed3cd0f21106cd02fe2194b08d2fef840aa839df8b307907e897"
+  },
+  {
     "path": "bots/farm/materials/dark-spirit-orb.lua",
     "kind": "bots",
     "name": "Dark Spirit Orb",
@@ -3274,7 +3291,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "67dccb9309100474e858a865f6d3e4c4cac9a8ba88beed517d2c1c62f4db0ff3"
+    "sha256": "52d38747dd3ec8def87d7b5fcdc429ee57ee8d6efaa6192861ac6251f0960bf2"
   },
   {
     "path": "bots/items/boosted/burning-blade-of-abezeth.lua",
