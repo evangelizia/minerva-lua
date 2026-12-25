@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["TimeKeeper", "TimeKiller"],
+  "name": "TimeKeeper",
+  "rules": [
+    {
+      "skill": "Relive The Past",
+      "when": { "self_aura_stacks": { "Temporal Rift": 4 } },
+      "note": "At four Temporal Rift it consumes them for damage based on the last 10 seconds dealt while the rift was active, plus a DoT over 8 seconds."
+    },
+    {
+      "skill": "Stop Time",
+      "note": "The heavy hit that locks the target in time for 2 seconds, and banks another Temporal Rift stack."
+    },
+    {
+      "skill": "Compress Time",
+      "when": { "hp_below": 0.7 },
+      "note": "The sustain when hurt: heal and mana regen with +25% dodge and +30% haste for 10 seconds."
+    },
+    {
+      "skill": "Compress Time",
+      "when": { "mp_below": 0.5 },
+      "note": "Out of mana: the compressed-time bubble regens mana alongside its dodge and haste."
+    },
+    {
+      "skill": "Stretch Time",
+      "note": "The stacker: slows the target's haste by 20% and banks a Temporal Rift stack toward Relive The Past."
+    },
+    { "skill": "aa" }
+  ]
+}

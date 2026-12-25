@@ -108,8 +108,6 @@
 - [ ] Star Captain
 - [ ] StarLord
 - [ ] The Collector
-- [ ] TimeKeeper
-- [ ] TimeKiller
 - [ ] Troubador of Love
 - [ ] Ultra Elemental Warrior
 - [ ] Ultra OmniKnight

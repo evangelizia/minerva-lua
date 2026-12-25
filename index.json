@@ -3939,7 +3939,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "435918021ecd6445d0903723cbf0de6234c9a0663d6fe0a6266ac384fa79d4bb"
+    "sha256": "700fa2ccc4c8c4ea5d4d76ee08d19506a565ac36b3aace2a31bcbb4a2befec19"
   },
   {
     "path": "bots/rep/brethwren.lua",
@@ -9787,6 +9787,21 @@
       "Thief of Hours (0 AC)"
     ],
     "sha256": "1c40871be727a4df3378574262cca98cfaf5de16c370396647a7702201f15a56"
+  },
+  {
+    "path": "skills/timekeeper.json",
+    "kind": "skills",
+    "name": "TimeKeeper",
+    "keywords": [],
+    "class": [
+      "TimeKeeper",
+      "TimeKiller"
+    ],
+    "autoload": [
+      "TimeKeeper",
+      "TimeKiller"
+    ],
+    "sha256": "fe03bc48072450021766a37e39d26cd8a7e4427b269903e131b04d65d0218220"
   },
   {
     "path": "skills/timelesschronomancer.json",
