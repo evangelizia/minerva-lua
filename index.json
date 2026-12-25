@@ -666,6 +666,23 @@
     "sha256": "0e4241f13709e6bdc309c65fc0ab35f88448f5996347a251e1d86e160685893f"
   },
   {
+    "path": "bots/class/martial-artist.lua",
+    "kind": "bots",
+    "name": "Martial Artist Class",
+    "keywords": [
+      "martial artist",
+      "class",
+      "haku village",
+      "hakuvillage",
+      "dojo",
+      "soul hunter",
+      "early game"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "6360fc531c92180c519ce99442877cbe10c549d8fce07fb6f5075b1e93136457"
+  },
+  {
     "path": "bots/class/master-ranger.lua",
     "kind": "bots",
     "name": "Master Ranger Class",
