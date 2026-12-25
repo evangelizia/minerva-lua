@@ -47,12 +47,30 @@ function M.waitRewards(q, opts)
     opts = opts or {}
     local data = q.data()
     local kinds = data and data.reward_items
+    -- Callers farming one output of a multi-reward quest name the
+    -- rewards they wait for in opts.only_reward_names; the rest
+    -- still grant, they just do not gate the turn-in. A reward that
+    -- never lands in the bag (a full bag keeps a new stack out)
+    -- must not fail a farm that never wanted it.
+    local only = nil
+    if opts.only_reward_names then
+        only = {}
+        for _, name in ipairs(opts.only_reward_names) do
+            only[name_key(name)] = true
+        end
+    end
+    local function wanted(reward)
+        return only == nil or not reward.name or reward.name == ""
+            or only[name_key(reward.name)] == true
+    end
     local rewards = kinds and kinds.itemsS
     for _, reward in ipairs(rewards or {}) do
-        local id = reward.item_id
-        if id and id > 0 and not M.waitFor(id, reward.qty or 1, opts) then
-            return false, "quest " .. tostring(q.id) .. " reward "
-                .. tostring(reward.name or id) .. " did not arrive"
+        if wanted(reward) then
+            local id = reward.item_id
+            if id and id > 0 and not M.waitFor(id, reward.qty or 1, opts) then
+                return false, "quest " .. tostring(q.id) .. " reward "
+                    .. tostring(reward.name or id) .. " did not arrive"
+            end
         end
     end
     -- The chosen reward can land on the floor instead of the bag, so wait
@@ -60,7 +78,7 @@ function M.waitRewards(q, opts)
     local picked = q.rewardChoice and q.rewardChoice(opts.choice) or nil
     if picked ~= nil then
         for _, reward in ipairs((kinds and kinds.itemsC) or {}) do
-            if reward.item_id == picked
+            if reward.item_id == picked and wanted(reward)
                 and not M.waitFor(picked, reward.qty or 1, opts) then
                 return false, "quest " .. tostring(q.id) .. " reward "
                     .. tostring(reward.name or picked) .. " did not arrive"

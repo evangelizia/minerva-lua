@@ -88,6 +88,16 @@ function M.farmQuest(spec)
     for _, need in ipairs(spec.items) do
         bot.drop.add(need.item)
     end
+    -- Only the outputs this farm asked for gate the turn-in: quest
+    -- 8688 always grants a Jus Divinum Scale alongside the flower,
+    -- and a scale that cannot land (a full bag keeps the new stack
+    -- out) must not abort a flower-only farm after a good turn-in.
+    local rewardNames = {}
+    for _, need in ipairs(spec.items) do
+        if (need.qty or 0) > 0 then
+            rewardNames[#rewardNames + 1] = need.item
+        end
+    end
     print("Darkon: farming " .. spec.items[1].item .. " x" .. spec.items[1].qty
         .. " (quest " .. spec.quest .. ")")
     while not allHave(spec.items) do
@@ -112,7 +122,8 @@ function M.farmQuest(spec)
         end
         if q.isReady() then
             local turned, turnErr = Shared.turnIn(q, {
-                register_rewards = true, choice = spec.choice })
+                register_rewards = true, choice = spec.choice,
+                only_reward_names = rewardNames })
             if not turned then
                 return false, "quest " .. spec.quest .. " turn-in failed: "
                     .. tostring(turnErr)
