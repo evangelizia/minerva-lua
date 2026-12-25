@@ -591,6 +591,15 @@ local function getBook(spec, opts)
         steps[#steps + 1] = hunt
     end
     local book = spec.book
+    if not questUnlocked(spec.quest) then
+        -- The book quests share slot 483 with the materials chain, and
+        -- runQuest accepts before its steps, so a first-time run would
+        -- refuse 8913 before the Unbound Tome step below could ever
+        -- complete 8912 and open it. Farm the tome up front instead;
+        -- the step then finds it already in the bag.
+        local tomeOk, tomeErr = unboundTome(1)
+        if not tomeOk then return false, tomeErr end
+    end
     local ok, err = Class.runQuest(spec.quest, steps, {
         skipCompleted = false,
         register_rewards = true,
