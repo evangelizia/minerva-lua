@@ -52,11 +52,11 @@ M.prismaticSeams = { kind = "quest", id = 71952,
     registerDrops = "all", quests = {
         { quest = 8814, needs = {
             { item = "Timestream Medal", qty = 5, map = "streamwar",
-                monster = "Decaying Locust" },
+                cell = "r3a", pad = "Left", monster = "Decaying Locust" },
         } },
         { quest = 8815, needs = {
             { item = "Mega Timestream Medal", qty = 3, map = "streamwar",
-                monster = "Decaying Locust" },
+                cell = "r3a", pad = "Left", monster = "Decaying Locust" },
         } },
     } }
 
