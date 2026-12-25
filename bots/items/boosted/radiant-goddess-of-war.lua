@@ -1808,6 +1808,15 @@ end
 
 M.acquire = M.getRGOW
 
+-- Shared with the Hollowborn DoomKnight script, which builds on
+-- the same contract, Shadow of Fate and DoomBlade legs.
+M.ensureBagItem = ensureBagItem
+M.ensureGold = ensureGold
+M.ensureHardcoreContract = ensureHardcoreContract
+M.ensureHollowbornShadowOfFate = ensureHollowbornShadowOfFate
+M.ensureHollowbornDoomBlade = ensureHollowbornDoomBlade
+M.ensureUnidentified25 = ensureUnidentified25
+
 function M.main()
     local ok, err = M.getRGOW()
     if not ok then

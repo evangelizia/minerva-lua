@@ -471,6 +471,27 @@
     "sha256": "300b9e4478cb4c6d4c2053702ba2c63253a05b481dc6779660571d6d7a534543"
   },
   {
+    "path": "bots/class/hollowborn-doomknight.lua",
+    "kind": "bots",
+    "name": "Hollowborn DoomKnight",
+    "keywords": [
+      "hollowborn doomknight",
+      "hollowborn doom knight",
+      "hdk",
+      "dark knight",
+      "doomknight",
+      "class",
+      "doom fragment",
+      "dark fragment",
+      "doomblade",
+      "hollowborn doomblade",
+      "shadow of fate"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "1e893e0c0de05dbe353357789d189bf343f00aa5d1298bf79e8bf6aed7e3c8f5"
+  },
+  {
     "path": "bots/class/hollowborn-vindicator.lua",
     "kind": "bots",
     "name": "Hollowborn Vindicator Class",
@@ -3525,7 +3546,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "37762782e3a078889064c345afa63ee34a69163c15ead5e7ac35ada7c0309e93"
+    "sha256": "a1f0d9430a5c0e1af77970645b49085a579438477bea306ec22fd11db12f7c62"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
@@ -5643,6 +5664,149 @@
     "class": [],
     "autoload": [],
     "sha256": "ae2dbb39fba3fa81e18df47985067f48b10c11442891f5c27047b4c481597551"
+  },
+  {
+    "path": "bots/story/dragonplane/06-firestorm.lua",
+    "kind": "bots",
+    "name": "FireStorm",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "firestorm",
+      "fire storm",
+      "something smells rotten",
+      "play with fire",
+      "set me on fire",
+      "walk through fire",
+      "everything's on fire",
+      "baby's on fire",
+      "ssikari"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "36930648bfea83a34201f20c15548a5ec41c1ef7b57bb428c46967693f2c7037"
+  },
+  {
+    "path": "bots/story/dragonplane/07-airstorm.lua",
+    "kind": "bots",
+    "name": "AirStorm",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "airstorm",
+      "air storm",
+      "fresh breath of life",
+      "sacred space",
+      "magic every-air",
+      "space between",
+      "burning question",
+      "energy tornado"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "fc57577b89162c0bc2c65e8fba2720ed27ff4d12dd0cfd0a50ced8dc515676c3"
+  },
+  {
+    "path": "bots/story/dragonplane/08-waterstorm.lua",
+    "kind": "bots",
+    "name": "WaterStorm",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "waterstorm",
+      "water storm",
+      "dilution solution",
+      "frogdrake",
+      "bubbly",
+      "fishwings",
+      "deep dweller",
+      "marsh lurker"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cae2526bc56d88052ec6f5fbd9d29480391d36626455ff92daec24d101484946"
+  },
+  {
+    "path": "bots/story/dragonplane/09-earthstorm.lua",
+    "kind": "bots",
+    "name": "EarthStorm",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "earthstorm",
+      "earth storm",
+      "chrysalis of flames",
+      "glittering secrets",
+      "aria",
+      "crystal skulls",
+      "arradia",
+      "shard spinner"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f6c983e1d6e7a5e4bfdf69e3875b14cb02c49a1a9d627829c68460f7668a03d2"
+  },
+  {
+    "path": "bots/story/dragonplane/10-dragonhame.lua",
+    "kind": "bots",
+    "name": "Dragonhame",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "dragonhame",
+      "dragon plane",
+      "hs'sakar",
+      "core of the problem",
+      "protect the eggs",
+      "dragonheart infirmary",
+      "dracolich",
+      "artix swordhavenundead",
+      "dragonplane in peril"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "64424362077852dd83f3ee97185cf9bf659a5b4fca09e27b7392a8513c1f1131"
+  },
+  {
+    "path": "bots/story/dragonplane/11-dragonheart.lua",
+    "kind": "bots",
+    "name": "DragonHeart",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "dragonheart",
+      "dragon heart",
+      "ward the heart",
+      "purify the plane",
+      "dracolich disconnection",
+      "avatar of desolich",
+      "desolich"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f170e8eb55f5b8373f5bb6ef8d01588e11445d57a5bbaa99edc03a1354970caf"
+  },
+  {
+    "path": "bots/story/dragonplane/etherstorm-wastes.lua",
+    "kind": "bots",
+    "name": "Etherstorm Wastes Saga",
+    "keywords": [
+      "story",
+      "etherstorm wastes",
+      "etherstorm saga",
+      "firestorm",
+      "airstorm",
+      "waterstorm",
+      "earthstorm",
+      "dragonhame",
+      "dragonheart",
+      "ssikari",
+      "arradia",
+      "desolich"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "cc315f92d5af25cdf957a9408b608c1dc61ad6fcf766a0451d5e1cb3bec7258c"
   },
   {
     "path": "bots/story/dreampalace.lua",
