@@ -804,6 +804,33 @@ end
 
 local travel_combat = {}
 
+-- The host client briefly drops `world` while a map or an external SWF loads
+-- (and keeps it null while the game sits on the login screen), so the bridge
+-- answers "null owner for world.<name>" instead of a refusal. Waiting that
+-- out lets a run pause and resume instead of ending.
+function travel_combat.world_absent(err)
+    local text = tostring(err or ""):lower()
+    return text:find("null owner for world.", 1, true) ~= nil
+        or text:find("null before ", 1, true) ~= nil
+        or text:find("world not loaded", 1, true) ~= nil
+        or text:find("game not loaded", 1, true) ~= nil
+end
+
+function travel_combat.host_world_call(path, args, label, note, cancel)
+    note = note or engine.log
+    local ok, err = host_call(path, args)
+    if ok or not travel_combat.world_absent(err) then return ok, err end
+    note(label .. ": waiting for the client world (" .. tostring(err) .. ")")
+    while true do
+        if cancel and cancel() then return false, err end
+        engine.wait(250)
+        ok, err = host_call(path, args)
+        if ok or not travel_combat.world_absent(err) then break end
+    end
+    if ok then note(label .. ": client world is back") end
+    return ok, err
+end
+
 function travel_combat.cancel()
     if not is_host() then return end
     host_call("world.cancelAutoAttack", {})
@@ -1082,7 +1109,8 @@ local function join_area(area, map, note, cell, pad, cancel)
         -- server's default and can land centered. Direct cell/pad joins are
         -- used on the first attempt when known and fall back to Enter/Spawn.
         if is_host() then
-            local ok, err = host_call("world.gotoTown", { area, use_cell, use_pad })
+            local ok, err = travel_combat.host_world_call("world.gotoTown",
+                { area, use_cell, use_pad }, "travel " .. area, note, cancel)
             if not ok then
                 note("travel " .. area .. ": client refused: " .. tostring(err))
             end
@@ -1232,7 +1260,8 @@ local function enter_cell(area, cell, pad, walk_ms, note, cancel)
         -- avatar mid-cutscene cannot kill the run; the wait below then
         -- simply times out and the caller retries the travel.
         pause_for_cutscene()
-        host_call("world.gotoTown", { area, cell, pad })
+        travel_combat.host_world_call("world.gotoTown", { area, cell, pad },
+            "entering " .. cell, note, cancel)
     else
         engine.send("cmd", "tfer", engine.player.name, area, cell, pad)
     end
