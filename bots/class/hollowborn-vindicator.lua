@@ -113,11 +113,35 @@ end
 -- Death's Power only drops while 10299 is accepted server-side,
 -- so accept it before the hunt and ignore a refusal here (the
 -- weekly turn-in below reports a genuinely unavailable weekly).
+-- The hunt runs in bursts with a no-progress stop: Death is a solo
+-- boss and this hunt fights with the equipped class, so a class
+-- that cannot kill Death otherwise dies, walks back and dies again
+-- forever on an unbounded hunt without ever banking a material.
 local function farmDeathPower(qty)
     bot.quest(WEEKLY).accept()
     bot.drop.add("Death's Power")
-    return Shared.huntInCell("shadowattack", "Boss", "Left", "Death",
-        "Death's Power", qty, { timeout = false })
+    local have = bot.inventory.count("Death's Power")
+    local dryBursts = 0
+    while have < qty do
+        local ok, err = Shared.huntInCell("shadowattack", "Boss", "Left",
+            "Death", "Death's Power", qty, { timeout = 120000 })
+        local now = bot.inventory.count("Death's Power")
+        if now > have then
+            have = now
+            dryBursts = 0
+        else
+            dryBursts = dryBursts + 1
+            if dryBursts >= 3 then
+                return false, "Death's Power hunt made no progress in "
+                    .. (dryBursts * 2) .. " minutes off Death "
+                    .. "(equip a solo-capable class for Death)"
+            end
+            if not ok and tostring(err):sub(1, 14) ~= "hunt timed out" then
+                return false, err
+            end
+        end
+    end
+    return true
 end
 
 local function farmHollowSouls(qty)
