@@ -160,6 +160,18 @@ local function round(label, phase, faction, target)
     end
     if #taken == 0 then return nil, failed, true end
     local turned = 0
+    -- A hunt stops mid-way when any entered quest comes ready, so the
+    -- completed quest turns in now instead of after this hunt ends.
+    local function any_ready()
+        for _, e in ipairs(taken) do
+            if not e.done and not e.times
+                and not (e.kill and not e.killed)
+                and e.quest.isReady() then
+                return true
+            end
+        end
+        return false
+    end
     for _, entry in ipairs(taken) do
         if not entry.done then
             local collected, collect_err = collect(phase, entry)
@@ -175,13 +187,16 @@ local function round(label, phase, faction, target)
             end
             for _, need in ipairs(entry.items) do
                 if entry.done then break end
-                local hunted, hunt_err = bot.hunt(need[1], need[2],
-                    { map = need[4] or phase.map, monster = need[3],
-                        quest = entry.quest })
-                if not hunted then return nil, hunt_err end
-                local early, early_err = turn_in_ready(taken)
-                if early_err then return nil, early_err end
-                turned = turned + early
+                local hunted, hunt_err
+                repeat
+                    hunted, hunt_err = bot.hunt(need[1], need[2],
+                        { map = need[4] or phase.map, monster = need[3],
+                            quest = entry.quest, stop_when = any_ready })
+                    if not hunted then return nil, hunt_err end
+                    local early, early_err = turn_in_ready(taken)
+                    if early_err then return nil, early_err end
+                    turned = turned + early
+                until hunt_err ~= "ready" or entry.done
             end
             if not entry.done then
                 local bought, buy_err = buy(entry)

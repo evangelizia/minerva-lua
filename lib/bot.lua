@@ -4984,8 +4984,11 @@ end
 -- death's walk back are picked up on the next pass. opts: monster (pin one),
 -- map (join it first), timeout (overall ms, false for none), quest (the
 -- quest object feeding the hunt; the hunt stops if it is no longer
--- accepted). A room that vanishes mid-hunt (its placements empty out) is
--- rejoined a few times before the hunt gives up. Answers true, or
+-- accepted; stop_when, when given, is checked each pass and stops the
+-- hunt early with true, "ready" when it answers true, so a caller can
+-- act on whatever changed (a side quest coming ready, say) and resume
+-- the hunt after). A room that vanishes mid-hunt (its placements empty
+-- out) is rejoined a few times before the hunt gives up. Answers true, or
 -- false and a reason: an incomplete scan in a cell, nothing obtainable
 -- dropping it anywhere in the room (the quest may not be accepted), a pinned
 -- monster that does not drop it, or a timeout.
@@ -5043,6 +5046,11 @@ function bot.hunt(drop, qty, opts)
             if bot.party.quest.membersHave(drop, target) then return finish(true) end
         elseif have >= target and bot.party.huntDone(drop, target) then
             return finish(true)
+        end
+        -- Caller predicate (a side quest coming ready, say): stop here,
+        -- between kills, and let the caller act before resuming.
+        if not opts.helper and opts.stop_when and opts.stop_when() then
+            return finish(true, "ready")
         end
         -- A quest-gated drop only lands while its quest is accepted. When
         -- the quest goes away mid-hunt (a cutscene or dialogue can turn it
