@@ -18,7 +18,9 @@
 -- Legion chain done (quest 793); Gravelyn and Drakath need
 -- level 80. Packet shapes verified live. Skua's post-talk
 -- hearts verification (a friendshipStats re-read) is logging
--- only and is not ported.
+-- only and is not ported. Leftover gifts stay in the bag for
+-- the next friend, and a gift already in the bank is withdrawn
+-- instead of farmed again.
 
 local IS_MAIN = bot.isMain()
 
@@ -113,6 +115,9 @@ local function friendshipInfo(npc)
 end
 
 local function huntGift(map, cell, pad, monster, item)
+    -- Pull a banked copy into the bag first; the hunt below then
+    -- short-circuits on it instead of farming a second one.
+    Shared.ensureBag(item, 1)
     local ok, err
     if cell then
         ok, err = Shared.huntInCell(map, cell, pad or "Left", monster,
@@ -128,6 +133,16 @@ end
 local function heldGift(gifts)
     for _, name in ipairs(gifts) do
         if bot.inventory.count(name) >= 1 then return name end
+    end
+    return nil
+end
+
+-- The banked version of any accepted gift, pulled into the bag.
+-- ensureBag answers true at once for a gift already carried, so
+-- this only moves stacks that are actually in the bank.
+local function bankedGift(gifts)
+    for _, name in ipairs(gifts) do
+        if Shared.ensureBag(name, 1) then return name end
     end
     return nil
 end
@@ -194,6 +209,7 @@ local function fishGift()
         { map = "battleodium", cell = "r6", pad = "Left",
           monster = "Diemond", item = "Rubies", qty = 1 },
     }) do
+        Shared.ensureBag(need.item, need.qty)
         local ok, err = Shared.huntItem(need.map, need,
             { quest = q, timeout = false })
         if not ok then return false, tostring(err) end
@@ -211,6 +227,8 @@ end
 -- plus why.
 local function ensureGift(friend)
     local held = heldGift(friend.gifts)
+    if held then return held end
+    held = bankedGift(friend.gifts)
     if held then return held end
     local first = friend.gifts[1]
     local ok, err
@@ -300,9 +318,8 @@ local function handleFriend(friend)
         engine.send("friendshipGift", row.item_id, row.char_item_id)
         bot.packet("friendshipGift", 1000, before)
         print(LABEL .. ": gifted " .. giftName .. " to " .. friend.npc)
-        if bot.inventory.count(giftName) > 0 then
-            bot.inventory.bankDeposit(giftName)
-        end
+        -- No bank deposit of the leftover stack: later friends take
+        -- the same gift, so it stays in the bag for them.
     end
 end
 
