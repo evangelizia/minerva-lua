@@ -3712,6 +3712,14 @@ end
 -- connection, so every action checks the map first, even when the shop was
 -- already loaded earlier in the same run.
 function Shop:open()
+    -- The engine sees loadShop on the relay thread before the game SWF
+    -- applies it, so engine.shop can already name a shop whose row the
+    -- host buy call cannot find yet in world.shopinfo.
+    local function host_shop_loaded()
+        if not is_host() then return true end
+        local shop_id = host_get("world.shopinfo.ShopID")
+        return shop_id ~= nil and tostring(shop_id) == tostring(self.id)
+    end
     local locations = self:locations()
     assert(locations, "bot.shop(" .. self.id .. "): pass the map the shop lives in")
     local here = engine.player.map
@@ -3733,14 +3741,13 @@ function Shop:open()
             bot.travel(target)
         end
     end
-    if self:info() then return true end
     -- One send is not enough: the client's own loadShop cooldown (3 s) can
     -- silently drop a request made inside its window, and the server can
     -- answer a request sent right after a transfer with a slow-down
     -- refusal. Resend on the cooldown until the reply lands.
     local deadline = engine.now() + 15000
     local sent = false
-    while not self:info() do
+    while not (self:info() and host_shop_loaded()) do
         if engine.now() - last_shop_open >= SHOP_COOLDOWN then
             last_shop_open = engine.now()
             if sent then
@@ -3767,6 +3774,8 @@ function Shop:open()
         engine.wait(250)
     end
     assert(self:info(), "shop " .. self.id .. " did not load")
+    assert(host_shop_loaded(), "shop " .. self.id
+        .. " loaded in the engine but not in the client")
     return true
 end
 
