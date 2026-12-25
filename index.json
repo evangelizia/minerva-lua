@@ -1,5 +1,23 @@
 [
   {
+    "path": "bots/basic/auto-enchant.lua",
+    "kind": "bots",
+    "name": "Auto Enchant",
+    "keywords": [
+      "basic",
+      "enchant",
+      "enhance",
+      "forge enhancement",
+      "auto enhance",
+      "weapon enhancement",
+      "cape enhancement",
+      "helm enhancement"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "23f339d01b98ff4844455e411e14db995493cd7cf0f31985854d4f64f27a007d"
+  },
+  {
     "path": "bots/basic/kill-all.lua",
     "kind": "bots",
     "name": "Kill All",
