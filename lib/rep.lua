@@ -113,6 +113,27 @@ local function turn_in_repeatedly(q, times, stop)
     return done
 end
 
+-- Turns in any entered quest that is already ready, mid-round: quests
+-- worked side by side share their drops, so one often completes while
+-- another is still being hunted, and waiting for the round's end only
+-- delays it. Batch quests (times) keep their round-end turn-in, and a
+-- boss quest only counts once its boss has been fought. A turned-in
+-- entry is marked done so the round skips its remaining steps.
+local function turn_in_ready(taken)
+    local turned = 0
+    for _, entry in ipairs(taken) do
+        if not entry.done and not entry.times
+            and not (entry.kill and not entry.killed)
+            and entry.quest.isReady() then
+            local ok, err = entry.quest.turnIn(entry.quest.rewardChoice())
+            if not ok then return turned, err end
+            entry.done = true
+            turned = turned + 1
+        end
+    end
+    return turned
+end
+
 -- One round: accept what the phase can take, collect, buy and hunt what those
 -- quests ask for, and turn in whatever is ready. A quest the account cannot
 -- take yet is left out instead of ending the run. Answers the turn-ins done,
@@ -138,31 +159,43 @@ local function round(label, phase, faction, target)
         end
     end
     if #taken == 0 then return nil, failed, true end
+    local turned = 0
     for _, entry in ipairs(taken) do
-        local collected, collect_err = collect(phase, entry)
-        if not collected then return nil, collect_err end
-        -- A boss whose drops a plain hunt cannot get (it may need blockers or
-        -- the account's own attack rules) is fought by name instead.
-        if entry.kill then
-            local boss = entry.kill
-            if boss.rules then bot.combat.rules(boss.target, boss.rules) end
-            bot.travel(phase.map)
-            bot.kill(boss.target, { timeout = boss.timeout or 600000 })
+        if not entry.done then
+            local collected, collect_err = collect(phase, entry)
+            if not collected then return nil, collect_err end
+            -- A boss whose drops a plain hunt cannot get (it may need blockers or
+            -- the account's own attack rules) is fought by name instead.
+            if entry.kill then
+                local boss = entry.kill
+                if boss.rules then bot.combat.rules(boss.target, boss.rules) end
+                bot.travel(phase.map)
+                bot.kill(boss.target, { timeout = boss.timeout or 600000 })
+                entry.killed = true
+            end
+            for _, need in ipairs(entry.items) do
+                if entry.done then break end
+                local hunted, hunt_err = bot.hunt(need[1], need[2],
+                    { map = need[4] or phase.map, monster = need[3],
+                        quest = entry.quest })
+                if not hunted then return nil, hunt_err end
+                local early, early_err = turn_in_ready(taken)
+                if early_err then return nil, early_err end
+                turned = turned + early
+            end
+            if not entry.done then
+                local bought, buy_err = buy(entry)
+                if not bought then return nil, buy_err end
+                local early, early_err = turn_in_ready(taken)
+                if early_err then return nil, early_err end
+                turned = turned + early
+            end
         end
-        for _, need in ipairs(entry.items) do
-            local hunted, hunt_err = bot.hunt(need[1], need[2],
-                { map = need[4] or phase.map, monster = need[3],
-                    quest = entry.quest })
-            if not hunted then return nil, hunt_err end
-        end
-        local bought, buy_err = buy(entry)
-        if not bought then return nil, buy_err end
     end
     local stop
     if faction and target then
         stop = function() return bot.faction(faction).rank >= target end
     end
-    local turned = 0
     for _, entry in ipairs(taken) do
         if entry.times then
             local done, turn_err = turn_in_repeatedly(entry.quest, entry.times, stop)
