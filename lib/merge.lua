@@ -37,7 +37,10 @@
 --           registered), huntStyle = "checkpoint" (drop-table hunts
 --           instead of Shared.huntItem), maxStalls (dry turn-ins in a
 --           row before stopping; roll rewards default to 40, guaranteed
---           rewards to 3)
+--           rewards to 3), burstMs (multi-quest specs only: cap each
+--           hunt at this many ms so quests that are ready turn in
+--           between bursts instead of waiting for every hunt to
+--           finish; default 15000)
 --   hunt    huntMonster(map, monster) to a count; cell/pad pin the cell
 --   merge   buy through a merge shop: shop = <module with buy> for another
 --           shop, omitted merges through this shop's own row
@@ -164,18 +167,19 @@ function M.create(spec)
         return bestId
     end
 
-    local function huntNeed(need, ingredient)
+    local function huntNeed(need, ingredient, timeout)
         if need.cell then
             return Shared.huntInCell(need.map, need.cell, need.pad or "Left",
-                need.monster, need.item, need.qty, { timeout = need.timeout })
+                need.monster, need.item, need.qty,
+                { timeout = timeout or need.timeout })
         end
         if ingredient.huntStyle == "checkpoint" then
             return Shared.huntWithCheckpoint({
                 map = need.map, monster = need.monster,
                 item = need.item, qty = need.qty,
-            }, { timeout = false })
+            }, { timeout = timeout or false })
         end
-        return Shared.huntItem(need.map, need, { timeout = false })
+        return Shared.huntItem(need.map, need, { timeout = timeout or false })
     end
 
     local function farmQuestItem(item, ingredient, quant)
@@ -254,6 +258,18 @@ function M.create(spec)
         -- polling the full timeout on every dry turn-in would idle
         -- most of a roll farm away.
         local rewardWaitMs = allGuaranteed and 5000 or 1000
+        -- Multi-quest farms cap each hunt at a burst: a quest whose
+        -- turn-in items are ready while another quest's hunt is
+        -- still grinding (plain Timestream Medals at 57/5 during the
+        -- Mega hunt) turns in between bursts, the way Skua's
+        -- registered quests turn in mid-grind, instead of piling up
+        -- unturned until every hunt finishes. A burst timeout falls
+        -- through to the turn-in pass; it is not a hunt failure.
+        local burstMs = nil
+        if #quests > 1 then
+            burstMs = ingredient.burstMs or 15000
+            if burstMs <= 0 then burstMs = nil end
+        end
         local stalls = 0
         while owned(item) < quant do
             for _, quest in ipairs(quests) do
@@ -264,10 +280,17 @@ function M.create(spec)
                     return false
                 end
             end
+            local burstDone = false
             for _, quest in ipairs(quests) do
+                if burstDone then break end
                 for _, need in ipairs(quest.needs) do
-                    local ok, huntErr = huntNeed(need, ingredient)
+                    local ok, huntErr = huntNeed(need, ingredient, burstMs)
                     if not ok then
+                        if burstMs
+                            and tostring(huntErr):sub(1, 14) == "hunt timed out" then
+                            burstDone = true
+                            break
+                        end
                         say("hunt for " .. need.item .. " failed: "
                             .. tostring(huntErr))
                         return false
@@ -275,36 +298,48 @@ function M.create(spec)
                 end
             end
             local before = bot.inventory.count(item)
+            local turnedAny = false
             -- Turn in the last-accepted quest first so nested party quest
             -- sessions unwind in order.
             for i = #quests, 1, -1 do
                 local quest = quests[i]
-                local turned, turnErr
-                if quest.turnin == "best" then
-                    turned, turnErr = Shared.turnIn(quest.q, {
-                        choice = bestChoice(quest.q, item),
-                        register_rewards = true,
-                    })
-                else
-                    Shared.registerRewards(quest.q)
-                    turned, turnErr = quest.q.turnIn()
-                end
-                if not turned then
-                    say("quest " .. quest.id .. " turn-in failed: "
-                        .. tostring(turnErr))
-                    return false
+                -- In a burst loop a quest whose hunt is still short
+                -- simply waits for the next burst; only single-quest
+                -- farms treat a not-ready turn-in as a failure.
+                if not burstMs or quest.q.isReady() then
+                    local turned, turnErr
+                    if quest.turnin == "best" then
+                        turned, turnErr = Shared.turnIn(quest.q, {
+                            choice = bestChoice(quest.q, item),
+                            register_rewards = true,
+                        })
+                    else
+                        Shared.registerRewards(quest.q)
+                        turned, turnErr = quest.q.turnIn()
+                    end
+                    if not turned then
+                        say("quest " .. quest.id .. " turn-in failed: "
+                            .. tostring(turnErr))
+                        return false
+                    end
+                    turnedAny = true
                 end
             end
             bot.drop.pickup({ item })
-            if Shared.waitFor(item, before + 1, { timeout = rewardWaitMs }) then
-                stalls = 0
-            else
-                stalls = stalls + 1
-                if stalls >= stallLimit then
-                    say(item .. " did not arrive after turn-in, stopping at "
-                        .. owned(item) .. "/" .. quant)
-                    return false
+            if turnedAny or not burstMs then
+                if Shared.waitFor(item, before + 1,
+                    { timeout = rewardWaitMs }) then
+                    stalls = 0
+                else
+                    stalls = stalls + 1
+                    if stalls >= stallLimit then
+                        say(item .. " did not arrive after turn-in, stopping at "
+                            .. owned(item) .. "/" .. quant)
+                        return false
+                    end
                 end
+            else
+                bot.wait(250)
             end
             say(item .. " " .. owned(item) .. "/" .. quant)
         end
