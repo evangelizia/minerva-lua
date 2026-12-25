@@ -3252,7 +3252,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d7c231b5933af12b8d2e49bb7a93ae955e74a1af9d059f6fb50feb778691cef2"
+    "sha256": "3ee9d455648ed726a7895622b6892ddf598d7911e6d5cabe0348c8c80d21fb24"
   },
   {
     "path": "bots/items/boosted/blade-of-awe.lua",

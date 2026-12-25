@@ -23,6 +23,10 @@
 -- piece, as Skua does. Members farm the Pauldron the ArmorOfAwe.cs
 -- way instead: Armor of Awe Pass, quest 4162 registered, Pauldron
 -- Fragments hunted straight off Ultra Akriloth.
+-- The Cape and Helm relics hunt behind DoomVault doors, so the
+-- Cape runs the DoomVault story through the Binky door (quest
+-- 2954) and settles r5, and the Helm runs the DoomVault B story
+-- first, instead of pinning those cells sight unseen.
 --
 -- Guardian detection is the host client's intAQ flag where the
 -- client runs, with the Guardian Patent as the headless fallback;
@@ -39,6 +43,8 @@ local M = {}
 local Shared = require("lib.shared")
 local BoARep = require("bots.rep.blade-of-awe")
 local Leveling = require("bots.farm.leveling")
+local DoomVault = require("bots.story.doomvault.doomvault")
+local DoomVaultB = require("bots.story.doomvault.doomvaultb")
 
 local AWE_SHOP = 1129
 local AWE_MAP = "museum"
@@ -250,6 +256,13 @@ function M.getHelm()
         print("Awe Gears: Helm of Awe already owned")
         return true
     end
+    local called, done = pcall(DoomVaultB.main)
+    if not called then
+        return false, "DoomVault B story failed: " .. tostring(done)
+    end
+    if not done then
+        return false, "DoomVault B story did not complete"
+    end
     local ok, err = M.getAweRelic({ piece = "Helm", quest = 4175,
         fragments = 10, shards = 5, map = "doomvaultb", cell = "r26",
         pad = "Left", monster = "Undead Raxgore" })
@@ -265,6 +278,13 @@ function M.getCape()
     if bot.inventory.owns("Cape of Awe") then
         print("Awe Gears: Cape of Awe already owned")
         return true
+    end
+    if not DoomVault.binkyDoor() then
+        return false, "DoomVault Binky door did not open (quest 2954)"
+    end
+    local entered, enterErr = DoomVault.enterCell("r5")
+    if not entered then
+        return false, "could not reach doomvault r5: " .. tostring(enterErr)
     end
     local ok, err = M.getAweRelic({ piece = "Cape", quest = 4178,
         fragments = 1, shards = 1, map = "doomvault", cell = "r5",
