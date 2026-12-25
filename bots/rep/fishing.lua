@@ -34,17 +34,38 @@ end
 
 local function restock()
     if bot.inventory.count(DYNAMITE) >= RESTOCK_QTY then return true end
-    -- Favor for Faith (1682) is the quest Skua registers while farming
-    -- dynamite; take it when it is still open so its drops can land. The
-    -- wiki documents dynamite only as that quest's x2 reward (the Dynamite
-    -- Shop sells no consumable), so this Slime hunt rests on Skua's
-    -- registered-quest drop; a first live run confirms the pickup.
-    Shared.acceptQuest(1682, { skip_once = true })
-    local ok, err = Shared.huntItem("greenguardwest", {
-        item = DYNAMITE, qty = RESTOCK_QTY, monster = "Slime",
-        cell = "West4", pad = "Right",
-    }, { timeout = false })
-    if not ok then return false, err end
+    -- Dynamite is not a Slime drop: Favor for Faith (1682) pays x2
+    -- Fishing Dynamite (and x7 Fishing Bait) per turn-in, and Skua's
+    -- registered quest turns it in the moment the Fi'shtick lands.
+    -- Hunting slimes for dynamite directly never drops any, so each
+    -- cycle here is accept, hunt one Fi'shtick, turn in, repeat.
+    local stalls = 0
+    while bot.inventory.count(DYNAMITE) < RESTOCK_QTY do
+        local q, acceptErr = Shared.acceptQuest(1682)
+        if not q then
+            return false, "quest 1682 did not accept: " .. tostring(acceptErr)
+        end
+        local ok, err = Shared.huntItem("greenguardwest", {
+            item = "Faith's Fi'shtick", qty = 1, monster = "Slime",
+            cell = "West4", pad = "Right",
+        }, { timeout = false, quest = q })
+        if not ok then
+            return false, "Faith's Fi'shtick hunt failed: " .. tostring(err)
+        end
+        local before = bot.inventory.count(DYNAMITE)
+        local turned, turnErr = Shared.turnIn(q)
+        if not turned then
+            return false, "quest 1682 turn-in failed: " .. tostring(turnErr)
+        end
+        if bot.inventory.count(DYNAMITE) <= before then
+            stalls = stalls + 1
+            if stalls >= 3 then
+                return false, "quest 1682 stopped paying Fishing Dynamite"
+            end
+        else
+            stalls = 0
+        end
+    end
     return true
 end
 
