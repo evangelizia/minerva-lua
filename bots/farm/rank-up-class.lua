@@ -31,6 +31,10 @@ function M.rankUpClass(name, opts)
         print(label .. ": " .. name .. " is not owned")
         return false
     end
+    if Class.isRank10(name) then
+        print(label .. ": " .. name .. " is already rank 10")
+        return true
+    end
     local equipped, equipErr = Class.equipClass(name)
     if not equipped then
         print(label .. ": " .. tostring(equipErr))

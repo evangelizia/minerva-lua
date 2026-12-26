@@ -7,6 +7,8 @@
 --   Class.equipClass(name, itemId?)
 --   Class.useSet(role)
 --   Class.wornClassName()
+--   Class.classPoints(name, itemId?)
+--   Class.isRank10(name, itemId?)
 --
 -- runQuest runs one quest: accept, then its steps in order (hunts,
 -- collects, or a `run` function), then turn it in. Hunts never time out:
@@ -22,6 +24,8 @@
 local Shared = require("lib.shared")
 
 local M = {}
+
+local RANK_10_CP = 302500
 
 local function nameKey(text)
     return tostring(text or ""):lower()
@@ -137,6 +141,16 @@ function M.runQuest(id, steps, opts)
         end
     end
     return true
+end
+
+-- A class item's stack quantity in the bag is its class points, so rank is
+-- readable without equipping the class.
+function M.classPoints(name, itemId)
+    return bot.inventory.count(itemId or name)
+end
+
+function M.isRank10(name, itemId)
+    return M.classPoints(name, itemId) >= RANK_10_CP
 end
 
 -- Equips a named class (optional itemId avoids name collisions) and waits

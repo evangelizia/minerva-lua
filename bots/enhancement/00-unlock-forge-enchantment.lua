@@ -282,16 +282,33 @@ local function buyItem(shopId, map, item, quant)
     return false, item .. " did not arrive after buying it (" .. counts(item) .. ")"
 end
 
+local function currentClass()
+    return Class.wornClassName() or bot.player.class
+end
+
+local function restoreClass(previousClass)
+    if previousClass == nil or previousClass == "" then return true end
+    local ok, err = Class.equipClass(previousClass)
+    if not ok then
+        return false, "could not switch back to " .. tostring(previousClass)
+            .. ": " .. tostring(err)
+    end
+    return true
+end
+
 -- Skua's optional SellQuestClass: put the class worn before the
 -- buy back on, then sell the quest class at its Classhalla shop.
 -- A failed sell only warns (Skua ignores the result too).
 local function sellQuestClass(shopId, className, previousClass)
     local value = MINERVA.inputs["Sell quest class"]
     if value ~= "Yes" then return end
-    if tostring(bot.player.class):lower() == className:lower()
+    if tostring(currentClass() or ""):lower() == className:lower()
         and previousClass ~= nil and previousClass ~= ""
         and bot.inventory.owns(previousClass) then
-        Class.equipClass(previousClass)
+        local restored, restoreErr = restoreClass(previousClass)
+        if not restored then
+            print(LABEL .. ": " .. tostring(restoreErr))
+        end
     end
     bot.shop(shopId, "classhalla"):open()
     local ok, err = bot.inventory.sell(className, 1)
@@ -306,33 +323,25 @@ end
 -- at qty 0, no class-point requirement), and Skua turns in
 -- wearing its farm class, so rank 10 worn is not the gate; the
 -- rank-up stays because an unworn class-point check at turn-in
--- cannot be ruled out from the quest data alone. CP only reads
--- for the worn class, so an already-rank-10 class still costs
--- one equip to prove it: put the previously worn class straight
--- back on, so the essence hunt fights with it instead of the
--- quest class. Returns true, or false and why.
+-- cannot be ruled out from the quest data alone. A class item's
+-- stack quantity is its class points, so an already-rank-10 class
+-- is skipped without equipping it; a needed rank-up swaps back to
+-- the previous class before returning, so the essence hunt fights
+-- with it instead of the quest class. Returns true, or false and
+-- why.
 local function buyAndRankQuestClass(shopId, className, previousClass)
     local bought, buyErr = buyItem(shopId, "classhalla", className, 1)
     if not bought then return false, buyErr end
-    local function alreadyRank10()
-        if tostring(bot.player.class):lower() ~= className:lower() then
-            local equipped = Class.equipClass(className)
-            if not equipped then return false end
-        end
-        return (bot.player.cp or 0) >= 302500
-    end
-    if alreadyRank10() then
+    if Class.isRank10(className) then
         print(LABEL .. ": " .. className .. " already rank 10")
-        if previousClass ~= nil and previousClass ~= ""
-            and tostring(bot.player.class):lower() ~= previousClass:lower()
-            and bot.inventory.owns(previousClass) then
-            Class.equipClass(previousClass)
-        end
         return true
     end
-    if not RankUp.rankUpClass(className, { label = LABEL }) then
+    local ranked = RankUp.rankUpClass(className, { label = LABEL })
+    local restored, restoreErr = restoreClass(previousClass)
+    if not ranked then
         return false, className .. " rank 10 not reached"
     end
+    if not restored then return false, restoreErr end
     return true
 end
 
@@ -1339,7 +1348,7 @@ function M.vim()
     end
     if not M.forgeHelmEnhancement() then return false end
     print(LABEL .. ": unlocking Enhancement: Vim")
-    local previousClass = bot.player.class
+    local previousClass = currentClass()
     if not blacksmithing(7) then return false end
     local bought, buyErr = buyAndRankQuestClass(172, "Rogue", previousClass)
     if not bought then
@@ -1360,7 +1369,7 @@ function M.examen()
     end
     if not M.vim() then return false end
     print(LABEL .. ": unlocking Enhancement: Examen")
-    local previousClass = bot.player.class
+    local previousClass = currentClass()
     local bought, buyErr = buyAndRankQuestClass(176, "Healer", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
@@ -1380,7 +1389,7 @@ function M.anima()
     end
     if not M.examen() then return false end
     print(LABEL .. ": unlocking Enhancement: Anima")
-    local previousClass = bot.player.class
+    local previousClass = currentClass()
     local bought, buyErr = buyAndRankQuestClass(170, "Warrior", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
@@ -1400,7 +1409,7 @@ function M.pneuma()
     end
     if not M.anima() then return false end
     print(LABEL .. ": unlocking Enhancement: Pneuma")
-    local previousClass = bot.player.class
+    local previousClass = currentClass()
     local bought, buyErr = buyAndRankQuestClass(174, "Mage", previousClass)
     if not bought then
         print(LABEL .. ": " .. tostring(buyErr))
