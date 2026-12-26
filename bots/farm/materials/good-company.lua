@@ -46,27 +46,43 @@ function M.farm(item, quant)
     print("GoodCompany: farming " .. item .. " to " .. quant
         .. " (holding " .. owned(item) .. ")")
     while owned(item) < quant do
-        local q, err = Shared.acceptQuest(QUEST)
-        if not q then
-            print("GoodCompany: quest " .. QUEST .. " did not accept: "
-                .. tostring(err))
-            return false, err
-        end
-        local target = bot.inventory.count(TEMP_ITEM) + TEMP_QTY
+        local q = bot.quest(QUEST)
         local ownedBeforeHunt = owned(item)
-        local hunted, huntErr = Shared.huntMonster(MAP, MONSTER,
-            TEMP_ITEM, target, { timeout = false, quest = q })
-        if not hunted then
-            -- The quest can turn in mid-hunt once Sparred With fills;
-            -- the reward landing is that turn-in, so resume the loop
-            -- (which re-accepts) instead of failing the farm.
-            if q.isAccepted() or owned(item) <= ownedBeforeHunt then
-                print("GoodCompany: hunt " .. TEMP_ITEM .. " failed: "
-                    .. tostring(huntErr))
-                return false, huntErr
+        local turnedMidHunt = false
+        if not (q.isReady and q.isReady()) then
+            local accepted, err = Shared.acceptQuest(QUEST)
+            if not accepted then
+                print("GoodCompany: quest " .. QUEST .. " did not accept: "
+                    .. tostring(err))
+                return false, err
             end
-            print("GoodCompany: quest turned in mid-hunt, resuming")
-        else
+            q = accepted
+            -- The quest needs TEMP_QTY Sparred With in total and
+            -- auto-completes there, so hunt to that absolute count
+            -- (temp only): leftover progress from an earlier hunt
+            -- counts toward it, and hunting past it strands the
+            -- hunt on a completed quest whose temp item stops
+            -- dropping.
+            local hunted, huntErr = Shared.huntMonster(MAP, MONSTER,
+                TEMP_ITEM, TEMP_QTY,
+                { timeout = false, quest = q, temp = true })
+            if not hunted then
+                if owned(item) > ownedBeforeHunt then
+                    -- The quest turned in mid-hunt and the reward
+                    -- landed; resume the loop (which re-accepts).
+                    print("GoodCompany: quest turned in mid-hunt, resuming")
+                    turnedMidHunt = true
+                elseif q.isAccepted()
+                    or not (q.isReady and q.isReady()) then
+                    print("GoodCompany: hunt " .. TEMP_ITEM .. " failed: "
+                        .. tostring(huntErr))
+                    return false, huntErr
+                end
+                -- Otherwise the hunt stopped on the auto-completed
+                -- quest (temp full, ready to turn in): fall through.
+            end
+        end
+        if not turnedMidHunt then
             local before = bot.inventory.count(item)
             local turned, turnErr = Shared.turnIn(q, {
                 register_rewards = true, choice = item })

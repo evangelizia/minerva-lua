@@ -1575,7 +1575,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e03635a20d255eab71750984338f97b96c00e3d5fb961c0aab50186908eae884"
+    "sha256": "246d2225feebd7a70ce23ba51352324fc2534d7c9108300721d26ebf9885ac22"
   },
   {
     "path": "bots/farm/materials/las-gratitude.lua",
