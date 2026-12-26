@@ -1016,7 +1016,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "0473781bfadacd77d5961c33b58ad0c9a2ff0de05338a7a48c8d63e2e992230a"
+    "sha256": "164df9f44f6f9dc2b6725d18d23b0881e9a10b9d4bebda13dbbe9d7960a7981d"
   },
   {
     "path": "bots/dailies/crypto-token.lua",

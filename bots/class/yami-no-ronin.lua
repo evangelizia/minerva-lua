@@ -129,9 +129,26 @@ local function isLegion()
     return Shared.chainCompleted(bot.quest(LEGION_GATE))
 end
 
+-- The Dark Ally chapter opens the chain slot quests 7409/7410/7443
+-- sit on; Skua runs it at the head of Yami() and
+-- BlademasterSwordScroll(), so the exported ensure* helpers do the
+-- same instead of failing their first accept on a fresh account.
+local function ensureDarkAlly()
+    local called, result, callErr = pcall(DarkAlly.main)
+    if not called then
+        return false, "Dark Ally story: " .. tostring(result)
+    end
+    if result == false then
+        return false, "Dark Ally story: " .. tostring(callErr)
+    end
+    return true
+end
+
 local function ensureBlademasterScroll(legion)
     if Shared.ensureBag("Blademaster Sword Scroll", 1) then return true end
     if legion == nil then legion = isLegion() end
+    local darkAllyOk, darkAllyErr = ensureDarkAlly()
+    if not darkAllyOk then return false, darkAllyErr end
     local ok, err
     if legion then
         print(LABEL .. ": farming Blademaster Sword Scroll (Legion path)")
@@ -184,6 +201,8 @@ end
 
 local function ensureYami(quant)
     local stalls = 0
+    local darkAllyOk, darkAllyErr = ensureDarkAlly()
+    if not darkAllyOk then return false, darkAllyErr end
     useSet("farm")
     while total("Yami") < quant do
         bot.drop.add("Yami")
@@ -323,13 +342,8 @@ function M.getYamiNoRonin(opts)
     local legion = isLegion()
     print(LABEL .. ": " .. (legion and "Legion" or "Non-Legion") .. " path")
 
-    local called, result, callErr = pcall(DarkAlly.main)
-    if not called then
-        return false, "Dark Ally story: " .. tostring(result)
-    end
-    if result == false then
-        return false, "Dark Ally story: " .. tostring(callErr)
-    end
+    local darkAllyOk, darkAllyErr = ensureDarkAlly()
+    if not darkAllyOk then return false, darkAllyErr end
 
     local ok, err = runQuest(FINAL_QUEST, {
         { run = function() return ensureBlademasterScroll(legion) end },
