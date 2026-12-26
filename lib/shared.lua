@@ -801,8 +801,8 @@ function M.buyAndWait(shopId, map, item, qty, opts)
     opts = opts or {}
     local shop = bot.shop(shopId, map)
     local opened = pcall(function() shop:open() end)
+    local row
     if opened then
-        local row
         if opts.shopItemId then
             local info = shop:info()
             for _, candidate in ipairs((info and info.items) or {}) do
@@ -815,30 +815,48 @@ function M.buyAndWait(shopId, map, item, qty, opts)
             local rowOk, found = pcall(function() return shop:row(item) end)
             if rowOk then row = found end
         end
-        if row and row.turnin then
-            local stack = row.qty and row.qty > 0 and row.qty or 1
-            local merges = math.ceil(qty / stack)
-            for _, need in ipairs(row.turnin) do
-                M.ensureBag(need.item_id, need.qty * merges)
+    end
+    local function ensureTurnins(want)
+        if not (row and row.turnin) then return end
+        local stack = row.qty and row.qty > 0 and row.qty or 1
+        local merges = math.ceil(want / stack)
+        for _, need in ipairs(row.turnin) do
+            M.ensureBag(need.item_id, need.qty * merges)
+        end
+    end
+    -- A buy can be refused against the client's shop cooldown or
+    -- land late or short: Shop:buy answers true after sending,
+    -- without checking the server took it. Retry the shortfall a
+    -- few times (each arrival wait also spaces the buys past the
+    -- cooldown) instead of failing the whole run on the first
+    -- miss; deterministic buy problems (missing turn-ins, funds)
+    -- still return at once.
+    local target = bot.inventory.count(item) + qty
+    for attempt = 1, 3 do
+        local shortfall = target - bot.inventory.count(item)
+        if shortfall <= 0 then return true end
+        ensureTurnins(shortfall)
+        local before = bot.inventory.count(item)
+        local called, bought, err = pcall(function()
+            if opts.shopItemId then
+                return shop:buyShopItemId(opts.shopItemId, shortfall,
+                    { coins = opts.coins })
             end
+            return shop:buy(item, shortfall, { coins = opts.coins })
+        end)
+        if not called then
+            return false, "shop " .. shopId .. " failed: " .. tostring(bought)
+        end
+        if not bought then return false, tostring(err) end
+        if M.waitFor(item, before + shortfall, { timeout = 5000 }) then
+            return true
+        end
+        if attempt < 3 then
+            -- Grants that landed in the bank still count once drawn in.
+            M.withdrawBank(item)
         end
     end
-    local before = bot.inventory.count(item)
-    local called, bought, err = pcall(function()
-        if opts.shopItemId then
-            return shop:buyShopItemId(opts.shopItemId, qty,
-                { coins = opts.coins })
-        end
-        return shop:buy(item, qty, { coins = opts.coins })
-    end)
-    if not called then
-        return false, "shop " .. shopId .. " failed: " .. tostring(bought)
-    end
-    if not bought then return false, tostring(err) end
-    if not M.waitFor(item, before + qty, { timeout = 5000 }) then
-        return false, tostring(item) .. " did not arrive after buying it"
-    end
-    return true
+    return false, tostring(item) .. " did not arrive after buying it"
 end
 
 -- Repeats one quest cycle (accept, harvest, turn in) until the
