@@ -28,7 +28,12 @@
 -- (quest 2937), and a plain base stat (Luck/Wizard/Healer/Fighter)
 -- means that type's classic enhancement. If no preference is usable,
 -- the slot follows the class base stat with that classic enhancement
--- instead of being skipped. Forge specials are gated
+-- instead of being skipped; Luck-base classes try the plain Forge
+-- enhancement for the slot before that base fallback, since Forge's
+-- STR/INT/LUK distribution beats Lucky's spread for them (typed
+-- bases such as Wizard/Fighter/Healer beat Forge on their main
+-- stat, so they keep the base fallback directly). Forge specials
+-- are gated
 -- on their unlock quest (bots/enhancement/
 -- 00-unlock-forge-enchantment farms those), and Hearty additionally
 -- on Grimskull Trolling rank 7. Where the sheet gives a class two
@@ -251,15 +256,16 @@ local function unlocked(special)
     return true
 end
 
--- The best row for a slot word in an opened shop: highest level the
--- account can wear, upgrade rows only for members, like Skua. Level
--- nil rows rank below any level.
-local function bestBasicRow(shopInfo, slotWord)
+-- The best row matching a predicate in an opened shop: highest
+-- level the account can wear, upgrade rows only for members, like
+-- Skua. Shop rows arrive level-ascending, so first match alone
+-- would pick the level 30 row of every enhancement.
+local function bestRow(shopInfo, matches)
     local level = bot.player.level or 1
     local member = bot.player.upgraded and true or false
     local best
     for _, row in ipairs(shopInfo.items) do
-        if norm(row.name):find(slotWord, 1, true) then
+        if matches(row) then
             local rowLevel = row.level or 0
             if rowLevel <= level and (member or not row.upgrade) then
                 if not best
@@ -275,11 +281,21 @@ local function bestBasicRow(shopInfo, slotWord)
     return best
 end
 
+local function bestBasicRow(shopInfo, slotWord)
+    return bestRow(shopInfo, function(row)
+        return norm(row.name):find(slotWord, 1, true)
+    end)
+end
+
 local function specialRow(shopInfo, match)
-    for _, row in ipairs(shopInfo.items) do
-        if norm(row.name):find(match, 1, true) then return row end
-    end
-    return nil
+    return bestRow(shopInfo, function(row)
+        return norm(row.name):find(match, 1, true)
+    end)
+end
+
+local function logOldEngineRows()
+    log("shop rows carry no level/upgrade fields (old engine);",
+        "update Minerva to use Auto Enchant")
 end
 
 local function alreadyWearing(row, enhRow)
@@ -359,6 +375,10 @@ local function enhanceSlot(slot, plan)
             log("no", plan.label, "row in forge shop", tostring(plan.entry.shop))
             return false
         end
+        if enhRow.level == nil then
+            logOldEngineRows()
+            return false
+        end
         return applyEnhancement(slot, target, plan.entry.shop, enhRow)
     end
 
@@ -380,6 +400,10 @@ local function enhanceSlot(slot, plan)
         local enhRow = specialRow(info, plan.match)
         if not enhRow then
             log("no", plan.label, "row in shop", tostring(shopId))
+            return false
+        end
+        if enhRow.level == nil then
+            logOldEngineRows()
             return false
         end
         return applyEnhancement(slot, target, shopId, enhRow)
@@ -407,8 +431,7 @@ local function enhanceSlot(slot, plan)
         -- before the shop-row fields landed: ranking them here
         -- picks the cheapest (level 1) row, and a non-member can
         -- be handed an upgrade row the server silently refuses.
-        log("shop rows carry no level/upgrade fields (old engine);",
-            "update Minerva to use Auto Enchant")
+        logOldEngineRows()
         return false
     end
     return applyEnhancement(slot, target, shopId, enhRow)
@@ -469,6 +492,25 @@ local function presetPlan(slot, values, rowBase)
         end
     end
     if blocked then
+        -- Luck-base classes: plain Forge (STR/INT/LUK, no
+        -- DEX/WIS/END) beats the Lucky spread on weapon/helm/cape
+        -- when its early forge quest is done. Typed bases keep
+        -- their stronger main stat through the base fallback below.
+        if rowBase == "Luck" then
+            local forgeName = names["Forge"]
+            local forgeEntry = forgeName and SPECIALS[slot]
+                and SPECIALS[slot][forgeName]
+            if forgeEntry and unlocked(forgeEntry) then
+                if blocked.kind == "invalid" then
+                    log(slot, "unknown enhancement:", blocked.label,
+                        "; following Forge enhancement")
+                else
+                    log(slot, blocked.label, "is locked (", blocked.reason,
+                        "); following Forge enhancement")
+                end
+                return { kind = "special", entry = forgeEntry, label = "Forge" }
+            end
+        end
         local fallback = basePlan(rowBase)
         if fallback then
             if blocked.kind == "invalid" then
