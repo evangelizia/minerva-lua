@@ -26,7 +26,9 @@
 -- Sheet values are preferences in order: the first unlocked forge
 -- special wins, Awe Blast/Health Vamp/Mana Vamp need the Awe unlock
 -- (quest 2937), and a plain base stat (Luck/Wizard/Healer/Fighter)
--- means that type's classic enhancement. Forge specials are gated
+-- means that type's classic enhancement. If no preference is usable,
+-- the slot follows the class base stat with that classic enhancement
+-- instead of being skipped. Forge specials are gated
 -- on their unlock quest (bots/enhancement/
 -- 00-unlock-forge-enchantment farms those), and Hearty additionally
 -- on Grimskull Trolling rank 7. Where the sheet gives a class two
@@ -157,7 +159,10 @@ local SLOT_WORD = {
 local EQUIP_SLOTS = {
     weapon = { "Weapon" },
     helm = { "he", "Helm" },
-    cape = { "co", "Cape" },
+    -- Cape enhancements apply to the back slot (`ba`, the
+    -- Enchanted Cape of Awe kind of item), not `co`, which holds
+    -- a coat/armor piece the cape row cannot enhance.
+    cape = { "ba", "Cape" },
     class = { "ar", "Class" },
 }
 
@@ -423,9 +428,10 @@ end
 -- The plan for one slot from a sheet row's values for that slot: the
 -- first usable preference wins (an unlocked forge special, an Awe
 -- special when Awe is unlocked, or a plain base stat). When no
--- preference is usable, the first locked or unknown preference is
--- returned as a blocked plan so the slot logs why it was skipped
--- instead of silently doing nothing.
+-- preference is usable, the slot follows the class base stat with
+-- that classic enhancement (logging the locked or unknown first
+-- preference it fell back from); the blocked plan is only returned
+-- when the class base itself has no classic shop.
 local function presetPlan(slot, values, rowBase)
     local names = SHEET_SPECIAL_NAMES[slot] or {}
     local blocked
@@ -460,6 +466,19 @@ local function presetPlan(slot, values, rowBase)
             if not entry then
                 block({ kind = "invalid", label = value })
             end
+        end
+    end
+    if blocked then
+        local fallback = basePlan(rowBase)
+        if fallback then
+            if blocked.kind == "invalid" then
+                log(slot, "unknown enhancement:", blocked.label,
+                    "; following class enchantment", rowBase)
+            else
+                log(slot, blocked.label, "is locked (", blocked.reason,
+                    "); following class enchantment", rowBase)
+            end
+            return fallback
         end
     end
     return blocked
