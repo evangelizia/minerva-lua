@@ -16,7 +16,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "9d61cab8e8672ec9145fc5e6defc012d5d2cb9849ceea54586ada6a308ff1f19"
+    "sha256": "347ab5c8fc641d4f5b9aa4421a2f913e14373d2b74915decf2476b55c18d604d"
   },
   {
     "path": "bots/basic/kill-all.lua",

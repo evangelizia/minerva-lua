@@ -36,7 +36,9 @@
 -- is skipped, so rerunning the script does not spend gold again. The
 -- reply is waited on and the worn enhancement re-read before success
 -- is logged. On the host the packet is injected, so the game window
--- may not redraw the enhancement until the inventory refreshes.
+-- may not redraw the enhancement until the inventory refreshes. Shop
+-- rows must carry their level and upgrade flag (current engine);
+-- older builds stop in the base path instead of mis-picking a row.
 
 local IS_MAIN = bot.isMain()
 
@@ -386,6 +388,15 @@ local function enhanceSlot(slot, plan)
     if not enhRow then
         log("no", plan.base, SLOT_WORD[slot], "enhancement in shop",
             tostring(shopId), "for this level")
+        return false
+    end
+    if enhRow.level == nil then
+        -- Rows carry no level (or upgrade flag) on engines built
+        -- before the shop-row fields landed: ranking them here
+        -- picks the cheapest (level 1) row, and a non-member can
+        -- be handed an upgrade row the server silently refuses.
+        log("shop rows carry no level/upgrade fields (old engine);",
+            "update Minerva to use Auto Enchant")
         return false
     end
     return applyEnhancement(slot, target, shopId, enhRow)
