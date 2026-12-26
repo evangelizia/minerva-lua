@@ -3515,6 +3515,29 @@
     "sha256": "acb891579f4440073cc4dd825fc46a4148722796634599c9a5598db97e76e169"
   },
   {
+    "path": "bots/items/boosted/hollowborn-envoy-of-chaos.lua",
+    "kind": "bots",
+    "name": "Hollowborn Envoy of Chaos",
+    "keywords": [
+      "hollowborn envoy of chaos",
+      "hollowborn chaos envoy",
+      "envoy of chaos",
+      "chaos envoy",
+      "hollowdeep",
+      "stirring discord",
+      "in the beasts shadow",
+      "unique quarry",
+      "wavering illusions",
+      "shadows of disdain",
+      "persisting mayhem",
+      "drakath armor",
+      "lae"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f80933c3992dc8a86eb6ea4583d315f1e8e347fa4e7c082896f0ec2afa8f6eac"
+  },
+  {
     "path": "bots/items/boosted/hollowborn-paladin.lua",
     "kind": "bots",
     "name": "Hollowborn Paladin",
@@ -8419,6 +8442,23 @@
     "class": [],
     "autoload": [],
     "sha256": "696d6d6be2cec4c61876c5499d2d1d8649e0244eec2498b18d694e7316923d0b"
+  },
+  {
+    "path": "bots/story/titan-attack.lua",
+    "kind": "bots",
+    "name": "Titan Attack",
+    "keywords": [
+      "story",
+      "titan attack",
+      "titanattack",
+      "titanstrike",
+      "titandrakath",
+      "titan drakath",
+      "heroic titan"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f725ee9c9d4eabc882d7f032269efd1abc7757e63ec8104b66ad1ed7b3266819"
   },
   {
     "path": "bots/story/tower-of-doom.lua",
