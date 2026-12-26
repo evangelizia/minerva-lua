@@ -720,7 +720,14 @@ local checkpointArea
 function M.huntWithCheckpoint(req, opts)
     opts = opts or {}
     if req.cell or req.pad then
-        local arrived = bot.travel(req.map, req.cell, req.pad)
+        -- bot.travel raises when the join itself never lands; its
+        -- false answer is only a failed cell entry. Report the raise
+        -- as this helper's hunt failure instead of killing the
+        -- calling script with a traceback.
+        local called, arrived = pcall(bot.travel, req.map, req.cell, req.pad)
+        if not called then
+            return false, tostring(arrived)
+        end
         if arrived == false then
             return false, "could not enter " .. tostring(req.map)
                 .. (req.cell and (" " .. tostring(req.cell)) or "")
@@ -736,11 +743,17 @@ function M.huntWithCheckpoint(req, opts)
     if req.cell or req.pad then checkpoint() end
     local timeout = opts.timeout
     if timeout == nil then timeout = req.timeout end
-    local ok, err = bot.hunt(req.item, req.qty, {
+    -- bot.hunt travels by map itself when no cell was entered above,
+    -- so its join failure raises the same way; convert it too.
+    local called, ok, err = pcall(bot.hunt, req.item, req.qty, {
         map = req.map,
         monster = req.monster,
         timeout = timeout,
     })
+    if not called then
+        if not (req.cell or req.pad) then checkpoint() end
+        return false, tostring(ok)
+    end
     if not (req.cell or req.pad) then checkpoint() end
     return ok, err
 end
