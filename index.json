@@ -1904,7 +1904,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "2cd3452e14e95dfdf872765f334f560c31a83aaf8359f4ee0e03a0ad22530b2f"
+    "sha256": "34bb5d640ccd1ac6627e12ac159754063495fa1bf01d3077440636a9d9a46651"
   },
   {
     "path": "bots/farm/merges/celestial-challenger.lua",
