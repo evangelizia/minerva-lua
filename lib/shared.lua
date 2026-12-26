@@ -308,13 +308,25 @@ local function partyCollectDone(items)
     return true
 end
 
+-- bot.travel raises when a join never lands (its own retry budget
+-- is spent inside it); its false answer is only a failed cell entry
+-- after a join that landed. The helpers below answer ok/err instead
+-- of killing the calling script, so they travel through this soft
+-- wrapper: the travel answer on success, false plus the join reason
+-- on a raise.
+local function travelSoft(map, cell, pad)
+    local called, arrived = pcall(bot.travel, map, cell, pad)
+    if not called then return false, tostring(arrived) end
+    return arrived
+end
+
 function M.collectMapItems(map, items, opts)
     opts = opts or {}
     local helper = opts.helper or hostHelperActive()
     local timeout = opts.timeout
         or (helper and HELPER_COLLECT_TIMEOUT or COLLECT_TIMEOUT)
     local pace = opts.pace or COLLECT_PACE
-    local arrived, joinErr = bot.travel(map)
+    local arrived, joinErr = travelSoft(map)
     if arrived == false then
         return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
     end
@@ -397,7 +409,7 @@ function M.collectSends(map, sends, items, opts)
     local timeout = opts.timeout or 120000
     local helper = opts.helper or hostHelperActive()
     local pace = opts.pace or COLLECT_PACE
-    local arrived, joinErr = bot.travel(map)
+    local arrived, joinErr = travelSoft(map)
     if arrived == false then
         return false, "could not join " .. tostring(map) .. ": " .. tostring(joinErr)
     end
@@ -489,20 +501,22 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     elseif bagCount(item, opts) >= qty and bot.party.huntDone(item, qty) then
         return finish(true)
     end
-    local arrived = bot.travel(map, cell, pad)
-    if arrived == false then
+    local arrived, travelErr = travelSoft(map, cell, pad)
+    if arrived == false and travelErr == nil then
         -- A slow map load can fail the first entry (the walk is refused
         -- while the client SWF is still loading, then the transfer hits
         -- "already in room"); by a retry the frame has settled. Three
         -- tries, like ensureInCell below, before giving up on the join.
         for _ = 1, 3 do
             bot.wait(1000)
-            arrived = bot.travel(map, cell, pad)
+            arrived, travelErr = travelSoft(map, cell, pad)
             if arrived then break end
+            if travelErr ~= nil then break end
         end
     end
     if arrived == false then
-        return finish(false, "could not join " .. tostring(map))
+        return finish(false, "could not join " .. tostring(map)
+            .. (travelErr and (": " .. travelErr) or ""))
     end
     if engine.player.map == nil or name_key(engine.player.map) ~= name_key(map) then
         return finish(false, "could not join " .. tostring(map))
@@ -523,7 +537,7 @@ function M.huntInCell(map, cell, pad, monster, item, qty, opts)
     local function ensureInCell()
         for _ = 1, 3 do
             if inHuntCell() then return true end
-            if bot.travel(map, cell, pad) == false then return false end
+            if travelSoft(map, cell, pad) == false then return false end
         end
         return inHuntCell()
     end
@@ -659,9 +673,10 @@ function M.huntMonster(map, monster, item, qty, opts)
         and bot.party.huntDone(item, qty or 1) then
         return true
     end
-    local arrived = bot.travel(map)
+    local arrived, joinErr = travelSoft(map)
     if arrived == false then
         return false, "could not join " .. tostring(map)
+            .. (joinErr and (": " .. joinErr) or "")
     end
     if bot.player.map == nil or name_key(bot.player.map) ~= name_key(map) then
         return false, "could not join " .. tostring(map)
