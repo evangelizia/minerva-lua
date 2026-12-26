@@ -200,7 +200,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8e2bbfbc2fede28d1d0b1162a8859d230f538afdea1b91b595daae9af34aff1f"
+    "sha256": "15304e01f9b5e2aca2c2c0b68cf996ec5f06d570ff034af214bfa77fdc70f3b5"
   },
   {
     "path": "bots/class/assassin.lua",
@@ -8438,6 +8438,29 @@
     "class": [],
     "autoload": [],
     "sha256": "5c63e756c9cafed765390238227f6fd2dcb50b9b4d756a26698c3fc5a2c008fc"
+  },
+  {
+    "path": "bots/story/xans-lair.lua",
+    "kind": "bots",
+    "name": "Xan's Lair Story",
+    "keywords": [
+      "story",
+      "xan",
+      "xan saga",
+      "xans saga",
+      "xan's lair",
+      "lair",
+      "volcano",
+      "xantown",
+      "xancave",
+      "shurpu",
+      "andesi",
+      "scoria",
+      "warlic"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "813d369d2ce105f44466e392532f8a8497a9dc5f65358a9b49d96f72aedb208d"
   },
   {
     "path": "bots/story/yokai/00-yokai.lua",

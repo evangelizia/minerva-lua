@@ -8,13 +8,13 @@
 -- and buys the class (item 36920) from shop 1303 in darkthronehub.
 --
 -- Reused instead of reimplemented: Good and SpellCrafting reputation
--- (bots/rep/good, bots/rep/spellcrafting), Gold Vouchers for the Arcane Quill
+-- (bots/rep/good, bots/rep/spellcrafting), the Xan's Lair story
+-- (bots/story/xans-lair), Gold Vouchers for the Arcane Quill
 -- (lib/gold-voucher), the quest/hunt/collect/shop helpers in lib/shared and
 -- lib/bot, and the doomvault story through the Binky door
 -- (bots/story/doomvault/doomvault) and the mine-crafting unlock
 -- (lib/minecrafting). Prerequisites with no reusable module yet are
--- inlined below: 1000 Undead Energy for 5464, Xan's Lair for 5469,
--- and the Paladin unlock.
+-- inlined below: 1000 Undead Energy for 5464 and the Paladin unlock.
 --
 -- Not ported, matching the other class ports: Skua's EquipClass choices and
 -- boosts (fights use the equipped class), its gold farm (the 500k Exalted
@@ -40,16 +40,13 @@ local ARCHMAGE_INK_ID = 13289
 local UNDEAD_ENERGY_QTY = 1000
 
 local DoomVault = require("bots.story.doomvault.doomvault")
+local XansLair = require("bots.story.xans-lair")
 local Good = require("bots.rep.good")
 local MineCrafting = require("lib.minecrafting")
 local Shared = require("lib.shared")
 local RankUp = require("bots.farm.rank-up-class")
 local Spellcrafting = require("bots.rep.spellcrafting")
 local Voucher = require("lib.gold-voucher")
-
-local function nameKey(text)
-    return tostring(text or ""):lower()
-end
 
 local chainCompleted = Shared.chainCompleted
 
@@ -149,24 +146,6 @@ local function runQuest(id, steps, opts)
     return true
 end
 
-local function runQuestList(list)
-    for _, entry in ipairs(list) do
-        local ok, err = runQuest(entry.id, entry.steps, entry.opts)
-        if not ok then
-            print("ArchPaladin: " .. tostring(err))
-            return false
-        end
-    end
-    return true
-end
-
-local function leaveXanTown()
-    if engine.player.map and nameKey(engine.player.map) == "xantown" then
-        bot.move("r12", "Left")
-    end
-    return true
-end
-
 -- CoreBLOD.UnlockMineCrafting lives in lib/minecrafting now.
 local function unlockMineCrafting()
     local ok, err = MineCrafting.unlock()
@@ -181,147 +160,6 @@ local function farmUndeadEnergy()
     local ok, err = Shared.huntInCell("battleunderb", "Enter", "Spawn", nil,
         "Undead Energy", UNDEAD_ENERGY_QTY, { timeout = false })
     if not ok then return false, err end
-    return true
-end
-
--- XansLair.DoAll: the volcano levels (1242-1261, slot 53 values 1-20), the
--- Andesi and Scoria quests (1733-1740), then Warlic's library quests
--- (2151-2157). Collect sends are the map item ids Skua collects.
-local XAN_VOLCANO = {
-    { id = 1242, steps = {
-        { map = "volcano", monster = "Lava Golem", item = "Charred Clue", qty = 7 },
-    } },
-    { id = 1243, steps = {
-        { map = "volcano", collect = { { send = 526, item = "Eternal Ember", qty = 3 } } },
-        { map = "volcano", monster = "Fire Imp", item = "Broiled Clue", qty = 7 },
-    } },
-    { id = 1244, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Cauterized Clue", qty = 1 },
-    } },
-    { id = 1245, steps = {
-        { map = "volcano", collect = { { send = 527, item = "Blazing Campfire", qty = 8 } } },
-        { map = "volcano", monster = "Lava Golem", item = "Blazing Clue", qty = 10 },
-    } },
-    { id = 1246, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Combustible Clue", qty = 1 },
-    } },
-    { id = 1247, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Flaming Clue", qty = 10 },
-    } },
-    { id = 1248, steps = {
-        { map = "volcano", collect = { { send = 528, item = "Wisps of Smoke", qty = 12 } } },
-    } },
-    { id = 1249, steps = {
-        { map = "volcano", monster = "Flamethrower Dwakel", item = "Toasted Clue", qty = 1 },
-    } },
-    { id = 1250, steps = {
-        { map = "volcano", collect = { { send = 529, item = "Lava Shard", qty = 8 } } },
-        { map = "volcano", monster = "Fire Imp", item = "Torched Clue", qty = 10 },
-    } },
-    { id = 1251, steps = {
-        { map = "volcano", monster = "Flamethrower Dwakel", item = "Incincerated Clue", qty = 1 },
-    } },
-    { id = 1252, steps = {
-        { map = "volcano", collect = { { send = 530, item = "Basalt Rock", qty = 10 } } },
-        { map = "volcano", monster = "Fire Imp", item = "Melted Clue", qty = 10 },
-    } },
-    { id = 1253, steps = {
-        { map = "volcano", monster = "Flame Elemental", item = "Ash-Covered Clue", qty = 1 },
-    } },
-    { id = 1254, steps = {
-        { map = "volcano", collect = { { send = 531, item = "Kindling Log", qty = 12 } } },
-    } },
-    { id = 1255, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Roasted Clue", qty = 15 },
-    } },
-    { id = 1256, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Scorched Clue", qty = 1 },
-    } },
-    { id = 1257, steps = {
-        { map = "volcano", collect = { { send = 532, item = "Flaming Torches", qty = 10 } } },
-    } },
-    { id = 1258, steps = {
-        { map = "volcano", monster = "Flamethrower Dwakel", item = "Seared Clue", qty = 1 },
-    } },
-    { id = 1259, steps = {
-        { map = "volcano", monster = "Fire Imp", item = "Singed Clue", qty = 15 },
-    } },
-    { id = 1260, steps = {
-        { map = "volcano", collect = { { send = 533, item = "Living Eternal Ember", qty = 6 } } },
-        { map = "volcano", monster = "Fire Imp", item = "Smoking Clue", qty = 13 },
-    } },
-    { id = 1261, steps = {
-        { map = "volcano", monster = "Magman", item = "Magman Defeated", qty = 1 },
-    } },
-}
-
-local XAN_TOWN = {
-    { id = 1733, steps = {
-        { map = "xantown", collect = { { send = 922, item = "The Mill is Sealed", qty = 1 } } },
-    } },
-    { id = 1734, steps = {
-        { map = "xantown", monster = "Fire Imp", item = "The Mill Key", qty = 1 },
-    } },
-    { id = 1735, steps = {
-        { map = "xantown", monster = "Fire Imp", item = "Fire Monster Cleared", qty = 12 },
-    } },
-    { id = 1736, steps = {
-        { map = "xantown", monster = "Fire Imp", item = "The Only Bucket In Town", qty = 1 },
-    } },
-    { id = 1737, steps = {
-        { map = "xantown", collect = { { send = 923, item = "Blazing Inferno Doused", qty = 4 } } },
-    } },
-    { id = 1738, steps = {
-        { map = "xantown", collect = { { send = 924, item = "Andesi's Pendant", qty = 1 } } },
-    } },
-    { id = 1739, steps = {
-        { map = "xantown", collect = { { send = 925, item = "Deliver Pendant to Scoria", qty = 1 } } },
-    } },
-    { id = 1740, steps = {
-        { run = leaveXanTown },
-        { map = "xantown", monster = "Xan", item = "Got Some Xanswers", qty = 1 },
-        { run = leaveXanTown },
-    } },
-}
-
-local XAN_WARLIC = {
-    { id = 2151, steps = {
-        { map = "xancave", collect = { { send = 1220, item = "Library Door Located!", qty = 1 } } },
-    } },
-    { id = 2152, steps = {
-        { map = "xancave", monster = "Lava Goblin", item = "Shurpu Fire Gem", qty = 10 },
-    } },
-    { id = 2153, steps = {
-        { map = "xancave", collect = { { send = 1221, item = "Library Door Unlocked", qty = 1 } } },
-    } },
-    { id = 2154, steps = {
-        { map = "xancave", monster = "Lava Goblin", item = "Monster Cleared", qty = 15 },
-    } },
-    { id = 2155, steps = {
-        { map = "xancave", collect = { { send = 1223, item = "Board", qty = 8 } } },
-        { map = "xancave", monster = "Lava Goblin", item = "Fire Salts", qty = 10 },
-        { map = "xancave", monster = "Lava Goblin", item = "Fire Wire", qty = 10 },
-    } },
-    { id = 2156, steps = {
-        { map = "xancave", monster = "Shurpu Ring Guardian", item = "Ring of Shurpu", qty = 1 },
-    } },
-    { id = 2157, steps = {
-        { map = "xancave", collect = { { send = 1222, item = "Here's Xan", qty = 1 } } },
-    } },
-}
-
-local function xanLair()
-    if chainCompleted(bot.quest(2157)) then return true end
-    print("ArchPaladin: running Xan's Lair quests")
-    if not chainCompleted(bot.quest(1261)) then
-        if not runQuestList(XAN_VOLCANO) then return false end
-    end
-    if not chainCompleted(bot.quest(1740)) then
-        if not runQuestList(XAN_TOWN) then return false end
-        leaveXanTown()
-    end
-    if not runQuestList(XAN_WARLIC) then return false end
-    print("ArchPaladin: Xan's Lair complete")
     return true
 end
 
@@ -503,7 +341,7 @@ local function masteringArcane()
     return runQuest(5465, {
         { map = "xantown", cell = "r8", pad = "Left", monster = "Xan",
             item = "Pyromancer Artifact", qty = 1 },
-        { run = leaveXanTown },
+        { run = XansLair.leaveXanTown },
         { map = "dragonheart", monster = "Proto-Air Dracolich",
             item = "Zephyrus Manifesto", qty = 1 },
         { map = "northstar", monster = "Karok The Fallen",
@@ -547,7 +385,7 @@ end
 
 local function righteousSeal()
     local ok, err = runQuest(5469, {
-        { run = xanLair },
+        { run = XansLair.main },
         { map = "xancave", monster = "Shurpu Ring Guardian", item = "Fists of Fire", qty = 1 },
         { run = ensureScroll },
         { map = "onslaughttower", monster = "Golden Caster",
