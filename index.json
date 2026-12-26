@@ -1796,7 +1796,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e2c4a7a75052d939f040de58f731f2d8f6fcad7cf3bc6014b858c41688624f47"
+    "sha256": "460bf9f52ccb5f636665ab0eb5c8c0cac745f4d6c30ede7de91daff1b9fe445f"
   },
   {
     "path": "bots/farm/merges/archive-of-time.lua",
@@ -1904,7 +1904,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "34bb5d640ccd1ac6627e12ac159754063495fa1bf01d3077440636a9d9a46651"
+    "sha256": "6ac751464fcc21d37bf15ab317fd520cee61404d6595e1ff45e73663d8bf5bef"
   },
   {
     "path": "bots/farm/merges/celestial-challenger.lua",

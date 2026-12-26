@@ -23,11 +23,11 @@
 -- tonics brewed by bots/farm/potions).
 --
 -- All 16 sub-merges are taught and forwarded above.
--- Resources 1-21 are farmable today, with two caveats:
--- resource 3 needs quest 7768 unlocked (Shadows of
--- Chaos story, bots/story/shadows-of-chaos), and Termina Temple's
--- Bright Aura row is untaught (BLoD farm not ported;
--- the Battle Cleric row does not need it).
+-- Resources 1-21 are farmable today, with one caveat: Termina
+-- Temple's Bright Aura row is untaught (BLoD farm not ported;
+-- the Battle Cleric row does not need it). Resource 3's quest
+-- 7768 unlock comes from the BrightForest scrap farm running
+-- Shadows of Chaos first.
 
 local IS_MAIN = bot.isMain()
 
