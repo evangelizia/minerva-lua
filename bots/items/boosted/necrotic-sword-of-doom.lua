@@ -272,18 +272,38 @@ local function findAura()
     -- Skua wraps the Necromancer acquire/rank-up in a gear
     -- save/restore: the rank-up leaves the Necromancer worn, so
     -- put the class worn before it back on afterwards (also on
-    -- failure, before the run stops).
+    -- failure, before the run stops). Capture the worn armor's
+    -- item id as well as its name: restoring by id cannot miss
+    -- on a name variant, and the log line shows what was captured
+    -- when the restore is questioned.
+    local worn = engine.inventory.equipped["ar"]
     local previousClass = Class.wornClassName() or bot.player.class
+    local previousItemId = worn and worn.item_id or nil
     local ok, err = Necromancer.getNecromancer({ rankUp = true })
+    local restored, restoreErr
     if previousClass ~= nil and previousClass ~= ""
-        and tostring(previousClass):lower() ~= "necromancer"
-        and bot.inventory.owns(previousClass) then
-        local restored, restoreErr = Class.equipClass(previousClass)
-        if not restored then
-            print("NecroticSwordOfDoom: could not put " .. previousClass
-                .. " back on: " .. tostring(restoreErr)
-                .. " (continuing with equipped class)")
+        and tostring(previousClass):lower() ~= "necromancer" then
+        restored, restoreErr = Class.equipClass(previousClass, previousItemId)
+        if restored then
+            print("NecroticSwordOfDoom: changed back to " .. previousClass)
         end
+    elseif previousClass ~= nil and previousClass ~= "" then
+        -- Already wearing the Necromancer when this step was
+        -- reached (an earlier run left it worn): farm on in the
+        -- saved solo class instead of staying on the Necromancer,
+        -- when a solo set is saved.
+        restored, restoreErr = Class.useSet("solo")
+        if restored then
+            print("NecroticSwordOfDoom: was already on Necromancer, "
+                .. "switched to the saved solo class")
+        end
+    else
+        restoreErr = "no class was recorded as worn before the Necromancer step"
+    end
+    if not restored then
+        print("NecroticSwordOfDoom: could not change back after the "
+            .. "Necromancer step: " .. tostring(restoreErr)
+            .. " (continuing with equipped class)")
     end
     if not ok then return false, err end
     -- Skua picks between the two 'Create the Doom Blade's Aura'

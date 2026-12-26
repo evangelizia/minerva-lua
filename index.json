@@ -3581,7 +3581,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "62c2193ee12ea8391e7b62fef5762af4dce85be527fce1cf2636ce499f1eec98"
+    "sha256": "81bb2bcc253b8fdbb986049d9254b3c2318227aecece42302ca6240716de4adb"
   },
   {
     "path": "bots/items/boosted/radiant-goddess-of-war.lua",
