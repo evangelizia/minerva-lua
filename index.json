@@ -493,25 +493,6 @@
     "sha256": "008974cfb01426b3c621aee7da39c873d14c27e6118e56e7c3c77385307ed357"
   },
   {
-    "path": "bots/class/hollowborn-paladin.lua",
-    "kind": "bots",
-    "name": "Hollowborn Paladin Class",
-    "keywords": [
-      "hollowborn paladin",
-      "hbp",
-      "class",
-      "let's get you a suit",
-      "lae's hardcore contract",
-      "sparrow's blood",
-      "brilliant aura",
-      "condensed mana",
-      "human soul"
-    ],
-    "class": [],
-    "autoload": [],
-    "sha256": "76730e34f8b88f038db645169a9d4096c9753d375c6860dad3004f3c10253181"
-  },
-  {
     "path": "bots/class/hollowborn-vindicator.lua",
     "kind": "bots",
     "name": "Hollowborn Vindicator Class",
@@ -3511,6 +3492,25 @@
     "class": [],
     "autoload": [],
     "sha256": "acb891579f4440073cc4dd825fc46a4148722796634599c9a5598db97e76e169"
+  },
+  {
+    "path": "bots/items/boosted/hollowborn-paladin.lua",
+    "kind": "bots",
+    "name": "Hollowborn Paladin",
+    "keywords": [
+      "hollowborn paladin",
+      "hbp",
+      "armor",
+      "let's get you a suit",
+      "lae's hardcore contract",
+      "sparrow's blood",
+      "brilliant aura",
+      "condensed mana",
+      "human soul"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "f2917852816a7f793ad68681a8d2798e51de1d895ab288c2fbfa5ffdc68003cf"
   },
   {
     "path": "bots/items/boosted/lance-of-time.lua",
