@@ -2229,6 +2229,24 @@
     "sha256": "05ffe2c218ebea94b23287da7d360894c86f80235bcbb533f85d48b08f196ee7"
   },
   {
+    "path": "bots/farm/merges/infernal-arena.lua",
+    "kind": "bots",
+    "name": "Infernal Arena Merge",
+    "keywords": [
+      "infernal arena merge",
+      "scythe of azalith",
+      "azalith",
+      "scythe shard",
+      "infernalarena",
+      "cervus dente",
+      "infernal incantation",
+      "champion's seal"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ed2a5a3e29d4499da864200db041794affd8a6ba35bc6c4aeb5e163bb57d1c1f"
+  },
+  {
     "path": "bots/farm/merges/infernal-paradise.lua",
     "kind": "bots",
     "name": "Infernal Paradise Merge",
