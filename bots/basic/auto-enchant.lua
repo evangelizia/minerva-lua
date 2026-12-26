@@ -333,6 +333,13 @@ local function enhanceSlot(slot, plan)
         return false
     end
 
+    if plan.kind == "locked" then
+        log(slot, plan.label, "is locked (", tostring(plan.reason), ");",
+            slot, "skipped")
+        log("unlock it with Unlock Forge Enchantments first")
+        return false
+    end
+
     if plan.kind == "special" then
         local open, why = unlocked(plan.entry)
         if not open then
@@ -415,9 +422,16 @@ end
 
 -- The plan for one slot from a sheet row's values for that slot: the
 -- first usable preference wins (an unlocked forge special, an Awe
--- special when Awe is unlocked, or a plain base stat).
+-- special when Awe is unlocked, or a plain base stat). When no
+-- preference is usable, the first locked or unknown preference is
+-- returned as a blocked plan so the slot logs why it was skipped
+-- instead of silently doing nothing.
 local function presetPlan(slot, values, rowBase)
     local names = SHEET_SPECIAL_NAMES[slot] or {}
+    local blocked
+    local function block(plan)
+        if not blocked then blocked = plan end
+    end
     for _, value in ipairs(values or {}) do
         local aweMatch = slot == "weapon" and AWE_WEAPON_SPECIALS[value]
         if aweMatch then
@@ -427,16 +441,28 @@ local function presetPlan(slot, values, rowBase)
                     base = mapBase(rowBase), label = value,
                 }
             end
+            block({
+                kind = "locked", label = value,
+                reason = "Awe unlock quest " .. tostring(AWE_UNLOCK_QUEST)
+                    .. " not completed",
+            })
         else
             local entry = SPECIALS[slot] and SPECIALS[slot][names[value] or value]
-            if entry and unlocked(entry) then
-                return { kind = "special", entry = entry, label = value }
+            if entry then
+                local open, why = unlocked(entry)
+                if open then
+                    return { kind = "special", entry = entry, label = value }
+                end
+                block({ kind = "locked", label = value, reason = why })
             end
             local plan = basePlan(value)
             if plan then return plan end
+            if not entry then
+                block({ kind = "invalid", label = value })
+            end
         end
     end
-    return nil
+    return blocked
 end
 
 -- The plan for a typed enhancement name: a forge special, an Awe
