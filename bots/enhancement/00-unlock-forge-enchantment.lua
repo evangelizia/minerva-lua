@@ -577,22 +577,26 @@ end
 -- shadowfortress r12), one token per turn-in, as Skua's
 -- registered-quest hunt loops them.
 local function ensureDragonShinobiTokens(quant)
+    local function tokenCount()
+        return bot.inventory.count("Dragon Shinobi Token")
+            + bot.inventory.count("Dragon Shinobi Token", "bank")
+    end
     local stalls = 0
-    while bot.inventory.count("Dragon Shinobi Token")
-        + bot.inventory.count("Dragon Shinobi Token", "bank") < quant do
+    while tokenCount() < quant do
+        local before = tokenCount()
         local ok, err = runQuest(7924, {
             { map = "shadowfortress", cell = "r12", pad = "Top",
               item = "Perfect Orochi Scales", qty = 10 },
         })
         if not ok then return false, err end
-        if bot.inventory.count("Dragon Shinobi Token")
-            + bot.inventory.count("Dragon Shinobi Token", "bank") < quant then
+        if tokenCount() > before then
+            stalls = 0
+        else
             stalls = stalls + 1
             if stalls >= 3 then
                 return false, "Dragon Shinobi Token did not reach " .. quant
+                    .. " (stopping at " .. tokenCount() .. ")"
             end
-        else
-            stalls = 0
         end
     end
     return true

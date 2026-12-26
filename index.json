@@ -1016,7 +1016,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "164df9f44f6f9dc2b6725d18d23b0881e9a10b9d4bebda13dbbe9d7960a7981d"
+    "sha256": "b84e9d5d41699f5beec50b05312a5b2d3fd6de311b463d78c4c2c013992a0574"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -1219,7 +1219,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "777f387511802541cd254ebf87f1cb68aec9b42ee18c3254c9f43553a622c1e0"
+    "sha256": "48255404d4815f483a7dbe9f244e2df6fbd87beb4ac0d3d0537a88134a6cde99"
   },
   {
     "path": "bots/farm/carcossa-court.lua",

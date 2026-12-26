@@ -206,19 +206,21 @@ local function ensureYami(quant)
     useSet("farm")
     while total("Yami") < quant do
         bot.drop.add("Yami")
+        local before = total("Yami")
         local ok, err = runQuest(7409, {
             { map = "darkally", cell = "r2", pad = "Left",
               item = "Dark Wisp", qty = 444 },
         })
         if not ok then return false, err end
         Shared.ensureBag("Yami", total("Yami"))
-        if total("Yami") < quant then
+        if total("Yami") > before then
+            stalls = 0
+        else
             stalls = stalls + 1
             if stalls >= 3 then
                 return false, "Yami did not reach " .. quant
+                    .. " (stopping at " .. total("Yami") .. ")"
             end
-        else
-            stalls = 0
         end
     end
     return true
@@ -227,18 +229,20 @@ end
 local function ensureFlameForgedMetal(quant)
     local stalls = 0
     while total("Flame-Forged Metal") < quant do
+        local before = total("Flame-Forged Metal")
         local ok, err = runQuest(6975, {
             { map = "underworld", monster = "Frozen Pyromancer",
                 item = "Stolen Flame", qty = 1 },
         })
         if not ok then return false, err end
-        if total("Flame-Forged Metal") < quant then
+        if total("Flame-Forged Metal") > before then
+            stalls = 0
+        else
             stalls = stalls + 1
             if stalls >= 3 then
                 return false, "Flame-Forged Metal did not reach " .. quant
+                    .. " (stopping at " .. total("Flame-Forged Metal") .. ")"
             end
-        else
-            stalls = 0
         end
     end
     return true
