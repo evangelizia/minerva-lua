@@ -165,6 +165,17 @@ function M.equipClass(name, itemId)
         end
         spent = spent + bot.wait(250)
     end
+    -- The client repaints its portrait only on a rank change or a
+    -- later stat packet, so a same-rank class swap (rank 10 to
+    -- rank 10) leaves the old class name and skill icons showing
+    -- until then. Repaint both explicitly on the host once the
+    -- equip is confirmed; the $path arg resolves to the live
+    -- avatar object in the bridge.
+    if bot.isHost() then
+        pcall(engine.call, "call", "world.updatePortrait",
+            { { ["$path"] = "world.myAvatar" } })
+        pcall(engine.call, "call", "world.updateActBar", {})
+    end
     return true
 end
 
