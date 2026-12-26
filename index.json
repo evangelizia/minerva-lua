@@ -3309,7 +3309,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "52d38747dd3ec8def87d7b5fcdc429ee57ee8d6efaa6192861ac6251f0960bf2"
+    "sha256": "64098639283ae8034214716ab44269d9f368c82923ae34e2c58247ad9524fae5"
   },
   {
     "path": "bots/items/boosted/burning-blade-of-abezeth.lua",

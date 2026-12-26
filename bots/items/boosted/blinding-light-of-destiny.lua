@@ -285,28 +285,61 @@ local function ensureFragmentWeapon(weaponName)
         .. "to the bag from equipped, bank or house storage, then rerun"
 end
 
-local function waitForCount(item, scope, qty)
-    local spent = 0
-    while bot.inventory.count(item, scope) < qty and spent < 5000 do
-        spent = spent + bot.wait(100)
-    end
-    return bot.inventory.count(item, scope) >= qty
-end
-
 local function equipFragmentWeapon(weaponName)
+    -- The client refuses equips inside its 1.5s equip cooldown and
+    -- while the world is briefly absent after a travel, so one send
+    -- is not enough: retry on that spacing until it lands or the
+    -- budget runs out, then say where the weapon actually is.
+    local lastErr = nil
+    local spent = 0
+    while spent < 15000 do
+        if bot.inventory.count(weaponName, "equipped") > 0 then return true end
+        if bot.inventory.count(weaponName) < 1 then
+            Shared.ensureBag(weaponName, 1)
+        end
+        if bot.inventory.count(weaponName) >= 1 then
+            local called, ok, err = pcall(bot.inventory.equip, weaponName)
+            if not called then
+                lastErr = tostring(ok)
+            elseif not ok then
+                lastErr = tostring(err)
+            end
+        end
+        spent = spent + bot.wait(1600)
+    end
     if bot.inventory.count(weaponName, "equipped") > 0 then return true end
-    if not have(weaponName) then return false end
-    local called, ok = pcall(bot.inventory.equip, weaponName)
-    if not called or not ok then return false end
-    return waitForCount(weaponName, "equipped", 1)
+    return false, "could not equip " .. weaponName
+        .. " for the fragment hunt (bag " .. bot.inventory.count(weaponName)
+        .. ", bank " .. bot.inventory.count(weaponName, "bank")
+        .. ", equipped " .. bot.inventory.count(weaponName, "equipped")
+        .. (lastErr and "; last equip: " .. lastErr or "") .. ")"
 end
 
 local function bagFragmentWeapon(weaponName)
+    -- Same client cooldown as equipping, on the unequip lock: retry
+    -- on that spacing instead of failing the turn-in on one refusal.
+    local lastErr = nil
+    local spent = 0
+    while spent < 15000 do
+        if have(weaponName) then return true end
+        if bot.inventory.count(weaponName, "equipped") <= 0 then
+            return false, weaponName .. " is in neither the bag nor "
+                .. "equipped (bank " .. bot.inventory.count(weaponName, "bank")
+                .. "); it must be in the bag to turn in the fragment "
+                .. "quest (reqd item)"
+        end
+        local called, ok, err = pcall(bot.inventory.unequip, "Weapon")
+        if not called then
+            lastErr = tostring(ok)
+        elseif not ok then
+            lastErr = tostring(err)
+        end
+        spent = spent + bot.wait(1600)
+    end
     if have(weaponName) then return true end
-    if bot.inventory.count(weaponName, "equipped") <= 0 then return false end
-    local called, ok = pcall(bot.inventory.unequip, "Weapon")
-    if not called or not ok then return false end
-    return waitForCount(weaponName, "bag", 1)
+    return false, weaponName .. " must be in the bag to turn in the "
+        .. "fragment quest (reqd item); unequip it and rerun"
+        .. (lastErr and "; last unequip: " .. lastErr or "")
 end
 
 local function restoreWeapon(itemId)
@@ -317,9 +350,9 @@ local function restoreWeapon(itemId)
 end
 
 local function harvestFragments(weaponName, q)
-    if not equipFragmentWeapon(weaponName) then
-        return false, "could not equip " .. weaponName
-            .. " for the fragment hunt"
+    local equipped, equipErr = equipFragmentWeapon(weaponName)
+    if not equipped then
+        return false, equipErr
     end
     while permanentFragments() < 10 do
         local permBefore = permanentFragments()
@@ -336,9 +369,9 @@ local function harvestFragments(weaponName, q)
                 .. "progress is stuck, and rerun"
         end
     end
-    if not bagFragmentWeapon(weaponName) then
-        return false, weaponName .. " must be in the bag to turn in "
-            .. "the fragment quest (reqd item); unequip it and rerun"
+    local bagged, bagErr = bagFragmentWeapon(weaponName)
+    if not bagged then
+        return false, bagErr
     end
     return true
 end
