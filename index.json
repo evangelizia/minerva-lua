@@ -1219,7 +1219,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "48255404d4815f483a7dbe9f244e2df6fbd87beb4ac0d3d0537a88134a6cde99"
+    "sha256": "16b64361ada1121b72bc035fcff1ff4e3e84abbf376c43977e639949ed191ef0"
   },
   {
     "path": "bots/farm/carcossa-court.lua",

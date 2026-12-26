@@ -190,11 +190,11 @@ end
 
 -- Forge quests are not story chains, so the run does not wait on
 -- their chain slots; completedBefore guards reruns instead.
-local function runQuest(id, steps)
-    local ok, err = Class.runQuest(id, steps, {
-        waitChain = false,
-        register_rewards = true,
-    })
+local function runQuest(id, steps, opts)
+    opts = opts or {}
+    if opts.waitChain == nil then opts.waitChain = false end
+    if opts.register_rewards == nil then opts.register_rewards = true end
+    local ok, err = Class.runQuest(id, steps, opts)
     if not ok then
         print(LABEL .. ": quest " .. id .. " failed: " .. tostring(err))
     end
@@ -584,10 +584,13 @@ local function ensureDragonShinobiTokens(quant)
     local stalls = 0
     while tokenCount() < quant do
         local before = tokenCount()
+        -- Repeatable: its slot (278) stays at the quest value after
+        -- the first turn-in, so the default skip-completed would
+        -- short-circuit every later cycle without granting tokens.
         local ok, err = runQuest(7924, {
             { map = "shadowfortress", cell = "r12", pad = "Top",
               item = "Perfect Orochi Scales", qty = 10 },
-        })
+        }, { skipCompleted = false })
         if not ok then return false, err end
         if tokenCount() > before then
             stalls = 0
