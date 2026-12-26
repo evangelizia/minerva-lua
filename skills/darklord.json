@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "autoload": true,
+  "class": ["Dark Lord", "Darkside"],
+  "name": "Dark Lord",
+  "rules": [
+    {
+      "skill": "Blood Boil",
+      "when": { "self_aura_missing": "Blood Boil" },
+      "note": "The damage window kept up: Blood Boil doubles outgoing damage, also summoning the Hate Wolf pet out of combat."
+    },
+    {
+      "skill": "Renewal Spell",
+      "when": [
+        { "hp_below": 0.7 },
+        { "self_aura_stacks": { "Deep Rage": 3 } }
+      ],
+      "note": "The heal when hurt: consumes Deep Rage stacks to heal and restore 30 mana plus 10 per stack consumed."
+    },
+    {
+      "skill": "Blinding Pain",
+      "when": { "self_aura_stacks": { "Deep Rage": 5 } },
+      "note": "At five Deep Rage: damage based on the stacks, -30% target outgoing damage and dodge for 10 seconds, and a 25% stun chance."
+    },
+    {
+      "skill": "Dark Power",
+      "note": "The stacker: hits up to 4 targets, a Deep Rage stack per foe hit to five, and damage rises with the stacks held."
+    },
+    {
+      "skill": "Blinding Pain",
+      "note": "The plain cast while Deep Rage rebuilds: still cuts outgoing damage and dodge, and can stun."
+    },
+    { "skill": "aa" }
+  ]
+}

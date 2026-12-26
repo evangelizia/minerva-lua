@@ -9185,6 +9185,21 @@
     "sha256": "55b6ee8bbd669bdc7e08f89afe67f1100ef344f5225b1d52dcc1ead8797c33a9"
   },
   {
+    "path": "skills/darklord.json",
+    "kind": "skills",
+    "name": "Dark Lord",
+    "keywords": [],
+    "class": [
+      "Dark Lord",
+      "Darkside"
+    ],
+    "autoload": [
+      "Dark Lord",
+      "Darkside"
+    ],
+    "sha256": "8b6b73876fd6e82af94a50cee7bf5f2105ecb5374805f715dbeb0f7cf33d4c02"
+  },
+  {
     "path": "skills/deathknight.json",
     "kind": "skills",
     "name": "DeathKnight",
