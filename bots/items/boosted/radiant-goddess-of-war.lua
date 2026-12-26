@@ -1809,11 +1809,13 @@ end
 
 M.acquire = M.getRGOW
 
--- Shared with the Hollowborn DoomKnight script, which builds on
--- the same contract, Shadow of Fate and DoomBlade legs.
+-- Shared with the Hollowborn DoomKnight and Hollowborn Paladin
+-- scripts, which build on the same contract, Shadow of Fate and
+-- DoomBlade legs.
 M.ensureBagItem = ensureBagItem
 M.ensureGold = ensureGold
 M.ensureHardcoreContract = ensureHardcoreContract
+M.ensureHollowbornPaladin = ensureHollowbornPaladin
 M.ensureHollowbornShadowOfFate = ensureHollowbornShadowOfFate
 M.ensureHollowbornDoomBlade = ensureHollowbornDoomBlade
 M.ensureUnidentified25 = ensureUnidentified25
