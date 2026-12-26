@@ -5078,6 +5078,7 @@ function bot.hunt(drop, qty, opts)
     local searched_area, searched, unreachable = nil, {}, {}
     local travel_fails = {}
     local room_retries = 0
+    local deaths = 0
     while true do
         local have = hunt_count(drop, opts.temp)
         local party_done = false
@@ -5191,7 +5192,24 @@ function bot.hunt(drop, qty, opts)
                         bot.drop.pickup({ drop })
                         local now_have = hunt_count(drop, opts.temp)
                         if now_have > have then
+                            deaths = 0
                             engine.log("hunt", tostring(drop), now_have .. "/" .. target)
+                        elseif result == "player_dead" then
+                            -- Revival puts the account back at the
+                            -- room entry and this loop walks in again;
+                            -- a few deaths with no drop landed means
+                            -- the monster cannot be killed as geared,
+                            -- not a slow drop. Stop and say so instead
+                            -- of grinding respawns until the timeout.
+                            deaths = deaths + 1
+                            if deaths >= 3 then
+                                return finish(false, "hunting " .. tostring(drop)
+                                    .. " at " .. have .. "/" .. target
+                                    .. ": died " .. deaths
+                                    .. " times without progress (bring a stronger"
+                                    .. " or solo class, or a higher level)")
+                            end
+                            engine.wait(250)
                         elseif result ~= "killed" then
                             engine.wait(250)
                         end
