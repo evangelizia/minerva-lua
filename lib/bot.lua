@@ -3899,10 +3899,16 @@ local function buy_problem(self, row, qty, opts)
 end
 
 local function send_buy_row(self, row, rows, qty)
+    -- The wire quantity is items rounded up to a whole stack
+    -- (row.qty per purchase): the server refuses buys that are
+    -- not a stack multiple (Power Tonic stack 14 asked as 10
+    -- answers "not enough quantity of turn in item").
+    local stack = row.qty and row.qty > 0 and row.qty or 1
+    local sendQty = math.ceil(qty / stack) * stack
     if is_host() then
-        engine.call("shop", "", { op = "buy", item = row.shop_item_id, qty = qty })
+        engine.call("shop", "", { op = "buy", item = row.shop_item_id, qty = sendQty })
     else
-        engine.send("buyItem", row.item_id, self.id, row.shop_item_id, qty)
+        engine.send("buyItem", row.item_id, self.id, row.shop_item_id, sendQty)
     end
     engine.wait(BUY_COOLDOWN)
     if #rows > 1 then
