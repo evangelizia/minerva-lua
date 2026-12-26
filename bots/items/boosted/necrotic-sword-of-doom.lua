@@ -2,6 +2,7 @@
 --- keywords: necrotic sword of doom, nsod, necrotic, sword, doom, shadowfall, void aura, sdka
 --- select[Pre Farm]: No, Yes
 --- select[Get SDKA first]: Yes, No
+--- select[Skip Necromancer grind]: No, Yes
 
 -- Necrotic Sword of Doom, ported from Evil/NSoD/CoreNSOD.cs
 -- (GetNSOD) and 0NecroticSwordOfDoom.cs: stock Barium from the
@@ -40,6 +41,12 @@
 -- rank-up afterwards (Skua's GearStore restore), so the rest of
 -- the farm does not fight on in the Necromancer.
 --
+-- Skip Necromancer grind (opts.skipNecromancer) skips that
+-- acquire/rank-up entirely: the aura quest is picked by the
+-- Necromancer already owned (merge version -> 4435, otherwise
+-- the AC version -> 4436), and with neither owned at rank 10
+-- the aura quest refuses and the run stops there.
+--
 -- Not ported, matching the other ports: Skua's EquipClass(Solo/Farm/Dodge)
 -- swaps (fights use the equipped class, so bring a solo-capable
 -- one for ULTRA
@@ -51,7 +58,8 @@
 -- kills: carried, it blocks his Astral Shift (wiki).
 --
 -- M.getNSOD(opts) is exported; opts.preFarm pre-farms materials,
--- opts.getSDKA farms SDKA first.
+-- opts.getSDKA farms SDKA first, opts.skipNecromancer skips the
+-- Necromancer acquire/rank-up in the aura step.
 -- M.getNBOD(opts) continues from the sword to the Necrotic Blade
 -- of Doom (750 more Void Auras, a Void Essentia off
 -- Flibbitiestgibbet, and the buy that spends the sword).
@@ -83,6 +91,7 @@ local function have(item, qty)
 end
 
 local getSDKAFirst = false
+local skipNecromancer = false
 
 local function voidAuras(quant)
     local ok, err, capped = VoidAura.farm(quant, { getSDKA = getSDKAFirst })
@@ -269,46 +278,50 @@ end
 
 local function findAura()
     if have("Unenhanced Aura") then return true end
-    -- Skua wraps the Necromancer acquire/rank-up in a gear
-    -- save/restore: the rank-up leaves the Necromancer worn, so
-    -- put the class worn before it back on afterwards (also on
-    -- failure, before the run stops). Capture the worn armor's
-    -- item id as well as its name: restoring by id cannot miss
-    -- on a name variant, and the log line shows what was captured
-    -- when the restore is questioned.
-    local worn = engine.inventory.equipped["ar"]
-    local previousClass = Class.wornClassName() or bot.player.class
-    local previousItemId = worn and worn.item_id or nil
-    local ok, err = Necromancer.getNecromancer({ rankUp = true })
-    local restored, restoreErr
-    if previousClass ~= nil and previousClass ~= ""
-        and tostring(previousClass):lower() ~= "necromancer" then
-        restored, restoreErr = Class.equipClass(previousClass, previousItemId)
-        if restored then
-            print("NecroticSwordOfDoom: changed back to " .. previousClass)
+    if not skipNecromancer then
+        -- Skua wraps the Necromancer acquire/rank-up in a gear
+        -- save/restore: the rank-up leaves the Necromancer worn, so
+        -- put the class worn before it back on afterwards (also on
+        -- failure, before the run stops). Capture the worn armor's
+        -- item id as well as its name: restoring by id cannot miss
+        -- on a name variant, and the log line shows what was captured
+        -- when the restore is questioned.
+        local worn = engine.inventory.equipped["ar"]
+        local previousClass = Class.wornClassName() or bot.player.class
+        local previousItemId = worn and worn.item_id or nil
+        local ok, err = Necromancer.getNecromancer({ rankUp = true })
+        local restored, restoreErr
+        if previousClass ~= nil and previousClass ~= ""
+            and tostring(previousClass):lower() ~= "necromancer" then
+            restored, restoreErr = Class.equipClass(previousClass, previousItemId)
+            if restored then
+                print("NecroticSwordOfDoom: changed back to " .. previousClass)
+            end
+        elseif previousClass ~= nil and previousClass ~= "" then
+            -- Already wearing the Necromancer when this step was
+            -- reached (an earlier run left it worn): farm on in the
+            -- saved solo class instead of staying on the Necromancer,
+            -- when a solo set is saved.
+            restored, restoreErr = Class.useSet("solo")
+            if restored then
+                print("NecroticSwordOfDoom: was already on Necromancer, "
+                    .. "switched to the saved solo class")
+            end
+        else
+            restoreErr = "no class was recorded as worn before the Necromancer step"
         end
-    elseif previousClass ~= nil and previousClass ~= "" then
-        -- Already wearing the Necromancer when this step was
-        -- reached (an earlier run left it worn): farm on in the
-        -- saved solo class instead of staying on the Necromancer,
-        -- when a solo set is saved.
-        restored, restoreErr = Class.useSet("solo")
-        if restored then
-            print("NecroticSwordOfDoom: was already on Necromancer, "
-                .. "switched to the saved solo class")
+        if not restored then
+            print("NecroticSwordOfDoom: could not change back after the "
+                .. "Necromancer step: " .. tostring(restoreErr)
+                .. " (continuing with equipped class)")
         end
-    else
-        restoreErr = "no class was recorded as worn before the Necromancer step"
+        if not ok then return false, err end
     end
-    if not restored then
-        print("NecroticSwordOfDoom: could not change back after the "
-            .. "Necromancer step: " .. tostring(restoreErr)
-            .. " (continuing with equipped class)")
-    end
-    if not ok then return false, err end
     -- Skua picks between the two 'Create the Doom Blade's Aura'
-    -- quests by item 8012 in the bag after the class acquire.
-    local questId = bot.inventory.count(8012) > 0 and 4435 or 4436
+    -- quests by the Necromancer already owned (item 8012 is the
+    -- merge-shop class): merge version -> 4435, otherwise the
+    -- AC version -> 4436.
+    local questId = bot.inventory.owns(8012) and 4435 or 4436
     return findQuest(questId, "Unenhanced Aura", {
         function() return findBlade() end,
         function() return findHilt() end,
@@ -507,22 +520,25 @@ local function getNBODRun(opts)
     return true
 end
 
-local function withSDKAOption(opts, run)
-    local previous = getSDKAFirst
+local function withNSODOptions(opts, run)
+    local previousSDKA = getSDKAFirst
+    local previousSkip = skipNecromancer
     getSDKAFirst = opts ~= nil and opts.getSDKA == true
+    skipNecromancer = opts ~= nil and opts.skipNecromancer == true
     local ok, err, capped = run()
-    getSDKAFirst = previous
+    getSDKAFirst = previousSDKA
+    skipNecromancer = previousSkip
     return ok, err, capped
 end
 
 function M.getNSOD(opts)
     opts = opts or {}
-    return withSDKAOption(opts, function() return getNSODRun(opts) end)
+    return withNSODOptions(opts, function() return getNSODRun(opts) end)
 end
 
 function M.getNBOD(opts)
     opts = opts or {}
-    return withSDKAOption(opts, function() return getNBODRun(opts) end)
+    return withNSODOptions(opts, function() return getNBODRun(opts) end)
 end
 
 M.acquire = M.getNSOD
@@ -532,6 +548,7 @@ function M.main()
     local ok, err, capped = M.getNSOD({
         preFarm = input("Pre Farm", "No") == "Yes",
         getSDKA = input("Get SDKA first", "Yes") == "Yes",
+        skipNecromancer = input("Skip Necromancer grind", "No") == "Yes",
     })
     if not ok then
         print("NecroticSwordOfDoom: " .. tostring(err))
