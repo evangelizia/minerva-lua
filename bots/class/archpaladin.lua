@@ -476,6 +476,7 @@ end
 local function huntBinky()
     local entered, enterErr = DoomVault.enterCell("r5")
     if not entered then return false, enterErr end
+    bot.combat.rules("Binky", "rules.binky")
     return Shared.huntInCell("doomvault", "r5", "Left", "Binky",
         "Binky's Uni-horn", 1, { timeout = false })
 end

@@ -329,6 +329,7 @@ function M.hardcoreParagon(quant, opts)
             map = "chaosboss", monster = "Ultra Chaos Warlord" })
         turnInQuest(3394, TOKEN)
     end
+    bot.combat.rules("Binky", "rules.binky")
     local done = farmQuests("Hardcore Paragon", quant, { 3393 }, {
         { item = "Dark Unicorn Rib", qty = 1, map = "doomvault", monster = "Binky" },
     })

@@ -904,6 +904,7 @@ local function ensureDoomFragments(quant)
                 return false, "doomvault r5: " .. tostring(enterErr)
             end
             bot.drop.add("Ingredients?")
+            bot.combat.rules("Binky", "rules.binky")
             local hunted, huntErr = Shared.huntInCell("doomvault", "r5",
                 "Left", "Binky", "Ingredients?", 10,
                 { timeout = false, quest = q })

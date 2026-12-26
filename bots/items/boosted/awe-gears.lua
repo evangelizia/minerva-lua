@@ -286,6 +286,7 @@ function M.getCape()
     if not entered then
         return false, "could not reach doomvault r5: " .. tostring(enterErr)
     end
+    bot.combat.rules("Binky", "rules.binky")
     local ok, err = M.getAweRelic({ piece = "Cape", quest = 4178,
         fragments = 1, shards = 1, map = "doomvault", cell = "r5",
         pad = "Left", monster = "Binky" })

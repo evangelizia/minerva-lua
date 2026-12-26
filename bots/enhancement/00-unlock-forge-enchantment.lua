@@ -1506,6 +1506,7 @@ end
 local function ensureNightMareScythe()
     if bot.inventory.owns("Night Mare Scythe") then return true end
     bot.drop.add("Night Mare Scythe")
+    bot.combat.rules("Binky", "rules.binky")
     local ok, err = Shared.cycleQuest(3270, "Night Mare Scythe", 1,
         nil, function()
             return Shared.huntInCell("doomvault", "r5", "Left",
