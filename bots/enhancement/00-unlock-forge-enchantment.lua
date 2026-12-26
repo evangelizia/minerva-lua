@@ -648,11 +648,13 @@ function M.herosValiance()
 
     local ok, err = FireChampionsArmor.getFireChampionsArmor()
     if not ok then
-        return false, "Fire Champion's Armor: " .. tostring(err)
+        print(LABEL .. ": Fire Champion's Armor failed: " .. tostring(err))
+        return false
     end
     ok, err = DragonOfTime.getDoT({ doExtra = false })
     if not ok then
-        return false, "Dragon of Time: " .. tostring(err)
+        print(LABEL .. ": Dragon of Time failed: " .. tostring(err))
+        return false
     end
 
     local eternalOk = EternalDrakath.getDrakathTheEternal()
@@ -697,10 +699,13 @@ function M.herosValiance()
 
     ok, err = SepulchuresHelm.ensureDoomFireToken()
     if not ok then
-        return false, "Gravelyn's DoomFire Token: " .. tostring(err)
+        print(LABEL .. ": Gravelyn's DoomFire Token failed: "
+            .. tostring(err))
+        return false
     end
     if not ArchPaladin.main() then
-        return false, "ArchPaladin acquire failed"
+        print(LABEL .. ": ArchPaladin acquire failed")
+        return false
     end
     if not completedBefore(7165) then
         print(LABEL .. ": Lord of Order final quest 7165 is not complete; "
@@ -708,7 +713,10 @@ function M.herosValiance()
         return false
     end
     ok, err = buyItem(1303, "darkthronehub", "ArchPaladin Armor", 1)
-    if not ok then return false, err end
+    if not ok then
+        print(LABEL .. ": ArchPaladin Armor buy failed: " .. tostring(err))
+        return false
+    end
 
     if eternalOk and bot.inventory.owns("Drakath the Eternal") then
         local turned, turnErr = Shared.turnIn(q, { register_rewards = true })

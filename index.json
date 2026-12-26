@@ -1219,7 +1219,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "fad6b98aef1b9a7f2ab68fe9d740d6cf70e49ba9fac8d0c815a8444b2971e4c3"
+    "sha256": "777f387511802541cd254ebf87f1cb68aec9b42ee18c3254c9f43553a622c1e0"
   },
   {
     "path": "bots/farm/carcossa-court.lua",
@@ -3093,7 +3093,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "8b6eb00c10edc236801ab9f8bdb764f5bae5f7a3e5193453dba558c7f2abd9aa"
+    "sha256": "350534826af723b86d44642509e9d9dbddbb5e50d7aa9711c895d45f2b88b549"
   },
   {
     "path": "bots/farm/shadowbattleon-leveling.lua",
@@ -4394,13 +4394,14 @@
     "name": "Hollowborn REP",
     "keywords": [
       "hollowborn",
+      "hollowborn nation",
       "rep",
       "reputation",
       "rank"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3e3424ff11adf6f18d2155356310424d276c29bac6f2e01905fd9cb9a59f0141"
+    "sha256": "ef6d765c6a7877a70f40511b63019bb7f95470ffd6ea643dba75d35a2c3e0c6b"
   },
   {
     "path": "bots/rep/horc.lua",

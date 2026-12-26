@@ -1,5 +1,5 @@
 --- name: Hollowborn REP
---- keywords: hollowborn, rep, reputation, rank
+--- keywords: hollowborn, hollowborn nation, rep, reputation, rank
 
 -- Hollowborn rank farm, a port of CoreFarms.HollowbornREP: the Neo Tower
 -- quests once the story has opened them, the Shadow Realm seeds and medallions
