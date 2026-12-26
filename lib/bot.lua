@@ -3786,12 +3786,20 @@ function Shop:open()
     -- One send is not enough: the client's own loadShop cooldown (3 s) can
     -- silently drop a request made inside its window, and the server can
     -- answer a request sent right after a transfer with a slow-down
-    -- refusal. Resend on the cooldown until the reply lands.
-    local deadline = engine.now() + 15000
+    -- refusal. Resend on the cooldown until the reply lands. A send the
+    -- server drops for coming too soon after the previous shop load
+    -- answers nothing at all, and resending quickly re-arms that window,
+    -- so an unanswered send is followed by a quiet spell (no sends) that
+    -- grows until a retry lands or the deadline ends the wait.
+    local deadline = engine.now() + 300000
     local sent = false
+    local quiet_until = 0
+    local quiet_ms = 40000
     while not (self:info() and host_shop_loaded()) do
-        if engine.now() - last_shop_open >= SHOP_COOLDOWN then
-            last_shop_open = engine.now()
+        local now = engine.now()
+        if now >= deadline then break end
+        if now >= quiet_until and now - last_shop_open >= SHOP_COOLDOWN then
+            last_shop_open = now
             if sent then
                 engine.log("shop " .. self.id .. ": load not answered, retrying")
             end
@@ -3811,8 +3819,9 @@ function Shop:open()
             else
                 engine.send("loadShop", self.id)
             end
+            quiet_until = engine.now() + quiet_ms
+            quiet_ms = math.min(quiet_ms * 2, 160000)
         end
-        if engine.now() >= deadline then break end
         engine.wait(250)
     end
     assert(self:info(), "shop " .. self.id .. " did not load")
