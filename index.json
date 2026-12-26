@@ -200,7 +200,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "35679c92a412e07a800a5b1c973f376615f6ac18e5252a9212931e2466128da8"
+    "sha256": "8e2bbfbc2fede28d1d0b1162a8859d230f538afdea1b91b595daae9af34aff1f"
   },
   {
     "path": "bots/class/assassin.lua",
@@ -490,7 +490,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "1e893e0c0de05dbe353357789d189bf343f00aa5d1298bf79e8bf6aed7e3c8f5"
+    "sha256": "008974cfb01426b3c621aee7da39c873d14c27e6118e56e7c3c77385307ed357"
   },
   {
     "path": "bots/class/hollowborn-vindicator.lua",
@@ -1219,7 +1219,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "93f7d919ec0daf1b0627dfd9bac0383a26c4e5ca3e097379afc4ed3f40ae3a29"
+    "sha256": "fad6b98aef1b9a7f2ab68fe9d740d6cf70e49ba9fac8d0c815a8444b2971e4c3"
   },
   {
     "path": "bots/farm/carcossa-court.lua",
@@ -1334,7 +1334,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e489524437cd36f905bd1bdc33a1df7164335c794328f0a69a417795b88a2d1a"
+    "sha256": "a265c6e30b58e46c0d5af5cf87e4698c445e4653a1082109f9eaebbf60207365"
   },
   {
     "path": "bots/farm/legion/seven-circles-war.lua",
@@ -2695,7 +2695,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "d6ffa7e102c3343d2e8dec36666b22f195c45ab67fea2383d00e33f6f574cedb"
+    "sha256": "5bb8a66c9b5bdcca3f971d41974348f4930f600db4f86f63760f14b409e706be"
   },
   {
     "path": "bots/farm/nation/bone-dust-reagent.lua",
@@ -3252,7 +3252,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "3ee9d455648ed726a7895622b6892ddf598d7911e6d5cabe0348c8c80d21fb24"
+    "sha256": "7553fd70f4d23031af01a009961b7a85636fea99901ce3c9d5d2b62752382005"
   },
   {
     "path": "bots/items/boosted/blade-of-awe.lua",
@@ -3564,7 +3564,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a1f0d9430a5c0e1af77970645b49085a579438477bea306ec22fd11db12f7c62"
+    "sha256": "b009580a9e6766adcb019905517f0eab113d71b3357933b8fd6757668fcf4e19"
   },
   {
     "path": "bots/items/boosted/sanctified-light-of-destiny.lua",
