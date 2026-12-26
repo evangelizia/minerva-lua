@@ -36,10 +36,13 @@
 -- resumes the armor next day. Without it the armor is only used
 -- when already owned.
 --
+-- FindAura changes back to the class worn before the Necromancer
+-- rank-up afterwards (Skua's GearStore restore), so the rest of
+-- the farm does not fight on in the Necromancer.
+--
 -- Not ported, matching the other ports: Skua's EquipClass(Solo/Farm/Dodge)
--- swaps and GearStore
--- save/restore around the Necromancer rank-up in FindAura (fights
--- use the equipped class, so bring a solo-capable one for ULTRA
+-- swaps (fights use the equipped class, so bring a solo-capable
+-- one for ULTRA
 -- Sepulchure, Ultra Vordred, the Primarch and Iadoa), and its
 -- publicRoom pins (travel joins the configured room). Cavern
 -- Celestite is drop-hunted in battleunderc, where the wiki lists
@@ -266,7 +269,22 @@ end
 
 local function findAura()
     if have("Unenhanced Aura") then return true end
+    -- Skua wraps the Necromancer acquire/rank-up in a gear
+    -- save/restore: the rank-up leaves the Necromancer worn, so
+    -- put the class worn before it back on afterwards (also on
+    -- failure, before the run stops).
+    local previousClass = Class.wornClassName() or bot.player.class
     local ok, err = Necromancer.getNecromancer({ rankUp = true })
+    if previousClass ~= nil and previousClass ~= ""
+        and tostring(previousClass):lower() ~= "necromancer"
+        and bot.inventory.owns(previousClass) then
+        local restored, restoreErr = Class.equipClass(previousClass)
+        if not restored then
+            print("NecroticSwordOfDoom: could not put " .. previousClass
+                .. " back on: " .. tostring(restoreErr)
+                .. " (continuing with equipped class)")
+        end
+    end
     if not ok then return false, err end
     -- Skua picks between the two 'Create the Doom Blade's Aura'
     -- quests by item 8012 in the bag after the class acquire.
