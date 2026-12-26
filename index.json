@@ -2755,6 +2755,27 @@
     "sha256": "6f07de0a1d02f1f4a07df4b11d0b52441565aba6341cd9cb7fe5f5dba1b63568"
   },
   {
+    "path": "bots/farm/nation/dark-crystal-shard.lua",
+    "kind": "bots",
+    "name": "Dark Crystal Shard",
+    "keywords": [
+      "dark crystal shard",
+      "dark crystal shards",
+      "darkcrystalshards",
+      "dcs",
+      "crystal shard",
+      "nulgath",
+      "nation",
+      "contract exchange",
+      "drudgen the assistant",
+      "supplies",
+      "swindle's return policy"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "58a330efd5da182c40943e6ff9b63effc087c4ec725ea78c3c7823855d4a3579"
+  },
+  {
     "path": "bots/farm/nation/empowered-prismatic-manslayer.lua",
     "kind": "bots",
     "name": "Empowered Prismatic Manslayer",
