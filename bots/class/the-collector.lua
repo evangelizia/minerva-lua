@@ -1,5 +1,5 @@
 --- name: The Collector Class
---- keywords: the collector, collector class, class, token of collection, terrarium, collection, daily
+--- keywords: the collector, collector class, class, token of collection, terrarium, collection, daily, flying and falling, super-fan swag token, 1307
 --- select[Rank up to 10]: Yes, No
 
 -- The Collector class acquire, ported from Dailies/TheCollector.cs
@@ -16,15 +16,22 @@
 -- (1316, free, 2 This Might Be A Token off a Carnivorous Cricket)
 -- and, for members, Bugged by Rares! (1331) and Rarely Defeated!
 -- (1332), each 2 token pieces off a Killer Cricket, all in
--- terrarium r2. A member day pays 3 tokens, a free day 1, so 90
--- tokens take weeks of daily runs: this script runs today's
--- available dailies once, counts tokens across bag, bank and
--- house, buys only when the total reaches 90, and otherwise
--- stops for today. The member turn-ins also pay Super-Fan Swag
+-- terrarium r2. The member turn-ins also pay Super-Fan Swag
 -- Tokens C and D, which the shared turn-in registers and waits
--- for like any other reward. Any class copy counts as owned: the
--- merge item 30250, the AC item 30229 and the legacy merge item
--- 30253, as Skua checks them side by side.
+-- for like any other reward.
+--
+-- Repeatable farming when the dailies leave a shortfall: quest 1307
+-- "Flying... and Falling" in the Terrarium is not a daily. Each
+-- turn-in pays 40 Super-Fan Swag Token D (and a 25% roll at 8 Token
+-- C). At the Super Fan Token Shop (325 in collection), 10 D merge
+-- into 1 C, 10 C into 1 B, and 20 B into 1 A. At the Collector
+-- Token Merge (324 in collection), 1 Token A plus 3,000 gold merges
+-- into 1 Token of Collection. This script reuses the Swag Token farm
+-- (bots/farm/materials/super-fan-swag-token) to build the missing
+-- Token A stack, then merges it into Tokens of Collection. Any
+-- class copy counts as owned: the merge item 30250, the AC item
+-- 30229 and the legacy merge item 30253, as Skua checks them side
+-- by side.
 --
 -- Reused instead of reimplemented: the class rank-up farm
 -- (bots/farm/rank-up-class) and the merge buy (lib/shared).
@@ -41,6 +48,8 @@ local IS_MAIN = bot.isMain()
 local M = {}
 local Shared = require("lib.shared")
 local RankUp = require("bots.farm.rank-up-class")
+local SwagToken = require("bots.farm.materials.super-fan-swag-token")
+local GoldFarm = require("bots.farm.gold-farm")
 
 local CLASS = "The Collector"
 local MERGE_ITEM = 30250
@@ -51,6 +60,7 @@ local SHOP_MAP = "collection"
 local TOKEN = "Token of Collection"
 local TOKEN_QTY = 90
 local TOKEN_MAP = "terrarium"
+local TOKEN_GOLD = 3000
 
 local FREE_DAILY = { id = 1316, monster = "Carnivorous Cricket",
     item = "This Might Be A Token" }
@@ -142,6 +152,39 @@ local function farmToday()
     return true
 end
 
+local function ensureGold(amount)
+    local gold = tonumber(engine.player.gold) or 0
+    if gold >= amount then return true end
+    print("The Collector: farming gold for Token of Collection merges ("
+        .. gold .. "/" .. amount .. ")")
+    local ok, err = GoldFarm.farm(amount)
+    if not ok then return false, "gold farm failed: " .. tostring(err) end
+    gold = tonumber(engine.player.gold) or 0
+    if gold < amount then
+        return false, "only " .. gold .. "/" .. amount
+            .. " gold for Token of Collection merges"
+    end
+    return true
+end
+
+local function farmRepeatableTokens(needed)
+    print("The Collector: farming " .. needed
+        .. " Super-Fan Swag Token A via quest 1307"
+        .. " (Flying... and Falling)")
+    local ok, err = SwagToken.farm("A", needed)
+    if not ok then
+        return false, "Super-Fan Swag Token farm failed: " .. tostring(err)
+    end
+    local goldOk, goldErr = ensureGold(needed * TOKEN_GOLD)
+    if not goldOk then return false, goldErr end
+    local merged, mergeErr = Shared.buyAndWait(SHOP, SHOP_MAP, TOKEN, needed)
+    if not merged then
+        return false, "Token of Collection merge failed: "
+            .. tostring(mergeErr)
+    end
+    return true
+end
+
 function M.getCollector(opts)
     opts = opts or {}
     local rankUp = opts.rankUp ~= false
@@ -159,10 +202,16 @@ function M.getCollector(opts)
         if not ok then return false, err end
     end
 
+    local missing = TOKEN_QTY - totalTokens()
+    if missing > 0 then
+        local ok, err = farmRepeatableTokens(missing)
+        if not ok then return false, err end
+    end
+
     local tokens = totalTokens()
     if tokens < TOKEN_QTY then
         return false, "only " .. tokens .. "/" .. TOKEN_QTY
-            .. " Tokens of Collection; dailies done for today, run again tomorrow"
+            .. " Tokens of Collection after the repeatable farm"
     end
 
     local bought, buyErr = Shared.buyAndWait(SHOP, SHOP_MAP, MERGE_ITEM, 1)

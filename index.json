@@ -922,11 +922,14 @@
       "token of collection",
       "terrarium",
       "collection",
-      "daily"
+      "daily",
+      "flying and falling",
+      "super-fan swag token",
+      "1307"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "70cd3bb2d18fccc0ae8047a00d71771c9729e309b0904fcbbd236b8cfb4cab9e"
+    "sha256": "eb2b269ee96a208c94551ce64de7766aa856a1935f54e4a7890048a35af3a480"
   },
   {
     "path": "bots/class/thief-of-hours.lua",
