@@ -1,10 +1,12 @@
 --- name: Supplies to Spin the Wheel
---- keywords: supplies, swindle, swindle's return policy, swindle's bonus deal, bonus deal, swindle bilk's to go hut, to go hut, nation, nulgath, escherion, ultra chaos alteon, hydra, relic of chaos, tainted core, bamboozle vs drudgen, versus, unidentified 13, uni 13
+--- keywords: supplies, swindle, swindle's return policy, swindle's bonus deal, bonus deal, the refreshing deal, refreshing deal, 4777, totem of nulgath, swindle bilk's to go hut, to go hut, nation, nulgath, escherion, ultra chaos alteon, hydra, relic of chaos, tainted core, bamboozle vs drudgen, versus, unidentified 13, uni 13
 --- select[Supplies reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Voucher of Nulgath, Voucher of Nulgath (non-mem), Gem of Nulgath, Unidentified 10, Unidentified 21, Essence of Nulgath
 --- select[Swindle's Return reward]: All, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Return during Supplies]: Yes, No
 --- select[Swindle's Bonus Deal reward]: All, Unidentified 13, Tainted Gem, Dark Crystal Shard, Diamond of Nulgath, Gem of Nulgath, Blood Gem of the Archfiend, Receipt of Swindle
 --- select[Swindle's Bonus Deal during Supplies]: Yes, No
+--- select[The Refreshing Deal during Supplies]: Yes, No
+--- select[The Refreshing Deal reward]: Totem of Nulgath, Gem of Nulgath
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 --- select[Source]: Auto, Boss, Bamboozle vs Drudgen
 --- select[Max Stack for Relic of Chaos]: No, Yes
@@ -15,6 +17,9 @@
 -- whenever its five Unidentified items and a Dark Makai Rune are in hand.
 -- Bonus Deal turns in its own five Unidentified items while the Swindle
 -- Bilk's To Go Hut pet is owned and in the bag; it stays off without the pet.
+-- The Refreshing Deal (4777) can also run during Supplies for a selected
+-- Totem or Gem of Nulgath reward, turning in whenever its Unidentified 3,
+-- Unidentified 10 and Blood Gem of the Archfiend ingredients are in the bag.
 -- With max stack on, it farms Relic of Chaos to its 13 stack before turning
 -- the quest in. Relics come from the Source select: the Boss source hunts the
 -- selected boss, Bamboozle vs Drudgen turns in quest 609 (one Tainted Core
@@ -632,6 +637,8 @@ function M.main()
     local returnDuring = input("Swindle's Return during Supplies", "Yes") ~= "No"
     local bonusChoice = input("Swindle's Bonus Deal reward", "All")
     local bonusDuring = input("Swindle's Bonus Deal during Supplies", "Yes") ~= "No"
+    local refreshingDuring = input("The Refreshing Deal during Supplies", "Yes") ~= "No"
+    local refreshingChoice = input("The Refreshing Deal reward", "Totem of Nulgath")
     local boss = input("Relic of Chaos boss", "Escherion")
     local relicSource = input("Source", "Auto")
     local maxStackRelic = input("Max Stack for Relic of Chaos", "No") == "Yes"
@@ -667,6 +674,22 @@ function M.main()
             bonusOff = petErr
         end
     end
+    local RefreshingDeal
+    local refreshingSpec
+    local refreshingOff
+    if refreshingDuring then
+        RefreshingDeal = require("bots.farm.nation.the-refreshing-deal")
+        refreshingSpec = RefreshingDeal.reward(refreshingChoice)
+        if not refreshingSpec then
+            print("Supplies: unknown The Refreshing Deal reward: "
+                .. refreshingChoice)
+            return false
+        end
+        if not RefreshingDeal.usable() then
+            refreshingDuring = false
+            refreshingOff = "Crag & Bamboozle pet required"
+        end
+    end
 
     local drops = {}
     for _, target in ipairs(SUPPLIES_TARGETS) do
@@ -684,103 +707,152 @@ function M.main()
             drops[#drops + 1] = target.name
         end
     end
+    if refreshingDuring then
+        drops[#drops + 1] = "Unidentified 3"
+        drops[#drops + 1] = "Unidentified 10"
+        drops[#drops + 1] = "Blood Gem of the Archfiend"
+        drops[#drops + 1] = refreshingSpec.item
+    end
     bot.drop.add(drops)
 
     print("Supplies: Supplies reward " .. suppliesChoice
         .. ", Swindle's Return " .. (returnDuring and returnChoice or "off")
         .. ", Swindle's Bonus Deal " .. (bonusDuring and bonusChoice or "off")
+        .. ", The Refreshing Deal "
+        .. (refreshingDuring and refreshingChoice or "off")
         .. ", Relic from " .. relicSource
         .. (relicSource ~= "Bamboozle vs Drudgen" and " (" .. boss .. ")" or "")
         .. (maxStackRelic and " (max stack)" or ""))
     if bonusOff then
         print("Supplies: Swindle's Bonus Deal off: " .. bonusOff)
     end
+    if refreshingOff then
+        print("Supplies: The Refreshing Deal off: " .. refreshingOff)
+    end
 
     local counts = bagCounts()
     local suppliesDone = maxed(suppliesTargets, counts)
     local returnDone = (not returnDuring) or maxed(returnTargets, counts)
     local bonusDone = (not bonusDuring) or maxed(bonusTargets, counts)
+    local refreshingDone = (not refreshingDuring)
+        or bot.inventory.count(refreshingSpec.item) >= refreshingSpec.max
     local cycles = 0
 
-    while not (suppliesDone and returnDone and bonusDone) do
+    while not (suppliesDone and returnDone and bonusDone and refreshingDone) do
         cycles = cycles + 1
+        local wheelDone = suppliesDone and returnDone and bonusDone
 
-        if returnDuring and not returnDone and not bot.quest(RETURN_QUEST).isAccepted() then
-            local accepted, acceptErr = ensureQuest(RETURN_QUEST)
-            if not accepted then
-                print("Supplies: " .. tostring(acceptErr))
-                return false
-            end
-            print("Supplies: Swindle's Return Policy accepted")
-        end
-        if bonusDuring and not bonusDone and not bot.quest(BONUS_QUEST).isAccepted() then
-            local accepted, acceptErr = ensureQuest(BONUS_QUEST)
-            if not accepted then
-                print("Supplies: " .. tostring(acceptErr))
-                return false
-            end
-            print("Supplies: Swindle's Bonus Deal accepted")
-        end
-
-        local ok, err = farmSupplies(boss, maxStackRelic,
-            { source = relicSource })
-        if not ok then
-            print("Supplies: " .. tostring(err))
-            return false
-        end
-        counts = bagCounts()
-        local suppliesMaxed = maxed(suppliesTargets, counts)
-        if not suppliesDone and suppliesMaxed then
-            print("Supplies: selected Supplies reward maxed")
-        end
-        suppliesDone = suppliesMaxed
-
-        if returnDuring and not returnDone then
-            returnDone = maxed(returnTargets, counts)
-            if not returnDone then
-                local ready, readyErr = unisReady(RETURN_UNIS, counts)
-                if readyErr then
-                    print("Supplies: " .. tostring(readyErr))
+        if not wheelDone then
+            if returnDuring and not returnDone and not bot.quest(RETURN_QUEST).isAccepted() then
+                local accepted, acceptErr = ensureQuest(RETURN_QUEST)
+                if not accepted then
+                    print("Supplies: " .. tostring(acceptErr))
                     return false
                 end
-                counts = bagCounts()
-                if ready then
-                    local done, returnErr = farmReturnPolicy(returnChoice, returnTargets)
-                    if not done then
-                        print("Supplies: " .. tostring(returnErr))
+                print("Supplies: Swindle's Return Policy accepted")
+            end
+            if bonusDuring and not bonusDone and not bot.quest(BONUS_QUEST).isAccepted() then
+                local accepted, acceptErr = ensureQuest(BONUS_QUEST)
+                if not accepted then
+                    print("Supplies: " .. tostring(acceptErr))
+                    return false
+                end
+                print("Supplies: Swindle's Bonus Deal accepted")
+            end
+
+            local ok, err = farmSupplies(boss, maxStackRelic,
+                { source = relicSource })
+            if not ok then
+                print("Supplies: " .. tostring(err))
+                return false
+            end
+            counts = bagCounts()
+            local suppliesMaxed = maxed(suppliesTargets, counts)
+            if not suppliesDone and suppliesMaxed then
+                print("Supplies: selected Supplies reward maxed")
+            end
+            suppliesDone = suppliesMaxed
+
+            if returnDuring and not returnDone then
+                returnDone = maxed(returnTargets, counts)
+                if not returnDone then
+                    local ready, readyErr = unisReady(RETURN_UNIS, counts)
+                    if readyErr then
+                        print("Supplies: " .. tostring(readyErr))
                         return false
                     end
-                    bot.wait(250)
                     counts = bagCounts()
-                    returnDone = maxed(returnTargets, counts)
-                    if returnDone then
-                        print("Supplies: selected Swindle's Return reward maxed")
+                    if ready then
+                        local done, returnErr = farmReturnPolicy(returnChoice, returnTargets)
+                        if not done then
+                            print("Supplies: " .. tostring(returnErr))
+                            return false
+                        end
+                        bot.wait(250)
+                        counts = bagCounts()
+                        returnDone = maxed(returnTargets, counts)
+                        if returnDone then
+                            print("Supplies: selected Swindle's Return reward maxed")
+                        end
+                    end
+                end
+            end
+
+            if bonusDuring and not bonusDone then
+                bonusDone = maxed(bonusTargets, counts)
+                if not bonusDone then
+                    local ready, readyErr = unisReady(BONUS_UNIS, counts)
+                    if readyErr then
+                        print("Supplies: " .. tostring(readyErr))
+                        return false
+                    end
+                    counts = bagCounts()
+                    if ready then
+                        local done, bonusErr = farmBonusDeal(bonusChoice, bonusTargets)
+                        if not done then
+                            print("Supplies: " .. tostring(bonusErr))
+                            return false
+                        end
+                        bot.wait(250)
+                        counts = bagCounts()
+                        bonusDone = maxed(bonusTargets, counts)
+                        if bonusDone then
+                            print("Supplies: selected Swindle's Bonus Deal reward maxed")
+                        end
                     end
                 end
             end
         end
 
-        if bonusDuring and not bonusDone then
-            bonusDone = maxed(bonusTargets, counts)
-            if not bonusDone then
-                local ready, readyErr = unisReady(BONUS_UNIS, counts)
-                if readyErr then
-                    print("Supplies: " .. tostring(readyErr))
+        if refreshingDuring and not refreshingDone then
+            local have = bot.inventory.count(refreshingSpec.item)
+            if have >= refreshingSpec.max then
+                refreshingDone = true
+                print("Supplies: selected The Refreshing Deal reward maxed")
+            elseif RefreshingDeal.ingredientsReady() then
+                local prereqOk, prereqErr = RefreshingDeal.ensurePrereqs()
+                if not prereqOk then
+                    print("Supplies: The Refreshing Deal cannot run: "
+                        .. tostring(prereqErr))
                     return false
                 end
-                counts = bagCounts()
-                if ready then
-                    local done, bonusErr = farmBonusDeal(bonusChoice, bonusTargets)
-                    if not done then
-                        print("Supplies: " .. tostring(bonusErr))
-                        return false
-                    end
-                    bot.wait(250)
-                    counts = bagCounts()
-                    bonusDone = maxed(bonusTargets, counts)
-                    if bonusDone then
-                        print("Supplies: selected Swindle's Bonus Deal reward maxed")
-                    end
+                local done, refreshErr = RefreshingDeal.tryTurnIn(refreshingChoice)
+                if not done then
+                    print("Supplies: The Refreshing Deal: "
+                        .. tostring(refreshErr))
+                    return false
+                end
+                bot.wait(250)
+                if bot.inventory.count(refreshingSpec.item) >= refreshingSpec.max then
+                    refreshingDone = true
+                    print("Supplies: selected The Refreshing Deal reward maxed")
+                end
+            elseif wheelDone then
+                local ready, readyErr = RefreshingDeal.ensureIngredients(boss)
+                if not ready then
+                    print("Supplies: The Refreshing Deal: "
+                        .. tostring(readyErr))
+                    return false
                 end
             end
         end
@@ -789,7 +861,10 @@ function M.main()
             counts = bagCounts()
             print("Supplies: " .. progress(suppliesTargets, counts)
                 .. (returnDuring and (" | Swindle's Return: " .. progress(returnTargets, counts)) or "")
-                .. (bonusDuring and (" | Swindle's Bonus Deal: " .. progress(bonusTargets, counts)) or ""))
+                .. (bonusDuring and (" | Swindle's Bonus Deal: " .. progress(bonusTargets, counts)) or "")
+                .. (refreshingDuring and (" | The Refreshing Deal: " .. refreshingSpec.item
+                    .. " " .. math.min(bot.inventory.count(refreshingSpec.item), refreshingSpec.max)
+                    .. "/" .. refreshingSpec.max) or ""))
         end
         bot.wait(250)
     end

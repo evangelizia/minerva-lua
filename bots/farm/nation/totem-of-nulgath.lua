@@ -1,13 +1,18 @@
 --- name: Totem of Nulgath
---- keywords: totem of nulgath, totem, nulgath, nation, taro, manslayer, voucher item, spin wheel, supplies, birthday gift, drone pet
---- select[Method]: Auto, Taro's Manslayer, Voucher Item, Birthday Gift / Drone Pet
+--- keywords: totem of nulgath, totem, nulgath, nation, taro, manslayer, voucher item, spin wheel, supplies, birthday gift, drone pet, refreshing deal, the refreshing deal, 4777, unidentified 3, unidentified 10, blood gem
+--- select[Method]: Auto, Taro's Manslayer, Voucher Item, Birthday Gift / Drone Pet, The Refreshing Deal
 --- select[Essence source]: Supplies, Dark Makai
 --- select[Relic of Chaos boss]: Escherion, Ultra Chaos Alteon, Hydra Head 90
 --- input[Quantity]: number, 100
 
 -- Taro's Manslayer (726), Voucher Item (4778), or New Worlds, New
--- Opportunities (6697/6183). Supplies (2857) supplies the voucher for 4778
--- and Essence of Nulgath when chosen as its source; it does not award Totems.
+-- Opportunities (6697/6183), or The Refreshing Deal (4777, needs the Crag &
+-- Bamboozle pet, Dragonslayer Reward and Purified Claymore of Destiny). The
+-- Refreshing Deal takes Unidentified 3 x1, Unidentified 10 x30 and Blood Gem
+-- of the Archfiend x2 for a choice of Totem of Nulgath x3 or Gem of Nulgath
+-- x20; its ingredients come from the Supplies wheel path too. Supplies (2857)
+-- supplies the voucher for 4778 and Essence of Nulgath when chosen as its
+-- source; it does not award Totems directly.
 -- M.farm(quantity, opts) is exported so other scripts can farm Totems
 -- without going through the inputs; opts takes method, essenceSource and
 -- boss, with the same values as the selects below.
@@ -18,6 +23,7 @@ local M = {}
 local Shared = require("lib.shared")
 local Relic = require("bots.farm.materials.relic-of-chaos")
 local NWNO = require("bots.farm.nation.new-worlds-new-opportunities")
+local RefreshingDeal = require("bots.farm.nation.the-refreshing-deal")
 
 local TOTEM = "Totem of Nulgath"
 local TOTEM_MAX = 100
@@ -190,14 +196,16 @@ local function farmVoucher(target, boss, essenceSource)
 end
 
 local function autoMethod()
+    if RefreshingDeal.usable() then return "The Refreshing Deal" end
     if NWNO.petQuest() then return "Birthday Gift / Drone Pet" end
     return "Taro's Manslayer"
 end
 
 -- Farms Totems up to quantity in the bag (clamped to the 100 stack).
--- opts.method: Auto, Taro's Manslayer, Voucher Item, or
--- Birthday Gift / Drone Pet. opts.essenceSource: Supplies or Dark Makai.
--- opts.boss: a Relic of Chaos boss name, used when spinning Supplies.
+-- opts.method: Auto, Taro's Manslayer, Voucher Item, Birthday Gift / Drone
+-- Pet, or The Refreshing Deal. opts.essenceSource: Supplies or Dark Makai.
+-- opts.boss: a Relic of Chaos boss name, used when spinning Supplies or
+-- running The Refreshing Deal.
 function M.farm(quantity, opts)
     opts = opts or {}
     quantity = math.floor(tonumber(quantity) or TOTEM_MAX)
@@ -206,6 +214,7 @@ function M.farm(quantity, opts)
 
     local method = opts.method or "Auto"
     if method == "Auto" then method = autoMethod() end
+    if method == "Refreshing Deal" then method = "The Refreshing Deal" end
     local essenceSource = opts.essenceSource or "Supplies"
     local boss = opts.boss or "Escherion"
 
@@ -214,7 +223,8 @@ function M.farm(quantity, opts)
         return false, "unknown Essence source: " .. essenceSource
     end
     local needsRelic = (method == "Voucher Item"
-            or (method == "Taro's Manslayer" and essenceSource == "Supplies"))
+            or (method == "Taro's Manslayer" and essenceSource == "Supplies")
+            or method == "The Refreshing Deal")
     if needsRelic and not Relic.bosses[boss] then
         return false, "unknown Relic of Chaos boss: " .. tostring(boss)
     end
@@ -225,6 +235,8 @@ function M.farm(quantity, opts)
         return farmVoucher(quantity, boss, essenceSource)
     elseif method == "Birthday Gift / Drone Pet" then
         return NWNO.farm(TOTEM, quantity)
+    elseif method == "The Refreshing Deal" then
+        return RefreshingDeal.farm(TOTEM, quantity, { boss = boss })
     end
     return false, "unknown Method: " .. tostring(method)
 end

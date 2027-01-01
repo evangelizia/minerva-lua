@@ -3070,6 +3070,10 @@
       "swindle's return policy",
       "swindle's bonus deal",
       "bonus deal",
+      "the refreshing deal",
+      "refreshing deal",
+      "4777",
+      "totem of nulgath",
       "swindle bilk's to go hut",
       "to go hut",
       "nation",
@@ -3086,7 +3090,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "5e5dcccbf6cdeea47505a8b384f3bfee30b4a1d59dcdd6002ebc1cbc4766705e"
+    "sha256": "f20879e2921e2e053d2efb1841aed94e631fe03e41b21c3dea2c1b99d44a322a"
   },
   {
     "path": "bots/farm/nation/the-assistant.lua",
@@ -3109,6 +3113,31 @@
     "sha256": "bc4c4305711a8630f3fcb61908bd75239a8d15f4f4d1ac6689ba03895d03ee94"
   },
   {
+    "path": "bots/farm/nation/the-refreshing-deal.lua",
+    "kind": "bots",
+    "name": "The Refreshing Deal",
+    "keywords": [
+      "the refreshing deal",
+      "refreshing deal",
+      "refreshing",
+      "4777",
+      "nation",
+      "nulgath",
+      "totem of nulgath",
+      "gem of nulgath",
+      "unidentified 3",
+      "unidentified 10",
+      "blood gem",
+      "supplies",
+      "wheel",
+      "crag",
+      "bamboozle"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "31b6621bdc4933a485687083e999a5f6840072b66ff71503358d13ec35f0dd8e"
+  },
+  {
     "path": "bots/farm/nation/totem-of-nulgath.lua",
     "kind": "bots",
     "name": "Totem of Nulgath",
@@ -3123,11 +3152,17 @@
       "spin wheel",
       "supplies",
       "birthday gift",
-      "drone pet"
+      "drone pet",
+      "refreshing deal",
+      "the refreshing deal",
+      "4777",
+      "unidentified 3",
+      "unidentified 10",
+      "blood gem"
     ],
     "class": [],
     "autoload": [],
-    "sha256": "95126c8f271b127ff29200c3fa19c3c839489201931498e5e1ca79fd94a0700e"
+    "sha256": "834a10a22ba3fe4cbc5046499c9bb43a1b05af1be551aca208956b9a590768e8"
   },
   {
     "path": "bots/farm/nation/unidentified-13.lua",
