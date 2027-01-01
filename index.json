@@ -9546,6 +9546,19 @@
     "sha256": "f71a1b32b347888f436a6567e6bd95e93fa39631f6df0f99a7ffd83c92368073"
   },
   {
+    "path": "skills/exaltedharbinger.json",
+    "kind": "skills",
+    "name": "Exalted Harbinger",
+    "keywords": [],
+    "class": [
+      "Exalted Harbinger"
+    ],
+    "autoload": [
+      "Exalted Harbinger"
+    ],
+    "sha256": "ed44fa56933993c8c6ab147d4665caff16953d638be3a6eae4c2ae5ee1f0136b"
+  },
+  {
     "path": "skills/exaltedsoulcleaver.json",
     "kind": "skills",
     "name": "Exalted Soul Cleaver",
@@ -9773,7 +9786,7 @@
       "SwordMaster Assassin",
       "BladeMaster Assassin"
     ],
-    "sha256": "84a51fa64ec2c8e1b0104e2098c803d0bea12ece05e9d1310cc49eb470b2cd75"
+    "sha256": "39c6a03ee358e333680149a2d18cfbcc378ad74a3269e13503dc9d4e18d0f5bd"
   },
   {
     "path": "skills/lich.json",

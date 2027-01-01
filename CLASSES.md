@@ -38,7 +38,6 @@
 - [ ] Elemental Dracomancer
 - [ ] Enchanted Vampire Lord
 - [ ] Evolved ClawSuit
-- [ ] Exalted Harbinger
 - [ ] FireLord Summoner
 - [ ] Flame Dragon Warrior
 - [ ] Frost SpiritReaver

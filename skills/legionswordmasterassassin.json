@@ -6,17 +6,20 @@
   "rules": [
     {
       "skill": "River of Blood",
-      "when": { "self_aura_missing": "River of Blood" },
-      "note": "The empower: 25% dodge and 30% outgoing and critical damage for 18 seconds, paid for with a self DoT and no healing except lifesteal."
+      "when": [
+        { "self_aura_missing": "Blood Arts" },
+        { "self_aura_missing": "Burning Sensation" }
+      ],
+      "note": "The empower: 30% dodge, outgoing damage and crit chance while Blood Arts is up, negating all non-lifesteal healing. Casting it while Blood Arts is active applies Burning Sensation instead, so this waits until both effects are gone."
     },
     {
       "skill": "Diminished Steel",
-      "note": "Always crits for 150%, stronger the closer to death you are. While empowered it also applies Spinning Dragon, negating the target's next attack, and ends the empower."
+      "note": "Always crits for 150%, stronger the closer to death you are. While Blood Arts is active it also applies Spinning Dragon, negating the target's next attack, and ends all Blood Arts effects."
     },
     {
       "skill": "Consuming Blades",
       "when": { "hp_below": 0.85 },
-      "note": "The heal: restores 15% of max HP per target hit across up to 3 targets. Lifesteal-style healing, so it works during River of Blood."
+      "note": "The heal: restores 15% of max HP per target hit across up to 3 targets. Lifesteal-style healing, so it works during Blood Arts."
     },
     {
       "skill": "Dark Mantle",
