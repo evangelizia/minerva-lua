@@ -6735,6 +6735,30 @@
     "sha256": "8040c57767fd94c460dbc563d05a3b257acb8d4f2a76f6c5517d1a41c2436ccc"
   },
   {
+    "path": "bots/story/hollowborn/hollowborn-nation.lua",
+    "kind": "bots",
+    "name": "Hollowborn Nation",
+    "keywords": [
+      "hollowborn nation",
+      "hollowborn archfiend",
+      "hollowborn",
+      "nation",
+      "nulgath",
+      "lae",
+      "hollowdeep",
+      "story",
+      "questline",
+      "in the fiends shadow",
+      "fiends purgatory",
+      "muddled past",
+      "tug and pull",
+      "roles unreversed"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "5798960e88f4a5216fcb00a9b3e44dab39de7237677f8e641f30fcd590b77374"
+  },
+  {
     "path": "bots/story/j6-saga.lua",
     "kind": "bots",
     "name": "J6 Saga",
