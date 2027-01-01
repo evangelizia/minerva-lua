@@ -5308,6 +5308,8 @@
       "ledgermayne",
       "tibicenas",
       "khasaanda",
+      "troll",
+      "horc",
       "iadoa",
       "lionfang",
       "xiang",
@@ -5316,7 +5318,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "a7b3910e18b733ed6ea017142aa7061a09f83460e74703fe1fc7803336c83f8f"
+    "sha256": "50a84959643b7ccf872da612f76d9355fd7b77209b2653f2bcbb128c46b475af"
   },
   {
     "path": "bots/story/chaos-lords/00-prologue.lua",
@@ -5439,6 +5441,22 @@
     "class": [],
     "autoload": [],
     "sha256": "114ce1340c1717ba7100901da9f04ffdd89da364eff4c226b8b844558d3aeaee"
+  },
+  {
+    "path": "bots/story/chaos-lords/08-khasaanda-troll.lua",
+    "kind": "bots",
+    "name": "Khasaanda (Troll)",
+    "keywords": [
+      "story",
+      "chaos",
+      "khasaanda",
+      "troll",
+      "bloodtusk",
+      "13 lords of chaos"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "ac9b198d789541dc3eea0c5f06af1ca1d256eb0af4bd2821a8939338b576eb9c"
   },
   {
     "path": "bots/story/chaos-lords/08-khasaanda.lua",

@@ -1,12 +1,13 @@
 --- name: 13 Lords of Chaos
---- keywords: story, chaos, 13 lords of chaos, complete, all, prologue, escherion, vath, kitsune, wolfwing, kimberly, ledgermayne, tibicenas, khasaanda, iadoa, lionfang, xiang, alteon, drakath
+--- keywords: story, chaos, 13 lords of chaos, complete, all, prologue, escherion, vath, kitsune, wolfwing, kimberly, ledgermayne, tibicenas, khasaanda, troll, horc, iadoa, lionfang, xiang, alteon, drakath
 
 -- 13 Lords of Chaos, the whole storyline in chapter order
--- (Prologue, then 01-13). Each chapter file skips its own
--- completed quests, so rerunning the saga only does the work
--- left. Ported from Core13LoC.Complete13LOC; the withExtras
--- add-ons (the Khasaanda troll side and the falcontower Extra
--- chain) are not ported.
+-- (Prologue, then 01-13), plus the Khasaanda Troll side that
+-- Skua's Complete13LOC(withExtras) runs after the main chain.
+-- Each chapter file skips its own completed quests, so rerunning
+-- the saga only does the work left. Ported from
+-- Core13LoC.Complete13LOC; the falcontower Extra chain is still
+-- not ported.
 
 local IS_MAIN = bot.isMain()
 
@@ -29,11 +30,19 @@ local CHAPTERS = {
     { n = 13, label = "Drakath", module = "bots.story.chaos-lords.13-drakath" },
 }
 
+local EXTRAS = {
+    { label = "Khasaanda (Troll)", module = "bots.story.chaos-lords.08-khasaanda-troll" },
+}
+
 local function runAll()
     for _, chapter in ipairs(CHAPTERS) do
         print("ChaosLords: chapter " .. chapter.n .. "/13"
             .. " " .. chapter.label)
         require(chapter.module).main()
+    end
+    for _, extra in ipairs(EXTRAS) do
+        print("ChaosLords: extra " .. extra.label)
+        require(extra.module).main()
     end
     print("ChaosLords: complete")
     return true
