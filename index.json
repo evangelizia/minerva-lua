@@ -1308,6 +1308,29 @@
     "sha256": "fc1b088f2c819c745a804766ab2b4b19128828be2164225183f418f105c77829"
   },
   {
+    "path": "bots/farm/icewing-leveling.lua",
+    "kind": "bots",
+    "name": "Icewing Leveling",
+    "keywords": [
+      "leveling",
+      "levelling",
+      "level",
+      "xp",
+      "exp",
+      "experience",
+      "farm",
+      "icewing",
+      "warlord icewing",
+      "king rimescar",
+      "member",
+      "75",
+      "100"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "22d24b1ddcbfdf6ef3fd56d7c1dc82028b2fc0cb280b0caaf17eb861a029459e"
+  },
+  {
     "path": "bots/farm/legion/dage-pvp.lua",
     "kind": "bots",
     "name": "Dage PvP",
