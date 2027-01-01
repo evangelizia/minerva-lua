@@ -33,6 +33,7 @@ local MAP = "shadowbattleon"
 local CELL = "Enter"
 local PAD = "Spawn"
 local KILL_TIMEOUT = 120000
+local QUEST_CHECK_MS = 1000
 
 local aggroAt = 0
 
@@ -83,6 +84,28 @@ local function aggroAll()
     end
 end
 
+-- bot.kill keeps picking new monsters until its timeout, so quest upkeep
+-- rides the fight's rotation picker instead of waiting for the kill call
+-- to return. Turn-ins and re-accepts then keep up while attacking.
+local function questRotation()
+    local compiled
+    local class
+    local lastCheck = 0
+    return function(skip)
+        local now = engine.now()
+        if now - lastCheck >= QUEST_CHECK_MS then
+            lastCheck = now
+            registeredQuests()
+        end
+        local current = engine.player.class
+        if compiled == nil or current ~= class then
+            class = current
+            compiled = bot.combat.compile(bot.combat.rotation(current))
+        end
+        return compiled(skip)
+    end
+end
+
 function M.farm(targetLevel)
     local target = math.min(
         math.max(math.floor(tonumber(targetLevel) or MAX_LEVEL), 1),
@@ -97,6 +120,7 @@ function M.farm(targetLevel)
     print("ShadowBattleonLeveling: farming to level " .. target
         .. " (currently " .. playerLevel() .. ") in " .. MAP .. " " .. CELL)
     local session = bot.party.fightStart()
+    local rotation = questRotation()
     local nextReport = engine.now() + 30000
     while playerLevel() < target do
         if not bot.inArea(MAP) or bot.cell() ~= CELL then
@@ -111,7 +135,7 @@ function M.farm(targetLevel)
         end
         aggroAll()
         local result = bot.kill(function() return true end,
-            { timeout = KILL_TIMEOUT })
+            { timeout = KILL_TIMEOUT, rotation = rotation })
         registeredQuests()
         if result ~= "killed" then bot.wait(500) end
     end

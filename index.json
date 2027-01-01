@@ -3170,7 +3170,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "f2ea6c304b20edb7918243e55af767699f8673eeef17c8508a2c72951111251e"
+    "sha256": "d30d6433c1302277d04e100d8f22304b116e50ca3cc8285fb9626b6fa7057fe5"
   },
   {
     "path": "bots/farm/void-aura.lua",
