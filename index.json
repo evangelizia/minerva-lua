@@ -282,6 +282,28 @@
     "sha256": "7ad070e8d3e72a88e0d0d5f1c702df427b625a7a5132b3db341f863acdf45df2"
   },
   {
+    "path": "bots/class/chaos-avenger.lua",
+    "kind": "bots",
+    "name": "Chaos Avenger Class",
+    "keywords": [
+      "chaos avenger",
+      "cav",
+      "class",
+      "13 lords of chaos",
+      "champion drakath",
+      "fragment of the dragon",
+      "fragment of mount doomskull",
+      "fragment of the queen",
+      "fragments of the lords a",
+      "fragments of the lords b",
+      "parallel chaos amulet",
+      "champion drakath insignia"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "e23a8bb25a1abdb87312586941ad88191609567642ad21094841a285e3c46806"
+  },
+  {
     "path": "bots/class/chaos-slayer.lua",
     "kind": "bots",
     "name": "Chaos Slayer Class",
@@ -3618,7 +3640,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "16c171eaed658159ed1e644d9874449763555e3f7d3c16636a15e6cf970f7066"
+    "sha256": "066ca4782f58b7163efaac1b240d122f4a908da10779efe42aa897dba19cb2ff"
   },
   {
     "path": "bots/items/boosted/hollowborn-paladin.lua",
