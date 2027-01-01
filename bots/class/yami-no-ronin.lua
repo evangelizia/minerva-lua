@@ -40,7 +40,8 @@
 -- M.getYamiNoRonin(opts) is exported for scripts that need the
 -- class (the Praxis forge enhancement unlock); opts.rankUp
 -- (default true) ranks it to 10 after buying, and also ranks an
--- already-owned copy.
+-- already-owned copy. M.ensureYamiNoRoninKatana() is exported for
+-- Sin of the Underworld, which needs the katana reward of quest 7445.
 
 local IS_MAIN = bot.isMain()
 
@@ -313,9 +314,9 @@ local function ensureShadowBlade(legion)
     return Shared.buyAndWait(577, "underworld", "Shadow Blade Katana", 1)
 end
 
-local function ensureYokaiScroll(legion)
-    if Shared.ensureBag("Yokai Sword Scroll", 1) then return true end
-    print(LABEL .. ": farming Yokai Sword Scroll")
+local function ensureEdgeOfAnEra(item, legion)
+    if Shared.ensureBag(item, 1) then return true end
+    print(LABEL .. ": farming " .. item)
     useSet("farm")
     local ok, err = runQuest(7445, {
         { map = "shadowfortress", cell = "r12", pad = "Top",
@@ -326,9 +327,20 @@ local function ensureYokaiScroll(legion)
             return Shared.buyAndWait(131, "akiba", "Oni Skull Charm", 1)
         end },
         { run = function() return ensureShadowBlade(legion) end },
-    }, { choice = "Yokai Sword Scroll" })
+    }, { choice = item })
     if not ok then return false, err end
-    return Shared.ensureBag("Yokai Sword Scroll", 1)
+    return Shared.ensureBag(item, 1)
+end
+
+local function ensureYokaiScroll(legion)
+    return ensureEdgeOfAnEra("Yokai Sword Scroll", legion)
+end
+
+local function ensureYamiNoRoninKatana(legion)
+    if Shared.ensureBag("Yami no Ronin Katana", 1) then return true end
+    local darkAllyOk, darkAllyErr = ensureDarkAlly()
+    if not darkAllyOk then return false, darkAllyErr end
+    return ensureEdgeOfAnEra("Yami no Ronin Katana", legion)
 end
 
 function M.getYamiNoRonin(opts)
@@ -371,6 +383,8 @@ M.acquire = M.getYamiNoRonin
 -- which needs 3 Yami for quest 9171.
 M.ensureYami = ensureYami
 M.ensureBlademasterScroll = ensureBlademasterScroll
+M.ensureYokaiScroll = ensureYokaiScroll
+M.ensureYamiNoRoninKatana = ensureYamiNoRoninKatana
 
 function M.main()
     local ok, err = M.getYamiNoRonin({

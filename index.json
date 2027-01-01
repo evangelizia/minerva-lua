@@ -1038,7 +1038,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b84e9d5d41699f5beec50b05312a5b2d3fd6de311b463d78c4c2c013992a0574"
+    "sha256": "16241907a5026b922513374ad3f959dcbfdae15e74dfab10ae1392def16c2176"
   },
   {
     "path": "bots/dailies/crypto-token.lua",
@@ -3804,6 +3804,51 @@
     "class": [],
     "autoload": [],
     "sha256": "ac24df9becd01c0d24e211659d904ceaab8c303e8d023148ae761a6ce951c9a8"
+  },
+  {
+    "path": "bots/items/boosted/sin-of-the-abyss.lua",
+    "kind": "bots",
+    "name": "Sin of the Abyss",
+    "keywords": [
+      "sin of the abyss",
+      "nulgath",
+      "ultra nulgath",
+      "merge",
+      "nation",
+      "nulgath insignia",
+      "sin of revontheus",
+      "blood gem of the archfiend",
+      "dark crystal shard",
+      "diamond of nulgath",
+      "gem of nulgath",
+      "tainted gem",
+      "totem of nulgath"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "49ca4ecfafec78e8758e3f29e77c5783d18d6a45bb2b494200b38ded895ea80f"
+  },
+  {
+    "path": "bots/items/boosted/sin-of-the-underworld.lua",
+    "kind": "bots",
+    "name": "Sin of the Underworld",
+    "keywords": [
+      "sin of the underworld",
+      "sin of the undying",
+      "ultra dage",
+      "dage the evil insignia",
+      "legion",
+      "fatal keraunos",
+      "wrath of the legion blade",
+      "dual legion soul devourers",
+      "undead champion blade",
+      "yami no ronin katana",
+      "corrupted dragon slayer",
+      "10147"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0ae490ce3ad9fc8b8feb01df4092811af16931925ec9a21544e695d757cd78ae"
   },
   {
     "path": "bots/items/boosted/swirling-the-abyss.lua",
