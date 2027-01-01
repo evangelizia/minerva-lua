@@ -173,9 +173,9 @@ local function resolveChoice(q, rawChoice)
     if choice and choice > 0 then return choice end
     if q.rewardChoice then
         local ok, picked = pcall(q.rewardChoice)
-        if ok and picked then return picked end
+        if ok and picked and picked ~= -1 then return picked end
     end
-    return -1
+    return nil
 end
 
 function M.run(doc)
