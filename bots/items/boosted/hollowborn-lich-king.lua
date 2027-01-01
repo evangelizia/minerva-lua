@@ -143,8 +143,7 @@ local function ensureUltimateLichKing()
     if not owned(ULTIMATE) then need = need + 10000 end
     if not owned(ULTIMATE_HELM) then need = need + 5000 end
     if need > 0 then
-        local ok, err = ensureTokens(bot.inventory.count(TOKEN) + need,
-            "Ultimate Lich King")
+        local ok, err = ensureTokens(need, "Ultimate Lich King")
         if not ok then return false, err end
     end
     if not owned(ULTIMATE) then
@@ -175,11 +174,10 @@ local function draftlessOnce()
         return false, "quest " .. DRAFTLESS .. " did not accept: "
             .. tostring(acceptErr)
     end
-    local ok, err = ensureTokens(bot.inventory.count(TOKEN) + 100,
-        "Draftless")
+    local ok, err = ensureTokens(100, "Draftless")
     if not ok then return false, err end
 
-    local energyTarget = bot.inventory.count("Undead Energy") + 50
+    local energyTarget = 50
     if bot.inventory.count("Undead Energy") < energyTarget then
         Shared.ensureBag("Undead Energy", energyTarget)
     end
@@ -195,7 +193,7 @@ local function draftlessOnce()
             .. tostring(err) end
     end
 
-    local soulTarget = bot.inventory.count("Hollow Soul") + 25
+    local soulTarget = 25
     if bot.inventory.count("Hollow Soul") < soulTarget then
         Shared.ensureBag("Hollow Soul", soulTarget)
     end
@@ -236,12 +234,11 @@ local function flowStressOnce()
         return false, "quest " .. FLOW_STRESS .. " did not accept: "
             .. tostring(acceptErr)
     end
-    local ok, err = ensureTokens(bot.inventory.count(TOKEN) + 1000,
-        "Flow Stress")
+    local ok, err = ensureTokens(1000, "Flow Stress")
     if not ok then return false, err end
-    ok, err = ensureSoulFragments(bot.inventory.count(SOUL_FRAGMENT) + 6)
+    ok, err = ensureSoulFragments(6)
     if not ok then return false, err end
-    local sandTarget = bot.inventory.count(SOUL_SAND) + 1
+    local sandTarget = 1
     if bot.inventory.count(SOUL_SAND) < sandTarget then
         ok, err = SoulSand.farm(sandTarget)
         if not ok then return false, SOUL_SAND .. ": " .. tostring(err) end
@@ -280,17 +277,16 @@ local function heatTreatmentOnce(choice)
         return false, "quest " .. HEAT_TREATMENT .. " did not accept: "
             .. tostring(acceptErr)
     end
-    local ok, err = ensureTokens(bot.inventory.count(TOKEN) + 10000,
-        "Heat Treatment")
+    local ok, err = ensureTokens(10000, "Heat Treatment")
     if not ok then return false, err end
-    local essenceTarget = bot.inventory.count(SOUL_ESSENCE) + 1
+    local essenceTarget = 1
     if bot.inventory.count(SOUL_ESSENCE) < essenceTarget then
         ok, err = SoulEssence.farm(essenceTarget)
         if not ok then return false, SOUL_ESSENCE .. ": " .. tostring(err) end
     end
-    ok, err = ensureSoulFragments(bot.inventory.count(SOUL_FRAGMENT) + 24)
+    ok, err = ensureSoulFragments(24)
     if not ok then return false, err end
-    ok, err = ensureLichFragments(bot.inventory.count(LICH_FRAGMENT) + 6)
+    ok, err = ensureLichFragments(6)
     if not ok then return false, err end
     local turned, turnErr = Shared.turnIn(q, { choice = choice,
         register_rewards = true })
