@@ -2697,6 +2697,27 @@
     "sha256": "00880d5751b9d9319cc7ee4fb2b6e6af71b4aeb48978d0378d8ec6f5123bb2e9"
   },
   {
+    "path": "bots/farm/merges/yulgar-dual-wield.lua",
+    "kind": "bots",
+    "name": "Yulgar's Dual Wield Merge",
+    "keywords": [
+      "yulgar",
+      "dual wield",
+      "merge",
+      "nostalgiaquest",
+      "weapon reflection",
+      "dual default sword",
+      "dual bloodrivers",
+      "dual unarmed",
+      "dual frostbite",
+      "dual dragonblade of nulgath",
+      "dual shadowreapers of doom"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "0cbfa06abc95c1489afdb4ca49e4860055e1aa8fd8bd29211355f660315663be"
+  },
+  {
     "path": "bots/farm/merges/yulgar-undine.lua",
     "kind": "bots",
     "name": "Yulgar's Undine Merge",
