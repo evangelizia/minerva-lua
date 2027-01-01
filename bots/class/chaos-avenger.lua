@@ -10,7 +10,7 @@
 -- (tools/aqw-wiki) and Skua's QuestData.json:
 --
 --   Fragment of the Dragon x1       Hero (Chaos Lord), chaoslord r2
---   Fragment of Mount Doomskull     Chaorrupted Rogue, mountdoomskull b1
+--   Fragment of Mount Doomskull     Chaorrupted Rogue, mountdoomskull b5
 --     x1300
 --   Fragments of the Lords A x1     merge at championdrakath shop 2055
 --                                     from Escherion's Robe, Vath's
@@ -156,7 +156,7 @@ end
 local function ensureDoomskullFragment(q)
     if ensureBag(DOOMSKULL, DOOMSKULL_QTY) then return true end
     say(DOOMSKULL .. " x" .. DOOMSKULL_QTY)
-    local ok, err = Shared.huntInCell("mountdoomskull", "b1", "Left",
+    local ok, err = Shared.huntInCell("mountdoomskull", "b5", "Left",
         "Chaorrupted Rogue", DOOMSKULL, DOOMSKULL_QTY,
         { timeout = false, quest = q })
     if not ok then
