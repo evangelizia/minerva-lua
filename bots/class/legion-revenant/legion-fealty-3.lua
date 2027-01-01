@@ -346,6 +346,8 @@ local function turnInCrown()
     return true
 end
 
+M.darkToken = darkToken
+
 function M.completeOnce()
     if completedBefore(QUEST) then return true end
     if not prepare() then return false end

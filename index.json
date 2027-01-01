@@ -622,7 +622,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "b36a7e5862b77ea0189599ac9cd38506772e1ade730dfa6015e5baf5aafee80b"
+    "sha256": "bfdd3ab424057fddcecbf5d87f32352f08a96643528bbceba81f9bc06a3e109e"
   },
   {
     "path": "bots/class/legion-revenant/legion-fealty-4.lua",
@@ -1634,6 +1634,44 @@
     "class": [],
     "autoload": [],
     "sha256": "4477333f5450b1fa2ee73c29d365651f10304609309ff586d152803bc76c009d"
+  },
+  {
+    "path": "bots/farm/materials/soul-essence.lua",
+    "kind": "bots",
+    "name": "Soul Essence",
+    "keywords": [
+      "soul essence",
+      "let it burn",
+      "legion bonfire",
+      "vulcar",
+      "underworld",
+      "grrberus",
+      "soul sand",
+      "material"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "40d3bde504a17100179ebeaafe9e7be07eb727b7793f0d578ac13ed0f10e5439"
+  },
+  {
+    "path": "bots/farm/materials/soul-sand.lua",
+    "kind": "bots",
+    "name": "Soul Sand",
+    "keywords": [
+      "soul sand",
+      "soulsand",
+      "legion",
+      "underworld",
+      "another one bites the dust",
+      "bone dust",
+      "dark token",
+      "dage's favor",
+      "vulcar",
+      "material"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "4a8e706396a101537a60aa9999a69111174a5830b2bd103ba4f3957878605bb8"
   },
   {
     "path": "bots/farm/materials/spirit-orb.lua",
@@ -3536,6 +3574,30 @@
     "class": [],
     "autoload": [],
     "sha256": "f80933c3992dc8a86eb6ea4583d315f1e8e347fa4e7c082896f0ec2afa8f6eac"
+  },
+  {
+    "path": "bots/items/boosted/hollowborn-lich-king.lua",
+    "kind": "bots",
+    "name": "Hollowborn Lich King",
+    "keywords": [
+      "hollowborn lich king",
+      "lich king",
+      "hollowbon",
+      "hollowborn",
+      "hollowdeep",
+      "lae",
+      "draftless",
+      "flow stress",
+      "heat treatment",
+      "ultimate lich king",
+      "soul fragment",
+      "lich king fragment",
+      "legion",
+      "undead"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "16c171eaed658159ed1e644d9874449763555e3f7d3c16636a15e6cf970f7066"
   },
   {
     "path": "bots/items/boosted/hollowborn-paladin.lua",
