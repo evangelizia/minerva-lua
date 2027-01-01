@@ -9569,6 +9569,21 @@
     "sha256": "fb12f628971b37d9eaf6e5c4cd4ca00a05c6d14d2eecefc8a3ed1ceb1ce6724a"
   },
   {
+    "path": "skills/debrishighlord.json",
+    "kind": "skills",
+    "name": "Debris Highlord",
+    "keywords": [],
+    "class": [
+      "Debris Highlord",
+      "Debris Highlord (Class)"
+    ],
+    "autoload": [
+      "Debris Highlord",
+      "Debris Highlord (Class)"
+    ],
+    "sha256": "cda59ad7b79294e03ce66968a9b7d8df280f6774f67c3ae9ad44f641e798d411"
+  },
+  {
     "path": "skills/doomknight.json",
     "kind": "skills",
     "name": "DoomKnight",

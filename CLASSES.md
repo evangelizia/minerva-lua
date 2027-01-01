@@ -25,7 +25,6 @@
 - [ ] Dark Ultra OmniNight
 - [ ] Darkblood StormKing
 - [ ] DeathKnight Lord
-- [ ] Debris Highlord
 - [ ] Defender
 - [ ] Doom Metal Necro
 - [ ] DoomKnight OverLord
