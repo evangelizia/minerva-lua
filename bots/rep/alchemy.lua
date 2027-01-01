@@ -33,11 +33,11 @@ local GOLD_VOUCHER_VALUE = 100000
 local MIX_MS = 16000
 local ANSWER_MS = 10000
 
--- The alchemy table's rune numbers, by the rank they are worth using at.
-local RUNE_JERA = 1
-local RUNE_FEHU = 3
-local RUNE_GEBO = 4
-local TRAIT_HEALER = 5
+-- The alchemy table's rune names, by the rank they are worth using at.
+local RUNE_JERA = "Jera"
+local RUNE_FEHU = "Fehu"
+local RUNE_GEBO = "Gebo"
+local TRAIT_HEALER = "hOu"
 
 local function runeFor(rank)
     if rank < 5 then return RUNE_JERA end

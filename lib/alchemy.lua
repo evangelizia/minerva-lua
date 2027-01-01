@@ -9,8 +9,8 @@
 --   local Alchemy = require("lib.alchemy")
 --   Alchemy.mix(reagent1Id, reagent2Id, rune, trait) -- true or false, why
 --   Alchemy.ensureRunestones(quant)                  -- buy missing runestones
---   Alchemy.RUNE = { JERA = 1, FEHU = 3, GEBO = 4 }
---   Alchemy.TRAIT = { DAM = 0, END = 8, WIS = 13, ... } -- CoreFarms values
+--   Alchemy.RUNE = { JERA = "Jera", FEHU = "Fehu", GEBO = "Gebo" }
+--   Alchemy.TRAIT = { DAM = "Dam", END = "End", WIS = "Wis", ... }
 --
 -- bots/rep/alchemy.lua keeps its own copy of the mix for the
 -- rep farm; this module is the generic one potion brewing
@@ -24,12 +24,12 @@ local M = {}
 
 M.RUNESTONE = 7132
 
-M.RUNE = { DRAGON = 0, JERA = 1, URUZ = 2, FEHU = 3, GEBO = 4 }
+M.RUNE = { DRAGON = "Dragon", JERA = "Jera", URUZ = "Uruz", FEHU = "Fehu", GEBO = "Gebo" }
 
 M.TRAIT = {
-    DAM = 0, APW = 1, LUC = 2, INT = 3, SPW = 4, HOU = 5, HRE = 6,
-    MRE = 7, END = 8, EVA = 9, STR = 10, CRI = 11, DEX = 12, WIS = 13,
-    HEA = 14,
+    DAM = "Dam", APW = "APw", LUC = "Luc", INT = "Int", SPW = "SPw",
+    HOU = "hOu", HRE = "hRe", MRE = "mRe", END = "End", EVA = "Eva",
+    STR = "Str", CRI = "Cri", DEX = "Dex", WIS = "Wis", HEA = "Hea",
 }
 
 local MIX_MS = 16000
