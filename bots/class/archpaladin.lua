@@ -36,6 +36,7 @@ local SEAL = "Exalted Paladin Seal"
 local SEAL_GOLD = 500000
 local SCROLL = "Scroll of Ethereal Slumber"
 local SCROLL_QUEST = 2347
+local SCROLL_REWARD_QTY = 5
 local ARCHMAGE_INK_ID = 13289
 local UNDEAD_ENERGY_QTY = 1000
 
@@ -257,6 +258,31 @@ end
 
 local function ensureScroll()
     if bot.inventory.count(SCROLL) >= 1 then return true end
+    -- A prior attempt's reward can still be lying on the floor, or the stack
+    -- can be waiting in the bank: take those instead of crafting another batch.
+    if type(bot.drop) == "table" and bot.drop.pickup then
+        if bot.drop.pickup({ SCROLL }) > 0 then
+            Shared.waitFor(SCROLL, 1, { timeout = 5000 })
+        end
+    end
+    if bot.inventory.count(SCROLL) >= 1 then return true end
+    if bot.inventory.owns(SCROLL) and Shared.ensureBag(SCROLL, 1) then
+        return true
+    end
+    local scroll_quest = bot.quest(SCROLL_QUEST)
+    local known, knowErr = scroll_quest.ensureKnown()
+    if not known then
+        return false, "quest " .. SCROLL_QUEST .. " did not load: " .. tostring(knowErr)
+    end
+    -- Quest 2347 delivers its five scrolls as a floor drop when the account
+    -- has no stack yet; a full pool refuses the pickup and would waste the ink.
+    if type(bot.inventory.spaceFor) == "function" then
+        local fits, reason = bot.inventory.spaceFor(SCROLL, SCROLL_REWARD_QTY)
+        if not fits then
+            return false, "no room for " .. SCROLL .. " (" .. tostring(reason)
+                .. "): free an inventory slot and rerun"
+        end
+    end
     print("ArchPaladin: getting " .. SCROLL)
     local inkErr
     if bot.inventory.count(ARCHMAGE_INK_ID) < 1 then
@@ -281,13 +307,13 @@ local function ensureScroll()
         ok, err = buyInkFrom(549, "dragonrune")
         if not ok then return false, err or inkErr end
     end
-    local q, acceptErr = Shared.acceptQuest(SCROLL_QUEST, { skip_once = true })
-    if not q then
+    local accepted, acceptErr = Shared.acceptQuest(SCROLL_QUEST, { skip_once = true })
+    if not accepted then
         return false, "quest " .. SCROLL_QUEST .. " did not accept: "
             .. tostring(acceptErr)
     end
-    local turned, turnErr = Shared.turnIn(q,
-        { choice = q.rewardChoice(), register_rewards = true })
+    local turned, turnErr = Shared.turnIn(accepted,
+        { choice = accepted.rewardChoice(), register_rewards = true })
     if not turned then
         return false, "quest " .. SCROLL_QUEST .. " turn-in failed: "
             .. tostring(turnErr)

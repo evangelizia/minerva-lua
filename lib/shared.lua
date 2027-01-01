@@ -1,6 +1,10 @@
 local M = {}
 
 local REWARD_TIMEOUT = 20000
+-- A reward that cannot fit the bag (a full pool keeps a new stack out) will
+-- not land by waiting longer, so a blocked reward gets a short wait before the
+-- error names the full pool.
+local BLOCKED_REWARD_TIMEOUT = 3000
 local COLLECT_TIMEOUT = 30000
 local COLLECT_PACE = 1000
 local HUNT_TIMEOUT = 600000
@@ -57,6 +61,36 @@ function M.registerRewards(q)
     end
 end
 
+-- The reason a reward cannot enter the bag, or nil when there is room (or the
+-- engine has no capacity data). The client caps the bag and misc pools
+-- separately at iBagSlots; a new stack needs a free slot in its pool.
+local function rewardSpaceProblem(item_id, qty)
+    if type(bot.inventory.spaceFor) ~= "function" then return nil end
+    local fits, why = bot.inventory.spaceFor(item_id, qty)
+    if fits then return nil end
+    return why
+end
+
+-- Waits for one reward item and claims its floor drop while waiting: a new
+-- stack (a scroll the account does not hold yet) is delivered as a dropItem
+-- instead of a bag grant, so the pickup has to run even when the caller did
+-- not register the reward (register_rewards = false).
+local function waitReward(item_id, qty, opts)
+    local blocked = rewardSpaceProblem(item_id, qty)
+    local timeout = opts.timeout or REWARD_TIMEOUT
+    if blocked then timeout = math.min(timeout, BLOCKED_REWARD_TIMEOUT) end
+    local poll = opts.poll or 250
+    local spent = 0
+    while bot.inventory.count(item_id) < qty do
+        if type(bot.drop) == "table" and bot.drop.pickup then
+            bot.drop.pickup({ item_id })
+        end
+        if spent >= timeout then return false, blocked end
+        spent = spent + bot.wait(poll)
+    end
+    return true
+end
+
 function M.waitRewards(q, opts)
     opts = opts or {}
     local data = q.data()
@@ -81,21 +115,28 @@ function M.waitRewards(q, opts)
     for _, reward in ipairs(rewards or {}) do
         if wanted(reward) then
             local id = reward.item_id
-            if id and id > 0 and not M.waitFor(id, reward.qty or 1, opts) then
-                return false, "quest " .. tostring(q.id) .. " reward "
-                    .. tostring(reward.name or id) .. " did not arrive"
+            if id and id > 0 then
+                local arrived, blocked = waitReward(id, reward.qty or 1, opts)
+                if not arrived then
+                    return false, "quest " .. tostring(q.id) .. " reward "
+                        .. tostring(reward.name or id) .. " did not arrive"
+                        .. (blocked and (" (" .. blocked .. ")") or "")
+                end
             end
         end
     end
     -- The chosen reward can land on the floor instead of the bag, so wait
-    -- for it the same way (the wait ticks claim registered drops).
+    -- for it the same way.
     local picked = q.rewardChoice and q.rewardChoice(opts.choice) or nil
     if picked ~= nil then
         for _, reward in ipairs((kinds and kinds.itemsC) or {}) do
-            if reward.item_id == picked and wanted(reward)
-                and not M.waitFor(picked, reward.qty or 1, opts) then
-                return false, "quest " .. tostring(q.id) .. " reward "
-                    .. tostring(reward.name or picked) .. " did not arrive"
+            if reward.item_id == picked and wanted(reward) then
+                local arrived, blocked = waitReward(picked, reward.qty or 1, opts)
+                if not arrived then
+                    return false, "quest " .. tostring(q.id) .. " reward "
+                        .. tostring(reward.name or picked) .. " did not arrive"
+                        .. (blocked and (" (" .. blocked .. ")") or "")
+                end
             end
         end
     end

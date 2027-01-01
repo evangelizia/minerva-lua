@@ -4462,6 +4462,41 @@ function bot.inventory.counts(items, opts)
     return engine.inventory.counts(items, scope, temp_only)
 end
 
+-- Free slots in one pool ("bag", "misc", "class" or "house"), or nil when the
+-- engine has not reported its limits. The client caps the bag and misc pools
+-- separately at iBagSlots (InvCat.isFullFor) and the house at iHouseSlots.
+function bot.inventory.freeSlots(pool)
+    pool = pool or "bag"
+    if pool == "class" then return nil end
+    local used = engine.inventory.used
+    if type(used) ~= "table" then return nil end
+    local slots = pool == "house" and engine.inventory.house_slots
+        or engine.inventory.bag_slots
+    if slots == nil then return nil end
+    return math.max(0, slots - (used[pool] or 0))
+end
+
+-- Whether qty of an item can land: a stack already in the bag with room takes
+-- it, otherwise the client's pool for the item needs a free slot. Answers true
+-- when an older engine has no capacity data, or false and a reason like
+-- "bag inventory is full: 120/120".
+function bot.inventory.spaceFor(item, qty)
+    qty = qty or 1
+    if type(engine.inventory.canReceive) ~= "function" then return true end
+    if engine.inventory.canReceive(item, qty) then return true end
+    local pool = type(engine.inventory.poolOf) == "function"
+        and engine.inventory.poolOf(item) or nil
+    pool = pool or "bag"
+    local used = engine.inventory.used
+    local slots = pool == "house" and engine.inventory.house_slots
+        or engine.inventory.bag_slots
+    local detail = ""
+    if type(used) == "table" and slots ~= nil then
+        detail = ": " .. tostring(used[pool] or 0) .. "/" .. tostring(slots)
+    end
+    return false, tostring(pool) .. " inventory is full" .. detail
+end
+
 -- The bank is loaded at most once per script VM, until the engine drops
 -- the snapshot (a new login clears it) or a load times out. A snapshot the
 -- engine already has, however it arrived, counts as loaded here too.
