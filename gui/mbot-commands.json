@@ -1,0 +1,261 @@
+{
+  "schemaVersion": 1,
+  "conditions": [
+    {
+      "kind": "always",
+      "label": "Always",
+      "summary": "always",
+      "fields": []
+    },
+    {
+      "kind": "item_below",
+      "label": "Item below qty",
+      "summary": "{item} < {qty}",
+      "fields": [
+        { "key": "item", "label": "Item", "type": "item", "required": true },
+        { "key": "qty", "label": "Qty", "type": "number", "default": 1 },
+        { "key": "temp", "label": "Temp item", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "kind": "item_at_least",
+      "label": "Item at least qty",
+      "summary": "{item} >= {qty}",
+      "fields": [
+        { "key": "item", "label": "Item", "type": "item", "required": true },
+        { "key": "qty", "label": "Qty", "type": "number", "default": 1 },
+        { "key": "temp", "label": "Temp item", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "kind": "quest_ready",
+      "label": "Quest ready to turn in",
+      "summary": "quest {id} ready",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true }
+      ]
+    },
+    {
+      "kind": "quest_accepted",
+      "label": "Quest accepted",
+      "summary": "quest {id} accepted",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true }
+      ]
+    },
+    {
+      "kind": "quest_completed",
+      "label": "Quest completed",
+      "summary": "quest {id} done",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true }
+      ]
+    },
+    {
+      "kind": "in_map",
+      "label": "In map",
+      "summary": "in {map}",
+      "fields": [
+        { "key": "map", "label": "Map", "type": "map", "required": true }
+      ]
+    },
+    {
+      "kind": "in_cell",
+      "label": "In cell",
+      "summary": "in cell {cell}",
+      "fields": [
+        { "key": "cell", "label": "Cell", "type": "cell", "required": true }
+      ]
+    },
+    {
+      "kind": "hp_below",
+      "label": "HP below %",
+      "summary": "hp < {percent}%",
+      "fields": [
+        { "key": "percent", "label": "Percent", "type": "number", "default": 50 }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "type": "join",
+      "category": "Move",
+      "title": "Join Map",
+      "summary": "Join {map} ({cell}, {pad})",
+      "fields": [
+        { "key": "map", "label": "Map", "type": "map", "required": true },
+        { "key": "cell", "label": "Cell", "type": "cell", "default": "Enter" },
+        { "key": "pad", "label": "Pad", "type": "pad", "default": "Spawn" }
+      ]
+    },
+    {
+      "type": "move",
+      "category": "Move",
+      "title": "Move to Cell",
+      "summary": "Move {cell} ({pad})",
+      "fields": [
+        { "key": "cell", "label": "Cell", "type": "cell", "required": true },
+        { "key": "pad", "label": "Pad", "type": "pad", "default": "Spawn" }
+      ]
+    },
+    {
+      "type": "kill",
+      "category": "Combat",
+      "title": "Kill Monster",
+      "summary": "Kill {monster} x{times}",
+      "fields": [
+        { "key": "monster", "label": "Monster", "type": "monster", "default": "*" },
+        { "key": "times", "label": "Times", "type": "number", "default": 1 },
+        { "key": "cell", "label": "Cell (optional)", "type": "cell", "default": "" }
+      ]
+    },
+    {
+      "type": "hunt",
+      "category": "Combat",
+      "title": "Hunt Item",
+      "summary": "Hunt {item} x{qty} ({map})",
+      "fields": [
+        { "key": "map", "label": "Map", "type": "map", "required": true },
+        { "key": "cell", "label": "Cell (optional)", "type": "cell", "default": "" },
+        { "key": "pad", "label": "Pad", "type": "pad", "default": "Spawn" },
+        { "key": "monster", "label": "Monster", "type": "monster", "default": "*" },
+        { "key": "item", "label": "Item", "type": "item", "required": true },
+        { "key": "qty", "label": "Qty", "type": "number", "default": 1 },
+        { "key": "temp", "label": "Temp item", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "type": "quest_accept",
+      "category": "Quest",
+      "title": "Accept Quest",
+      "summary": "Accept quest {id}",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true }
+      ]
+    },
+    {
+      "type": "quest_turnin",
+      "category": "Quest",
+      "title": "Turn In Quest",
+      "summary": "Turn in quest {id} x{times}",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true },
+        { "key": "times", "label": "Times", "type": "number", "default": 1 },
+        { "key": "choice", "label": "Choice item ID (-1 auto)", "type": "number", "default": -1 }
+      ]
+    },
+    {
+      "type": "quest_loop",
+      "category": "Quest",
+      "title": "Quest Loop",
+      "summary": "Quest {id}: {item} x{qty} ({map})",
+      "fields": [
+        { "key": "id", "label": "Quest ID", "type": "quest", "required": true },
+        { "key": "map", "label": "Map", "type": "map", "required": true },
+        { "key": "cell", "label": "Cell (optional)", "type": "cell", "default": "" },
+        { "key": "pad", "label": "Pad", "type": "pad", "default": "Spawn" },
+        { "key": "monster", "label": "Monster", "type": "monster", "default": "*" },
+        { "key": "item", "label": "Item", "type": "item", "required": true },
+        { "key": "qty", "label": "Qty", "type": "number", "default": 1 },
+        { "key": "temp", "label": "Temp item", "type": "bool", "default": true },
+        { "key": "times", "label": "Repeat times (0 forever)", "type": "number", "default": 1 },
+        { "key": "choice", "label": "Choice item ID (-1 auto)", "type": "number", "default": -1 }
+      ]
+    },
+    {
+      "type": "drops_add",
+      "category": "Items",
+      "title": "Register Drops",
+      "summary": "Whitelist drops: {items}",
+      "fields": [
+        { "key": "items", "label": "Items (one per line or comma)", "type": "string_list", "required": true }
+      ]
+    },
+    {
+      "type": "buy",
+      "category": "Items",
+      "title": "Buy Item",
+      "summary": "Buy {item} x{qty} (shop {shop})",
+      "fields": [
+        { "key": "shop", "label": "Shop ID", "type": "number", "required": true },
+        { "key": "map", "label": "Map", "type": "map", "required": true },
+        { "key": "item", "label": "Item", "type": "item", "required": true },
+        { "key": "qty", "label": "Qty", "type": "number", "default": 1 },
+        { "key": "coins", "label": "Allow AC spend", "type": "bool", "default": false }
+      ]
+    },
+    {
+      "type": "bank_withdraw",
+      "category": "Items",
+      "title": "Withdraw from Bank",
+      "summary": "Withdraw {item}",
+      "fields": [
+        { "key": "item", "label": "Item", "type": "item", "required": true }
+      ]
+    },
+    {
+      "type": "bank_deposit",
+      "category": "Items",
+      "title": "Deposit to Bank",
+      "summary": "Deposit {item}",
+      "fields": [
+        { "key": "item", "label": "Item", "type": "item", "required": true }
+      ]
+    },
+    {
+      "type": "equip",
+      "category": "Items",
+      "title": "Equip Item",
+      "summary": "Equip {item}",
+      "fields": [
+        { "key": "item", "label": "Item", "type": "item", "required": true }
+      ]
+    },
+    {
+      "type": "label",
+      "category": "Flow",
+      "title": "Label",
+      "summary": "LABEL {name}",
+      "fields": [
+        { "key": "name", "label": "Label name", "type": "text", "required": true }
+      ]
+    },
+    {
+      "type": "goto",
+      "category": "Flow",
+      "title": "Goto Label",
+      "summary": "GOTO {label} if {when}",
+      "fields": [
+        { "key": "label", "label": "Target label", "type": "label", "required": true },
+        { "key": "when", "label": "Condition", "type": "condition", "default": { "kind": "always" } }
+      ]
+    },
+    {
+      "type": "wait",
+      "category": "Flow",
+      "title": "Wait",
+      "summary": "Wait {ms} ms",
+      "fields": [
+        { "key": "ms", "label": "Milliseconds", "type": "number", "default": 500 }
+      ]
+    },
+    {
+      "type": "log",
+      "category": "Flow",
+      "title": "Log Message",
+      "summary": "Log: {message}",
+      "fields": [
+        { "key": "message", "label": "Message", "type": "text", "required": true }
+      ]
+    },
+    {
+      "type": "stop",
+      "category": "Flow",
+      "title": "Stop Bot",
+      "summary": "Stop ({reason})",
+      "fields": [
+        { "key": "reason", "label": "Reason (optional)", "type": "text", "default": "" }
+      ]
+    }
+  ]
+}
