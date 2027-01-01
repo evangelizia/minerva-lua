@@ -32,7 +32,8 @@ M.TRAIT = {
     STR = "Str", CRI = "Cri", DEX = "Dex", WIS = "Wis", HEA = "Hea",
 }
 
-local MIX_MS = 16000
+local MIX_MS = 17000
+local MIX_RETRIES = 2
 local ANSWER_MS = 10000
 
 -- Buys Dragon Runestones (Gold Voucher 100k at the Alchemy
@@ -60,7 +61,7 @@ end
 
 -- One mix at the alchemy table. The caller stands in
 -- alchemy with both reagents and a runestone held.
-function M.mix(reagent1Id, reagent2Id, rune, trait)
+local function mixOnce(reagent1Id, reagent2Id, rune, trait)
     local after = bot.packetSeq()
     engine.send("crafting", "alchStart", reagent1Id, reagent2Id, rune, 1, trait)
     local started, startErr = bot.packet("alchStart", ANSWER_MS, after)
@@ -80,6 +81,20 @@ function M.mix(reagent1Id, reagent2Id, rune, trait)
     if not done then return false, doneErr end
     if done.ok ~= 1 then return false, "the mix was refused: " .. tostring(done.msg) end
     return true
+end
+
+function M.mix(reagent1Id, reagent2Id, rune, trait)
+    local attempts = 0
+    while true do
+        local ok, err = mixOnce(reagent1Id, reagent2Id, rune, trait)
+        if ok then return true end
+        if attempts >= MIX_RETRIES
+            or not tostring(err):lower():find("too quickly", 1, true) then
+            return false, err
+        end
+        attempts = attempts + 1
+        bot.wait(500)
+    end
 end
 
 return M

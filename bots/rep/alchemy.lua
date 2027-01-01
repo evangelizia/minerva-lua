@@ -30,7 +30,8 @@ local ICE_VAPOR = 11478
 local RUNESTONE = 7132
 local BATCH = 10
 local GOLD_VOUCHER_VALUE = 100000
-local MIX_MS = 16000
+local MIX_MS = 17000
+local MIX_RETRIES = 2
 local ANSWER_MS = 10000
 
 -- The alchemy table's rune names, by the rank they are worth using at.
@@ -105,7 +106,7 @@ end
 
 -- One mix: start it, wait out the countdown, then tell the table it is done.
 -- A refusal arrives as alchError and ends the mix early.
-local function mix(rune)
+local function mixOnce(rune)
     local after = bot.packetSeq()
     engine.send("crafting", "alchStart", DRAGON_SCALE, ICE_VAPOR, rune, 1, TRAIT_HEALER)
     local started, start_err = bot.packet("alchStart", ANSWER_MS, after)
@@ -125,6 +126,22 @@ local function mix(rune)
     if not done then return false, done_err end
     if done.ok ~= 1 then return false, "the mix was refused: " .. tostring(done.msg) end
     return true
+end
+
+-- The server cancels a mix finished too early and consumes nothing, so that
+-- refusal is retried from alchStart instead of ending the farm.
+local function mix(rune)
+    local attempts = 0
+    while true do
+        local ok, err = mixOnce(rune)
+        if ok then return true end
+        if attempts >= MIX_RETRIES
+            or not tostring(err):lower():find("too quickly", 1, true) then
+            return false, err
+        end
+        attempts = attempts + 1
+        bot.wait(500)
+    end
 end
 
 function M.main(rank)

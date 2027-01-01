@@ -4069,7 +4069,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "226eeb9ecbd21b939c2208363b01f94bea02924dcf7eef6c68ecfd5ca5be6dc1"
+    "sha256": "18e31e35a3eb246336fe8ed40d61cc95ff0c085351dd880611dd98e9cdae5afb"
   },
   {
     "path": "bots/rep/all-ranks.lua",
