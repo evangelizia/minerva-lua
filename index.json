@@ -301,7 +301,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e23a8bb25a1abdb87312586941ad88191609567642ad21094841a285e3c46806"
+    "sha256": "80e7a492d34ab2f00a27505d6db1db02bfb6eedd8799979ee889e6e7c1a4a3b4"
   },
   {
     "path": "bots/class/chaos-slayer.lua",
@@ -1289,6 +1289,24 @@
     "class": [],
     "autoload": [],
     "sha256": "11031952877d4e86a0e1fb49f569bb9c8e29619e9b085f9c55219e2766cfed10"
+  },
+  {
+    "path": "bots/farm/free-boosts.lua",
+    "kind": "bots",
+    "name": "Free Boosts",
+    "keywords": [
+      "free boosts",
+      "free boost",
+      "reagents for zifwin",
+      "zifwin",
+      "gold boost",
+      "class boost",
+      "reputation boost",
+      "6208"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "57ea7f3d4bfe4b76e9e7d5b8c78294ea45820de15ee16c3694dc7ab775a95fae"
   },
   {
     "path": "bots/farm/gold-farm.lua",
