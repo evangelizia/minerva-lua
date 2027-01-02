@@ -323,6 +323,22 @@
     "sha256": "b6dfbacc69546a9daa5fe1a2b751263acb921f9dc61a77140cb7e353cf0555e3"
   },
   {
+    "path": "bots/class/chrono-assassin.lua",
+    "kind": "bots",
+    "name": "Chrono Assassin Class",
+    "keywords": [
+      "chrono assassin",
+      "class",
+      "tachyon",
+      "saeculum gem",
+      "deep portalspace",
+      "chronos class quest"
+    ],
+    "class": [],
+    "autoload": [],
+    "sha256": "248206387a006594ed9ae1042bbc16958138207204f3673fc41bbe1987a336ab"
+  },
+  {
     "path": "bots/class/cryomancer.lua",
     "kind": "bots",
     "name": "Cryomancer Class",
