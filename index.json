@@ -3095,7 +3095,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "e27ed744f531d2dae4a97abac7187eb0f7edb7f9e27bba0265640bb2247bb4ea"
+    "sha256": "473724545505d52b2a4834c0d1b957e0ebf8c9758b9525480a27429df05ef5d2"
   },
   {
     "path": "bots/farm/nation/supplies.lua",
@@ -7160,7 +7160,7 @@
     ],
     "class": [],
     "autoload": [],
-    "sha256": "65e02786b89b95a5a088104b58fda83cdbdb2d495cfda47102cc03a15867d537"
+    "sha256": "eaea60acb8df1ebda5262c4239072270377f2bfcd1850d71a9166c7a6f519353"
   },
   {
     "path": "bots/story/nation/shadowblast-arena.lua",

@@ -12,8 +12,12 @@
 -- 750 Tainted Gem, 400 Dark Crystal Shard, 1000 Diamond,
 -- 60 Totem, 300 Gem, 100 Blood Gem and 10 Roentgenium. The
 -- Roentgenium/Elders' Blood daily gate can stop the finale
--- short -- rerunning resumes at 9559. Ravenous (9560) turns in
--- the Gluttonous Maw in the forge unlock script after this.
+-- short -- rerunning resumes at 9559. The finale materials and
+-- the Roent turn-in stockpile are prefarmed before the gate, so
+-- the multi-day Elders' Blood wait banks progress instead of
+-- dying at 0/10 with everything still unfarmed. Ravenous (9560)
+-- turns in the Gluttonous Maw in the forge unlock script after
+-- this.
 
 local IS_MAIN = bot.isMain()
 
@@ -69,6 +73,31 @@ local function bagStep(item, qty)
         return true
     end
 end
+
+-- The finale's turn-in materials, shared by the prefarm phase and
+-- quest 9559. Each step checks the bag first, so rerunning them
+-- tops up what a turn-in spent instead of refarming everything.
+local FINALE_MATERIAL_STEPS = {
+    { run = function() return Uni13.farmUni13(13) end },
+    { run = matStep("Tainted Gem", 750) },
+    { run = matStep("Dark Crystal Shard", 400) },
+    { run = matStep("Diamond of Nulgath", 1000) },
+    { run = function()
+        local got, gotErr = Totem.farm(60, {})
+        if not got then
+            return false, "Totem of Nulgath: " .. tostring(gotErr)
+        end
+        return true
+    end },
+    { run = function()
+        local got, gotErr = Gem.farm(300, {})
+        if not got then
+            return false, "Gem of Nulgath: " .. tostring(gotErr)
+        end
+        return true
+    end },
+    { run = matStep("Blood Gem of the Archfiend", 100) },
+}
 
 local function unequipStep(names)
     return function()
@@ -186,6 +215,22 @@ local function ensureRoentgeniums(quant)
     return true
 end
 
+-- Prefarm phase: the finale materials, the Roentgenium turn-in
+-- stockpile, and the ten Roents themselves, all before the shard
+-- and the quest chain. The Elders' Blood daily pays one Roent a
+-- day, so on a fresh day this stops at the gate with everything
+-- else banked; rerunning resumes from the bag and the stockpile.
+local function prefarm()
+    print(LABEL .. ": prefarming the finale materials and Roent turn-ins")
+    for _, step in ipairs(FINALE_MATERIAL_STEPS) do
+        local ok, err = step.run()
+        if not ok then return false, err end
+    end
+    local stocked, stockErr = Roentgenium.prefarmMaterials(10, { boss = BOSS })
+    if not stocked then return false, stockErr end
+    return ensureRoentgeniums(10)
+end
+
 local function run()
     if chainDone(9559) then
         print(LABEL .. ": already complete")
@@ -198,7 +243,7 @@ local function run()
     local ok, err = VoidHighlord.getVoidHighlord()
     if not ok then return false, "Void Highlord: " .. tostring(err) end
 
-    ok, err = ensureRoentgeniums(10)
+    ok, err = prefarm()
     if not ok then return false, err end
 
     ok, err = ensureShard()
@@ -293,30 +338,16 @@ local function run()
     })
     if not ok then return false, err end
 
-    ok, err = runQuest(9559, {
-        { run = function() return Uni13.farmUni13(13) end },
-        { run = matStep("Tainted Gem", 750) },
-        { run = matStep("Dark Crystal Shard", 400) },
-        { run = matStep("Diamond of Nulgath", 1000) },
-        { run = function()
-            local got, gotErr = Totem.farm(60, {})
-            if not got then
-                return false, "Totem of Nulgath: " .. tostring(gotErr)
-            end
-            return true
-        end },
-        { run = function()
-            local got, gotErr = Gem.farm(300, {})
-            if not got then
-                return false, "Gem of Nulgath: " .. tostring(gotErr)
-            end
-            return true
-        end },
-        { run = matStep("Blood Gem of the Archfiend", 100) },
-        { run = function() return ensureRoentgeniums(10) end },
-        { run = bagStep("Unidentified 13", 13) },
-        { run = bagStep("Roentgenium of Nulgath", 10) },
-    })
+    local finaleSteps = {}
+    for _, step in ipairs(FINALE_MATERIAL_STEPS) do
+        finaleSteps[#finaleSteps + 1] = step
+    end
+    finaleSteps[#finaleSteps + 1] =
+        { run = function() return ensureRoentgeniums(10) end }
+    finaleSteps[#finaleSteps + 1] = bagStep("Unidentified 13", 13)
+    finaleSteps[#finaleSteps + 1] = bagStep("Roentgenium of Nulgath", 10)
+
+    ok, err = runQuest(9559, finaleSteps)
     if not ok then return false, err end
 
     print(LABEL .. ": complete")

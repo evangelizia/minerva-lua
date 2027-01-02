@@ -26,6 +26,12 @@
 -- M.farm(quantity, opts) farms up to quantity in the bag (the 25 stack);
 -- opts.boss is a Relic of Chaos boss name for the Supplies spins, with
 -- the same values as the select above.
+--
+-- M.prefarmMaterials(quantity, opts) stockpiles the bulk turn-in
+-- materials for that many turn-ins up front, bounded by stack caps,
+-- so a caller gated on the Roentgeniums (the finale storyline, on
+-- Elders' Blood) spends from the stockpile instead of refarming one
+-- turn-in's worth every day.
 
 local IS_MAIN = bot.isMain()
 
@@ -407,6 +413,50 @@ local function ensureEmblem(qty)
             .. bot.inventory.count(EMBLEM) .. "/" .. qty)
         bot.wait(250)
     end
+    return true
+end
+
+-- Stack caps from the wiki: Essence 100 (so beyond two turn-ins'
+-- worth the farm hunts it per turn-in anyway), Gem and Tainted Gem
+-- 1000, Emblem 500, Approval and Favor 5000.
+local ESSENCE_CAP = 100
+local GEM_CAP = 1000
+local TAINTED_GEM_CAP = 1000
+local EMBLEM_CAP = 500
+local APPROVAL_FAVOR_CAP = 5000
+
+-- Stockpiles the bulk turn-in materials for `quantity` turn-ins.
+-- Each ensure checks the bag first, so rerunning tops the depleted
+-- ones back up instead of refarming everything. Answers true, or
+-- false and why.
+function M.prefarmMaterials(quantity, opts)
+    opts = opts or {}
+    local boss = opts.boss or "Escherion"
+    if not Relic.bosses[boss] then
+        return false, "unknown Relic of Chaos boss: " .. tostring(boss)
+    end
+    quantity = math.floor(tonumber(quantity) or 1)
+    if quantity < 1 then quantity = 1 end
+    local essenceSource = opts.essenceSource or "Dark Makai"
+
+    local function capped(qty, cap)
+        return math.min(qty, cap)
+    end
+
+    local ok, err = Supplies.ensureMaterial(GEM,
+        capped(PER_TURNIN[2].qty * quantity, GEM_CAP), boss)
+    if not ok then return false, err end
+    ok, err = Supplies.ensureMaterial(TAINTED_GEM,
+        capped(PER_TURNIN[3].qty * quantity, TAINTED_GEM_CAP), boss)
+    if not ok then return false, err end
+    ok, err = ensureEmblem(capped(PER_TURNIN[4].qty * quantity, EMBLEM_CAP))
+    if not ok then return false, err end
+    ok, err = ensureEssence(capped(PER_TURNIN[1].qty * quantity, ESSENCE_CAP),
+        boss, essenceSource)
+    if not ok then return false, err end
+    ok, err = ensureApprovalAndFavor(capped(300 * quantity,
+        APPROVAL_FAVOR_CAP))
+    if not ok then return false, err end
     return true
 end
 
